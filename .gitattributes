@@ -1,0 +1,4 @@
+# Keep LF everywhere (CI runs on Linux; mixed line endings break diffs and snapshot tests).
+* text=auto eol=lf
+*.png binary
+*.woff2 binary

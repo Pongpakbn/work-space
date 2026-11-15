@@ -1,0 +1,49 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Theming & brands" />
+
+# Theming & brands
+
+## Three token layers
+
+| Layer | Example | Who uses it |
+|---|---|---|
+| **Primitive** | `color.teal.700 = #0f766e` | Only semantic tokens and brand files. Never emitted to CSS. |
+| **Semantic** | `color.action.primary.default` | Products and components: the public contract |
+| **Component** | `button.radius` | Components, so a brand can change one component without touching others |
+
+## How a brand works
+
+A brand is **data, not a fork**. It fills a fixed set of *brand slots* that semantic tokens point to:
+
+```text
+packages/brands/<brand>/tokens/
+├─ primitives.tokens.json    REQUIRED: color.brand.primary/accent/neutral.*, font.family.brand.*
+├─ theme.tokens.json         optional: radius, display font, component overrides (button.radius → pill)
+├─ theme.light.tokens.json   optional: light-only color overrides
+└─ theme.dark.tokens.json    optional: dark-only color overrides
+```
+
+Brand theme files may only **override existing** tokens. They can't invent new ones.
+
+## Adding a brand
+
+1. Copy `packages/brands/default` to `packages/brands/<name>` and fill the slots.
+2. Run `npm run tokens`. It **fails** on any contrast miss and names the exact pair.
+3. Fix misses with `theme.light`/`theme.dark` overrides (shift a step). Never edit shared semantic files.
+4. Review here: pick the brand in the toolbar, then **Themes → All themes**.
+5. No file under `packages/ui` changes.
+
+## Modes, contrast, motion
+
+- **Dark mode** isn't an inversion: surfaces get lighter as they rise, and filled actions move to lighter steps with dark text.
+- **Reduced motion:** with `prefers-reduced-motion`, durations drop to 0ms automatically.
+- **Thai:** `:lang(th)` raises line-heights (body 1.75) and zeroes letter-spacing. English islands (`lang="en"`) keep Latin metrics.
+
+## What's checked automatically
+
+| Check | Where |
+|---|---|
+| 84 color pairs × every brand × mode (WCAG AA) | `npm run tokens` (token-lint) |
+| No primitive leaks, no dangling `var()`, Tailwind surface | `npm run tokens` (check-dist) |
+| Every story in every theme: behavior + axe incl. contrast on real pixels | `npm run storybook:test` |

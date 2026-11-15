@@ -1,0 +1,71 @@
+{
+  "$description": "Brand theme mapping — MONO, LIGHT. Pure white canvas, black primary actions. Success and info move to neutral (meaning carried by icon + text); danger and warning keep their core hues on purpose (ADR-006 exception approved for Mono: risk states must stay colored).",
+  "color": {
+    "$type": "color",
+    "text": {
+      "link":       { "$value": "{color.brand.primary.900}", "$description": "Same ink as body text: links MUST be underlined in Mono." },
+      "link-hover": { "$value": "{color.brand.primary.600}" },
+      "brand":      { "$value": "{color.brand.primary.900}" }
+    },
+    "background": {
+      "canvas":       { "$value": "{color.brand.neutral.0}", "$description": "White page. Cards separate by border.subtle / elevation instead of fill." },
+      "brand-subtle": { "$value": "{color.brand.neutral.100}" }
+    },
+    "interactive": {
+      "selected":            { "$value": "{color.brand.neutral.100}" },
+      "selected-hover":      { "$value": "{color.brand.neutral.200}" },
+      "selected-foreground": { "$value": "{color.brand.neutral.900}" }
+    },
+    "action": {
+      "primary": {
+        "default":           { "$value": "{color.brand.primary.900}" },
+        "hover":             { "$value": "{color.brand.primary.700}" },
+        "pressed":           { "$value": "{color.brand.primary.950}" },
+        "subtle":            { "$value": "{color.brand.primary.100}" },
+        "subtle-hover":      { "$value": "{color.brand.primary.200}" },
+        "subtle-foreground": { "$value": "{color.brand.primary.900}" }
+      }
+    },
+    "feedback": {
+      "success": {
+        "background": { "$value": "{color.brand.neutral.50}" },
+        "border":     { "$value": "{color.brand.neutral.300}" },
+        "foreground": { "$value": "{color.brand.neutral.900}" },
+        "icon":       { "$value": "{color.brand.neutral.900}" },
+        "solid":      { "$value": "{color.brand.neutral.900}" },
+        "on-solid":   { "$value": "{color.brand.neutral.0}" }
+      },
+      "info": {
+        "background": { "$value": "{color.brand.neutral.50}" },
+        "border":     { "$value": "{color.brand.neutral.200}" },
+        "foreground": { "$value": "{color.brand.neutral.800}" },
+        "icon":       { "$value": "{color.brand.neutral.600}" },
+        "solid":      { "$value": "{color.brand.neutral.600}" },
+        "on-solid":   { "$value": "{color.brand.neutral.0}" }
+      }
+    },
+    "focus": {
+      "ring": { "$value": "{color.brand.primary.900}" }
+    },
+    "control": {
+      "border-focus": { "$value": "{color.brand.primary.900}" },
+      "checked":      { "$value": "{color.brand.primary.900}" }
+    },
+    "nav": {
+      "item-foreground-active": { "$value": "{color.brand.primary.900}" },
+      "item-background-active": { "$value": "{color.brand.neutral.100}" },
+      "indicator":              { "$value": "{color.brand.primary.900}" }
+    },
+    "chart": {
+      "categorical": {
+        "$description": "Grayscale series: distinguish with direct labels / patterns; keep to ≤3 series where possible.",
+        "1": { "$value": "{color.brand.neutral.900}" },
+        "2": { "$value": "{color.brand.neutral.500}" },
+        "3": { "$value": "{color.brand.neutral.700}" },
+        "4": { "$value": "{color.brand.neutral.600}" },
+        "5": { "$value": "{color.brand.neutral.800}" },
+        "6": { "$value": "{color.brand.neutral.950}" }
+      }
+    }
+  }
+}

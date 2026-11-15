@@ -1,0 +1,6 @@
+/* Theme preview — compiled with the real generated token CSS + Tailwind v4 theme.
+   Build: npm run preview   (rebuilds tokens, then this file → preview.css) */
+@import "tailwindcss" source(none);
+@import "../../packages/tokens/dist/css/all-brands.css";
+@import "../../packages/tokens/dist/tailwind/theme.css";
+@source "./index.html";

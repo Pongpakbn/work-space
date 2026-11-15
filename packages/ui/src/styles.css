@@ -1,0 +1,93 @@
+/*
+ * @wds/ui styles. Import AFTER @wds/tokens/tailwind/theme.css:
+ *   @import "@wds/ui/styles.css";
+ * The @source line makes Tailwind scan @wds/ui's compiled components wherever the package is
+ * installed, so products don't have to know the path.
+ */
+@source "./";
+
+/* The one sanctioned focus indicator (docs 06 §6.3). outline (not box-shadow) survives forced colors. */
+@utility wds-focus-ring {
+  &:focus-visible {
+    outline: var(--wds-border-width-focus) solid var(--wds-color-focus-ring);
+    outline-offset: var(--wds-focus-offset);
+  }
+}
+
+/* Same ring on a wrapper when a descendant control is focused (Input with prefix/suffix). */
+@utility wds-focus-ring-within {
+  &:has(:focus-visible) {
+    outline: var(--wds-border-width-focus) solid var(--wds-color-focus-ring);
+    outline-offset: var(--wds-focus-offset);
+  }
+}
+
+/* Overlay enter/exit (Radix keeps the node mounted until the exit animation ends). Durations are
+   motion tokens, so prefers-reduced-motion (0ms) makes them instant automatically. */
+@keyframes wds-fade-in { from { opacity: 0; } }
+@keyframes wds-fade-out { to { opacity: 0; } }
+@keyframes wds-pop-in { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
+@keyframes wds-pop-out { to { opacity: 0; transform: scale(0.98); } }
+@keyframes wds-slide-in-bottom { from { transform: translateY(100%); } }
+@keyframes wds-slide-out-bottom { to { transform: translateY(100%); } }
+@keyframes wds-slide-in-right { from { transform: translateX(100%); } }
+@keyframes wds-slide-out-right { to { transform: translateX(100%); } }
+@keyframes wds-slide-in-left { from { transform: translateX(-100%); } }
+@keyframes wds-slide-out-left { to { transform: translateX(-100%); } }
+@keyframes wds-slide-in-top { from { transform: translateY(-100%); } }
+@keyframes wds-slide-out-top { to { transform: translateY(-100%); } }
+
+@utility wds-anim-fade {
+  &[data-state="open"] { animation: wds-fade-in var(--wds-motion-duration-moderate) var(--wds-motion-easing-enter); }
+  &[data-state="closed"] { animation: wds-fade-out var(--wds-motion-duration-fast) var(--wds-motion-easing-exit); }
+}
+@utility wds-anim-pop {
+  &[data-state="open"], &[data-state="delayed-open"] { animation: wds-pop-in var(--wds-motion-duration-moderate) var(--wds-motion-easing-enter); }
+  &[data-state="closed"] { animation: wds-pop-out var(--wds-motion-duration-fast) var(--wds-motion-easing-exit); }
+}
+@utility wds-anim-slide-bottom {
+  &[data-state="open"] { animation: wds-slide-in-bottom var(--wds-motion-duration-slow) var(--wds-motion-easing-enter); }
+  &[data-state="closed"] { animation: wds-slide-out-bottom var(--wds-motion-duration-moderate) var(--wds-motion-easing-exit); }
+}
+@utility wds-anim-slide-right {
+  &[data-state="open"] { animation: wds-slide-in-right var(--wds-motion-duration-slow) var(--wds-motion-easing-enter); }
+  &[data-state="closed"] { animation: wds-slide-out-right var(--wds-motion-duration-moderate) var(--wds-motion-easing-exit); }
+}
+@utility wds-anim-slide-left {
+  &[data-state="open"] { animation: wds-slide-in-left var(--wds-motion-duration-slow) var(--wds-motion-easing-enter); }
+  &[data-state="closed"] { animation: wds-slide-out-left var(--wds-motion-duration-moderate) var(--wds-motion-easing-exit); }
+}
+@utility wds-anim-slide-top {
+  &[data-state="open"] { animation: wds-slide-in-top var(--wds-motion-duration-slow) var(--wds-motion-easing-enter); }
+  &[data-state="closed"] { animation: wds-slide-out-top var(--wds-motion-duration-moderate) var(--wds-motion-easing-exit); }
+}
+
+/* Looping animations. Tailwind's animate-* utilities are gone with the theme reset, so they live here.
+   Components apply them only under motion-safe:, so prefers-reduced-motion keeps them static. */
+@keyframes wds-spin { to { transform: rotate(360deg); } }
+@keyframes wds-indeterminate { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes wds-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@utility wds-anim-spin { animation: wds-spin 0.8s linear infinite; }
+@utility wds-anim-indeterminate { animation: wds-indeterminate 1.4s var(--wds-motion-easing-standard) infinite; }
+@utility wds-anim-shimmer {
+  background-image: linear-gradient(90deg, transparent 25%, var(--wds-color-interactive-hover) 50%, transparent 75%);
+  background-size: 200% 100%;
+  animation: wds-shimmer 1.6s linear infinite;
+}
+
+/* Direction-implying icons (arrows, chevrons) mirror in RTL layouts (docs 07 §7.7). */
+[dir="rtl"] [data-directional] {
+  transform: scaleX(-1);
+}
+
+/* Windows High Contrast: keep boundaries and state visible with system colors (docs 04 §4.7). */
+@media (forced-colors: active) {
+  [data-slot="checkbox"][data-state="checked"],
+  [data-slot="switch"][data-state="checked"] {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  [data-slot="control"] {
+    border-color: ButtonText;
+  }
+}

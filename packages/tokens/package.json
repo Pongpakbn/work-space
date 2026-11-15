@@ -1,0 +1,34 @@
+{
+  "name": "@wds/tokens",
+  "version": "0.1.0",
+  "description": "Design tokens (DTCG source) and generated CSS variables, Tailwind v4 theme, TypeScript types and native outputs.",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "src",
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/ts/index.d.ts",
+      "default": "./dist/ts/index.js"
+    },
+    "./css/*": "./dist/css/*",
+    "./tailwind": "./dist/tailwind/theme.css",
+    "./tailwind/theme.css": "./dist/tailwind/theme.css",
+    "./json/*": "./dist/json/*",
+    "./native/*": "./dist/native/*"
+  },
+  "scripts": {
+    "build": "node build/build.mjs",
+    "check": "node build/check-dist.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "style-dictionary": "^5.8.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.9.3"
+  }
+}

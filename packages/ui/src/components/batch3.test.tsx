@@ -1,0 +1,116 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
+import { Progress } from './progress.js';
+import { Skeleton } from './skeleton.js';
+import { EmptyState } from './empty-state.js';
+import { LoadingState } from './loading-state.js';
+import { ErrorState } from './error-state.js';
+import { Button } from './button.js';
+import { WdsProvider } from '../i18n/provider.js';
+import { expectNoAxeViolations } from '../test/axe.js';
+
+describe('Progress', () => {
+  it('determinate: named progressbar with value and localized valuetext', () => {
+    render(<Progress label="อัปโหลดไฟล์" value={45} showValue />);
+    const bar = screen.getByRole('progressbar', { name: 'อัปโหลดไฟล์' });
+    expect(bar).toHaveAttribute('aria-valuenow', '45');
+    expect(bar).toHaveAttribute('aria-valuemax', '100');
+    expect(bar).toHaveAttribute('aria-valuetext', '45%');
+  });
+
+  it('indeterminate omits aria-valuenow; labelHidden uses aria-label; circular is named too', () => {
+    render(<div><Progress label="กำลังประมวลผล" labelHidden /><Progress label="Sync" variant="circular" value={30} /></div>);
+    const hidden = screen.getByRole('progressbar', { name: 'กำลังประมวลผล' });
+    expect(hidden).not.toHaveAttribute('aria-valuenow');
+    expect(screen.getByRole('progressbar', { name: 'Sync' })).toHaveAttribute('aria-valuenow', '30');
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = render(<div><Progress label="A" value={20} /><Progress label="B" /><Progress label="C" variant="circular" value={60} showValue /></div>);
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('Skeleton', () => {
+  it('is hidden from assistive tech and renders one bar per line', () => {
+    const { container } = render(<Skeleton lines={3} />);
+    const root = container.querySelector('[data-slot="skeleton"]')!;
+    expect(root).toHaveAttribute('aria-hidden', 'true');
+    expect(root.children).toHaveLength(3);
+  });
+
+  it('renders children once loading is false; server-renderable', () => {
+    render(<Skeleton loading={false}><p>เนื้อหาจริง</p></Skeleton>);
+    expect(screen.getByText('เนื้อหาจริง')).toBeInTheDocument();
+    expect(renderToString(<Skeleton shape="circle" />)).toContain('aria-hidden="true"');
+  });
+});
+
+describe('EmptyState', () => {
+  it('renders a heading at the requested level with actions; icon is decorative', () => {
+    const { container } = render(<EmptyState title="ยังไม่มีโปรเจกต์" description="เริ่มต้นด้วยการสร้างโปรเจกต์แรก" headingLevel={3} primaryAction={<Button>สร้างโปรเจกต์</Button>} />);
+    expect(screen.getByRole('heading', { level: 3, name: 'ยังไม่มีโปรเจกต์' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'สร้างโปรเจกต์' })).toBeInTheDocument();
+    expect(container.querySelector('svg')!.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('is server-renderable and has no axe violations', async () => {
+    expect(renderToString(<EmptyState variant="no-results" title="ไม่พบผลลัพธ์" />)).toContain('data-slot="empty-state"');
+    const { container } = render(<EmptyState variant="no-results" title="ไม่พบผลลัพธ์" description="ลองเปลี่ยนคำค้นหา" />);
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('LoadingState', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('stays silent for fast loads, then announces once, then says it is still loading', () => {
+    vi.useFakeTimers();
+    render(<LoadingState />);
+    const status = screen.getByRole('status');
+    expect(status).toBeEmptyDOMElement(); // nothing for the first 300ms
+    expect(status.closest('[aria-busy="true"]')).not.toBeNull();
+    act(() => vi.advanceTimersByTime(300));
+    expect(status).toHaveTextContent('กำลังโหลด…');
+    act(() => vi.advanceTimersByTime(10000));
+    expect(status).toHaveTextContent('ยังโหลดอยู่ อาจใช้เวลาสักครู่…');
+  });
+
+  it('with a skeleton: shows the skeleton and keeps the label for screen readers only', () => {
+    vi.useFakeTimers();
+    render(<WdsProvider lang="en"><LoadingState><Skeleton lines={2} /></LoadingState></WdsProvider>);
+    act(() => vi.advanceTimersByTime(300));
+    expect(screen.getByRole('status')).toHaveTextContent('Loading…');
+    expect(document.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = render(<LoadingState delayMs={0} />);
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('ErrorState', () => {
+  it('localized defaults per kind, retry, selectable error code', async () => {
+    const onRetry = vi.fn();
+    render(<WdsProvider lang="en"><ErrorState kind="forbidden" onRetry={onRetry} errorId="ERR-7F3A" /></WdsProvider>);
+    expect(screen.getByRole('heading', { name: 'You don’t have access' })).toBeInTheDocument();
+    expect(screen.getByText('Ask an admin for access to this page.')).toBeInTheDocument();
+    expect(screen.getByText('ERR-7F3A')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it('live errors are alerts; autoFocus moves focus to the heading', () => {
+    render(<ErrorState kind="offline" live autoFocus />);
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'ไม่มีการเชื่อมต่ออินเทอร์เน็ต' })).toHaveFocus();
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = render(<ErrorState kind="server" onRetry={() => {}} errorId="E-500" />);
+    await expectNoAxeViolations(container);
+  });
+});

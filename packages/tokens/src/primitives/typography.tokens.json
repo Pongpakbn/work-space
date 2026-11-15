@@ -1,0 +1,52 @@
+{
+  "$description": "Layer 1 — typography primitives. Font *stacks* per brand live in packages/brands/<brand>/tokens/primitives.tokens.json because DTCG fontFamily arrays cannot contain references.",
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "system": {
+        "$value": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Leelawadee UI", "Thonburi", "sans-serif"],
+        "$description": "Zero-download fallback stack. Includes OS Thai faces (Leelawadee UI on Windows, Thonburi on Apple)."
+      },
+      "mono": {
+        "$value": ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"]
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "$description": "Step name = position in a ~1.2 modular scale anchored at 300 = 16px.",
+      "100":  { "$value": "0.75rem",  "$description": "12px" },
+      "200":  { "$value": "0.875rem", "$description": "14px" },
+      "300":  { "$value": "1rem",     "$description": "16px — body baseline; never go below 16px for form inputs (prevents iOS zoom)" },
+      "400":  { "$value": "1.125rem", "$description": "18px" },
+      "500":  { "$value": "1.25rem",  "$description": "20px" },
+      "600":  { "$value": "1.5rem",   "$description": "24px" },
+      "700":  { "$value": "1.875rem", "$description": "30px" },
+      "800":  { "$value": "2.25rem",  "$description": "36px" },
+      "900":  { "$value": "3rem",     "$description": "48px" },
+      "1000": { "$value": "3.75rem",  "$description": "60px" }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular":  { "$value": 400 },
+      "medium":   { "$value": 500 },
+      "semibold": { "$value": 600 },
+      "bold":     { "$value": 700 }
+    },
+    "line-height": {
+      "$type": "number",
+      "$description": "Unitless multipliers. Name = value x 100.",
+      "110": { "$value": 1.1 },
+      "125": { "$value": 1.25 },
+      "140": { "$value": 1.4 },
+      "150": { "$value": 1.5 },
+      "160": { "$value": 1.6 },
+      "175": { "$value": 1.75 }
+    },
+    "letter-spacing": {
+      "$type": "dimension",
+      "tight":  { "$value": "-0.02em" },
+      "normal": { "$value": "0em" },
+      "wide":   { "$value": "0.04em" }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$description": "Layer 2 — Thai script overrides, emitted under :lang(th). Thai stacks vowels and tone marks above and below the baseline, so tight Latin line-heights clip them; letter-spacing breaks combining marks, so it is always 0. Only lineHeight and letterSpacing differ from base.tokens.json.",
+  "typography": {
+    "display": {
+      "$type": "typography",
+      "lg": { "$value": { "fontFamily": "{typography.family.display}", "fontSize": "{font.size.900}", "fontWeight": "{font.weight.bold}", "lineHeight": "{font.line-height.140}", "letterSpacing": "{font.letter-spacing.normal}" } },
+      "md": { "$value": { "fontFamily": "{typography.family.display}", "fontSize": "{font.size.800}", "fontWeight": "{font.weight.bold}", "lineHeight": "{font.line-height.140}", "letterSpacing": "{font.letter-spacing.normal}" } }
+    },
+    "heading": {
+      "$type": "typography",
+      "xl": { "$value": { "fontFamily": "{typography.family.display}", "fontSize": "{font.size.700}", "fontWeight": "{font.weight.semibold}", "lineHeight": "{font.line-height.150}", "letterSpacing": "{font.letter-spacing.normal}" } },
+      "lg": { "$value": { "fontFamily": "{typography.family.display}", "fontSize": "{font.size.600}", "fontWeight": "{font.weight.semibold}", "lineHeight": "{font.line-height.150}", "letterSpacing": "{font.letter-spacing.normal}" } },
+      "md": { "$value": { "fontFamily": "{typography.family.body}",    "fontSize": "{font.size.500}", "fontWeight": "{font.weight.semibold}", "lineHeight": "{font.line-height.160}", "letterSpacing": "{font.letter-spacing.normal}" } },
+      "sm": { "$value": { "fontFamily": "{typography.family.body}",    "fontSize": "{font.size.400}", "fontWeight": "{font.weight.semibold}", "lineHeight": "{font.line-height.160}", "letterSpacing": "{font.letter-spacing.normal}" } }
+    },
+    "body": {
+      "$type": "typography",
+      "lg": { "$value": { "fontFamily": "{typography.family.body}", "fontSize": "{font.size.400}", "fontWeight": "{font.weight.regular}", "lineHeight": "{font.line-height.175}", "letterSpacing": "{font.letter-spacing.normal}" } },
+      "md": { "$value": { "fontFamily": "{typography.family.body}", "fontSize": "{font.size.300}", "fontWeight": "{font.weight.regular}", "lineHeight": "{font.line-height.175}", "letterSpacing": "{font.letter-spacing.normal}" } },
+      "sm": { "$value": { "fontFamily": "{typography.family.body}", "fontSize": "{font.size.200}", "fontWeight": "{font.weight.regular}", "lineHeight": "{font.line-height.175}", "letterSpacing": "{font.letter-spacing.normal}" } }
+    },
+    "label": {
+      "$type": "typography",
+      "lg": { "$value": { "fontFamily": "{typography.family.body}", "fontSize": "{font.size.300}", "fontWeight": "{font.weight.medium}", "lineHeight": "{font.line-height.150}", "letterSpacing": "{font.letter-spacing.normal}" } },
+      "md": { "$value": { "fontFamily": "{typography.family.body}", "fontSize": "{font.size.200}", "fontWeight": "{font.weight.medium}", "lineHeight": "{font.line-height.150}", "letterSpacing": "{font.letter-spacing.normal}" } },
+      "sm": { "$value": { "fontFamily": "{typography.family.body}", "fontSize": "{font.size.100}", "fontWeight": "{font.weight.medium}", "lineHeight": "{font.line-height.150}", "letterSpacing": "{font.letter-spacing.normal}" } }
+    },
+    "caption": {
+      "$type": "typography",
+      "$value": { "fontFamily": "{typography.family.body}", "fontSize": "{font.size.100}", "fontWeight": "{font.weight.regular}", "lineHeight": "{font.line-height.160}", "letterSpacing": "{font.letter-spacing.normal}" }
+    }
+  }
+}

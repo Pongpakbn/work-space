@@ -1,0 +1,450 @@
+# 05 — Component architecture and contracts
+
+Contracts come before code. Each contract below becomes `packages/ui/src/components/<name>/<name>.contract.md`, and its Storybook docs page is generated from the same source. Implementation starts from shadcn/ui on Radix, restyled onto tokens.
+
+## 5.1 Component tiers
+
+| Tier | Lives in | Examples | Owner | Stability promise |
+|---|---|---|---|---|
+| **Foundations** | `@wds/ui/primitives`, `@wds/ui/layout` | Box, Stack, Inline, Grid, Container, Field, Label, VisuallyHidden, Portal, FocusRing | DS | SemVer, very stable |
+| **Core components** | `@wds/ui` | everything in §5.4 | DS | SemVer |
+| **Patterns / blocks** | `@wds/ui/registry` (shadcn registry, copied into products) | FilterBar, SettingsSection, DataTableToolbar, AuthForm | DS publishes, product adapts | none after copy |
+| **Domain components** | `apps/<product>/src/components` | PortfolioCard, ShipmentTimeline | Product | Product's own |
+| **Incubating** | `apps/<product>/src/components/_incubating` | candidates for promotion | Product → DS | none |
+
+## 5.2 Base contract (applies to every core component)
+
+| Aspect | Rule |
+|---|---|
+| Refs | Forward a ref to the main DOM element (React 19 `ref` prop). |
+| `className` | Accepted and merged with `cn()`. **Layout-only**: margin, width, flex/grid placement, `hidden`/visibility. `@wds/eslint-plugin/no-visual-override` flags color, typography, radius, shadow, padding or border classes on DS components in product code. |
+| `style` | Accepted for dynamic layout values (e.g. virtualized row offsets). Lint flags color, font and spacing properties. |
+| `asChild` | Supported on components that render a single interactive element (Button, IconButton, ListItem, Navigation items, Tag) via Radix `Slot`, so a router `<Link>` gets Button styling. |
+| Polymorphism | Prefer `asChild` over `as`. No `as` prop on interactive components. |
+| Sizes | One shared vocabulary: `size: 'sm' \| 'md' \| 'lg'`, default `md`. `sm` is for pointer-dense desktop UIs. On `(pointer: coarse)` the hit area expands to `size.touch-target` (44px) via a pseudo-element. |
+| Variants | `variant` names describe **intent** (`primary`, `danger`), never appearance (`blue`, `filled-rounded`). |
+| Controlled/uncontrolled | Every stateful component supports both: `value`/`defaultValue`/`onValueChange`, `open`/`defaultOpen`/`onOpenChange`, `checked`/`defaultChecked`/`onCheckedChange` (Radix naming). |
+| Data attributes | Root has `data-slot="<component>"` and state attributes (`data-state`, `data-disabled`, `data-invalid`, `data-size`, `data-variant`) for testing and *sanctioned* styling hooks. |
+| Labels & copy | Every human-readable string is a prop or child. DS-internal defaults ("Close", "Next month", "Loading") come from `@wds/i18n` messages in th/en, overridable per instance. |
+| Disabled | `disabled` for native semantics. `aria-disabled` + `focusable` for disabled-but-discoverable buttons with a tooltip explaining why. |
+| Tokens | Classes come only from token-backed utilities or component-token vars. `create-variants.ts` throws in dev on a non-token class. |
+| Testing | Every component ships stories for all variants × sizes × states, a play test for keyboard flow, axe clean in every brand × mode theme, unit tests for logic. |
+
+## 5.3 How product teams customize (summary)
+
+| Allowed | How |
+|---|---|
+| Change brand look | Brand slot values and theme mapping files (tokens), never component source |
+| Position and size in a layout | `className` with layout utilities |
+| Compose richer UI | Wrap DS components in domain components. Use slots and children. |
+| Request a new variant | Component request issue → DS review (§08) |
+| Need a quick experiment | Build in `_incubating` with DS primitives and tokens only |
+
+| Not allowed | Why |
+|---|---|
+| Edit or fork `@wds/ui` source, `patch-package` | Breaks upgrades for everyone |
+| Override colors, typography, radius or shadows via `className`/`style` | Breaks dark mode, brands, contrast |
+| Arbitrary Tailwind values (`bg-[#123456]`, `p-[13px]`) | Lint error. Not a token. |
+| Re-implement a DS component under another name | Duplicates a11y work. Use or extend the DS one. |
+
+---
+
+## Implementation status (2026-11-16)
+
+| Status | Components |
+|---|---|
+| ✅ Built in `@wds/ui` (stories + tests) | Button, IconButton, Input, Textarea, Select, Checkbox, Radio, Switch, AmountInput, Tag, Badge, Card, ListItem, Tabs, Navigation, Sidebar, BottomNavigation, Modal, Drawer, Popover, Tooltip, Toast, Alert, Progress, Skeleton, EmptyState, LoadingState, ErrorState (28 of 32), plus DropdownMenu, List, Spinner |
+| ⏳ Not built yet | Combobox, DatePicker, Table, Chart |
+
+Deviations found while building are noted in the contracts below (Toast surface, Sidebar landmark).
+
+## 5.4 Core component contracts
+
+Token columns name **semantic** tokens (without the `color.` prefix where obvious) and **component** tokens.
+
+### Button
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Triggers an action in place (submit, open, save). Not for navigation; use a link, or `asChild` with a router link when it must look like a button. |
+| API | `variant`, `size`, `loading?: boolean`, `loadingLabel?: string`, `iconStart?`, `iconEnd?: ReactNode`, `fullWidth?`, `disabled?`, `asChild?`, `type` (default `"button"`), native button props |
+| Variants | `primary` (one per view region), `secondary`, `ghost`, `danger`, `link` |
+| Sizes | `sm` 32px · `md` 40px · `lg` 48px (`button.height.*`) |
+| States | default, hover, pressed, focus-visible, disabled, loading (keeps width, spinner replaces `iconStart`, `aria-busy`) |
+| Accessibility | Native `<button>`. Accessible name from children; icon-only is forbidden (use IconButton). While loading: `aria-busy="true"`, label stays, a polite live region announces `loadingLabel`. Focus ring 2px + 2px offset. Enter/Space activate. |
+| Semantic tokens | `action.primary.*`, `action.secondary.*`, `action.danger.*`, `interactive.hover/pressed`, `disabled.*`, `focus.ring/ring-offset`, `text.link` |
+| Component tokens | `button.{variant}.background.{state}`, `.foreground`, `.border`, `button.radius`, `.height.*`, `.padding-inline.*`, `.label.*`, `.gap` |
+| Composition | `ButtonGroup` for segmented actions. Max one `primary` per form/dialog footer. Destructive confirmation uses `danger` inside a Modal. |
+| Extension | New variant only via DS. Brands change shape and colors through `button.*` overrides. |
+| Product may | Choose variant/size, add icons, set width via `fullWidth` or layout classes, wrap in a domain component (e.g. `ExportButton`) |
+| Product may not | Restyle colors, radius or font. Nest interactive elements inside. Use `primary` for a destructive action. |
+
+### IconButton
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Compact action represented by an icon only (close, more, favorite). |
+| API | `icon: ReactNode` (required), `label: string` (required → `aria-label`), `variant` (`ghost` default, `secondary`, `primary`, `danger`), `size`, `tooltip?: boolean` (default true, shows `label`), `pressed?: boolean` (toggle), `asChild?` |
+| Sizes | Square: 32 / 40 / 48px. Icon 16 / 20 / 24px. Hit area ≥44px on coarse pointers. |
+| States | as Button, plus `pressed` (`aria-pressed`) for toggles |
+| Accessibility | `label` is mandatory and enforced by TypeScript. A Tooltip shows the same text on hover and focus. Toggle IconButtons use `aria-pressed`, and the label must not change when toggled. |
+| Tokens | Same as Button: `button.*` (shares file), `size.icon.*` |
+| Product may / may not | May pick the icon and variant. May not omit `label` or use a non-`@wds/icons` icon without matching stroke and grid. |
+
+### Input
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Single-line text entry. |
+| API | Rendered inside `<Field label hint error required>`. Input props: `type` (text, email, tel, url, password, search, number discouraged → use AmountInput), `size`, `prefix?`/`suffix?: ReactNode` (icons or text adornments), `clearable?`, `invalid?` (usually from Field), native input props |
+| Variants | `outline` (default). A `filled` variant may be added later, gated by brand demand. |
+| Sizes | `sm` 32 · `md` 40 · `lg` 48px (`control.height.*`). Font ≥16px on mobile (prevents iOS zoom). |
+| States | default, hover, focus, filled, disabled, read-only, invalid, autofill (restyled to tokens) |
+| Accessibility | `Field` wires `<label for>`, `aria-describedby` (hint + error), `aria-invalid`, and `aria-required` with a visible "required" or "optional" marker (the convention is set per product; never asterisk-only). Errors appear as text below, not color only. Password reveal toggle is a labelled IconButton. |
+| Semantic tokens | `control.*`, `text.primary`, `control.placeholder`, `feedback.danger.foreground` (error text), `focus.ring`, `disabled.*`, `typography.body.md` |
+| Component tokens | `control.height.*`, `control.padding-inline`, `control.radius`, `control.border-width` |
+| Composition | Always inside `Field` (lint warns on an orphan Input without `aria-label`). Adornments are non-interactive unless they're an IconButton. |
+| Product may | Choose type, adornments, validation timing (on blur by default) |
+| Product may not | Hide the label (use `Field labelHidden`, which keeps it for screen readers), use placeholder as the label, change height or border |
+
+### Textarea
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Multi-line text entry. |
+| API | `rows` (default 3), `autoResize?: { minRows, maxRows }`, `maxLength?` + `showCount?`, `invalid?`, native props |
+| Sizes | Width from layout. Padding follows `control.*`. |
+| States | as Input |
+| Accessibility | Character count is announced politely at 80%, 90% and 100% of `maxLength`, not on every key. Count text is linked via `aria-describedby`. |
+| Tokens | `control.*`, `typography.body.md` (th line-height 1.75) / component `control.*` |
+| Product may / may not | May set rows and limits. May not disable resize *and* autoResize together (content becomes unreachable). |
+
+### Select
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Pick one option from a short, known list (≤ ~15). Longer or searchable lists → Combobox. |
+| API | `value`/`defaultValue`/`onValueChange`, `placeholder`, `options?: {value, label, disabled?, group?}[]` or children (`Select.Item`, `Select.Group`, `Select.Separator`), `size`, `invalid?`, `native?: boolean` (renders `<select>`; default **true on coarse pointers**) |
+| States | closed, open, focus, disabled, invalid, item: highlighted / selected / disabled |
+| Accessibility | Radix Select (listbox pattern): typeahead, arrow keys, Home/End, Esc closes and returns focus. On mobile the native `<select>` gives the OS picker (best for Thai input and screen readers). |
+| Semantic tokens | `control.*`, `surface.overlay`, `elevation.overlay`, `interactive.hover/selected`, `layer.dropdown` |
+| Component tokens | `control.*` |
+| Product may / may not | May supply options and groups. May not put rich interactive content in items. |
+
+### Combobox
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Searchable single or multi select, async options, free-text entry. |
+| API | `value`, `onValueChange`, `multiple?`, `options` or `loadOptions(query, signal)`, `filter?` (default: locale-aware, diacritic-insensitive, Thai-safe substring), `allowCreate?`, `renderOption?`, `emptyMessage`, `loadingMessage`, `debounceMs` (250), `size`, `invalid?` |
+| States | idle, typing, loading, results, empty, error, selected (chips for multi) |
+| Accessibility | WAI-ARIA combobox 1.2 pattern: `role="combobox"` input, `aria-expanded`, `aria-controls`, `aria-activedescendant`. The result count is announced politely ("5 results"). Multi-select chips are removable with Backspace and labelled buttons. |
+| Semantic tokens | `control.*`, `surface.overlay`, `elevation.overlay`, `interactive.*`, `text.muted` |
+| Component tokens | `control.*`, `badge.*` (chips) |
+| Product may / may not | May provide `renderOption` with *non-interactive* rich content and its own data source. May not replace the filtering with one that breaks Thai (no `toLowerCase` word splitting). |
+
+### Checkbox
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Toggle an independent option, or select items in a list. |
+| API | `checked: boolean \| 'indeterminate'`, `defaultChecked`, `onCheckedChange`, `label` (or children), `description?`, `disabled`, `invalid`, `required`, `name`, `value` |
+| Sizes | Box 16px (sm) / 20px (md). Whole label row is clickable, ≥44px row height on touch. |
+| States | unchecked, checked, indeterminate, hover, focus, disabled, invalid |
+| Accessibility | Radix Checkbox (`role="checkbox"`, `aria-checked="mixed"` for indeterminate). Groups use `<fieldset><legend>` via `CheckboxGroup`. |
+| Semantic tokens | `control.background/border/checked/checked-foreground/border-invalid`, `focus.ring`, `disabled.*` |
+| Component tokens | none |
+| Product may / may not | May group and describe. May not use a Checkbox for immediate-effect settings (use Switch). |
+
+### Radio
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Choose exactly one of 2–7 visible options. |
+| API | `RadioGroup` (`value`, `onValueChange`, `orientation`, `legend`, `required`, `invalid`) > `Radio` (`value`, `label`, `description?`, `disabled`) |
+| States | unchecked, checked, hover, focus, disabled, invalid |
+| Accessibility | Radix RadioGroup: one Tab stop, arrow keys move *and* select, `<fieldset>/<legend>`. |
+| Tokens | `control.*`, `focus.ring` / none |
+| Composition | `RadioCard` variant (bordered selectable card) uses `card.*` + `interactive.selected`. |
+| Product may / may not | May use RadioCard for rich choices. May not leave a group with no default when one option is clearly safe. |
+
+### Switch
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Instantly apply an on/off setting. |
+| API | `checked`, `defaultChecked`, `onCheckedChange`, `label`, `description?`, `disabled`, `size: 'sm'\|'md'` |
+| States | off, on, hover, focus, disabled, pending (async: thumb shows spinner, `aria-busy`) |
+| Accessibility | `role="switch"`, `aria-checked`. The label states the setting, not the action ("Notifications", not "Turn on notifications"). On/off isn't color-only: the thumb position plus an optional check icon. |
+| Semantic tokens | `control.track` (off, 3:1 checked), `control.checked` (on), `control.thumb`, `focus.ring` |
+| Component tokens | none |
+| Product may / may not | May show pending state while saving. May not require a separate "Save" for a Switch (use Checkbox then). |
+
+### DatePicker
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Select a date or date range, with keyboard-typable input. |
+| API | `mode: 'single' \| 'range'`, `value: string \| {from, to}` (**ISO `YYYY-MM-DD`**, timezone-free), `onValueChange`, `min`, `max`, `isDateDisabled?(iso)`, `locale` (from I18nProvider), `calendar: 'gregory' \| 'buddhist'` (default from locale: th → buddhist display), `weekStartsOn` (default from region via `Intl.Locale` week info, falling back to **0 = Sunday for TH**), `presets?` (range), `inputFormat?` |
+| Sizes | Trigger uses `control.*`. Calendar cells ≥40px (44px on touch). |
+| States | closed, open, focused day, selected, in-range, today, disabled day, outside month, invalid input |
+| Accessibility | Input accepts typed dates in the locale format with a visible format hint ("วว/ดด/ปปปป"). Calendar is a grid: arrows move by day/week, PageUp/PageDown by month, Shift+PageUp/Down by year, Home/End to week bounds. Month heading is a live region. On mobile it opens in a Drawer (bottom sheet). |
+| Semantic tokens | `control.*`, `surface.overlay`, `elevation.overlay`, `interactive.selected/selected-foreground`, `action.primary.default/foreground` (selected day), `text.muted` (outside days), `border.strong` (today ring) |
+| Component tokens | `control.*` |
+| Product may / may not | May set ranges, disabled dates, presets. May not store Buddhist-era years. Display only (see 07 §7.6). |
+
+### AmountInput
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Generic numeric quantity entry with locale grouping and an optional currency or unit. Not tied to any financial domain logic. |
+| API | `value: string \| null` (**decimal string**, never float, e.g. `"1234.50"`), `onValueChange({ value: string \| null, formatted: string })`, `currency?: string` (ISO 4217, e.g. `"THB"`), `unit?: string` (e.g. "kg"), `decimalScale` (default from currency: THB 2), `fixedDecimalScale?`, `allowNegative?` (false), `min?`/`max?` (strings), `locale`, `size`, `invalid?` |
+| States | empty, typing (raw), formatted (on blur), focus, disabled, invalid (out of range) |
+| Accessibility | `<input inputmode="decimal">` (not `type=number`, which breaks grouping, spin and screen readers). The currency symbol is a visible prefix and is also in the accessible name ("Amount, Thai baht"). Out-of-range errors go in Field error text. Grouping separators are ignored on paste. |
+| Semantic tokens | `control.*`, `text.secondary` (prefix/suffix), `typography.body.md` with `font-variant-numeric: tabular-nums` |
+| Component tokens | `control.*` |
+| Product may / may not | May set currency, unit, bounds. May not convert to float in the component or add domain rules (fees, rates). Those belong in product code. |
+
+### Tag
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Interactive label: filter chip, removable selection, selectable token. |
+| API | `children`, `onRemove?` (renders remove button), `selected?` + `onSelectedChange?` (filter chip), `icon?`, `size: 'sm'\|'md'`, `disabled`, `asChild?` |
+| Variants | `neutral` (default), `brand` (uses `interactive.selected` when selected) |
+| States | default, hover, selected, focus, disabled |
+| Accessibility | Filter chips are `<button aria-pressed>`. The remove button is labelled "Remove {label}" (from i18n). Tag groups are lists. |
+| Semantic tokens | `background.subtle`, `interactive.hover/selected/selected-foreground`, `border.default`, `text.primary` |
+| Component tokens | `badge.radius`, `badge.height`, `badge.padding-inline`, `badge.label` |
+| Product may / may not | May use for filters and selections. May not use Tag for status (that's Badge). |
+
+### Badge
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Non-interactive status or count indicator. |
+| API | `tone: 'neutral' \| 'brand' \| 'success' \| 'warning' \| 'danger' \| 'info'`, `emphasis: 'subtle' \| 'solid'`, `icon?`, `children` (short text or number), `max?` (count cap → "99+") |
+| Sizes | `sm` 20px, `md` 24px |
+| Accessibility | Plain text (not `role=status`). Counts on icons need context: `<IconButton label="Notifications, 3 unread">`. Tone is never conveyed by color alone (text or icon required). |
+| Semantic tokens | `feedback.{tone}.background/foreground/border` (subtle), `feedback.{tone}.solid/on-solid` (solid), `action.primary.subtle/*` (brand) |
+| Component tokens | `badge.*` (shared with Tag) |
+| Product may / may not | May map domain statuses to tones in a product helper (`statusToTone()`). May not invent new tones or colors. |
+
+### Card
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Container grouping related content on a surface. |
+| API | `variant: 'outlined' \| 'elevated' \| 'filled'` (default from brand via `card.*`), `padding: 'none' \| 'sm' \| 'md' \| 'lg'`, `interactive?` (whole-card link/button via `asChild` on `Card.Action`), slots: `Card.Header`, `Card.Title`, `Card.Description`, `Card.Media`, `Card.Content`, `Card.Footer` |
+| States | default; interactive: hover (`elevation.raised`), focus-visible (ring on card), pressed, selected |
+| Accessibility | Interactive card: one primary link (stretched-link pattern) and secondary buttons still reachable, with no nested interactive content inside a `<button>`. `Card.Title` renders a heading whose level is set by the `as` prop (h2–h4). |
+| Semantic tokens | `surface.card`, `border.subtle`, `elevation.raised`, `text.primary/secondary`, `focus.ring` |
+| Component tokens | `card.padding`, `card.radius`, `card.elevation`, `card.border` |
+| Product may / may not | May compose any content. Domain cards wrap Card. May not change radius, shadow or background. |
+
+### ListItem
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Row in a vertical list: settings rows, navigation lists, selectable rows, mobile list views. |
+| API | Slots: `leading?` (icon, avatar, checkbox), `title`, `description?`, `meta?` (trailing text), `trailing?` (chevron, switch, IconButton); `onClick?` / `href?` / `asChild?`, `selected?`, `disabled?`, `density` (inherits) |
+| States | default, hover, pressed, focus, selected, disabled |
+| Accessibility | Wrapped in `List` (`<ul>`). An interactive row is one focusable element. With a trailing control (Switch), the control is the interactive element and the row label is its label. No row-level `onClick` plus inner buttons. |
+| Semantic tokens | `interactive.*`, `text.primary/secondary/muted`, `border.subtle` (dividers), `space.inset.*` |
+| Component tokens | none (reuses `card.*` when grouped in a Card) |
+| Product may / may not | May fill slots. May not put two primary actions in one row. |
+
+### Table
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Display and compare structured data. Built headless on TanStack Table. |
+| API | Primitives (`Table`, `Table.Header`, `Table.Row`, `Table.Head`, `Table.Cell`, `Table.Caption`) plus `DataTable` with `columns`, `data`, `sorting`, `onSortingChange`, `selection?`, `pagination?` or `virtualize?`, `stickyHeader?`, `emptyState`, `loading` (skeleton rows), `density` |
+| Variants | `plain`, `striped`, `bordered` |
+| States | loading, empty, error, row hover, row selected, sorted column |
+| Accessibility | Real `<table>` semantics, with `<caption>` required (visible or visually hidden). Sortable headers are buttons with `aria-sort`. Selection checkboxes are labelled "Select row {name}". Numeric columns are right-aligned with `tabular-nums`. **Mobile:** below `md`, `DataTable` switches to a stacked ListItem layout or horizontal scroll with a sticky first column, configured per column with `priority`. |
+| Semantic tokens | `surface.card`, `background.subtle` (header/stripe), `border.subtle`, `interactive.hover/selected`, `text.secondary` (header) |
+| Component tokens | `table.row.height.*`, `table.cell.padding-inline`, `table.header.background` |
+| Product may / may not | May define columns, cell renderers, toolbar (from registry block). May not build a div-grid "table". |
+
+### Tabs
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Switch between views of the same context, without navigation. |
+| API | `value`/`defaultValue`/`onValueChange`, `variant: 'underline' \| 'pill'`, `fitted?`, `Tabs.List`, `Tabs.Trigger` (`value`, `icon?`, `badge?`, `disabled`), `Tabs.Content`; `activationMode: 'automatic' \| 'manual'` |
+| States | inactive, hover, active, focus, disabled |
+| Accessibility | Radix Tabs (tablist/tab/tabpanel), arrow-key roving. Overflow scrolls horizontally with fade edges on mobile and never wraps. For URL-addressable sections, use Navigation (links), not Tabs. |
+| Semantic tokens | `nav.item-foreground/item-foreground-active/indicator`, `interactive.hover`, `action.primary.subtle` (pill), `border.subtle` |
+| Component tokens | none (uses `nav.indicator.thickness`) |
+| Product may / may not | May set labels and icons. May not use Tabs for steps in a flow (use a Stepper pattern). |
+
+### Navigation (top / header)
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Primary app header with brand, global navigation links and utility actions. |
+| API | `Navigation` with slots `brand`, `items: { label, href, icon?, active?, badge? }[]` or `Navigation.Item` children, `actions` (search, account), `mobileBreakpoint` (default `lg`; below it items collapse into a Drawer menu) |
+| States | item: default, hover, active (current page), focus |
+| Accessibility | `<nav aria-label>` (from i18n "Main"). Current link has `aria-current="page"`. A skip link ("Skip to content") is rendered first. Mobile menu button is an IconButton with `aria-expanded` and `aria-controls`. |
+| Semantic tokens | `nav.*`, `layer.sticky`, `elevation.raised` (on scroll) |
+| Component tokens | `nav.item.height`, `nav.item.radius`, `nav.indicator.thickness` |
+| Product may / may not | May supply items, brand logo (from brand package), actions. May not add a second top bar style. |
+
+### Sidebar
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Persistent vertical navigation for app-style products (desktop/tablet). |
+| API | `collapsible: 'icon' \| 'offcanvas' \| 'none'`, `open`/`onOpenChange`, `Sidebar.Header`, `Sidebar.Group` (`label`, collapsible), `Sidebar.Item` (`icon`, `label`, `href`, `active`, `badge`), `Sidebar.Footer`. Persisted state via cookie. |
+| States | expanded, collapsed (icon rail, labels as tooltips), mobile off-canvas (Drawer) |
+| Accessibility | `<nav aria-label>` is the only landmark (no `<aside>` wrapper, which would add an unnamed complementary landmark; caught by axe), `aria-current`, collapse toggle labelled with `aria-expanded`. In the collapsed rail every item has a tooltip **and** an `aria-label`. Keyboard: Tab through items. Groups are disclosure buttons. |
+| Semantic tokens | `nav.*`, `border.subtle`, `surface.card` |
+| Component tokens | `nav.sidebar.width.{expanded: 16rem, collapsed: 3.5rem}`, `nav.item.*` |
+| Product may / may not | May configure groups and items, and put it in a dark `ThemeScope`. May not exceed 2 nesting levels. |
+
+### BottomNavigation
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Primary navigation on mobile (below `md`) for 3–5 top-level destinations. |
+| API | `items: { label, icon, activeIcon?, href, badge? }[]` (3–5, dev-time assertion), `value` (active) |
+| States | default, active, pressed, focus |
+| Accessibility | `<nav aria-label>`. Labels always visible (no icon-only). `aria-current="page"`. Each target ≥48px tall. Respects `env(safe-area-inset-bottom)`. Hidden when the on-screen keyboard is open. |
+| Semantic tokens | `nav.*`, `elevation.raised`, `layer.sticky` |
+| Component tokens | `nav.item.*`, `nav.indicator.*` |
+| Product may / may not | May choose destinations and icons. May not use more than 5 items or mix with a Sidebar on the same breakpoint. |
+
+### Modal (Dialog)
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Interrupting task or decision that needs focus. |
+| API | `open`/`onOpenChange`, `size: 'sm' \| 'md' \| 'lg' \| 'fullscreen'`, `role: 'dialog' \| 'alertdialog'`, `dismissible` (default true; false for alertdialog), `initialFocus?`, `Modal.Header`/`Title` (required)/`Description`/`Body`/`Footer`, `onDismissAttempt?` (for unsaved-changes guard) |
+| States | closed, opening, open, closing |
+| Accessibility | Radix Dialog: focus trap, focus returns to the trigger, Esc closes (unless alertdialog), `aria-labelledby` the Title, `aria-describedby` the Description. Background is `inert`, scroll locked. Below `sm`, `md`/`lg` render full-screen or as a bottom-sheet Drawer. |
+| Semantic tokens | `surface.overlay`, `overlay.scrim`, `elevation.modal`, `layer.modal`, `motion.duration.slow`, `motion.easing.enter/exit` |
+| Component tokens | `dialog.radius`, `dialog.padding`, `dialog.max-width.*`, `dialog.scrim` |
+| Product may / may not | May fill content and actions (max 2 footer buttons + tertiary link). May not stack modals more than 2 deep or open a modal on page load. |
+
+### Drawer
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Side or bottom panel for secondary tasks, filters, mobile menus, bottom sheets. |
+| API | `side: 'left' \| 'right' \| 'bottom' \| 'top'`, `open`/`onOpenChange`, `size`, `modal` (default true), `snapPoints?` (bottom sheet), `Drawer.Header/Title/Body/Footer` |
+| Accessibility | As Modal (non-modal variant: no focus trap, `role="region"` + label). Bottom sheet has a visible drag handle *and* a close button (drag is never the only way to close). |
+| Tokens | As Modal; `dialog.*` |
+| Product may / may not | May use for filters and details. May not use a non-modal drawer that covers primary content on mobile. |
+
+### Popover
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Non-modal floating panel with interactive content anchored to a trigger. |
+| API | `open`/`onOpenChange`, `side`, `align`, `sideOffset` (token `space.inline.sm`), `Popover.Trigger`, `Popover.Content` (`aria-label` if no heading), `Popover.Close` |
+| Accessibility | Radix Popover: trigger has `aria-expanded`/`aria-controls`, Esc closes and returns focus, focus moves into content. Collision-aware positioning. On mobile, content wider than the viewport becomes a Drawer. |
+| Semantic tokens | `surface.overlay`, `border.subtle`, `elevation.overlay`, `layer.popover`, `radius.container.sm` |
+| Component tokens | none |
+| Product may / may not | May place forms and lists inside. May not use for essential info only visible on hover (that's not a popover). |
+
+### Tooltip
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Short supplementary label for a control on hover/focus. |
+| API | `content: string` (plain text, ≤ ~80 chars), `side`, `delayDuration` (600ms; 0 when moving between tooltips), `children` (the trigger, must be focusable) |
+| Accessibility | Shows on hover **and** focus, hides on Esc, hoverable (WCAG 1.4.13). Linked via `aria-describedby` (or it is the `aria-label` source for IconButton). Never contains interactive content or essential info. Touch: not shown on tap; the info must exist elsewhere. |
+| Semantic tokens | `surface.inverse`, `text.inverse`, `typography.caption`, `layer.tooltip`, `radius.control.sm` |
+| Component tokens | none |
+| Product may / may not | May set text. May not put links or rich content (use Popover). |
+
+### Toast
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Brief, non-blocking feedback about a completed or failed background action. |
+| API | Imperative: `toast({ tone: 'neutral' \| 'success' \| 'danger' \| 'info' \| 'warning', title, description?, action?: { label, onClick }, duration? })`; `<Toaster position>` mounted once. Default duration 5s, 10s with action, persistent for danger with action. |
+| States | entering, visible, paused (hover/focus), exiting |
+| Accessibility | Live region: `role="status"` (polite) for neutral/success/info, `role="alert"` for danger. Pauses on hover and focus. Actions reachable via a hotkey (F8 to focus the region, announced once). Never the only place a critical error appears. Undo actions must also exist elsewhere for a reasonable time. |
+| Semantic tokens | `surface.overlay`, `text.primary/secondary`, `feedback.{tone}.icon`, `elevation.overlay`, `layer.toast`, motion tokens. **Changed during implementation:** an inverse surface put light-mode icon colors on a near-black background, failing contrast. The overlay surface keeps icons token-lint-guaranteed (≥3:1). |
+| Component tokens | none |
+| Product may / may not | May trigger with product copy. May not use Toast for form validation errors or show more than 3 at once (queue). |
+
+### Alert
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Inline, persistent message about a section or page state. |
+| API | `tone: 'info' \| 'success' \| 'warning' \| 'danger'`, `title?`, `children`, `icon?` (default per tone), `action?`, `onDismiss?`, `variant: 'subtle' \| 'outline'` |
+| Accessibility | Static alerts are plain content (heading + text). Alerts injected after load use `role="alert"` (danger/warning) or `role="status"`. The icon is decorative (`aria-hidden`) and the tone is stated in text ("Error:" prefix visually hidden if title doesn't say it). |
+| Semantic tokens | `feedback.{tone}.background/border/foreground/icon` |
+| Component tokens | none |
+| Product may / may not | May write content and action. May not create new tones or use `danger` for non-errors. |
+
+### Progress
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Show completion of a known (determinate) or unknown (indeterminate) process. |
+| API | `value?: number` (0–100, omit for indeterminate), `max`, `label` (required, visible or `labelHidden`), `showValue?`, `tone: 'brand' \| 'success' \| 'warning' \| 'danger'`, `variant: 'linear' \| 'circular'`, `size` |
+| Accessibility | `role="progressbar"`, `aria-valuenow/min/max`, `aria-valuetext` (localized "45%"), `aria-label`. Indeterminate omits valuenow. Reduced motion: no sliding animation. |
+| Semantic tokens | `background.subtle` (track), `action.primary.default` / `feedback.{tone}.solid` (fill), `motion.duration.deliberate` |
+| Component tokens | none |
+| Product may / may not | May label steps. May not use Progress as a decorative meter (use a Meter pattern with `role="meter"`). |
+
+### Skeleton
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Placeholder for content whose layout is known while loading. |
+| API | `shape: 'text' \| 'rect' \| 'circle'`, `lines?` (text), `width`/`height` via layout classes, `loading` + `children` (renders children when done) |
+| Accessibility | Skeletons are `aria-hidden`. The loading container sets `aria-busy="true"`, and a single visually hidden "Loading…" status is announced by LoadingState/parent. Shimmer disabled under reduced motion. |
+| Semantic tokens | `background.subtle`, `interactive.hover` (shimmer highlight), `radius.control.sm`, `motion.duration.deliberate` |
+| Component tokens | none |
+| Product may / may not | May compose skeletons that mirror real layouts. May not use skeletons for >~3s operations without progress or LoadingState. |
+
+### Chart
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Token-themed wrapper around Recharts (shadcn chart pattern) for line, bar, area, pie/donut and sparkline. |
+| API | `ChartContainer` (`config: Record<seriesKey, { label, color?: 'categorical.1'…'6' \| 'positive' \| 'negative' \| 'sequential.n' }>`, `aria-label`, `description`), `ChartTooltip`, `ChartLegend`, plus Recharts children. Data and number formatting via `@wds/i18n` formatters (`valueFormatter`). `table?: boolean` renders an accessible data-table alternative. |
+| States | loading (skeleton), empty (EmptyState), error (ErrorState), interactive hover/focus point |
+| Accessibility | Container `role="img"` + `aria-label` + long description, **or** `role="group"` with focusable points when interactive (arrow keys between points, tooltip on focus). A "View as table" toggle is required for any chart conveying exact values. Max 6 categorical series. Series also differ by shape or dash/pattern. Up/down uses ▲▼ and sign, not only green/red. Animations off under reduced motion. |
+| Semantic tokens | `chart.categorical.*`, `chart.sequential.*`, `chart.positive/negative/neutral`, `chart.grid/axis/label`, `surface.overlay` (tooltip), `typography.caption` |
+| Component tokens | none. Colors are passed to SVG via CSS (`style={{ fill: 'var(--wds-color-chart-categorical-1)' }}`), or `useTokenValue()` for canvas renderers. |
+| Product may / may not | May choose chart type and series mapping. May not pass hex colors or exceed 6 categorical series (group the rest into "Other"). |
+
+### EmptyState
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Explain why there's no content and what to do next. |
+| API | `variant: 'first-use' \| 'no-results' \| 'cleared'`, `illustration?` (brand-provided slot) or `icon`, `title`, `description?`, `primaryAction?`, `secondaryAction?`, `size: 'sm' (inline/table) \| 'md' \| 'lg' (page)` |
+| Accessibility | Title is a heading at the contextual level. The illustration is decorative (`alt=""`). Actions are real Buttons. For filtered no-results, focus stays on the filter and the result count is announced. |
+| Semantic tokens | `text.primary/secondary`, `typography.heading.sm/md`, `space.stack.*` |
+| Component tokens | none |
+| Product may / may not | May supply copy, illustrations (from the brand package) and actions. May not show an empty state while loading. |
+
+### LoadingState
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Region- or page-level loading when layout is unknown, or after a delay. |
+| API | `label?` (default i18n "Loading…"), `delayMs` (default 300: nothing shows for fast loads), `variant: 'spinner' \| 'skeleton'` (skeleton takes children), `size`, `fullPage?` |
+| Accessibility | `role="status"` + `aria-live="polite"` announces the label once. The parent region gets `aria-busy`. After 10s, shows "Still loading…" text. |
+| Semantic tokens | `text.secondary`, `action.primary.default` (spinner), motion tokens |
+| Component tokens | none |
+| Product may / may not | May set label and delay. May not block the whole page for partial loads. |
+
+### ErrorState
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Region- or page-level failure with recovery. |
+| API | `kind: 'generic' \| 'offline' \| 'not-found' \| 'forbidden' \| 'server'`, `title?`/`description?` (defaults per kind from i18n), `onRetry?`, `retryLabel?`, `secondaryAction?`, `errorId?` (shown small, copyable, for support), `size` |
+| Accessibility | Injected errors use `role="alert"`. Focus moves to the title on page-level errors. The retry button is labelled. `errorId` is selectable text, never an image. |
+| Semantic tokens | `feedback.danger.icon`, `text.primary/secondary`, `typography.heading.*`, `text.muted` (errorId) |
+| Component tokens | none |
+| Product may / may not | May write copy and recovery actions. May not show raw stack traces or blame the user. |

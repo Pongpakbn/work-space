@@ -1,0 +1,129 @@
+'use client';
+// Modal + Drawer — contracts: docs/architecture/05 §Modal, §Drawer. Both on Radix Dialog:
+// focus trap, focus returns to the trigger, Esc closes, background inert, scroll locked.
+// Shared dialog.* component tokens keep them visually identical (radius, padding, scrim, elevation).
+import type { ComponentProps } from 'react';
+import { Dialog as D } from 'radix-ui';
+import { XIcon } from '@wds/icons';
+import { cn } from '../lib/cn.js';
+import { useWdsI18n } from '../i18n/provider.js';
+import { IconButton } from './icon-button.js';
+
+const surface =
+  'flex flex-col gap-(--wds-dialog-gap) bg-(--wds-dialog-surface) p-(--wds-dialog-padding) text-text-primary shadow-(--wds-dialog-elevation) outline-none';
+
+function CloseButton() {
+  const { t } = useWdsI18n();
+  return (
+    <D.Close asChild>
+      <IconButton label={t.close} icon={<XIcon />} size="sm" tooltip={false} className="absolute end-inset-md top-inset-md" />
+    </D.Close>
+  );
+}
+
+// ── Modal ────────────────────────────────────────────────────────────────────
+
+export const Modal = D.Root;
+export const ModalTrigger = D.Trigger;
+export const ModalClose = D.Close;
+
+export interface ModalContentProps extends ComponentProps<typeof D.Content> {
+  size?: 'sm' | 'md' | 'lg' | 'fullscreen';
+  /** false = Esc and outside clicks don't close it (use for confirmations); role becomes alertdialog. */
+  dismissible?: boolean;
+  hideCloseButton?: boolean;
+}
+
+const modalSize = {
+  sm: 'max-w-(--wds-dialog-max-width-sm)',
+  md: 'max-w-(--wds-dialog-max-width-md)',
+  lg: 'max-w-(--wds-dialog-max-width-lg)',
+  fullscreen: 'h-full max-w-none rounded-none',
+} as const;
+
+export function ModalContent({ size = 'md', dismissible = true, hideCloseButton, className, children, onEscapeKeyDown, onInteractOutside, ...props }: ModalContentProps) {
+  return (
+    <D.Portal>
+      {/* The scrim is also the scroll container, so tall dialogs scroll on small screens. */}
+      <D.Overlay
+        className={cn(
+          'wds-anim-fade fixed inset-0 z-overlay grid place-items-center overflow-y-auto bg-(--wds-dialog-scrim)',
+          size === 'fullscreen' ? 'p-0' : 'p-layout-gutter',
+        )}
+      >
+        <D.Content
+          data-slot="modal"
+          role={dismissible ? 'dialog' : 'alertdialog'}
+          onEscapeKeyDown={(e) => { if (!dismissible) e.preventDefault(); onEscapeKeyDown?.(e); }}
+          onInteractOutside={(e) => { if (!dismissible) e.preventDefault(); onInteractOutside?.(e); }}
+          className={cn('wds-anim-pop relative z-modal w-full rounded-(--wds-dialog-radius)', surface, modalSize[size], className)}
+          {...props}
+        >
+          {children}
+          {!hideCloseButton && dismissible && <CloseButton />}
+        </D.Content>
+      </D.Overlay>
+    </D.Portal>
+  );
+}
+
+// ── Drawer ───────────────────────────────────────────────────────────────────
+
+export const Drawer = D.Root;
+export const DrawerTrigger = D.Trigger;
+export const DrawerClose = D.Close;
+
+export interface DrawerContentProps extends ComponentProps<typeof D.Content> {
+  /** bottom = mobile bottom sheet (drag handle is visual only; the close button is always present). */
+  side?: 'right' | 'left' | 'bottom' | 'top';
+}
+
+const drawerSide = {
+  right: 'wds-anim-slide-right inset-y-0 end-0 h-full w-full max-w-(--wds-dialog-drawer-width) rounded-s-(--wds-dialog-radius)',
+  left: 'wds-anim-slide-left inset-y-0 start-0 h-full w-full max-w-(--wds-dialog-drawer-width) rounded-e-(--wds-dialog-radius)',
+  bottom: 'wds-anim-slide-bottom inset-x-0 bottom-0 max-h-[85dvh] rounded-t-(--wds-dialog-radius) pb-[calc(var(--wds-dialog-padding)+env(safe-area-inset-bottom))]',
+  top: 'wds-anim-slide-top inset-x-0 top-0 max-h-[85dvh] rounded-b-(--wds-dialog-radius)',
+} as const;
+
+export function DrawerContent({ side = 'right', className, children, ...props }: DrawerContentProps) {
+  return (
+    <D.Portal>
+      <D.Overlay className="wds-anim-fade fixed inset-0 z-overlay bg-(--wds-dialog-scrim)" />
+      <D.Content data-slot="drawer" data-side={side} className={cn('fixed z-modal overflow-y-auto', surface, drawerSide[side], className)} {...props}>
+        {side === 'bottom' && <div aria-hidden="true" className="mx-auto -mt-inset-xs h-(--wds-space-inline-xs) w-control-lg shrink-0 rounded-pill bg-border-default" />}
+        {children}
+        <CloseButton />
+      </D.Content>
+    </D.Portal>
+  );
+}
+
+// ── Shared parts (Modal* and Drawer* are the same components) ───────────────
+
+export function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="dialog-header" className={cn('flex flex-col gap-stack-xs pe-inset-xl', className)} {...props} />;
+}
+export function DialogTitle({ className, ...props }: ComponentProps<typeof D.Title>) {
+  return <D.Title className={cn('text-heading-md text-text-primary', className)} {...props} />;
+}
+export function DialogDescription({ className, ...props }: ComponentProps<typeof D.Description>) {
+  return <D.Description className={cn('text-body-sm text-text-secondary', className)} {...props} />;
+}
+export function DialogBody({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="dialog-body" className={cn('min-h-0 flex-1 text-body-md', className)} {...props} />;
+}
+export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="dialog-footer" className={cn('mt-auto flex flex-wrap items-center justify-end gap-inline-sm', className)} {...props} />;
+}
+
+export const ModalHeader = DialogHeader;
+export const ModalTitle = DialogTitle;
+export const ModalDescription = DialogDescription;
+export const ModalBody = DialogBody;
+export const ModalFooter = DialogFooter;
+export const DrawerHeader = DialogHeader;
+export const DrawerTitle = DialogTitle;
+export const DrawerDescription = DialogDescription;
+export const DrawerBody = DialogBody;
+export const DrawerFooter = DialogFooter;
+

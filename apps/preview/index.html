@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="th" data-brand="mono" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WDS — Theme preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="./preview.css" />
+</head>
+<body class="bg-background-canvas text-text-primary font-body">
+  <!--
+    Token preview, not @wds/ui. The markup below is hand-written with the generated utilities and
+    component-token vars, so it shows what the tokens produce in each brand × mode. Real components
+    will follow the contracts in docs/architecture/05-component-contracts.md.
+  -->
+  <header class="sticky top-0 z-sticky bg-surface-card border-b border-border-subtle">
+    <div class="flex flex-wrap items-center justify-between gap-inline-md px-layout-gutter py-inset-sm">
+      <div>
+        <h1 class="text-heading-sm" data-i18n="title"></h1>
+        <p class="text-caption text-text-secondary" data-i18n="subtitle"></p>
+      </div>
+      <div class="flex flex-wrap items-center gap-inline-xs" role="group" aria-label="Brand">
+        <button type="button" data-filter="mono" class="filter-btn h-control-sm px-inline-md rounded-pill text-label-md border border-border-default">Mono</button>
+        <button type="button" data-filter="default" class="filter-btn h-control-sm px-inline-md rounded-pill text-label-md border border-border-default">Default</button>
+        <button type="button" data-filter="brand-a" class="filter-btn h-control-sm px-inline-md rounded-pill text-label-md border border-border-default">Brand A</button>
+        <button type="button" data-filter="brand-b" class="filter-btn h-control-sm px-inline-md rounded-pill text-label-md border border-border-default">Brand B</button>
+        <button type="button" data-filter="all" class="filter-btn h-control-sm px-inline-md rounded-pill text-label-md border border-border-default" data-i18n="all"></button>
+      </div>
+      <div class="flex items-center gap-inline-sm" role="group" aria-label="Language">
+        <button type="button" data-lang="th" class="lang-btn h-control-sm px-inline-md rounded-pill text-label-md border border-border-default">ไทย</button>
+        <button type="button" data-lang="en" class="lang-btn h-control-sm px-inline-md rounded-pill text-label-md border border-border-default">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="grid" class="grid gap-stack-md p-layout-gutter md:grid-cols-2 xl:grid-cols-3"></main>
+
+  <template id="panel">
+    <section class="flex flex-col gap-stack-md p-inset-md rounded-container-lg bg-background-canvas text-text-primary border border-border-subtle">
+      <!-- Header -->
+      <div class="flex items-center justify-between gap-inline-sm">
+        <div>
+          <p class="text-label-sm text-text-brand" data-slot="mode"></p>
+          <h2 class="text-heading-lg" data-slot="brand"></h2>
+        </div>
+        <span class="text-caption text-text-muted font-mono" data-slot="attrs"></span>
+      </div>
+
+      <!-- Typography -->
+      <div class="flex flex-col gap-stack-xs">
+        <p class="text-display-md text-text-primary" data-i18n="display"></p>
+        <p class="text-body-md text-text-secondary" data-i18n="body"></p>
+        <p class="text-caption text-text-muted" data-i18n="caption"></p>
+        <a href="#" class="text-body-sm text-text-link hover:text-text-link-hover underline underline-offset-2" data-i18n="link"></a>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs flex gap-inline-md border-b border-nav-border" role="tablist">
+        <button role="tab" aria-selected="true" class="tab pb-inset-xs text-label-lg border-b-2 -mb-px" data-i18n="tab1"></button>
+        <button role="tab" aria-selected="false" class="tab pb-inset-xs text-label-lg border-b-2 -mb-px" data-i18n="tab2"></button>
+        <button role="tab" aria-selected="false" class="tab pb-inset-xs text-label-lg border-b-2 -mb-px" data-i18n="tab3"></button>
+      </div>
+
+      <!-- Buttons (component tokens: button.*) -->
+      <div class="flex flex-wrap gap-inline-sm">
+        <button class="btn bg-(--wds-button-primary-background-default) hover:bg-(--wds-button-primary-background-hover) active:bg-(--wds-button-primary-background-pressed) text-(color:--wds-button-primary-foreground)" data-i18n="primary"></button>
+        <button class="btn border border-(color:--wds-button-secondary-border) bg-(--wds-button-secondary-background-default) hover:bg-(--wds-button-secondary-background-hover) active:bg-(--wds-button-secondary-background-pressed) text-(color:--wds-button-secondary-foreground)" data-i18n="secondary"></button>
+        <button class="btn hover:bg-(--wds-button-ghost-background-hover) active:bg-(--wds-button-ghost-background-pressed) text-(color:--wds-button-ghost-foreground)" data-i18n="ghost"></button>
+        <button class="btn bg-(--wds-button-danger-background-default) hover:bg-(--wds-button-danger-background-hover) text-(color:--wds-button-danger-foreground)" data-i18n="danger"></button>
+        <button disabled class="btn bg-(--wds-button-disabled-background) text-(color:--wds-button-disabled-foreground) cursor-not-allowed" data-i18n="disabled"></button>
+      </div>
+
+      <!-- Form controls -->
+      <div class="grid gap-stack-sm sm:grid-cols-2">
+        <label class="flex flex-col gap-stack-xs">
+          <span class="text-label-md" data-i18n="email"></span>
+          <input type="email" class="field" data-i18n-placeholder="emailPh" />
+          <span class="text-caption text-text-secondary" data-i18n="emailHint"></span>
+        </label>
+        <label class="flex flex-col gap-stack-xs">
+          <span class="text-label-md" data-i18n="amount"></span>
+          <input type="text" inputmode="decimal" value="1,234.5" aria-invalid="true" class="field border-control-border-invalid" />
+          <span class="text-caption text-feedback-danger-foreground" data-i18n="amountErr"></span>
+        </label>
+      </div>
+      <div class="flex flex-wrap items-center gap-inline-lg">
+        <button type="button" role="checkbox" aria-checked="true" class="check flex items-center gap-inline-sm text-body-sm">
+          <span class="box flex items-center justify-center size-icon-md rounded-control-sm border-2"><svg viewBox="0 0 16 16" class="size-icon-sm" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 8.5l3 3 7-7"/></svg></span>
+          <span data-i18n="remember"></span>
+        </button>
+        <button type="button" role="switch" aria-checked="true" class="switch flex items-center gap-inline-sm text-body-sm">
+          <span class="track relative inline-flex h-icon-md w-control-md items-center rounded-pill transition-colors duration-fast"><span class="thumb absolute size-icon-sm rounded-pill bg-control-thumb shadow-raised transition-all duration-fast"></span></span>
+          <span data-i18n="notify"></span>
+        </button>
+      </div>
+
+      <!-- Badges -->
+      <div class="flex flex-wrap gap-inline-xs">
+        <span class="badge bg-feedback-success-background text-feedback-success-foreground border-feedback-success-border" data-i18n="success"></span>
+        <span class="badge bg-feedback-warning-background text-feedback-warning-foreground border-feedback-warning-border" data-i18n="warning"></span>
+        <span class="badge bg-feedback-danger-background text-feedback-danger-foreground border-feedback-danger-border" data-i18n="error"></span>
+        <span class="badge bg-feedback-info-background text-feedback-info-foreground border-feedback-info-border" data-i18n="info"></span>
+        <span class="badge bg-feedback-success-solid text-feedback-success-on-solid border-transparent" data-i18n="paid"></span>
+        <span class="badge bg-feedback-danger-solid text-feedback-danger-on-solid border-transparent">99+</span>
+      </div>
+
+      <!-- Alert -->
+      <div role="status" class="flex gap-inline-sm p-inset-sm rounded-container-sm border bg-feedback-info-background border-feedback-info-border text-feedback-info-foreground">
+        <svg viewBox="0 0 20 20" class="size-icon-md shrink-0 text-feedback-info-icon" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 4a1.1 1.1 0 110 2.2A1.1 1.1 0 0110 6zm1.2 8.5h-2.4v-.9l.6-.1V10h-.6V9h1.8v4.5l.6.1z"/></svg>
+        <div>
+          <p class="text-label-md" data-i18n="alertTitle"></p>
+          <p class="text-body-sm" data-i18n="alertBody"></p>
+        </div>
+      </div>
+
+      <!-- Card with chart + list -->
+      <div class="flex flex-col gap-stack-sm p-inset-md rounded-container-md bg-surface-card border border-border-subtle shadow-raised">
+        <div class="flex items-baseline justify-between">
+          <p class="text-heading-sm" data-i18n="cardTitle"></p>
+          <p class="text-label-md text-chart-positive">▲ +12.5%</p>
+        </div>
+        <div class="flex items-end gap-inline-xs h-control-lg border-b border-chart-axis" aria-hidden="true">
+          <span class="flex-1 bg-chart-categorical-1 rounded-t-control-sm" style="height:55%"></span>
+          <span class="flex-1 bg-chart-categorical-2 rounded-t-control-sm" style="height:80%"></span>
+          <span class="flex-1 bg-chart-categorical-3 rounded-t-control-sm" style="height:40%"></span>
+          <span class="flex-1 bg-chart-categorical-4 rounded-t-control-sm" style="height:95%"></span>
+          <span class="flex-1 bg-chart-categorical-5 rounded-t-control-sm" style="height:65%"></span>
+          <span class="flex-1 bg-chart-categorical-6 rounded-t-control-sm" style="height:30%"></span>
+        </div>
+        <div class="flex gap-inline-xs" aria-hidden="true">
+          <span class="flex-1 h-icon-sm rounded-control-sm bg-chart-sequential-1"></span>
+          <span class="flex-1 h-icon-sm rounded-control-sm bg-chart-sequential-2"></span>
+          <span class="flex-1 h-icon-sm rounded-control-sm bg-chart-sequential-3"></span>
+          <span class="flex-1 h-icon-sm rounded-control-sm bg-chart-sequential-4"></span>
+          <span class="flex-1 h-icon-sm rounded-control-sm bg-chart-sequential-5"></span>
+        </div>
+        <ul class="flex flex-col">
+          <li class="flex items-center justify-between py-inset-xs px-inset-xs -mx-inset-xs rounded-control-sm hover:bg-interactive-hover border-b border-border-subtle">
+            <span class="text-body-sm" data-i18n="row1"></span><span class="text-body-sm text-text-secondary tabular-nums">฿1,234.50</span>
+          </li>
+          <li class="flex items-center justify-between py-inset-xs px-inset-xs -mx-inset-xs rounded-control-sm bg-interactive-selected text-interactive-selected-foreground">
+            <span class="text-body-sm" data-i18n="row2"></span><span class="text-body-sm tabular-nums">฿980.00</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Surfaces -->
+      <div class="grid grid-cols-4 gap-inline-xs text-caption text-center">
+        <div class="p-inset-xs rounded-control-sm bg-background-canvas border border-border-default">canvas</div>
+        <div class="p-inset-xs rounded-control-sm bg-surface-card border border-border-default">card</div>
+        <div class="p-inset-xs rounded-control-sm bg-surface-raised shadow-overlay">raised</div>
+        <div class="p-inset-xs rounded-control-sm bg-surface-inverse text-text-inverse">inverse</div>
+      </div>
+    </section>
+  </template>
+
+  <style>
+    /* Preview-only composition classes, built from the same token vars @wds/ui will use. */
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:var(--wds-button-gap); height:var(--wds-button-height-md); padding-inline:var(--wds-button-padding-inline-md); border-radius:var(--wds-button-radius);
+      font: var(--wds-button-label-md-font-weight) var(--wds-button-label-md-font-size)/var(--wds-button-label-md-line-height) var(--wds-button-label-md-font-family);
+      transition: background-color var(--wds-motion-duration-fast) var(--wds-motion-easing-standard); }
+    .btn:focus-visible, .field:focus-visible, .tab:focus-visible, .check:focus-visible .box, .switch:focus-visible .track, .lang-btn:focus-visible, .filter-btn:focus-visible {
+      outline: var(--wds-border-width-focus) solid var(--wds-color-focus-ring); outline-offset: var(--wds-focus-offset); }
+    .field { height:var(--wds-size-control-md); padding-inline:var(--wds-space-inline-md); border:var(--wds-border-width-default) solid var(--wds-color-control-border); border-radius:var(--wds-radius-control-md);
+      background:var(--wds-color-control-background); color:var(--wds-color-text-primary);
+      font: var(--wds-typography-body-md-font-weight) var(--wds-typography-body-md-font-size)/var(--wds-typography-body-md-line-height) var(--wds-typography-body-md-font-family); }
+    .field:hover { border-color: var(--wds-color-control-border-hover); }
+    .field:focus { border-color: var(--wds-color-control-border-focus); }
+    .field[aria-invalid="true"] { border-color: var(--wds-color-control-border-invalid); }
+    .field::placeholder { color: var(--wds-color-control-placeholder); }
+    .badge { display:inline-flex; align-items:center; height:1.5rem; padding-inline:var(--wds-space-inline-sm); border:1px solid; border-radius:var(--wds-radius-pill);
+      font: var(--wds-typography-label-sm-font-weight) var(--wds-typography-label-sm-font-size)/var(--wds-typography-label-sm-line-height) var(--wds-typography-label-sm-font-family); }
+    .tab { color: var(--wds-color-nav-item-foreground); border-color: transparent; }
+    .tab:hover { color: var(--wds-color-text-primary); }
+    .tab[aria-selected="true"] { color: var(--wds-color-nav-item-foreground-active); border-color: var(--wds-color-nav-indicator); }
+    .check .box { border-color: var(--wds-color-control-border); background: var(--wds-color-control-background); color: transparent; }
+    .check[aria-checked="true"] .box { border-color: var(--wds-color-control-checked); background: var(--wds-color-control-checked); color: var(--wds-color-control-checked-foreground); }
+    .switch .track { background: var(--wds-color-control-track); }
+    .switch .thumb { inset-inline-start: 0.125rem; }
+    .switch[aria-checked="true"] .track { background: var(--wds-color-control-checked); }
+    .switch[aria-checked="true"] .thumb { inset-inline-start: calc(100% - var(--wds-size-icon-sm) - 0.125rem); }
+    .lang-btn[aria-pressed="true"], .filter-btn[aria-pressed="true"] { background: var(--wds-color-action-primary-default); color: var(--wds-color-action-primary-foreground); border-color: transparent; }
+  </style>
+
+  <script>
+    const BRANDS = { mono: 'Mono', default: 'Default', 'brand-a': 'Brand A', 'brand-b': 'Brand B' };
+    const MODES = { light: { th: 'โหมดสว่าง', en: 'Light' }, dark: { th: 'โหมดมืด', en: 'Dark' } };
+    const T = {
+      title:      { th: 'ตัวอย่างธีม WDS', en: 'WDS theme preview' },
+      all:        { th: 'ทั้งหมด', en: 'All' },
+      subtitle:   { th: '4 แบรนด์ × สว่าง/มืด · ใช้ CSS และ Tailwind ที่ build จาก token จริง · คอมโพเนนต์ยังเป็นตัวอย่าง ไม่ใช่ @wds/ui', en: '4 brands × light/dark · real generated token CSS + Tailwind · sample markup, not @wds/ui' },
+      display:    { th: 'ออกแบบครั้งเดียว', en: 'Design once' },
+      body:       { th: 'ใช้คอมโพเนนต์ชุดเดียวกันได้ทุกแบรนด์ เปลี่ยนแค่ token ของแบรนด์ ระยะบรรทัดภาษาไทยปรับให้อัตโนมัติ ไม่ตัดสระและวรรณยุกต์ เช่น ปั่นป่วน ฟ้ำ กุ้ง ผู้ใหญ่', en: 'Every brand shares the same components; only brand tokens change. Thai gets taller line-heights automatically so stacked marks never clip.' },
+      caption:    { th: 'อัปเดตล่าสุด 14 พ.ย. 2569 · 22:54 น.', en: 'Last updated 14 Nov 2026 · 22:54' },
+      link:       { th: 'ดูเอกสาร token', en: 'View token docs' },
+      tab1:       { th: 'ภาพรวม', en: 'Overview' }, tab2: { th: 'รายการ', en: 'Activity' }, tab3: { th: 'ตั้งค่า', en: 'Settings' },
+      primary:    { th: 'บันทึก', en: 'Save' }, secondary: { th: 'ยกเลิก', en: 'Cancel' }, ghost: { th: 'เพิ่มเติม', en: 'More' },
+      danger:     { th: 'ลบ', en: 'Delete' }, disabled: { th: 'ปิดใช้งาน', en: 'Disabled' },
+      email:      { th: 'อีเมล', en: 'Email' }, emailPh: { th: 'name@example.com', en: 'name@example.com' },
+      emailHint:  { th: 'เราจะส่งใบเสร็จไปที่อีเมลนี้', en: "We'll send receipts here" },
+      amount:     { th: 'จำนวนเงิน (บาท)', en: 'Amount (THB)' }, amountErr: { th: 'กรอกได้สูงสุด ฿1,000.00', en: 'Enter at most ฿1,000.00' },
+      remember:   { th: 'จดจำอุปกรณ์นี้', en: 'Remember this device' }, notify: { th: 'การแจ้งเตือน', en: 'Notifications' },
+      success:    { th: 'สำเร็จ', en: 'Success' }, warning: { th: 'รอตรวจสอบ', en: 'Pending' }, error: { th: 'ผิดพลาด', en: 'Error' },
+      info:       { th: 'ข้อมูล', en: 'Info' }, paid: { th: 'ชำระแล้ว', en: 'Paid' },
+      alertTitle: { th: 'มีเวอร์ชันใหม่', en: 'New version available' },
+      alertBody:  { th: 'รีเฟรชหน้าเพื่อใช้ฟีเจอร์ล่าสุด', en: 'Refresh to get the latest features.' },
+      cardTitle:  { th: 'ยอดรวมเดือนนี้', en: 'This month' },
+      row1:       { th: 'ค่าสมาชิก', en: 'Membership' }, row2: { th: 'ค่าจัดส่ง (เลือกอยู่)', en: 'Shipping (selected)' },
+    };
+
+    const grid = document.getElementById('grid');
+    const tpl = document.getElementById('panel');
+    for (const mode of Object.keys(MODES)) for (const brand of Object.keys(BRANDS)) {
+      const node = tpl.content.firstElementChild.cloneNode(true);
+      node.dataset.brand = brand;          // a theme scope always sets BOTH attributes
+      node.dataset.theme = mode;
+      node.querySelector('[data-slot=brand]').textContent = BRANDS[brand];
+      node.querySelector('[data-slot=mode]').dataset.mode = mode;
+      node.querySelector('[data-slot=attrs]').textContent = `${brand} / ${mode}`;
+      grid.append(node);
+    }
+
+    function setLang(lang) {
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = T[el.dataset.i18n][lang]));
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => (el.placeholder = T[el.dataset.i18nPlaceholder][lang]));
+      document.querySelectorAll('[data-slot=mode]').forEach((el) => (el.textContent = MODES[el.dataset.mode][lang]));
+      document.querySelectorAll('.lang-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    }
+    document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+    document.addEventListener('click', (e) => {
+      const toggle = e.target.closest('[role=checkbox], [role=switch]');
+      if (toggle) toggle.setAttribute('aria-checked', String(toggle.getAttribute('aria-checked') !== 'true'));
+      const tab = e.target.closest('[role=tab]');
+      if (tab) tab.parentElement.querySelectorAll('[role=tab]').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      if (e.target.closest('a[href="#"]')) e.preventDefault();
+    });
+    function setFilter(brand) {
+      document.querySelectorAll('section[data-brand]').forEach((p) => (p.hidden = brand !== 'all' && p.dataset.brand !== brand));
+      document.querySelectorAll('.filter-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === brand)));
+    }
+    document.querySelectorAll('.filter-btn').forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filter)));
+    setLang('th');
+    setFilter(new URLSearchParams(location.search).get('brand') || 'mono');
+  </script>
+</body>
+</html>

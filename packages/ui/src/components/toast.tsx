@@ -1,0 +1,108 @@
+'use client';
+// Toast — contract: docs/architecture/05 §Toast. Brief, non-blocking feedback about a background action.
+//   toast({ tone: 'success', title: 'บันทึกแล้ว' })   — call from anywhere
+//   <Toaster />                                      — mount once, inside WdsProvider
+// Radix Toast: pauses on hover/focus, F8 jumps to the region, swipe to dismiss. danger is announced
+// assertively; everything else politely. Max 3 visible; extra toasts queue.
+//
+// Design note: the contract sketched an inverse (dark) toast. It uses surface.overlay instead, so the
+// tone icons get the same token-lint-guaranteed contrast as everywhere else.
+import { useSyncExternalStore, type ReactNode } from 'react';
+import { Toast as T } from 'radix-ui';
+import { AlertCircleIcon, AlertTriangleIcon, CheckCircleIcon, InfoIcon, XIcon } from '@wds/icons';
+import { cn } from '../lib/cn.js';
+import { useWdsI18n } from '../i18n/provider.js';
+import { Button } from './button.js';
+import { IconButton } from './icon-button.js';
+
+export type ToastTone = 'neutral' | 'success' | 'info' | 'warning' | 'danger';
+
+export interface ToastOptions {
+  tone?: ToastTone;
+  title: ReactNode;
+  description?: ReactNode;
+  /** One action, e.g. Undo. It must also be possible elsewhere: toasts disappear. */
+  action?: { label: string; onClick: () => void; altText?: string };
+  /** ms. Default 5000, 10000 with an action, persistent for danger with an action. */
+  duration?: number;
+}
+
+interface ToastItem extends ToastOptions {
+  id: number;
+  open: boolean;
+}
+
+// ── Tiny external store (no context needed; toast() works from any module) ───────────────
+let items: ToastItem[] = [];
+let nextId = 1;
+const listeners = new Set<() => void>();
+const EMPTY: ToastItem[] = [];
+const notify = () => listeners.forEach((l) => l());
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+
+export function toast(options: ToastOptions) {
+  const id = nextId++;
+  items = [...items, { ...options, id, open: true }];
+  notify();
+  return { id, dismiss: () => dismissToast(id) };
+}
+
+export function dismissToast(id?: number) {
+  items = items.map((i) => (id === undefined || i.id === id ? { ...i, open: false } : i));
+  notify();
+  // Remove after the exit animation (motion.duration.fast).
+  setTimeout(() => { items = items.filter((i) => i.open); notify(); }, 200);
+}
+
+const icon: Record<ToastTone, ReactNode> = {
+  neutral: null,
+  success: <CheckCircleIcon className="text-feedback-success-icon" />,
+  info: <InfoIcon className="text-feedback-info-icon" />,
+  warning: <AlertTriangleIcon className="text-feedback-warning-icon" />,
+  danger: <AlertCircleIcon className="text-feedback-danger-icon" />,
+};
+
+export function Toaster({ max = 3 }: { max?: number }) {
+  const all = useSyncExternalStore(subscribe, () => items, () => EMPTY);
+  const { t } = useWdsI18n();
+  return (
+    <T.Provider label={t.notifications} swipeDirection="right">
+      {all.slice(0, max).map((item) => <ToastView key={item.id} item={item} dismissLabel={t.dismiss} />)}
+      <T.Viewport label={`${t.notifications} ({hotkey})`} className="fixed bottom-0 end-0 z-toast m-0 flex w-full max-w-(--wds-size-dialog-sm) list-none flex-col gap-stack-sm p-layout-gutter outline-none" />
+    </T.Provider>
+  );
+}
+
+function ToastView({ item, dismissLabel }: { item: ToastItem; dismissLabel: string }) {
+  const tone = item.tone ?? 'neutral';
+  const duration = item.duration ?? (item.action ? (tone === 'danger' ? Infinity : 10000) : 5000);
+  return (
+    <T.Root
+      open={item.open}
+      onOpenChange={(open) => { if (!open) dismissToast(item.id); }}
+      duration={duration}
+      type={tone === 'danger' ? 'foreground' : 'background'}
+      data-tone={tone}
+      className={cn(
+        'wds-anim-pop relative flex items-start gap-inline-sm rounded-container-sm border border-border-subtle bg-surface-overlay p-inset-sm pe-inset-xl text-text-primary shadow-overlay',
+        'data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x)',
+      )}
+    >
+      {icon[tone]}
+      <div className="flex min-w-0 flex-1 flex-col gap-stack-xs">
+        <T.Title className="text-label-md">{item.title}</T.Title>
+        {item.description && <T.Description className="text-body-sm text-text-secondary">{item.description}</T.Description>}
+        {item.action && (
+          <div className="pt-inset-xs">
+            <T.Action altText={item.action.altText ?? item.action.label} asChild>
+              <Button size="sm" variant="secondary" onClick={item.action.onClick}>{item.action.label}</Button>
+            </T.Action>
+          </div>
+        )}
+      </div>
+      <T.Close asChild>
+        <IconButton label={dismissLabel} icon={<XIcon />} size="sm" tooltip={false} className="absolute end-inset-xs top-inset-xs" />
+      </T.Close>
+    </T.Root>
+  );
+}

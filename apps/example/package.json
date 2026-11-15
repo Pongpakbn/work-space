@@ -1,0 +1,29 @@
+{
+  "name": "@wds/example",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sample Next.js product app consuming @wds/tokens (themes, Thai/English, dark mode).",
+  "scripts": {
+    "dev": "next dev --port 4310",
+    "build": "next build",
+    "start": "next start --port 4310",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@wds/tokens": "0.1.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@wds/ui": "0.1.0",
+    "@wds/themes": "0.1.0",
+    "@wds/icons": "0.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}

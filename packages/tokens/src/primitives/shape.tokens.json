@@ -1,0 +1,68 @@
+{
+  "$description": "Layer 1 — radius, border width, shadow and opacity primitives.",
+  "radius": {
+    "$type": "dimension",
+    "none": { "$value": "0rem" },
+    "100":  { "$value": "0.125rem", "$description": "2px" },
+    "200":  { "$value": "0.25rem",  "$description": "4px" },
+    "300":  { "$value": "0.375rem", "$description": "6px" },
+    "400":  { "$value": "0.5rem",   "$description": "8px" },
+    "600":  { "$value": "0.75rem",  "$description": "12px" },
+    "800":  { "$value": "1rem",     "$description": "16px" },
+    "1200": { "$value": "1.5rem",   "$description": "24px" },
+    "full": { "$value": "9999px" }
+  },
+  "border-width": {
+    "$type": "dimension",
+    "0":   { "$value": "0px" },
+    "100": { "$value": "1px" },
+    "200": { "$value": "2px" },
+    "400": { "$value": "4px" }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "$description": "Layered shadows. Light-surface variants use low alpha; *-strong variants are for dark mode where shadows must be darker to read at all.",
+    "100": {
+      "$value": [
+        { "color": "{color.alpha.black.8}",  "offsetX": "0px", "offsetY": "1px", "blur": "2px", "spread": "0px" },
+        { "color": "{color.alpha.black.4}",  "offsetX": "0px", "offsetY": "1px", "blur": "3px", "spread": "0px" }
+      ]
+    },
+    "200": {
+      "$value": [
+        { "color": "{color.alpha.black.12}", "offsetX": "0px", "offsetY": "4px", "blur": "12px", "spread": "-2px" },
+        { "color": "{color.alpha.black.8}",  "offsetX": "0px", "offsetY": "2px", "blur": "4px",  "spread": "-1px" }
+      ]
+    },
+    "300": {
+      "$value": [
+        { "color": "{color.alpha.black.16}", "offsetX": "0px", "offsetY": "16px", "blur": "48px", "spread": "-8px" },
+        { "color": "{color.alpha.black.8}",  "offsetX": "0px", "offsetY": "4px",  "blur": "12px", "spread": "-2px" }
+      ]
+    },
+    "100-strong": {
+      "$value": [
+        { "color": "{color.alpha.black.40}", "offsetX": "0px", "offsetY": "1px", "blur": "2px", "spread": "0px" }
+      ]
+    },
+    "200-strong": {
+      "$value": [
+        { "color": "{color.alpha.black.40}", "offsetX": "0px", "offsetY": "4px", "blur": "12px", "spread": "-2px" },
+        { "color": "{color.alpha.black.24}", "offsetX": "0px", "offsetY": "2px", "blur": "4px",  "spread": "-1px" }
+      ]
+    },
+    "300-strong": {
+      "$value": [
+        { "color": "{color.alpha.black.64}", "offsetX": "0px", "offsetY": "16px", "blur": "48px", "spread": "-8px" },
+        { "color": "{color.alpha.black.40}", "offsetX": "0px", "offsetY": "4px",  "blur": "12px", "spread": "-2px" }
+      ]
+    }
+  },
+  "opacity": {
+    "$type": "number",
+    "0":   { "$value": 0 },
+    "40":  { "$value": 0.4 },
+    "64":  { "$value": 0.64 },
+    "100": { "$value": 1 }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "$description": "Layer 2 — semantic color + elevation tokens for LIGHT mode. References brand slots (color.brand.*) so every brand inherits a working light theme for free. Feedback colors reference core hues on purpose: success/warning/danger/info meaning must not change between brands.",
+  "color": {
+    "$type": "color",
+    "text": {
+      "primary":    { "$value": "{color.brand.neutral.900}" },
+      "secondary":  { "$value": "{color.brand.neutral.600}" },
+      "muted":      { "$value": "{color.brand.neutral.500}", "$description": "Meets 4.5:1 on canvas/card only. Never on background.subtle." },
+      "disabled":   { "$value": "{color.brand.neutral.400}", "$description": "Exempt from contrast (WCAG 1.4.3 inactive components)." },
+      "inverse":    { "$value": "{color.brand.neutral.0}" },
+      "link":       { "$value": "{color.brand.primary.700}" },
+      "link-hover": { "$value": "{color.brand.primary.800}" },
+      "brand":      { "$value": "{color.brand.primary.700}" }
+    },
+    "background": {
+      "canvas":       { "$value": "{color.brand.neutral.50}",  "$description": "App/page background behind everything." },
+      "subtle":       { "$value": "{color.brand.neutral.100}" },
+      "inverse":      { "$value": "{color.brand.neutral.900}" },
+      "brand-subtle": { "$value": "{color.brand.primary.50}" }
+    },
+    "surface": {
+      "card":    { "$value": "{color.brand.neutral.0}" },
+      "raised":  { "$value": "{color.brand.neutral.0}" },
+      "sunken":  { "$value": "{color.brand.neutral.100}" },
+      "overlay": { "$value": "{color.brand.neutral.0}", "$description": "Popover, menu, modal, drawer panels." },
+      "inverse": { "$value": "{color.brand.neutral.900}", "$description": "Tooltip, toast." }
+    },
+    "border": {
+      "subtle":  { "$value": "{color.brand.neutral.200}", "$description": "Decorative dividers. Not for control boundaries." },
+      "default": { "$value": "{color.brand.neutral.300}" },
+      "strong":  { "$value": "{color.brand.neutral.500}", "$description": "3:1 against surfaces — use where the border is the only affordance." },
+      "inverse": { "$value": "{color.brand.neutral.700}" }
+    },
+    "interactive": {
+      "hover":               { "$value": "{color.alpha.black.4}", "$description": "Neutral state layer painted over any surface." },
+      "pressed":             { "$value": "{color.alpha.black.8}" },
+      "selected":            { "$value": "{color.brand.primary.50}" },
+      "selected-hover":      { "$value": "{color.brand.primary.100}" },
+      "selected-foreground": { "$value": "{color.brand.primary.800}" }
+    },
+    "action": {
+      "primary": {
+        "default":            { "$value": "{color.brand.primary.600}" },
+        "hover":              { "$value": "{color.brand.primary.700}" },
+        "pressed":            { "$value": "{color.brand.primary.800}" },
+        "foreground":         { "$value": "{color.brand.neutral.0}" },
+        "subtle":             { "$value": "{color.brand.primary.50}" },
+        "subtle-hover":       { "$value": "{color.brand.primary.100}" },
+        "subtle-foreground":  { "$value": "{color.brand.primary.700}" }
+      },
+      "secondary": {
+        "default":    { "$value": "{color.brand.neutral.0}" },
+        "hover":      { "$value": "{color.brand.neutral.100}" },
+        "pressed":    { "$value": "{color.brand.neutral.200}" },
+        "foreground": { "$value": "{color.brand.neutral.900}" },
+        "border":     { "$value": "{color.brand.neutral.300}" }
+      },
+      "danger": {
+        "default":    { "$value": "{color.red.600}" },
+        "hover":      { "$value": "{color.red.700}" },
+        "pressed":    { "$value": "{color.red.800}" },
+        "foreground": { "$value": "{color.white}" }
+      }
+    },
+    "feedback": {
+      "success": {
+        "background": { "$value": "{color.green.50}" },
+        "border":     { "$value": "{color.green.200}" },
+        "foreground": { "$value": "{color.green.800}" },
+        "icon":       { "$value": "{color.green.700}" },
+        "solid":      { "$value": "{color.green.700}" },
+        "on-solid":   { "$value": "{color.white}" }
+      },
+      "warning": {
+        "background": { "$value": "{color.amber.50}" },
+        "border":     { "$value": "{color.amber.200}" },
+        "foreground": { "$value": "{color.amber.900}" },
+        "icon":       { "$value": "{color.amber.700}" },
+        "solid":      { "$value": "{color.amber.400}" },
+        "on-solid":   { "$value": "{color.gray.950}" }
+      },
+      "danger": {
+        "background": { "$value": "{color.red.50}" },
+        "border":     { "$value": "{color.red.200}" },
+        "foreground": { "$value": "{color.red.800}" },
+        "icon":       { "$value": "{color.red.600}" },
+        "solid":      { "$value": "{color.red.600}" },
+        "on-solid":   { "$value": "{color.white}" }
+      },
+      "info": {
+        "background": { "$value": "{color.blue.50}" },
+        "border":     { "$value": "{color.blue.200}" },
+        "foreground": { "$value": "{color.blue.800}" },
+        "icon":       { "$value": "{color.blue.600}" },
+        "solid":      { "$value": "{color.blue.600}" },
+        "on-solid":   { "$value": "{color.white}" }
+      }
+    },
+    "disabled": {
+      "background": { "$value": "{color.brand.neutral.100}" },
+      "foreground": { "$value": "{color.brand.neutral.400}" },
+      "border":     { "$value": "{color.brand.neutral.200}" }
+    },
+    "focus": {
+      "ring":        { "$value": "{color.brand.primary.600}" },
+      "ring-offset": { "$value": "{color.brand.neutral.0}" }
+    },
+    "overlay": {
+      "scrim": { "$value": "{color.alpha.black.40}", "$description": "Behind modal and drawer." }
+    },
+    "control": {
+      "background":         { "$value": "{color.brand.neutral.0}" },
+      "background-hover":   { "$value": "{color.brand.neutral.50}" },
+      "border":             { "$value": "{color.brand.neutral.500}", "$description": "3:1 boundary contrast (WCAG 1.4.11) — inputs have no other affordance." },
+      "border-hover":       { "$value": "{color.brand.neutral.700}" },
+      "border-focus":       { "$value": "{color.brand.primary.600}" },
+      "border-invalid":     { "$value": "{color.red.600}" },
+      "checked":            { "$value": "{color.brand.primary.600}" },
+      "checked-foreground": { "$value": "{color.brand.neutral.0}" },
+      "placeholder":        { "$value": "{color.brand.neutral.500}" },
+      "track":              { "$value": "{color.brand.neutral.500}", "$description": "Switch track (off), slider rail." },
+      "thumb":              { "$value": "{color.brand.neutral.0}" }
+    },
+    "nav": {
+      "background":             { "$value": "{color.brand.neutral.0}" },
+      "border":                 { "$value": "{color.brand.neutral.200}" },
+      "item-foreground":        { "$value": "{color.brand.neutral.600}" },
+      "item-foreground-active": { "$value": "{color.brand.primary.700}" },
+      "item-background-hover":  { "$value": "{color.alpha.black.4}" },
+      "item-background-active": { "$value": "{color.brand.primary.50}" },
+      "indicator":              { "$value": "{color.brand.primary.600}" }
+    },
+    "chart": {
+      "categorical": {
+        "$description": "Max 6 series. Each meets 3:1 vs surface.card. Never rely on color alone: pair with legend/direct labels.",
+        "1": { "$value": "{color.blue.600}" },
+        "2": { "$value": "{color.orange.600}" },
+        "3": { "$value": "{color.teal.600}" },
+        "4": { "$value": "{color.violet.600}" },
+        "5": { "$value": "{color.amber.700}" },
+        "6": { "$value": "{color.slate.500}" }
+      },
+      "sequential": {
+        "1": { "$value": "{color.brand.primary.100}" },
+        "2": { "$value": "{color.brand.primary.300}" },
+        "3": { "$value": "{color.brand.primary.500}" },
+        "4": { "$value": "{color.brand.primary.700}" },
+        "5": { "$value": "{color.brand.primary.900}" }
+      },
+      "positive": { "$value": "{color.green.600}" },
+      "negative": { "$value": "{color.red.600}" },
+      "neutral":  { "$value": "{color.brand.neutral.500}" },
+      "grid":     { "$value": "{color.brand.neutral.200}" },
+      "axis":     { "$value": "{color.brand.neutral.500}" },
+      "label":    { "$value": "{color.brand.neutral.600}" }
+    }
+  },
+  "elevation": {
+    "$type": "shadow",
+    "raised":  { "$value": "{shadow.100}", "$description": "Cards that lift on hover, sticky headers." },
+    "overlay": { "$value": "{shadow.200}", "$description": "Popover, menu, dropdown, toast." },
+    "modal":   { "$value": "{shadow.300}", "$description": "Modal, drawer." }
+  }
+}

@@ -1,0 +1,42 @@
+// @wds/ui — public API. Explicit named exports only (tree-shakable; no barrel-of-barrels).
+export { Button, buttonVariants, type ButtonProps } from './components/button.js';
+export { IconButton, type IconButtonProps } from './components/icon-button.js';
+export { Tooltip, type TooltipProps } from './components/tooltip.js';
+export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, type CardProps } from './components/card.js';
+export { Badge, type BadgeProps } from './components/badge.js';
+export { Alert, type AlertProps, type AlertTone } from './components/alert.js';
+export { Field, useField, type FieldProps } from './components/field.js';
+export { Input, type InputProps } from './components/input.js';
+export { Textarea, type TextareaProps } from './components/textarea.js';
+export { AmountInput, type AmountInputProps } from './components/amount-input.js';
+export { Checkbox, type CheckboxProps } from './components/checkbox.js';
+export { Switch, type SwitchProps } from './components/switch.js';
+export { Tabs, TabsList, TabsTrigger, TabsContent, type TabsProps } from './components/tabs.js';
+export { Select, SelectItem, SelectGroup, SelectSeparator, type SelectProps, type SelectOption, type SelectOptionGroup } from './components/select.js';
+export { RadioGroup, Radio, type RadioGroupProps, type RadioProps } from './components/radio-group.js';
+export { Tag, type TagProps } from './components/tag.js';
+export {
+  Modal, ModalTrigger, ModalClose, ModalContent, ModalHeader, ModalTitle, ModalDescription, ModalBody, ModalFooter,
+  Drawer, DrawerTrigger, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerBody, DrawerFooter,
+  type ModalContentProps, type DrawerContentProps,
+} from './components/dialog.js';
+export { Popover, PopoverTrigger, PopoverAnchor, PopoverClose, PopoverContent } from './components/popover.js';
+export {
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator,
+  type DropdownMenuItemProps,
+} from './components/dropdown-menu.js';
+export { Toaster, toast, dismissToast, type ToastOptions, type ToastTone } from './components/toast.js';
+export { Progress, type ProgressProps, type ProgressTone } from './components/progress.js';
+export { Skeleton, type SkeletonProps } from './components/skeleton.js';
+export { EmptyState, type EmptyStateProps } from './components/empty-state.js';
+export { LoadingState, type LoadingStateProps } from './components/loading-state.js';
+export { ErrorState, type ErrorStateProps, type ErrorKind } from './components/error-state.js';
+export { List, ListItem, type ListProps, type ListItemProps } from './components/list.js';
+export { Navigation, type NavigationProps } from './components/navigation.js';
+export { Sidebar, SidebarGroup, SidebarItem, type SidebarProps, type SidebarItemProps } from './components/sidebar.js';
+export { BottomNavigation, type BottomNavigationProps } from './components/bottom-navigation.js';
+export type { NavItem, LinkComponent } from './components/nav-shared.js';
+export { Spinner } from './components/spinner.js';
+export { WdsProvider, useWdsI18n, type WdsLang, type WdsMessages } from './i18n/provider.js';
+export { cn } from './lib/cn.js';

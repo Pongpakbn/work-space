@@ -1,0 +1,29 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { StorybookConfig } from '@storybook/react-vite';
+import tailwindcss from '@tailwindcss/vite';
+
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+const pkg = (name: string) => path.resolve(dirname, `../../../packages/${name}/src/index.ts`);
+
+const config: StorybookConfig = {
+  // Component stories live next to the components (packages/ui/src/components/*.stories.tsx);
+  // foundations and guides live in this app.
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)', '../../../packages/ui/src/**/*.stories.@(ts|tsx)'],
+  addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
+  framework: { name: '@storybook/react-vite', options: {} },
+  core: { disableTelemetry: true, disableWhatsNewNotifications: true },
+  // Hide Storybook's own onboarding checklist in the sidebar; our Introduction page replaces it.
+  features: { sidebarOnboardingChecklist: false },
+  async viteFinal(config) {
+    const { mergeConfig } = await import('vite');
+    return mergeConfig(config, {
+      plugins: [tailwindcss()],
+      // Use @wds/* SOURCE (HMR, no build step). Stories import components relatively, so the
+      // preview's WdsProvider and the components share one module instance.
+      resolve: { alias: { '@wds/ui': pkg('ui'), '@wds/icons': pkg('icons'), '@wds/themes': pkg('themes') } },
+    });
+  },
+};
+
+export default config;

@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Accessibility" />
+
+# Accessibility
+
+**Baseline: WCAG 2.1 AA** in every brand × mode, plus a few cheap WCAG 2.2 wins (target size, focus not obscured, accessible authentication). Components guarantee their part. Products own headings, page structure, copy, and focus order between components.
+
+## What components already do for you
+
+| | |
+|---|---|
+| Contrast | text ≥ 4.5:1, icons/borders/focus ≥ 3:1, enforced at token level for every theme |
+| Focus | one 2px ring + 2px offset on every interactive element (`outline`, survives Windows High Contrast) |
+| Keyboard | Space/Enter on controls, arrow keys inside Tabs, Esc closes tooltips |
+| Names | `IconButton` requires `label`. Fields link label, hint and error |
+| Touch | ≥44px hit areas on coarse pointers |
+| Motion | durations drop to 0ms with `prefers-reduced-motion` |
+
+## Product rules
+
+1. Every input lives in a `Field` with a visible label. A placeholder is never the label.
+2. Errors are text + icon, never color alone. On submit, show an error-summary `Alert` and move focus to it.
+3. Set `lang` on `<html>`, and on inline foreign text (`<span lang="en">`) so screen readers switch voice.
+4. Only one `primary` button per view region. Destructive actions use `danger` plus a confirmation.
+5. Don't override component colors. Contrast is only guaranteed for the token pairs.
+6. Use real headings in order (`CardTitle as="h2|h3"`).
+
+## Testing
+
+- **Automated:** `npm run storybook:test` runs every story in Chromium, in every theme, with its play function and axe (including color contrast). Package unit tests run axe in jsdom.
+- **In this UI:** open the **Accessibility** panel on any story. Use **Themes → All themes** to spot theme-specific issues.
+- **Manual (each release):** keyboard-only pass, VoiceOver iOS + NVDA in Thai and English, 200%/400% zoom, Windows forced colors. The checklist is in `docs/architecture/06-accessibility.md` §6.11.

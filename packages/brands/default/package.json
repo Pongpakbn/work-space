@@ -1,0 +1,9 @@
+{
+  "name": "@wds/brand-default",
+  "version": "0.1.0",
+  "description": "Brand slot values and theme mappings for 'default'.",
+  "type": "module",
+  "files": ["tokens"],
+  "exports": { "./tokens/*": "./tokens/*" },
+  "peerDependencies": { "@wds/tokens": "^0.1.0" }
+}

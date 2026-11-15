@@ -1,0 +1,48 @@
+{
+  "$description": "Foreground/background pairs that MUST meet WCAG 2.x contrast in EVERY brand x mode combination. 4.5 = text (1.4.3), 3 = large text, icons, control boundaries, focus indicators, chart marks (1.4.11). '$' is replaced by each entry in 'each'. Adding a new semantic color token without adding its pairs here fails review.",
+  "pairs": [
+    { "fg": "color.text.primary",   "bg": ["color.background.canvas", "color.background.subtle", "color.surface.card", "color.surface.raised", "color.surface.overlay", "color.surface.sunken"], "min": 4.5 },
+    { "fg": "color.text.secondary", "bg": ["color.background.canvas", "color.surface.card", "color.surface.raised", "color.surface.overlay"], "min": 4.5 },
+    { "fg": "color.text.primary",   "bg": ["color.interactive.selected"], "min": 4.5, "note": "selected menu/select item" },
+    { "fg": "color.text.muted",     "bg": ["color.background.canvas", "color.surface.card", "color.surface.overlay"], "min": 4.5 },
+    { "fg": "color.text.link",      "bg": ["color.background.canvas", "color.surface.card"], "min": 4.5 },
+    { "fg": "color.text.brand",     "bg": ["color.surface.card"], "min": 4.5 },
+    { "fg": "color.text.inverse",   "bg": ["color.surface.inverse", "color.background.inverse"], "min": 4.5 },
+    { "fg": "color.text.primary",   "bg": ["color.background.brand-subtle"], "min": 4.5 },
+
+    { "fg": "color.action.primary.foreground", "bg": ["color.action.primary.default", "color.action.primary.hover", "color.action.primary.pressed"], "min": 4.5 },
+    { "fg": "color.action.primary.subtle-foreground", "bg": ["color.action.primary.subtle", "color.action.primary.subtle-hover"], "min": 4.5 },
+    { "fg": "color.action.secondary.foreground", "bg": ["color.action.secondary.default", "color.action.secondary.hover", "color.action.secondary.pressed"], "min": 4.5 },
+    { "fg": "color.action.danger.foreground", "bg": ["color.action.danger.default", "color.action.danger.hover", "color.action.danger.pressed"], "min": 4.5 },
+    { "fg": "color.action.primary.default", "bg": ["color.surface.card", "color.background.canvas"], "min": 3, "note": "filled button boundary vs its surroundings" },
+    { "fg": "color.interactive.selected-foreground", "bg": ["color.interactive.selected", "color.interactive.selected-hover"], "min": 4.5 },
+
+    { "each": ["success", "warning", "danger", "info"], "fg": "color.feedback.$.foreground", "bg": ["color.feedback.$.background", "color.surface.overlay"], "min": 4.5, "note": "overlay = destructive menu items" },
+    { "each": ["success", "warning", "danger", "info"], "fg": "color.feedback.$.icon",       "bg": ["color.feedback.$.background", "color.surface.card", "color.surface.overlay"], "min": 3, "note": "overlay = Toast/Popover surface" },
+    { "each": ["success", "warning", "danger", "info"], "fg": "color.feedback.$.on-solid",   "bg": ["color.feedback.$.solid"], "min": 4.5 },
+
+    { "fg": "color.control.placeholder", "bg": ["color.control.background"], "min": 4.5 },
+    { "fg": "color.control.border",       "bg": ["color.control.background", "color.surface.card", "color.background.canvas"], "min": 3 },
+    { "fg": "color.control.border-invalid", "bg": ["color.control.background"], "min": 3 },
+    { "fg": "color.control.checked",      "bg": ["color.control.background", "color.surface.card"], "min": 3 },
+    { "fg": "color.control.checked-foreground", "bg": ["color.control.checked"], "min": 3 },
+    { "fg": "color.control.track",        "bg": ["color.surface.card", "color.background.canvas"], "min": 3 },
+    { "fg": "color.control.thumb",        "bg": ["color.control.checked", "color.control.track"], "min": 3, "note": "switch thumb must stand out from its track in both states" },
+    { "fg": "color.text.primary",         "bg": ["color.control.background"], "min": 4.5 },
+
+    { "fg": "color.focus.ring", "bg": ["color.focus.ring-offset", "color.background.canvas", "color.surface.card", "color.surface.overlay"], "min": 3 },
+
+    { "fg": "color.nav.item-foreground",        "bg": ["color.nav.background"], "min": 4.5 },
+    { "fg": "color.nav.item-foreground-active", "bg": ["color.nav.item-background-active", "color.nav.background"], "min": 4.5 },
+    { "fg": "color.nav.indicator",              "bg": ["color.nav.background"], "min": 3 },
+
+    { "each": ["1", "2", "3", "4", "5", "6"], "fg": "color.chart.categorical.$", "bg": ["color.surface.card"], "min": 3 },
+    { "fg": "color.chart.positive", "bg": ["color.surface.card"], "min": 3 },
+    { "fg": "color.chart.negative", "bg": ["color.surface.card"], "min": 3 },
+    { "fg": "color.chart.axis",     "bg": ["color.surface.card"], "min": 3 },
+    { "fg": "color.chart.label",    "bg": ["color.surface.card"], "min": 4.5 },
+
+    { "fg": "button.primary.foreground",   "bg": ["button.primary.background.default", "button.primary.background.hover"], "min": 4.5, "note": "component layer resolves correctly per brand" },
+    { "fg": "button.danger.foreground",    "bg": ["button.danger.background.default"], "min": 4.5 }
+  ]
+}

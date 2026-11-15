@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "es2022"
+    ],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "paths": {
+      "@wds/ui": [
+        "../../packages/ui/src/index.ts"
+      ],
+      "@wds/icons": [
+        "../../packages/icons/src/index.ts"
+      ],
+      "@wds/themes": [
+        "../../packages/themes/src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    ".storybook/**/*",
+    "src/**/*",
+    "vitest.config.ts",
+    "../../packages/ui/src/**/*.stories.tsx"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "$description": "Brand theme mapping — BRAND B, DARK mode only. Brand B's dark theme uses a deep-violet canvas and navigation instead of neutral near-black; cards stay neutral so content contrast is unchanged.",
+  "color": {
+    "$type": "color",
+    "background": {
+      "canvas":       { "$value": "{color.brand.primary.950}" },
+      "brand-subtle": { "$value": "{color.brand.primary.900}" }
+    },
+    "nav": {
+      "background":             { "$value": "{color.brand.primary.950}" },
+      "border":                 { "$value": "{color.brand.primary.900}" },
+      "item-background-active": { "$value": "{color.brand.primary.900}" }
+    },
+    "focus": {
+      "ring-offset": { "$value": "{color.brand.primary.950}" }
+    }
+  }
+}

@@ -1,0 +1,92 @@
+# @wds/ui
+
+Core React components for the Workspace Design System. Built on Radix primitives (the shadcn/ui
+approach) and styled **only** with `@wds/tokens`: semantic utilities plus `button.*` component-token
+vars. A brand or mode change never needs a code change.
+
+## Use it
+
+```css
+/* app.css — order matters */
+@import "tailwindcss";
+@import "@wds/tokens/css/base.css";
+@import "@wds/tokens/css/mono.css";          /* your ONE brand */
+@import "@wds/tokens/css/locale-th.css";
+@import "@wds/tokens/tailwind/theme.css";
+@import "@wds/ui/styles.css";                /* focus utilities + makes Tailwind scan @wds/ui */
+```
+
+```tsx
+// layout: <html lang="th" data-brand="mono" data-theme="light">
+import { WdsProvider, Field, Input, Button } from '@wds/ui';
+
+<WdsProvider lang="th">
+  <Field label="อีเมล" hint="ใช้สำหรับใบเสร็จ" required error={emailError}>
+    <Input type="email" />
+  </Field>
+  <Button loading={saving}>บันทึก</Button>
+</WdsProvider>
+```
+
+## Components (v0.1, 31)
+
+| Component | Built on | Notes |
+|---|---|---|
+| `Button` | native / Radix `Slot` | variants primary · secondary · ghost · danger · link; `loading` keeps the label, sets `aria-busy`, announces politely; `asChild` for router links |
+| `IconButton` | Button | `label` required (accessible name + tooltip); `pressed` → `aria-pressed`; 44px hit area on coarse pointers |
+| `Tooltip` | Radix Tooltip | hover + focus, Esc, plain text only |
+| `Card` (+ Header/Title/Description/Content/Footer) | — | server-component safe |
+| `Badge` | — | tone × emphasis mapped to feedback tokens; `max` → "99+"; server-safe |
+| `Alert` | — | static by default; pass `role="alert"`/`"status"` when injected; server-safe |
+| `Field` | — | label + hint + error wiring via context; required/optional marker localized |
+| `Input` | — | prefix/suffix inside the box; focus ring follows the box |
+| `Textarea` | — | `showCount` + `maxLength`; live region speaks only at 80/90/100% |
+| `AmountInput` | Input | decimal **string** value, `inputmode="decimal"`, grouping on blur, paste-safe, currency symbol + spoken currency name |
+| `Checkbox` | Radix Checkbox | indeterminate → `aria-checked="mixed"`; label row clickable |
+| `Switch` | Radix Switch | `role="switch"`, label + description |
+| `Tabs` | Radix Tabs | `underline` · `pill`; roving arrow keys |
+| `Select` (+ Item/Group/Separator) | Radix Select / native | Field-wired; `native` renders a real `<select>` (recommended on mobile) |
+| `RadioGroup` + `Radio` | Radix RadioGroup | fieldset/legend; arrows move + select; `variant="card"`; name excludes the description |
+| `Tag` | — | filter chip (`aria-pressed`) or removable (labelled remove button) |
+| `Modal` (+ parts) | Radix Dialog | sizes sm/md/lg/fullscreen; `dismissible={false}` → alertdialog for confirmations |
+| `Drawer` (+ parts) | Radix Dialog | right/left/top/bottom (bottom sheet); shares `dialog.*` tokens with Modal |
+| `Popover` | Radix Popover | non-modal panel, collision-aware |
+| `DropdownMenu` (+ items) | Radix DropdownMenu | icon/shortcut/destructive items, checkbox and radio items |
+| `Toast` / `toast()` / `<Toaster>` | Radix Toast | external store, max 3 + queue, danger is assertive; overlay surface (not inverse) |
+| `Progress` | Radix Progress | linear/circular, determinate/indeterminate, localized valuetext |
+| `Skeleton` | — | `lh`-based lines (Thai gets taller lines); shimmer only under motion-safe; server-safe |
+| `EmptyState` | — | first-use · no-results · cleared; server-safe |
+| `LoadingState` | — | silent for fast loads (300ms), one announcement, "still loading" after 10s |
+| `ErrorState` | — | 5 kinds with localized copy, retry, selectable error code, `live`, `autoFocus` |
+| `List` + `ListItem` | — | one interactive element per row (link, button or trailing control); server-safe |
+| `Navigation` | Drawer | skip link first, collapses into a menu drawer below `collapse` |
+| `Sidebar` (+ Group/Item) | Tooltip | collapsible icon rail; labels stay in the accessible name |
+| `BottomNavigation` | — | 3–5 destinations, labels always visible, safe-area aware; server-safe |
+| `Spinner` | — | decorative; spins only under motion-safe |
+| `cn()` | tailwind-merge | configured from the token list (see below) |
+| `WdsProvider` | — | `lang` (th/en) + DS-internal strings; Thai by default |
+
+### Why `cn()` is token-aware
+
+Stock tailwind-merge doesn't know WDS class names. It treats `text-body-md` (a type role) and
+`text-text-primary` (a color) as the same group and **drops one** (there's a test proving it).
+`cn()` builds its config from `@wds/tokens`' generated token list, so `className` overrides merge
+correctly and can't drift from the theme.
+
+## Develop
+
+```bash
+npm run test --workspace @wds/ui
+```
+
+```bash
+npm run build --workspace @wds/ui
+```
+
+The build is a per-file `tsc` emit, not a bundler, so each module keeps its own `'use client'`
+directive. The build script fails if a directive goes missing. `Card`, `Badge` and `Alert` have no
+directive and render in Server Components.
+
+Tests (Vitest + Testing Library + axe-core) cover keyboard behavior, ARIA wiring, localization and
+axe on every component. Color contrast is not checked in jsdom: tokens are contrast-gated in
+`tools/token-lint`, and in-browser checks come with Storybook.

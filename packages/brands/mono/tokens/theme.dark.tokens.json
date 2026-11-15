@@ -1,0 +1,69 @@
+{
+  "$description": "Brand theme mapping — MONO, DARK. Near-black canvas, white primary actions with black text.",
+  "color": {
+    "$type": "color",
+    "text": {
+      "link":       { "$value": "{color.brand.primary.50}", "$description": "Links MUST be underlined in Mono." },
+      "link-hover": { "$value": "{color.brand.primary.300}" },
+      "brand":      { "$value": "{color.brand.primary.50}" }
+    },
+    "background": {
+      "brand-subtle": { "$value": "{color.brand.neutral.900}" }
+    },
+    "interactive": {
+      "selected":            { "$value": "{color.brand.neutral.800}" },
+      "selected-hover":      { "$value": "{color.brand.neutral.700}" },
+      "selected-foreground": { "$value": "{color.brand.neutral.50}" }
+    },
+    "action": {
+      "primary": {
+        "default":           { "$value": "{color.brand.primary.50}" },
+        "hover":             { "$value": "{color.brand.primary.200}" },
+        "pressed":           { "$value": "{color.brand.primary.300}" },
+        "subtle":            { "$value": "{color.brand.primary.800}" },
+        "subtle-hover":      { "$value": "{color.brand.primary.700}" },
+        "subtle-foreground": { "$value": "{color.brand.primary.50}" }
+      }
+    },
+    "feedback": {
+      "success": {
+        "background": { "$value": "{color.brand.neutral.900}" },
+        "border":     { "$value": "{color.brand.neutral.600}" },
+        "foreground": { "$value": "{color.brand.neutral.50}" },
+        "icon":       { "$value": "{color.brand.neutral.50}" },
+        "solid":      { "$value": "{color.brand.neutral.50}" },
+        "on-solid":   { "$value": "{color.brand.neutral.950}" }
+      },
+      "info": {
+        "background": { "$value": "{color.brand.neutral.900}" },
+        "border":     { "$value": "{color.brand.neutral.700}" },
+        "foreground": { "$value": "{color.brand.neutral.200}" },
+        "icon":       { "$value": "{color.brand.neutral.300}" },
+        "solid":      { "$value": "{color.brand.neutral.300}" },
+        "on-solid":   { "$value": "{color.brand.neutral.950}" }
+      }
+    },
+    "focus": {
+      "ring": { "$value": "{color.brand.primary.100}" }
+    },
+    "control": {
+      "border-focus": { "$value": "{color.brand.primary.100}" },
+      "checked":      { "$value": "{color.brand.primary.100}" }
+    },
+    "nav": {
+      "item-foreground-active": { "$value": "{color.brand.primary.50}" },
+      "item-background-active": { "$value": "{color.brand.neutral.800}" },
+      "indicator":              { "$value": "{color.brand.primary.100}" }
+    },
+    "chart": {
+      "categorical": {
+        "1": { "$value": "{color.brand.neutral.50}" },
+        "2": { "$value": "{color.brand.neutral.400}" },
+        "3": { "$value": "{color.brand.neutral.200}" },
+        "4": { "$value": "{color.brand.neutral.500}" },
+        "5": { "$value": "{color.brand.neutral.300}" },
+        "6": { "$value": "{color.brand.neutral.100}" }
+      }
+    }
+  }
+}

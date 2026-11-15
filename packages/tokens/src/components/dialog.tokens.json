@@ -1,0 +1,18 @@
+{
+  "$description": "Layer 3 — Modal + Drawer component tokens (shared so the two overlays always match). Justified by rule 2 (a family that moves together) and rule 1 (brands choose overlay roundness). References semantic tokens only.",
+  "dialog": {
+    "radius":  { "$type": "dimension", "$value": "{radius.container.lg}" },
+    "padding": { "$type": "dimension", "$value": "{space.inset.lg}" },
+    "gap":     { "$type": "dimension", "$value": "{space.stack.md}" },
+    "max-width": {
+      "$type": "dimension",
+      "sm": { "$value": "{size.dialog.sm}" },
+      "md": { "$value": "{size.dialog.md}" },
+      "lg": { "$value": "{size.dialog.lg}" }
+    },
+    "drawer-width": { "$type": "dimension", "$value": "{size.drawer}" },
+    "scrim":        { "$type": "color", "$value": "{color.overlay.scrim}" },
+    "surface":      { "$type": "color", "$value": "{color.surface.overlay}" },
+    "elevation":    { "$type": "shadow", "$value": "{elevation.modal}" }
+  }
+}

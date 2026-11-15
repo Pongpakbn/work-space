@@ -1,0 +1,265 @@
+{
+  "$description": "Layer 2 — mode-independent semantic tokens (typography, spacing, sizing, radius, border, motion, layering). Brands may remap these in brands/<brand>/tokens/theme.tokens.json; color modes never touch them.",
+  "typography": {
+    "family": {
+      "$type": "fontFamily",
+      "body": { "$value": "{font.family.brand.body}" },
+      "display": { "$value": "{font.family.brand.body}", "$description": "Defaults to the body face. Brands with a distinct display face remap this to {font.family.brand.display}." },
+      "mono": { "$value": "{font.family.brand.mono}" }
+    },
+    "display": {
+      "$type": "typography",
+      "lg": {
+        "$value": {
+          "fontFamily": "{typography.family.display}",
+          "fontSize": "{font.size.900}",
+          "fontWeight": "{font.weight.bold}",
+          "lineHeight": "{font.line-height.110}",
+          "letterSpacing": "{font.letter-spacing.tight}"
+        }
+      },
+      "md": {
+        "$value": {
+          "fontFamily": "{typography.family.display}",
+          "fontSize": "{font.size.800}",
+          "fontWeight": "{font.weight.bold}",
+          "lineHeight": "{font.line-height.125}",
+          "letterSpacing": "{font.letter-spacing.tight}"
+        }
+      }
+    },
+    "heading": {
+      "$type": "typography",
+      "xl": {
+        "$value": {
+          "fontFamily": "{typography.family.display}",
+          "fontSize": "{font.size.700}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": "{font.line-height.125}",
+          "letterSpacing": "{font.letter-spacing.tight}"
+        }
+      },
+      "lg": {
+        "$value": {
+          "fontFamily": "{typography.family.display}",
+          "fontSize": "{font.size.600}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": "{font.line-height.125}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      },
+      "md": {
+        "$value": {
+          "fontFamily": "{typography.family.body}",
+          "fontSize": "{font.size.500}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": "{font.line-height.140}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      },
+      "sm": {
+        "$value": {
+          "fontFamily": "{typography.family.body}",
+          "fontSize": "{font.size.400}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": "{font.line-height.140}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      }
+    },
+    "body": {
+      "$type": "typography",
+      "lg": {
+        "$value": {
+          "fontFamily": "{typography.family.body}",
+          "fontSize": "{font.size.400}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": "{font.line-height.150}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      },
+      "md": {
+        "$value": {
+          "fontFamily": "{typography.family.body}",
+          "fontSize": "{font.size.300}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": "{font.line-height.150}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      },
+      "sm": {
+        "$value": {
+          "fontFamily": "{typography.family.body}",
+          "fontSize": "{font.size.200}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": "{font.line-height.150}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      }
+    },
+    "label": {
+      "$type": "typography",
+      "lg": {
+        "$value": {
+          "fontFamily": "{typography.family.body}",
+          "fontSize": "{font.size.300}",
+          "fontWeight": "{font.weight.medium}",
+          "lineHeight": "{font.line-height.125}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      },
+      "md": {
+        "$value": {
+          "fontFamily": "{typography.family.body}",
+          "fontSize": "{font.size.200}",
+          "fontWeight": "{font.weight.medium}",
+          "lineHeight": "{font.line-height.125}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      },
+      "sm": {
+        "$value": {
+          "fontFamily": "{typography.family.body}",
+          "fontSize": "{font.size.100}",
+          "fontWeight": "{font.weight.medium}",
+          "lineHeight": "{font.line-height.125}",
+          "letterSpacing": "{font.letter-spacing.wide}"
+        }
+      }
+    },
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{typography.family.body}",
+        "fontSize": "{font.size.100}",
+        "fontWeight": "{font.weight.regular}",
+        "lineHeight": "{font.line-height.140}",
+        "letterSpacing": "{font.letter-spacing.normal}"
+      }
+    },
+    "code": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{typography.family.mono}",
+        "fontSize": "{font.size.200}",
+        "fontWeight": "{font.weight.regular}",
+        "lineHeight": "{font.line-height.150}",
+        "letterSpacing": "{font.letter-spacing.normal}"
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "inset": {
+      "$description": "Padding inside a container (all sides).",
+      "xs": { "$value": "{space.100}" },
+      "sm": { "$value": "{space.200}" },
+      "md": { "$value": "{space.400}" },
+      "lg": { "$value": "{space.600}" },
+      "xl": { "$value": "{space.800}" }
+    },
+    "stack": {
+      "$description": "Vertical gap between stacked siblings.",
+      "xs": { "$value": "{space.100}" },
+      "sm": { "$value": "{space.200}" },
+      "md": { "$value": "{space.400}" },
+      "lg": { "$value": "{space.600}" },
+      "xl": { "$value": "{space.1000}" }
+    },
+    "inline": {
+      "$description": "Horizontal gap between inline siblings (icon + label, chips in a row).",
+      "xs": { "$value": "{space.100}" },
+      "sm": { "$value": "{space.200}" },
+      "md": { "$value": "{space.300}" },
+      "lg": { "$value": "{space.400}" }
+    },
+    "layout": {
+      "gutter": { "$value": "{space.400}", "$description": "Page side padding on mobile; md+ uses gutter-wide." },
+      "gutter-wide": { "$value": "{space.800}" },
+      "section": { "$value": "{space.1200}", "$description": "Vertical rhythm between page sections." }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "control": {
+      "sm": { "$value": "{size.800}", "$description": "32px — dense desktop toolbars only; pair with a 44px hit area on touch." },
+      "md": { "$value": "{size.1000}", "$description": "40px — default." },
+      "lg": { "$value": "{size.1200}", "$description": "48px — primary mobile actions." }
+    },
+    "icon": {
+      "sm": { "$value": "{size.400}" },
+      "md": { "$value": "{size.500}" },
+      "lg": { "$value": "{size.600}" }
+    },
+    "touch-target": { "$value": "{size.1100}", "$description": "Minimum interactive hit area on touch (44px)." },
+    "container": {
+      "prose": { "$value": "{size.container.md}" },
+      "content": { "$value": "{size.container.xl}" }
+    },
+    "dialog": {
+      "sm": { "$value": "{size.container.2xs}", "$description": "400px: confirmations" },
+      "md": { "$value": "{size.container.xs}", "$description": "560px: default" },
+      "lg": { "$value": "{size.container.md}", "$description": "768px: forms, rich content" }
+    },
+    "drawer": { "$value": "{size.container.2xs}", "$description": "Side drawer width (400px); bottom sheets are full width." }
+  },
+  "radius": {
+    "$type": "dimension",
+    "control": {
+      "sm": { "$value": "{radius.300}" },
+      "md": { "$value": "{radius.400}" },
+      "lg": { "$value": "{radius.400}" }
+    },
+    "container": {
+      "sm": { "$value": "{radius.400}" },
+      "md": { "$value": "{radius.600}" },
+      "lg": { "$value": "{radius.800}" }
+    },
+    "pill": { "$value": "{radius.full}" }
+  },
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "default": { "$value": "{border-width.100}" },
+      "strong": { "$value": "{border-width.200}" },
+      "focus": { "$value": "{border-width.200}" }
+    }
+  },
+  "focus": {
+    "offset": {
+      "$type": "dimension",
+      "$value": "{border-width.200}"
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "instant": { "$value": "{duration.0}" },
+      "fast": { "$value": "{duration.100}", "$description": "Hover, press, toggle." },
+      "moderate": { "$value": "{duration.200}", "$description": "Popover, tooltip, accordion." },
+      "slow": { "$value": "{duration.300}", "$description": "Modal, drawer, page-level transitions." },
+      "deliberate": { "$value": "{duration.500}", "$description": "Skeleton shimmer cycle, progress indeterminate." }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": { "$value": "{easing.standard}" },
+      "enter": { "$value": "{easing.decelerate}" },
+      "exit": { "$value": "{easing.accelerate}" }
+    }
+  },
+  "layer": {
+    "$type": "number",
+    "base": { "$value": "{zindex.0}" },
+    "dropdown": { "$value": "{zindex.100}" },
+    "sticky": { "$value": "{zindex.200}" },
+    "overlay": { "$value": "{zindex.300}" },
+    "modal": { "$value": "{zindex.400}" },
+    "popover": { "$value": "{zindex.500}" },
+    "toast": { "$value": "{zindex.600}" },
+    "tooltip": { "$value": "{zindex.700}" }
+  },
+  "opacity": {
+    "$type": "number",
+    "disabled": { "$value": "{opacity.40}", "$description": "Only for imagery/illustration. Text and controls use color.disabled.* instead." }
+  }
+}

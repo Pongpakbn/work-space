@@ -1,0 +1,13 @@
+node_modules/
+packages/tokens/dist/
+tools/token-lint/out/
+.check/
+apps/preview/preview.css
+.next/
+next-env.d.ts
+*.tsbuildinfo
+packages/ui/dist/
+storybook-static/
+__screenshots__/
+packages/icons/dist/
+packages/themes/dist/

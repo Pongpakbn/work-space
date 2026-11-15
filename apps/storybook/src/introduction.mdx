@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# Workspace Design System
+
+One component library, many brands. Everything here is styled **only** with design tokens, so
+switching brand or mode in the toolbar re-themes every story without code changes.
+
+## Start here
+
+- **Guides → Getting started**: use the design system in an app
+- **Guides → Theming & brands**: how brands work, adding one
+- **Guides → Accessibility**: what components guarantee, product rules
+- **Foundations**: colors, typography, spacing, brands side by side (generated from tokens)
+- **Patterns**: app shell, delete with confirm & undo, form with error summary, list page states, filters (page-level flows every product should share)
+- **Components**: one Docs page each (usage rules, props, Playground with Controls)
+
+## Toolbar
+
+| Control | What it does |
+|---|---|
+| **Brand** | Mono · Default · Brand A · Brand B, i.e. `data-brand` |
+| **Mode** | Light · Dark, i.e. `data-theme` |
+| **Language** | ไทย · English: `lang` + `WdsProvider` (Thai line-heights, localized DS strings) |
+| **Themes** | *All themes* renders the story in every brand × mode for visual review |
+
+## Testing
+
+Every story is also a test. `npm run storybook:test` renders each story in real Chromium **once per
+brand × mode × language** (1,344 tests), runs its play function (keyboard and ARIA checks), and runs axe, including
+color contrast on real pixels. Failures in any theme fail the run. In this UI, use the
+**Accessibility** panel and the test widget in the sidebar.
+
+## Where things live
+
+- Components and their stories: `packages/ui/src/components/`
+- Contracts: `docs/architecture/05-component-contracts.md`
+- Tokens: `packages/tokens/src`, brands in `packages/brands/*`
+- Using it in an app: `packages/ui/README.md`, `apps/example`

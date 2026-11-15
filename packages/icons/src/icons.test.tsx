@@ -1,0 +1,50 @@
+import '@testing-library/jest-dom/vitest';
+import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { CheckIcon, ChevronRightIcon, iconNames, icons } from './index.js';
+
+describe('@wds/icons', () => {
+  it('ships every generated icon and the source files are in sync', () => {
+    expect(iconNames.length).toBeGreaterThanOrEqual(40);
+    expect(() => execFileSync(process.execPath, ['scripts/generate.mjs', '--check'], { stdio: 'pipe' })).not.toThrow();
+  });
+
+  it('every icon renders a 24×24 currentColor stroke icon with no hard-coded colors', () => {
+    for (const name of iconNames) {
+      const Icon = icons[name];
+      const { container, unmount } = render(<Icon />);
+      const svg = container.querySelector('svg')!;
+      expect(svg).toHaveAttribute('viewBox', '0 0 24 24');
+      expect(svg).toHaveAttribute('stroke', 'currentColor');
+      expect(svg).toHaveAttribute('data-icon', name);
+      expect(container.innerHTML).not.toMatch(/fill="(?!none)|stroke="(?!currentColor)/);
+      unmount();
+    }
+  });
+
+  it('is decorative by default and named when given a label', () => {
+    const { container } = render(<CheckIcon />);
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    render(<CheckIcon label="เสร็จแล้ว" />);
+    expect(screen.getByRole('img', { name: 'เสร็จแล้ว' })).not.toHaveAttribute('aria-hidden');
+  });
+
+  it('sizes from size.icon.* tokens with fallbacks', () => {
+    const { container } = render(<CheckIcon size="lg" />);
+    expect(container.querySelector('svg')!.style.width).toBe('var(--wds-size-icon-lg, 1.5rem)');
+    const inherit = render(<CheckIcon size="inherit" />);
+    expect(inherit.container.querySelector('svg')!.style.width).toBe('1em');
+  });
+
+  it('marks direction-implying icons for RTL mirroring', () => {
+    const { container } = render(<ChevronRightIcon />);
+    expect(container.querySelector('svg')).toHaveAttribute('data-directional', 'true');
+    expect(render(<CheckIcon />).container.querySelector('svg')).not.toHaveAttribute('data-directional');
+  });
+
+  it('is server-renderable', () => {
+    expect(renderToString(<CheckIcon />)).toContain('data-icon="check"');
+  });
+});

@@ -1,0 +1,89 @@
+// Icon gallery, generated from @wds/icons' manifest. Search, pick a size, click to copy the import.
+import { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
+import { iconNames, icons, type IconSize } from '@wds/icons';
+import { useT } from '../../../../packages/ui/src/test/story-i18n.js';
+
+const meta = { title: 'Foundations/Icons', parameters: { docs: { disable: true } }, tags: ['!autodocs'] } satisfies Meta;
+export default meta;
+
+const pascal = (s: string) => s.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase());
+
+function Gallery() {
+  const t = useT();
+  const [query, setQuery] = useState('');
+  const [size, setSize] = useState<IconSize>('lg');
+  const [copied, setCopied] = useState('');
+  const shown = iconNames.filter((n) => n.includes(query.trim().toLowerCase()));
+
+  return (
+    <div className="flex flex-col gap-stack-md">
+      <p className="max-w-prose text-body-md text-text-secondary">
+        {t(
+          `${iconNames.length} ไอคอนเส้นบนกริด 24px เส้นหนา 1.75px ใช้สีจาก currentColor ขนาดจาก token size.icon.* ไอคอนตกแต่งจะ aria-hidden อัตโนมัติ ถ้าไอคอนสื่อความหมายเองให้ใส่ label`,
+          `${iconNames.length} line icons on a 24px grid, 1.75px stroke, colored by currentColor, sized by size.icon.* tokens. Decorative by default (aria-hidden); pass label when the icon alone carries meaning.`,
+        )}
+      </p>
+      <div className="flex flex-wrap items-end gap-inline-md">
+        <label className="flex flex-col gap-stack-xs">
+          <span className="text-label-md">{t('ค้นหาไอคอน', 'Search icons')}</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="chevron, alert…"
+            className="wds-focus-ring h-control-md rounded-control-md border border-control-border bg-control-background px-inline-md text-body-md text-text-primary placeholder:text-control-placeholder"
+          />
+        </label>
+        <div role="radiogroup" aria-label={t('ขนาด', 'Size')} className="flex gap-inline-xs">
+          {(['sm', 'md', 'lg'] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              role="radio"
+              aria-checked={size === s}
+              onClick={() => setSize(s)}
+              className={`wds-focus-ring h-control-md rounded-control-md border px-inline-md text-label-md ${size === s ? 'border-transparent bg-action-primary-default text-action-primary-foreground' : 'border-border-default text-text-secondary'}`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p aria-live="polite" className="min-h-icon-md text-caption text-text-secondary">
+        {copied && t(`คัดลอก ${copied} แล้ว`, `Copied ${copied}`)}
+      </p>
+      <ul className="grid grid-cols-2 gap-inline-sm sm:grid-cols-4 lg:grid-cols-6">
+        {shown.map((name) => {
+          const Icon = icons[name];
+          const component = `${pascal(name)}Icon`;
+          return (
+            <li key={name}>
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(`import { ${component} } from '@wds/icons';`);
+                  setCopied(component);
+                }}
+                className="wds-focus-ring flex w-full flex-col items-center gap-stack-xs rounded-control-md border border-border-subtle bg-surface-card p-inset-sm text-text-primary hover:bg-interactive-hover"
+              >
+                <Icon size={size} />
+                <span className="font-mono text-caption text-text-secondary">{name}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export const Icons: StoryObj = {
+  render: () => <Gallery />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getAllByRole('listitem')).toHaveLength(iconNames.length);
+    await userEvent.type(canvas.getByRole('searchbox'), 'chevron');
+    await expect(canvas.getAllByRole('listitem')).toHaveLength(4);
+  },
+};

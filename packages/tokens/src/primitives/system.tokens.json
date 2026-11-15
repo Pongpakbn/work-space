@@ -1,0 +1,39 @@
+{
+  "$description": "Layer 1 — motion, z-index and breakpoint primitives.",
+  "duration": {
+    "$type": "duration",
+    "0":   { "$value": "0ms" },
+    "100": { "$value": "100ms" },
+    "150": { "$value": "150ms" },
+    "200": { "$value": "200ms" },
+    "300": { "$value": "300ms" },
+    "500": { "$value": "500ms" }
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "linear":     { "$value": [0, 0, 1, 1] },
+    "standard":   { "$value": [0.2, 0, 0, 1] },
+    "decelerate": { "$value": [0, 0, 0, 1] },
+    "accelerate": { "$value": [0.3, 0, 1, 1] }
+  },
+  "zindex": {
+    "$type": "number",
+    "0":   { "$value": 0 },
+    "100": { "$value": 100 },
+    "200": { "$value": 200 },
+    "300": { "$value": 300 },
+    "400": { "$value": 400 },
+    "500": { "$value": 500 },
+    "600": { "$value": 600 },
+    "700": { "$value": 700 }
+  },
+  "breakpoint": {
+    "$type": "dimension",
+    "$description": "Mobile-first min-width breakpoints. The ONE primitive group exposed to product code (as Tailwind sm:/md:/lg: variants), because CSS media queries cannot read custom properties.",
+    "sm":  { "$value": "40rem", "$description": "640px — large phones, landscape" },
+    "md":  { "$value": "48rem", "$description": "768px — tablets" },
+    "lg":  { "$value": "64rem", "$description": "1024px — small laptops" },
+    "xl":  { "$value": "80rem", "$description": "1280px — desktop" },
+    "2xl": { "$value": "96rem", "$description": "1536px — wide desktop" }
+  }
+}

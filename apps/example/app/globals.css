@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* 1. Token CSS — base first, then brand(s), then locale. */
+@import "@wds/tokens/css/base.css";
+/* A real product imports exactly ONE brand file. This example imports all four so the
+   brand switcher in the header works without a reload. */
+@import "@wds/tokens/css/default.css";
+@import "@wds/tokens/css/brand-a.css";
+@import "@wds/tokens/css/brand-b.css";
+@import "@wds/tokens/css/mono.css";
+@import "@wds/tokens/css/locale-th.css";
+
+/* 2. Tailwind theme generated from tokens (resets Tailwind's default palette/scales). */
+@import "@wds/tokens/tailwind/theme.css";
+
+/* 3. Components: focus utilities + tells Tailwind to scan @wds/ui wherever it is installed. */
+@import "@wds/ui/styles.css";
+
+@layer base {
+  html {
+    background: var(--wds-color-background-canvas);
+    color: var(--wds-color-text-primary);
+  }
+  body {
+    font-family: var(--wds-typography-family-body);
+    -webkit-font-smoothing: antialiased;
+  }
+}

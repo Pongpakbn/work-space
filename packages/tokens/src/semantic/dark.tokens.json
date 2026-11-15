@@ -1,0 +1,163 @@
+{
+  "$description": "Layer 2 — semantic color + elevation tokens for DARK mode. Same token set as light.tokens.json (completeness enforced by token-lint). Dark mode is not an inversion: surfaces get lighter as they rise, brand fills shift to lighter steps with dark foregrounds to keep 4.5:1.",
+  "color": {
+    "$type": "color",
+    "text": {
+      "primary":    { "$value": "{color.brand.neutral.50}" },
+      "secondary":  { "$value": "{color.brand.neutral.300}" },
+      "muted":      { "$value": "{color.brand.neutral.400}" },
+      "disabled":   { "$value": "{color.brand.neutral.600}" },
+      "inverse":    { "$value": "{color.brand.neutral.950}" },
+      "link":       { "$value": "{color.brand.primary.300}" },
+      "link-hover": { "$value": "{color.brand.primary.200}" },
+      "brand":      { "$value": "{color.brand.primary.300}" }
+    },
+    "background": {
+      "canvas":       { "$value": "{color.brand.neutral.950}" },
+      "subtle":       { "$value": "{color.brand.neutral.900}" },
+      "inverse":      { "$value": "{color.brand.neutral.50}" },
+      "brand-subtle": { "$value": "{color.brand.primary.950}" }
+    },
+    "surface": {
+      "card":    { "$value": "{color.brand.neutral.900}" },
+      "raised":  { "$value": "{color.brand.neutral.800}" },
+      "sunken":  { "$value": "{color.brand.neutral.950}" },
+      "overlay": { "$value": "{color.brand.neutral.800}" },
+      "inverse": { "$value": "{color.brand.neutral.50}" }
+    },
+    "border": {
+      "subtle":  { "$value": "{color.brand.neutral.800}" },
+      "default": { "$value": "{color.brand.neutral.700}" },
+      "strong":  { "$value": "{color.brand.neutral.500}" },
+      "inverse": { "$value": "{color.brand.neutral.300}" }
+    },
+    "interactive": {
+      "hover":               { "$value": "{color.alpha.white.8}" },
+      "pressed":             { "$value": "{color.alpha.white.12}" },
+      "selected":            { "$value": "{color.brand.primary.950}" },
+      "selected-hover":      { "$value": "{color.brand.primary.900}" },
+      "selected-foreground": { "$value": "{color.brand.primary.200}" }
+    },
+    "action": {
+      "primary": {
+        "default":           { "$value": "{color.brand.primary.400}" },
+        "hover":             { "$value": "{color.brand.primary.300}" },
+        "pressed":           { "$value": "{color.brand.primary.200}" },
+        "foreground":        { "$value": "{color.brand.neutral.950}" },
+        "subtle":            { "$value": "{color.brand.primary.950}" },
+        "subtle-hover":      { "$value": "{color.brand.primary.900}" },
+        "subtle-foreground": { "$value": "{color.brand.primary.200}" }
+      },
+      "secondary": {
+        "default":    { "$value": "{color.brand.neutral.900}" },
+        "hover":      { "$value": "{color.brand.neutral.800}" },
+        "pressed":    { "$value": "{color.brand.neutral.700}" },
+        "foreground": { "$value": "{color.brand.neutral.50}" },
+        "border":     { "$value": "{color.brand.neutral.700}" }
+      },
+      "danger": {
+        "default":    { "$value": "{color.red.400}" },
+        "hover":      { "$value": "{color.red.300}" },
+        "pressed":    { "$value": "{color.red.200}" },
+        "foreground": { "$value": "{color.gray.950}" }
+      }
+    },
+    "feedback": {
+      "success": {
+        "background": { "$value": "{color.green.950}" },
+        "border":     { "$value": "{color.green.800}" },
+        "foreground": { "$value": "{color.green.200}" },
+        "icon":       { "$value": "{color.green.400}" },
+        "solid":      { "$value": "{color.green.400}" },
+        "on-solid":   { "$value": "{color.gray.950}" }
+      },
+      "warning": {
+        "background": { "$value": "{color.amber.950}" },
+        "border":     { "$value": "{color.amber.800}" },
+        "foreground": { "$value": "{color.amber.200}" },
+        "icon":       { "$value": "{color.amber.400}" },
+        "solid":      { "$value": "{color.amber.400}" },
+        "on-solid":   { "$value": "{color.gray.950}" }
+      },
+      "danger": {
+        "background": { "$value": "{color.red.950}" },
+        "border":     { "$value": "{color.red.800}" },
+        "foreground": { "$value": "{color.red.200}" },
+        "icon":       { "$value": "{color.red.400}" },
+        "solid":      { "$value": "{color.red.400}" },
+        "on-solid":   { "$value": "{color.gray.950}" }
+      },
+      "info": {
+        "background": { "$value": "{color.blue.950}" },
+        "border":     { "$value": "{color.blue.800}" },
+        "foreground": { "$value": "{color.blue.200}" },
+        "icon":       { "$value": "{color.blue.400}" },
+        "solid":      { "$value": "{color.blue.400}" },
+        "on-solid":   { "$value": "{color.gray.950}" }
+      }
+    },
+    "disabled": {
+      "background": { "$value": "{color.brand.neutral.800}" },
+      "foreground": { "$value": "{color.brand.neutral.600}" },
+      "border":     { "$value": "{color.brand.neutral.700}" }
+    },
+    "focus": {
+      "ring":        { "$value": "{color.brand.primary.400}" },
+      "ring-offset": { "$value": "{color.brand.neutral.950}" }
+    },
+    "overlay": {
+      "scrim": { "$value": "{color.alpha.black.64}" }
+    },
+    "control": {
+      "background":         { "$value": "{color.brand.neutral.950}" },
+      "background-hover":   { "$value": "{color.brand.neutral.900}" },
+      "border":             { "$value": "{color.brand.neutral.500}" },
+      "border-hover":       { "$value": "{color.brand.neutral.400}" },
+      "border-focus":       { "$value": "{color.brand.primary.400}" },
+      "border-invalid":     { "$value": "{color.red.400}" },
+      "checked":            { "$value": "{color.brand.primary.400}" },
+      "checked-foreground": { "$value": "{color.brand.neutral.950}" },
+      "placeholder":        { "$value": "{color.brand.neutral.400}" },
+      "track":              { "$value": "{color.brand.neutral.500}" },
+      "thumb":              { "$value": "{color.brand.neutral.950}", "$description": "Dark thumb: the checked track is a light step in dark mode, so a light thumb disappears (was 1.0–2.6:1)." }
+    },
+    "nav": {
+      "background":             { "$value": "{color.brand.neutral.900}" },
+      "border":                 { "$value": "{color.brand.neutral.800}" },
+      "item-foreground":        { "$value": "{color.brand.neutral.300}" },
+      "item-foreground-active": { "$value": "{color.brand.primary.300}" },
+      "item-background-hover":  { "$value": "{color.alpha.white.8}" },
+      "item-background-active": { "$value": "{color.brand.primary.950}" },
+      "indicator":              { "$value": "{color.brand.primary.400}" }
+    },
+    "chart": {
+      "categorical": {
+        "1": { "$value": "{color.blue.400}" },
+        "2": { "$value": "{color.orange.400}" },
+        "3": { "$value": "{color.teal.400}" },
+        "4": { "$value": "{color.violet.400}" },
+        "5": { "$value": "{color.amber.300}" },
+        "6": { "$value": "{color.slate.400}" }
+      },
+      "sequential": {
+        "1": { "$value": "{color.brand.primary.900}" },
+        "2": { "$value": "{color.brand.primary.700}" },
+        "3": { "$value": "{color.brand.primary.500}" },
+        "4": { "$value": "{color.brand.primary.300}" },
+        "5": { "$value": "{color.brand.primary.100}" }
+      },
+      "positive": { "$value": "{color.green.400}" },
+      "negative": { "$value": "{color.red.400}" },
+      "neutral":  { "$value": "{color.brand.neutral.400}" },
+      "grid":     { "$value": "{color.brand.neutral.800}" },
+      "axis":     { "$value": "{color.brand.neutral.500}" },
+      "label":    { "$value": "{color.brand.neutral.300}" }
+    }
+  },
+  "elevation": {
+    "$type": "shadow",
+    "raised":  { "$value": "{shadow.100-strong}" },
+    "overlay": { "$value": "{shadow.200-strong}" },
+    "modal":   { "$value": "{shadow.300-strong}" }
+  }
+}

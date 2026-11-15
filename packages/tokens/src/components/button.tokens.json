@@ -1,0 +1,67 @@
+{
+  "$description": "Layer 3 — Button component tokens. Exist because brands legitimately differ on button shape (Brand B uses pill buttons) and because Button is the most frequently re-themed control. Every value references a SEMANTIC token; token-lint rejects primitive references here.",
+  "button": {
+    "primary": {
+      "$type": "color",
+      "background": {
+        "default": { "$value": "{color.action.primary.default}" },
+        "hover":   { "$value": "{color.action.primary.hover}" },
+        "pressed": { "$value": "{color.action.primary.pressed}" }
+      },
+      "foreground": { "$value": "{color.action.primary.foreground}" }
+    },
+    "secondary": {
+      "$type": "color",
+      "background": {
+        "default": { "$value": "{color.action.secondary.default}" },
+        "hover":   { "$value": "{color.action.secondary.hover}" },
+        "pressed": { "$value": "{color.action.secondary.pressed}" }
+      },
+      "foreground": { "$value": "{color.action.secondary.foreground}" },
+      "border":     { "$value": "{color.action.secondary.border}" }
+    },
+    "ghost": {
+      "$type": "color",
+      "background": {
+        "hover":   { "$value": "{color.interactive.hover}" },
+        "pressed": { "$value": "{color.interactive.pressed}" }
+      },
+      "foreground": { "$value": "{color.text.primary}" }
+    },
+    "danger": {
+      "$type": "color",
+      "background": {
+        "default": { "$value": "{color.action.danger.default}" },
+        "hover":   { "$value": "{color.action.danger.hover}" },
+        "pressed": { "$value": "{color.action.danger.pressed}" }
+      },
+      "foreground": { "$value": "{color.action.danger.foreground}" }
+    },
+    "disabled": {
+      "$type": "color",
+      "background": { "$value": "{color.disabled.background}" },
+      "foreground": { "$value": "{color.disabled.foreground}" }
+    },
+    "radius": { "$type": "dimension", "$value": "{radius.control.md}" },
+    "border-width": { "$type": "dimension", "$value": "{border.width.default}" },
+    "gap": { "$type": "dimension", "$value": "{space.inline.sm}" },
+    "height": {
+      "$type": "dimension",
+      "sm": { "$value": "{size.control.sm}" },
+      "md": { "$value": "{size.control.md}" },
+      "lg": { "$value": "{size.control.lg}" }
+    },
+    "padding-inline": {
+      "$type": "dimension",
+      "sm": { "$value": "{space.inline.md}" },
+      "md": { "$value": "{space.inline.lg}" },
+      "lg": { "$value": "{space.inset.lg}" }
+    },
+    "label": {
+      "$type": "typography",
+      "sm": { "$value": "{typography.label.md}" },
+      "md": { "$value": "{typography.label.lg}" },
+      "lg": { "$value": "{typography.label.lg}" }
+    }
+  }
+}

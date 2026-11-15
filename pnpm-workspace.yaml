@@ -1,0 +1,8 @@
+packages:
+  - packages/tokens
+  - packages/icons
+  - packages/themes
+  - packages/ui
+  - packages/brands/*
+  - apps/example
+  - apps/storybook

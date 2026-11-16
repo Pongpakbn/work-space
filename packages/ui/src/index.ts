@@ -46,3 +46,4 @@ export { Chart, MAX_CHART_SERIES, type ChartProps, type ChartSeries, type ChartD
 export { DataTable, type DataTableProps } from './components/data-table.js';
 export { DatePicker, DateRangePicker, Calendar, type DatePickerProps, type DateRangePickerProps, type DateRange, type CalendarProps } from './components/date-picker.js';
 export { Stepper, type StepperProps, type StepperStep } from './components/stepper.js';
+export type { ColumnDef, SortingState } from '@tanstack/react-table';

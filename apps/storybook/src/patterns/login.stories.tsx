@@ -14,9 +14,8 @@ function PasswordInput({ autoComplete, label }: { autoComplete: 'current-passwor
       type={shown ? 'text' : 'password'}
       autoComplete={autoComplete}
       suffix={
-        <IconButton variant="ghost" size="sm" aria-label={`${shown ? t('ซ่อน', 'Hide') : t('แสดง', 'Show')} ${label}`} aria-pressed={shown} onClick={() => setShown((s) => !s)}>
-          {shown ? <EyeOffIcon size="sm" /> : <EyeIcon size="sm" />}
-        </IconButton>
+        // Toggle button: the label stays the same ("Show password") and aria-pressed carries the state.
+        <IconButton variant="ghost" size="sm" label={`${t('แสดง', 'Show')} ${label}`} aria-pressed={shown} onClick={() => setShown((s) => !s)} icon={shown ? <EyeOffIcon size="sm" /> : <EyeIcon size="sm" />} />
       }
     />
   );
@@ -106,7 +105,7 @@ export const Flow: StoryObj = {
     await expect(password).toHaveAttribute('type', 'text');
     await userEvent.type(canvas.getByLabelText(new RegExp(t('อีเมล', 'Email'))), 'a@b.co');
     await userEvent.type(password, 'secret-password');
-    await userEvent.click(canvas.getByRole('button', { name: t('เข้าสู่ระบบ', 'Sign in'), exact: true }));
+    await userEvent.click(canvas.getByRole('button', { name: new RegExp(`^${t('เข้าสู่ระบบ', 'Sign in')}$`) }));
     const otp = await canvas.findByLabelText(new RegExp(t('รหัสยืนยัน', 'verification code')));
     await expect(otp).toHaveAttribute('autocomplete', 'one-time-code');
   },

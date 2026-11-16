@@ -339,3 +339,6 @@ contrast: 672 checks, 0 failing
 # Negative test: remove brand-a/theme.light.tokens.json
 error [brand-a/light] contrast 3.74:1 < 4.5:1  color.action.primary.foreground (#ffffff) on color.action.primary.default (#0d9488)
 ```
+
+
+> **Runtime API (as built):** `<ThemeProvider density contrast>` sets `data-density` and `data-contrast` on `<html>`; `useTheme()` exposes `density`, `setDensity`, `contrast` (`standard | more | system`), `setContrast` and `resolvedContrast`. Choices persist in the `wds-density` and `wds-contrast` cookies, `readTheme` reads them on the server, and `ThemeScript` resolves `system` contrast from `prefers-contrast: more` before first paint. `<ThemeScope density contrast>` applies either to one region.

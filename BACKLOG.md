@@ -36,7 +36,7 @@
 
 | | งาน | ขนาด | รายละเอียด |
 |---|---|---|---|
-| [ ] | **ให้ ThemeProvider/ThemeScope + toolbar ของ Storybook ตั้ง `data-density` และ `data-contrast` ได้** | S | ตอนนี้ overlay มีใน CSS แล้ว แต่ต้องใส่ attribute เองที่ `<html>`; ยังไม่มี API (`setDensity`, `setContrast`, `prefers-contrast`) |
+| [x] | **ThemeProvider/ThemeScope + toolbar ของ Storybook ตั้ง `data-density` และ `data-contrast` ได้** | S | เสร็จ: `useTheme()` มี `density/setDensity`, `contrast/setContrast/resolvedContrast`; `readTheme` อ่านจาก cookie; `ThemeScript` ตั้ง contrast ก่อน paint ตาม `prefers-contrast`; ThemeScope รับ `density`/`contrast` |
 | [ ] | **ลองใช้ Combobox/DataTable/DatePicker กับโปรเจกต์จริง** | M | เขียนจากสัญญาและเทสต์ใน jsdom + Chromium แล้ว ยังไม่เคยเจอข้อมูลจริง (เช่น virtualize 10k แถว, ทดสอบ DST/timezone) |
 | [ ] | **เปลี่ยนกราฟตัวอย่างใน `apps/example` ให้ใช้ `<Chart>`** | S | ยังเป็นแท่งที่เขียนเองด้วย `h-[10rem]` |
 | [ ] | **ให้ Next.js แอปตัวอย่างใช้คอมโพเนนต์ batch 2–5** | S | |

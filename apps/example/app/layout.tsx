@@ -18,13 +18,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     // Server renders the real theme when known; "system" is resolved by <ThemeScript> before paint.
-    <html lang={lang} data-brand={theme.brand} data-theme={theme.ssrMode} suppressHydrationWarning>
+    <html lang={lang} data-brand={theme.brand} data-theme={theme.ssrMode} data-density={theme.density} data-contrast={theme.ssrContrast} suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="light dark" />
         <ThemeScript />
       </head>
       <body>
-        <ThemeProvider brand={theme.brand} mode={theme.mode}>
+        <ThemeProvider brand={theme.brand} mode={theme.mode} density={theme.density} contrast={theme.contrast}>
           <WdsProvider lang={lang}>{children}</WdsProvider>
         </ThemeProvider>
       </body>

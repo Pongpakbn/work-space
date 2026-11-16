@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import type { ColumnDef } from '@tanstack/react-table';
 import { SearchIcon, TrashIcon } from '@wds/icons';
-import { Button, DataTable, Input, Tag } from '@wds/ui';
+import { Button, DataTable, Input, Tag, type ColumnDef } from '@wds/ui';
 import { PatternPage, pick, useProjects, useT, type Project } from './_shared.js';
 
 function TablePage() {

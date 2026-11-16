@@ -1,0 +1,15 @@
+{
+  "$description": "Layer 3 — DataTable component tokens. Row height follows the control size, so the compact density overlay shrinks table rows automatically.",
+  "table": {
+    "radius":               { "$type": "dimension", "$value": "{radius.container.md}" },
+    "row-height":           { "$type": "dimension", "$value": "{size.control.lg}" },
+    "cell-padding-inline":  { "$type": "dimension", "$value": "{space.inline.md}" },
+    "cell-padding-block":   { "$type": "dimension", "$value": "{space.inset.xs}" },
+    "header-background":    { "$type": "color", "$value": "{color.surface.sunken}" },
+    "header-foreground":    { "$type": "color", "$value": "{color.text.secondary}" },
+    "row-hover":            { "$type": "color", "$value": "{color.interactive.hover}" },
+    "row-selected":         { "$type": "color", "$value": "{color.interactive.selected}" },
+    "border":               { "$type": "color", "$value": "{color.border.subtle}" },
+    "border-strong":        { "$type": "color", "$value": "{color.border.default}" }
+  }
+}

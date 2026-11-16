@@ -3,15 +3,10 @@ import type { Decorator, Preview } from '@storybook/react-vite';
 import { brands, modes, type Brand, type Mode } from '@wds/tokens';
 import { WdsProvider, type WdsLang } from '@wds/ui';
 import { ThemeScope } from '@wds/themes';
+import '@wds/fonts/styles.css';
 import './storybook.css';
 
-// Fonts for every brand (production apps self-host; see docs 07 §7.2).
-const FONTS = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap';
-if (typeof document !== 'undefined' && !document.getElementById('wds-fonts')) {
-  const link = Object.assign(document.createElement('link'), { id: 'wds-fonts', rel: 'stylesheet', href: FONTS });
-  document.head.append(link);
-}
-
+// Self-hosted fonts for every brand, split by script with unicode-range (@wds/fonts).
 // Test runs set this per Vitest project (vitest.config.ts) so every story is tested in every theme.
 declare const __WDS_TEST_THEME__: string | undefined;
 const testTheme = typeof __WDS_TEST_THEME__ !== 'undefined' ? __WDS_TEST_THEME__ : undefined;

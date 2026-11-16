@@ -11,5 +11,14 @@
   },
   "peerDependencies": {
     "@wds/tokens": "^0.1.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/workspace-design-system.git",
+    "directory": "packages/brands/mono"
   }
 }

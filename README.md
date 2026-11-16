@@ -2,6 +2,8 @@
 
 Architecture for one shared, multi-brand design system serving many products. It covers Thai and English, light and dark, mobile-first web, and a path to native. This is the **architecture**, not a component library: it has contracts, token model, theming, governance and roadmap, plus a small set of real, validated DTCG token files and a working token validator that prove the model.
 
+What is left to do: see [BACKLOG.md](BACKLOG.md).
+
 ## Read in this order
 
 | # | Document | What's in it |
@@ -21,19 +23,26 @@ Architecture for one shared, multi-brand design system serving many products. It
 
 ```text
 packages/tokens/src/primitives/*.tokens.json      L1 core primitives (color, typography, spacing, shape, system)
-packages/tokens/src/semantic/*.tokens.json        L2 base, light, dark, locale-th
-packages/tokens/src/components/button.tokens.json L3 example
+packages/tokens/src/semantic/*.tokens.json        L2 base, light, dark, locale-th + density-compact and contrast-more overlays
+packages/tokens/src/components/*.tokens.json     L3 button, dialog, card, badge, control, nav, table
 packages/tokens/build/cascade.mjs                 shared source order + layer rules (lint and build)
 packages/tokens/build/build.mjs                   Style Dictionary 5 build → dist/{css,tailwind,ts,json,native}
 packages/tokens/build/check-dist.mjs              verifies dist incl. real tsc + Tailwind v4 compile
 packages/brands/{default,brand-a,brand-b,mono}/tokens  brand slot files + theme mappings (mono = black-and-white)
 packages/icons                                    @wds/icons: 42 original line icons, linted SVG source → React components (6 tests)
 packages/themes                                   @wds/themes: ThemeProvider, useTheme, ThemeScope, no-flash ThemeScript, server cookie reader (10 tests)
-packages/ui                                       @wds/ui v0.1: 31 components on Radix, token-only styling, 81 tests (keyboard, ARIA, timing, axe)
+packages/ui                                       @wds/ui v0.1: all 32 contract components (+ Stepper, layout primitives) on Radix/TanStack/Recharts, token-only styling, 101 tests (keyboard, ARIA, timing, axe)
+packages/fonts                                    @wds/fonts: self-hosted fonts split by script with unicode-range
+packages/eslint-plugin                            @wds/eslint-plugin: 6 rules that keep product code on the tokens (51 tests)
+packages/stylelint-config                         @wds/stylelint-config: no hard-coded colors, !important or numeric z-index (8 tests)
+tools/visual                                      screenshot visual regression runner (baselines made on Linux CI)
+.github/workflows                                 ci.yml, visual.yml, release.yml (Changesets → GitHub Packages)
+turbo.json, .changeset/                           Turborepo task cache; fixed-version Changesets group
 apps/example                                      Next.js 16 sample product app using @wds/tokens + @wds/ui
-apps/storybook                                    Storybook 10: guides, foundations, 31 component docs, 5 patterns, theme/language toolbar, All-themes view; 84 stories run as browser tests (play + axe) in 4 brands × 2 modes × 2 languages = 1,344 tests
+apps/storybook                                    Storybook 10: guides, foundations, component docs, 9 patterns, theme/language toolbar, All-themes view; every story runs as a browser test (play + axe) in 4 brands × 2 modes × 2 languages
 tools/token-lint/validate.mjs                     zero-dependency validator
-tools/token-lint/contrast-pairs.json              84 fg/bg pairs checked in every theme
+tools/token-lint/contrast-pairs.json              98 fg/bg pairs in every theme, plus the stricter contrast-more set
+tools/token-lint/vocabulary.json                  allowed token-name words (naming drift fails lint)
 tools/token-lint/out/                             generated contrast matrix + resolved colors
 ```
 
@@ -63,7 +72,7 @@ npm install
 npm run tokens
 ```
 
-The build emits 279 CSS variables across 8 complete theme blocks, with 0 primitives. An app's token CSS (base + one brand + Thai) is 3.9 KB gzipped. Tailwind's default palette and scales don't compile against the generated theme. Details: [09 Build & DX](docs/architecture/09-build-and-dx.md).
+The build emits 324 CSS variables across 8 complete theme blocks, with 0 primitives, plus `[data-density="compact"]` and `[data-contrast="more"]` overlays and a `theme-compat.css` for migrating existing pages. An app's token CSS (base + one brand + Thai) is 3.9 KB gzipped. Tailwind's default palette and scales don't compile against the generated theme. Details: [09 Build & DX](docs/architecture/09-build-and-dx.md).
 
 Visual preview of all 8 themes (sample markup on the real generated CSS, Thai/English toggle):
 
@@ -95,7 +104,7 @@ npm run storybook
 npm run storybook:test
 ```
 
-Current result: 4 brands × 2 modes = 8 themes, 253 primitive / 181 semantic / 30 component tokens per theme, **672 contrast checks, 0 failing**. Negative tests confirm it catches contrast failures (removing Brand A's light override fails at 3.74:1) and layer violations (a component token referencing a primitive).
+Current result: 4 brands × 2 modes = 8 themes, 266 primitive / 185 semantic / 40 component tokens per theme, **784 contrast checks plus 120 contrast-more checks, 0 failing**. Negative tests confirm it catches contrast failures (removing Brand A's light override fails at 3.74:1) and layer violations (a component token referencing a primitive).
 
 ## Assumptions
 

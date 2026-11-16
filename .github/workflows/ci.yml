@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TURBO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # 1. Tokens: validate sources (references, layers, naming, contrast incl. overlays), then build + check dist.
+      - name: Tokens (lint, build, check)
+        run: npm run tokens
+
+      # 2. Build every package (Turborepo caches unchanged ones).
+      - name: Build packages
+        run: npm run packages:build
+
+      # 3. Unit tests: icons, themes, ui (jsdom + axe), eslint-plugin, stylelint-config.
+      - name: Test packages
+        run: npm run packages:test
+
+      # 4. Real-browser tests: every story in every brand x mode x language, with axe color-contrast.
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Storybook browser tests
+        run: npm run storybook:test
+
+      # 5. The example app must still build against the packages.
+      - name: Build example app
+        run: npm run build --workspace @wds/example
+
+  changeset:
+    # A PR that touches a published package needs a changeset (see .changeset/README.md).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Changeset present?
+        run: |
+          changed=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'packages/*/src' 'packages/*/svg' 'packages/brands' ':!**/*.test.*' ':!**/*.stories.*' | head -1)
+          if [ -n "$changed" ]; then
+            npx changeset status --since=origin/${{ github.base_ref }}
+          else
+            echo "No published-package source changes; no changeset needed."
+          fi

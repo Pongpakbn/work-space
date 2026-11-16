@@ -3,14 +3,14 @@ import type { ComponentProps } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../lib/cn.js';
 
-const cardVariants = cva('flex flex-col rounded-container-md text-text-primary', {
+const cardVariants = cva('flex flex-col rounded-(--wds-card-radius) text-text-primary', {
   variants: {
     variant: {
-      outlined: 'border border-border-subtle bg-surface-card',
-      elevated: 'border border-border-subtle bg-surface-card shadow-raised',
+      outlined: 'border border-(--wds-card-border) bg-(--wds-card-background)',
+      elevated: 'border border-(--wds-card-border) bg-(--wds-card-background) shadow-(--wds-card-elevation)',
       filled: 'bg-background-subtle',
     },
-    padding: { none: '', sm: 'gap-stack-sm p-inset-sm', md: 'gap-stack-md p-inset-md', lg: 'gap-stack-lg p-inset-lg' },
+    padding: { none: '', sm: 'gap-(--wds-card-gap-sm) p-(--wds-card-padding-sm)', md: 'gap-(--wds-card-gap-md) p-(--wds-card-padding-md)', lg: 'gap-(--wds-card-gap-lg) p-(--wds-card-padding-lg)' },
   },
   defaultVariants: { variant: 'elevated', padding: 'md' },
 });

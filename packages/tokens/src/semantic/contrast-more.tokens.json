@@ -1,0 +1,9 @@
+{
+  "$description": "Overlay — data-contrast=\"more\", mode-independent part: a thicker focus indicator (4px). Colors are in contrast-more.light/dark.tokens.json.",
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "focus": { "$value": "{border-width.400}" }
+    }
+  }
+}

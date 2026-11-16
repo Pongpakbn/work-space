@@ -1,0 +1,8 @@
+{
+  "$description": "Layer 3 — shared box tokens for text-entry controls (Input, Textarea, Select, Combobox, DatePicker). One place for brands to change control roundness and inner spacing.",
+  "control": {
+    "radius":         { "$type": "dimension", "$value": "{radius.control.md}" },
+    "padding-inline": { "$type": "dimension", "$value": "{space.inline.md}" },
+    "gap":            { "$type": "dimension", "$value": "{space.inline.sm}" }
+  }
+}

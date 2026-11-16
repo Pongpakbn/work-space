@@ -74,7 +74,7 @@ for (const b of brands) for (const m of MODES) {
   const base = read('css/base.css');
   const rootOnly = base.slice(base.indexOf(':root {'), base.indexOf('}', base.indexOf(':root {')));
   check(!rootOnly.includes('var('), 'base.css declares var() aliases in the :root-only block (they would not follow theme scopes)');
-  check(base.includes(':root, [data-brand], [data-theme] {'), 'base.css has no alias block for theme scopes');
+  check(base.includes(':root, [data-brand], [data-theme], [data-density], [data-contrast] {'), 'base.css has no alias block for theme scopes');
   for (const b of brands) for (const m of MODES) {
     const css = read(`css/${b}.css`);
     const sel = `[data-brand="${b}"][data-theme="${m}"] {`;
@@ -97,7 +97,7 @@ const spot = [
   ['css/brand-b.css', '[data-brand="brand-b"][data-theme="dark"]', '--wds-color-background-canvas', '#2e1065'],      // brand-b dark override
   ['css/brand-b.css', '[data-brand="brand-b"]', '--wds-button-radius', 'var(--wds-radius-pill)'],                     // component override
   ['css/brand-a.css', '[data-brand="brand-a"]', '--wds-radius-control-md', '0.25rem'],
-  ['css/base.css', ':root, [data-brand], [data-theme]', '--wds-button-primary-background-default', 'var(--wds-color-action-primary-default)'],
+  ['css/base.css', ':root, [data-brand], [data-theme], [data-density], [data-contrast]', '--wds-button-primary-background-default', 'var(--wds-color-action-primary-default)'],
   ['css/locale-th.css', ':lang(th)', '--wds-typography-body-md-line-height', '1.75'],
   ['css/locale-th.css', '[lang]:not(:lang(th))', '--wds-typography-body-md-line-height', '1.5'],
 ];

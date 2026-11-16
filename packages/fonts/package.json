@@ -1,0 +1,34 @@
+{
+  "name": "@wds/fonts",
+  "version": "0.1.0",
+  "description": "Self-hosted fonts for the Workspace Design System, split by script with unicode-range so Thai pages download only the glyph subsets they use.",
+  "type": "module",
+  "files": [
+    "styles.css"
+  ],
+  "exports": {
+    "./styles.css": "./styles.css"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.2.0",
+    "@fontsource/ibm-plex-sans": "^5.2.0",
+    "@fontsource/ibm-plex-sans-thai": "^5.2.0",
+    "@fontsource/inter": "^5.2.0",
+    "@fontsource/jetbrains-mono": "^5.2.0",
+    "@fontsource/noto-sans-thai": "^5.2.0",
+    "@fontsource/noto-sans-thai-looped": "^5.2.0",
+    "@fontsource/prompt": "^5.2.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/workspace-design-system.git",
+    "directory": "packages/fonts"
+  }
+}

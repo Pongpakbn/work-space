@@ -62,6 +62,9 @@ async function resolveCell(brand, mode, opts = {}) {
 const cells = {};
 for (const brand of brands) for (const mode of MODES) cells[`${brand}/${mode}`] = await resolveCell(brand, mode);
 const thCell = await resolveCell('default', 'light', { locale: 'th' });
+const densityCell = await resolveCell('default', 'light', { overlay: 'density-compact' });
+const contrastCells = {};
+for (const brand of brands) for (const mode of MODES) contrastCells[`${brand}/${mode}`] = await resolveCell(brand, mode, { overlay: 'contrast-more' });
 if (errors.length) fail(errors);
 
 // ---------------------------------------------------------------------------
@@ -119,6 +122,15 @@ for (const brand of brands) for (const [name, d] of staticOf(`${brand}/light`)) 
 // Locale overlay = declarations that differ under :lang(th).
 const thDecls = cellDecls(thCell);
 const localeDiff = new Map([...thDecls].filter(([name, d]) => baseStatic.get(name) && baseStatic.get(name).value !== d.value));
+
+// Density overlay = declarations that differ under compact. (Default brand/light cell is the reference:
+// density tokens are mode-independent and the same in every brand.)
+const densityDiff = new Map([...cellDecls(densityCell)].filter(([name, d]) => baseStatic.get(name) && baseStatic.get(name).value !== d.value));
+
+// Contrast overlay: mode-independent differences (focus width) are brand-independent -> one block;
+// color differences are per brand × mode.
+const contrastStatic = new Map([...cellDecls(contrastCells['default/light'])].filter(([name, d]) => !d.modeDependent && baseStatic.get(name) && baseStatic.get(name).value !== d.value));
+const contrastModal = (brand, mode) => new Map([...cellDecls(contrastCells[`${brand}/${mode}`])].filter(([name, d]) => d.modeDependent && decls[`${brand}/${mode}`].get(name)?.value !== d.value));
 if (errors.length) fail(errors);
 
 // ---------------------------------------------------------------------------
@@ -147,7 +159,7 @@ fs.rmSync(DIST, { recursive: true, force: true });
 // is inherited. Declared only on :root, `--wds-button-primary-background-default:
 // var(--wds-color-action-primary-default)` would freeze to the default brand's blue, and a
 // [data-brand="brand-a"] scope would never see teal buttons. Found in the theme preview.
-const ALIAS_SCOPES = ':root, [data-brand], [data-theme]';
+const ALIAS_SCOPES = ':root, [data-brand], [data-theme], [data-density], [data-contrast]';
 const rootAll = new Map([...baseStatic, ...modalOf('default/light')]);
 const rootRaw = new Map([...rootAll].filter(([, d]) => !d.value.includes('var(')));
 const rootAliases = new Map([...rootAll].filter(([, d]) => d.value.includes('var(')));
@@ -157,6 +169,8 @@ const baseCss =
     block(':root', sortByName(rootRaw), ['color-scheme: light;']) +
     `  /* aliases: re-resolved inside every theme scope (see build.mjs) */\n` +
     block(ALIAS_SCOPES, sortByName(rootAliases)) +
+    block('[data-density="compact"]', sortByName(densityDiff)) +
+    block('[data-contrast="more"]', sortByName(contrastStatic)) +
     block('[data-motion="reduce"]', motionZero()) +
     `  @media (prefers-reduced-motion: reduce) {\n${block(':root:not([data-motion="full"])', motionZero()).replace(/^/gm, '  ')}  }\n`,
   );
@@ -173,6 +187,11 @@ for (const brand of brands) {
   let body = brandBlock.size ? block(`[data-brand="${brand}"]`, sortByName(brandBlock)) : '';
   for (const mode of MODES) {
     body += block(`[data-brand="${brand}"][data-theme="${mode}"]`, sortByName(modalOf(`${brand}/${mode}`)), [`color-scheme: ${mode};`]);
+  }
+  // Increased-contrast overlay: higher specificity than the theme block, so it wins regardless of order.
+  for (const mode of MODES) {
+    const m = contrastModal(brand, mode);
+    if (m.size) body += block(`[data-brand="${brand}"][data-theme="${mode}"][data-contrast="more"]`, sortByName(m));
   }
   brandCss[brand] = banner(`brand "${brand}": brand-scoped tokens + light/dark themes`) + layer(body);
   write(`css/${brand}.css`, brandCss[brand]);
@@ -216,6 +235,12 @@ for (const t of publicTokens) {
 // Breakpoints: the one primitive group exposed, as raw values (media queries can't read var()).
 const breakpoints = [...defaultTokens.values()].filter((t) => t.path.startsWith('breakpoint.')).map((t) => [`--breakpoint-${strip(t.path, 'breakpoint.')}`, t.value]);
 
+const themeBody = () =>
+  themeVars.map(([n, v]) => `  ${n}: ${v};`).join('\n') + '\n\n' +
+  breakpoints.map(([n, v]) => `  ${n}: ${v};`).join('\n') +
+  `\n}\n\n@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));\n\n` +
+  utilities.join('\n\n') + '\n';
+
 const tailwindCss =
   banner('Tailwind CSS v4 theme. Import after tailwindcss and the token CSS.') +
   `@theme inline {\n` +
@@ -227,11 +252,18 @@ const tailwindCss =
   `  --default-transition-timing-function: ${cssVarRef('motion.easing.standard')};\n\n` +
   `  /* Zero is a constant, not a design decision: keeps inset-0, m-0, p-0, top-0 … working after the reset. */\n` +
   `  --spacing-0: 0px;\n\n` +
-  themeVars.map(([n, v]) => `  ${n}: ${v};`).join('\n') + '\n\n' +
-  breakpoints.map(([n, v]) => `  ${n}: ${v};`).join('\n') +
-  `\n}\n\n@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));\n\n` +
-  utilities.join('\n\n') + '\n';
+  themeBody();
 write('tailwind/theme.css', tailwindCss);
+
+// Compat theme (migration only): same WDS tokens, but Tailwind's default palette/spacing/radius stay
+// available (no `--*: initial`, no preflight overrides) so existing pages (bg-blue-600, p-4) keep
+// rendering while new pages move to WDS utilities one at a time.
+const tailwindCompatCss =
+  banner('Tailwind CSS v4 COMPAT theme (migration only). Keeps Tailwind defaults alongside WDS tokens.') +
+  `@theme inline {\n` +
+  `  /* No reset: default utilities (bg-blue-600, p-4, rounded-lg, …) keep working. */\n\n` +
+  themeBody();
+write('tailwind/theme-compat.css', tailwindCompatCss);
 
 // ---------------------------------------------------------------------------
 // 5. TypeScript

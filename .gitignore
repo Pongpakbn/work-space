@@ -11,3 +11,5 @@ storybook-static/
 __screenshots__/
 packages/icons/dist/
 packages/themes/dist/
+.turbo/
+tools/visual/out/

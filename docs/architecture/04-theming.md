@@ -19,7 +19,7 @@
 
 ## 4.2 Generated CSS (shape of `@wds/tokens/css/brand-a.css`)
 
-Names: `--wds-` + kebab-cased token path. No primitive variables exist. A token whose value is exactly one reference to another public token (all component tokens, and typography sub-values pointing at font roles) is emitted as a `var()` alias, so it follows theme changes automatically. Everything else is the **resolved value**. The blocks below are illustrative: the real generated files are in `packages/tokens/dist/css/` (run `npm run tokens`), and the exact rules are in [09 §9.3](09-build-and-dx.md#93-how-tokens-become). Not generated yet: the `data-contrast` and `data-density` overlays, which need their source files (`contrast-more.*`, `density-compact`) in Phase 1.
+Names: `--wds-` + kebab-cased token path. No primitive variables exist. A token whose value is exactly one reference to another public token (all component tokens, and typography sub-values pointing at font roles) is emitted as a `var()` alias, so it follows theme changes automatically. Everything else is the **resolved value**. The blocks below are illustrative: the real generated files are in `packages/tokens/dist/css/` (run `npm run tokens`), and the exact rules are in [09 §9.3](09-build-and-dx.md#93-how-tokens-become). The `data-density="compact"` and `data-contrast="more"` overlays are generated from `semantic/density-compact.tokens.json` and `semantic/contrast-more.{tokens,light,dark}.tokens.json`. Contrast-more is checked in token-lint against the stricter pairs under `contrast-more` in `contrast-pairs.json` (secondary/muted text ≥ 7:1, borders and control boundaries ≥ 4.5:1).
 
 ```css
 /* @wds/tokens/css/base.css — mode- and brand-independent. GENERATED. */

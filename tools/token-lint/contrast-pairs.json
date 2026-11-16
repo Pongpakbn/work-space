@@ -42,7 +42,18 @@
     { "fg": "color.chart.axis",     "bg": ["color.surface.card"], "min": 3 },
     { "fg": "color.chart.label",    "bg": ["color.surface.card"], "min": 4.5 },
 
+    { "fg": "color.action.primary.default", "bg": ["color.background.subtle"], "min": 3, "note": "Progress bar (brand) fill vs its track" },
+    { "each": ["success", "warning", "danger", "info"], "fg": "color.feedback.$.icon", "bg": ["color.background.subtle"], "min": 3, "note": "Progress bar (tone) fill vs its track" },
+
     { "fg": "button.primary.foreground",   "bg": ["button.primary.background.default", "button.primary.background.hover"], "min": 4.5, "note": "component layer resolves correctly per brand" },
     { "fg": "button.danger.foreground",    "bg": ["button.danger.background.default"], "min": 4.5 }
+  ],
+  "contrast-more": [
+    { "fg": "color.text.secondary", "bg": ["color.background.canvas", "color.surface.card", "color.surface.raised", "color.surface.overlay"], "min": 7 },
+    { "fg": "color.text.muted",     "bg": ["color.background.canvas", "color.surface.card", "color.surface.overlay"], "min": 7 },
+    { "fg": "color.border.default", "bg": ["color.background.canvas", "color.surface.card"], "min": 4.5 },
+    { "fg": "color.border.strong",  "bg": ["color.background.canvas", "color.surface.card"], "min": 4.5 },
+    { "fg": "color.control.border", "bg": ["color.control.background", "color.surface.card", "color.background.canvas"], "min": 4.5 },
+    { "fg": "color.control.placeholder", "bg": ["color.control.background"], "min": 7 }
   ]
 }

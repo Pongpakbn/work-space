@@ -1,0 +1,27 @@
+{
+  "$description": "Overlay — data-density=\"compact\". Tighter spacing and control heights for data-dense screens (tables, admin tools). Only mode-independent spacing/size tokens; touch-target stays 44px so coarse-pointer devices are unaffected (components use it via pointer-coarse:). Applied by the build as a [data-density=\"compact\"] block.",
+  "space": {
+    "$type": "dimension",
+    "inset": {
+      "sm": { "$value": "{space.100}" },
+      "md": { "$value": "{space.300}" },
+      "lg": { "$value": "{space.500}" }
+    },
+    "stack": {
+      "sm": { "$value": "{space.100}" },
+      "md": { "$value": "{space.300}" },
+      "lg": { "$value": "{space.500}" }
+    },
+    "inline": {
+      "md": { "$value": "{space.200}" }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "control": {
+      "sm": { "$value": "{size.700}" },
+      "md": { "$value": "{size.900}" },
+      "lg": { "$value": "{size.1000}" }
+    }
+  }
+}

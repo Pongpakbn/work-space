@@ -1,0 +1,21 @@
+{
+  "$description": "Layer 3 — Card component tokens. A family that moves together (surface, border, radius, padding per size) and that brands restyle (e.g. flat vs elevated cards). References semantic tokens only.",
+  "card": {
+    "radius":     { "$type": "dimension", "$value": "{radius.container.md}" },
+    "background": { "$type": "color", "$value": "{color.surface.card}" },
+    "border":     { "$type": "color", "$value": "{color.border.subtle}" },
+    "elevation":  { "$type": "shadow", "$value": "{elevation.raised}" },
+    "padding": {
+      "$type": "dimension",
+      "sm": { "$value": "{space.inset.sm}" },
+      "md": { "$value": "{space.inset.md}" },
+      "lg": { "$value": "{space.inset.lg}" }
+    },
+    "gap": {
+      "$type": "dimension",
+      "sm": { "$value": "{space.stack.sm}" },
+      "md": { "$value": "{space.stack.md}" },
+      "lg": { "$value": "{space.stack.lg}" }
+    }
+  }
+}

@@ -68,7 +68,7 @@ export function Field({ label, hint, error, required = false, markOptional = fal
 
 /** Shared control-box styling (Input wrapper, Textarea). */
 export const controlBox = cn(
-  'flex w-full items-center gap-inline-sm rounded-control-md border border-control-border bg-control-background text-text-primary',
+  'flex w-full items-center gap-(--wds-control-gap) rounded-(--wds-control-radius) border border-control-border bg-control-background text-text-primary',
   'transition-colors duration-fast hover:border-control-border-hover focus-within:border-control-border-focus wds-focus-ring-within',
   'data-[invalid=true]:border-control-border-invalid',
   // Match the control itself, not any disabled descendant: a native <select>'s hidden placeholder

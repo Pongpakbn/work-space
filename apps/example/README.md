@@ -35,5 +35,5 @@ strings ("(จำเป็น)" / "(required)", loading text, currency names) fo
 ## Known shortcuts
 
 - The chart height uses an arbitrary value (`h-[10rem]`), marked with a `wds-allow` comment. It moves into the `@wds/ui` Chart component in Phase 3.
-- Fonts load from Google Fonts. Production should self-host with Thai `unicode-range` subsets (docs 07 §7.2).
+- Fonts are self-hosted via `@wds/fonts` (Thai `unicode-range` subsets, docs 07 §7.2).
 - If the dev server reports *"Package path ./styles.css is exported … but no valid target file was found"* after you rebuilt packages, Turbopack cached a lookup from the moment `dist/` was being rewritten. Stop the server, delete `apps/example/.next`, and start again. `npm run example:dev` builds packages first, so a normal start doesn't hit this.

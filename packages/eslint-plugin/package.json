@@ -1,0 +1,31 @@
+{
+  "name": "@wds/eslint-plugin",
+  "version": "0.1.0",
+  "description": "ESLint rules that keep product code on the Workspace Design System: no arbitrary or raw-scale Tailwind values, no dynamic class names, no visual overrides on DS components, no outline removal.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test test/rules.test.js"
+  },
+  "peerDependencies": {
+    "eslint": "^9.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/workspace-design-system.git",
+    "directory": "packages/eslint-plugin"
+  }
+}

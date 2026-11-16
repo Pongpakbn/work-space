@@ -18,6 +18,7 @@
     "./css/*": "./dist/css/*",
     "./tailwind": "./dist/tailwind/theme.css",
     "./tailwind/theme.css": "./dist/tailwind/theme.css",
+    "./tailwind/theme-compat.css": "./dist/tailwind/theme-compat.css",
     "./json/*": "./dist/json/*",
     "./native/*": "./dist/native/*"
   },
@@ -30,5 +31,14 @@
     "style-dictionary": "^5.8.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.3"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/workspace-design-system.git",
+    "directory": "packages/tokens"
   }
 }

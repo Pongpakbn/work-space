@@ -43,7 +43,9 @@ export function listBrands() {
  * 'override' files may only redefine existing semantic/component tokens;
  * 'override-mode' files may only redefine mode-dependent (color/elevation) tokens.
  */
-export function sourcesFor(brand, mode, { locale } = {}) {
+export const OVERLAYS = ['density-compact', 'contrast-more'];
+
+export function sourcesFor(brand, mode, { locale, overlay } = {}) {
   const b = (f) => path.join(BRANDS, brand, 'tokens', f);
   return [
     ...ls(path.join(TOKENS, 'primitives')).map((file) => ({ file, layer: 'primitive' })),
@@ -54,20 +56,27 @@ export function sourcesFor(brand, mode, { locale } = {}) {
     ...ls(path.join(TOKENS, 'components')).map((file) => ({ file, layer: 'component' })),
     ...opt(b('theme.tokens.json')).map((file) => ({ file, layer: 'override' })),
     ...opt(b(`theme.${mode}.tokens.json`)).map((file) => ({ file, layer: 'override-mode' })),
+    // Overlays (docs 04 §4.1) are applied last and, like brand themes, may only override existing tokens.
+    ...(overlay === 'density-compact' ? opt(path.join(TOKENS, 'semantic/density-compact.tokens.json')).map((file) => ({ file, layer: 'override' })) : []),
+    ...(overlay === 'contrast-more' ? [
+      ...opt(path.join(TOKENS, 'semantic/contrast-more.tokens.json')).map((file) => ({ file, layer: 'override' })),
+      ...opt(path.join(TOKENS, `semantic/contrast-more.${mode}.tokens.json`)).map((file) => ({ file, layer: 'override-mode' })),
+    ] : []),
   ];
 }
 
 /** Flatten a DTCG tree into token records, inheriting group $type. */
-export function flatten(node, file, prefix = [], inheritedType) {
+export function flatten(node, file, prefix = [], inheritedType, inheritedDescription) {
   const out = [];
   const type = node.$type ?? inheritedType;
+  const description = node.$description ?? inheritedDescription;
   if (Object.prototype.hasOwnProperty.call(node, '$value')) {
-    out.push({ path: prefix.join('.'), value: node.$value, type, file, deprecated: node.$deprecated });
+    out.push({ path: prefix.join('.'), value: node.$value, type, description, file, deprecated: node.$deprecated });
     return out;
   }
   for (const [k, v] of Object.entries(node)) {
     if (k.startsWith('$') || typeof v !== 'object' || v === null) continue;
-    out.push(...flatten(v, file, [...prefix, k], type));
+    out.push(...flatten(v, file, [...prefix, k], type, description));
   }
   return out;
 }

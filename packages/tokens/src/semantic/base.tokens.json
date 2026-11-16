@@ -201,7 +201,8 @@
       "md": { "$value": "{size.container.xs}", "$description": "560px: default" },
       "lg": { "$value": "{size.container.md}", "$description": "768px: forms, rich content" }
     },
-    "drawer": { "$value": "{size.container.2xs}", "$description": "Side drawer width (400px); bottom sheets are full width." }
+    "drawer": { "$value": "{size.container.2xs}", "$description": "Side drawer width (400px); bottom sheets are full width." },
+    "sidebar": { "$value": "{size.container.3xs}", "$description": "Expanded app sidebar width (256px)." }
   },
   "radius": {
     "$type": "dimension",

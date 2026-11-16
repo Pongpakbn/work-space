@@ -15,7 +15,7 @@ Pilot       product-a (default→brand-a) ─────────► product
 
 ## Phase 1 — Foundations
 
-**Status (2026-11-16):** done in this repo: token sources for 4 brands (default, brand-a, brand-b, mono), token-lint (refs, layers, slots, modes, contrast), the Style Dictionary build (CSS, Tailwind v4 theme, TypeScript, JSON, Swift/Compose) and `check-dist` verification. `@wds/themes` (ThemeProvider, useTheme, ThemeScope, no-flash ThemeScript, server cookie reader) and Storybook are also done. Still open: contrast-more and density overlay sources, naming vocabulary check, self-hosted fonts, `@wds/eslint-plugin`, Turborepo/Changesets/CI wiring.
+**Status (2026-11-16):** done in this repo: token sources for 4 brands (default, brand-a, brand-b, mono), token-lint (refs, layers, slots, modes, contrast), the Style Dictionary build (CSS, Tailwind v4 theme, TypeScript, JSON, Swift/Compose) and `check-dist` verification. `@wds/themes` (ThemeProvider, useTheme, ThemeScope, no-flash ThemeScript, server cookie reader) and Storybook are also done. Since then: contrast-more and density overlays, naming vocabulary and `$description` check, self-hosted Thai-subset fonts (`@wds/fonts`), `@wds/eslint-plugin` (6 rules), `@wds/stylelint-config`, Turborepo, Changesets, and GitHub Actions (CI, visual regression, release) are in place. Needs your action: create the GitHub repo and set the package scope to the owner (see BACKLOG.md).
 
 | Item | Detail |
 |---|---|
@@ -27,7 +27,7 @@ Pilot       product-a (default→brand-a) ─────────► product
 
 ## Phase 2 — Core components
 
-**Status (2026-11-16):** core set done. `@wds/ui` ships 31 components: Button, IconButton, Tooltip, Card, Badge, Tag, Alert, Field, Input, Textarea, AmountInput, Select, Checkbox, RadioGroup, Switch, Tabs, Progress, Skeleton, EmptyState, LoadingState, ErrorState, Toast, List/ListItem, Navigation, Sidebar, BottomNavigation, plus Phase 3 overlays (Modal, Drawer, Popover, DropdownMenu) and Spinner. Also `cn()`, `WdsProvider` (th/en) and `@wds/icons` (42 icons). 81 Vitest + axe tests. Storybook has 84 stories, including 5 patterns (app shell, delete with undo, form with error summary, list states, filters), each running as a Chromium test in 4 brands × 2 modes × 2 languages (1,344 tests). Still open: layout primitives, component tokens beyond `button`/`dialog` (control, card, badge, nav, table), and screenshot-based visual regression.
+**Status (2026-11-16):** core set done. `@wds/ui` ships 31 components: Button, IconButton, Tooltip, Card, Badge, Tag, Alert, Field, Input, Textarea, AmountInput, Select, Checkbox, RadioGroup, Switch, Tabs, Progress, Skeleton, EmptyState, LoadingState, ErrorState, Toast, List/ListItem, Navigation, Sidebar, BottomNavigation, plus Phase 3 overlays (Modal, Drawer, Popover, DropdownMenu) and Spinner. Also `cn()`, `WdsProvider` (th/en) and `@wds/icons` (42 icons). 81 Vitest + axe tests. Storybook has 84 stories, including 5 patterns (app shell, delete with undo, form with error summary, list states, filters), each running as a Chromium test in 4 brands × 2 modes × 2 languages (1,344 tests). Since then: layout primitives, `card`/`badge`/`control`/`nav`/`table` component tokens, and a screenshot visual-regression runner (`tools/visual`, baselines are generated on Linux CI).
 
 | Item | Detail |
 |---|---|
@@ -39,7 +39,7 @@ Pilot       product-a (default→brand-a) ─────────► product
 
 ## Phase 3 — Advanced components and patterns
 
-**Status (2026-11-16):** partly done. Modal, Drawer (incl. bottom sheet), Popover, DropdownMenu, Sidebar and the first 5 Storybook patterns are built. Still open: Combobox, DatePicker, Table/DataTable, Chart, more patterns (auth, settings list, multi-step form, table toolbar) and `usage-scanner`.
+**Status (2026-11-16):** partly done. Modal, Drawer (incl. bottom sheet), Popover, DropdownMenu, Sidebar and the first 5 Storybook patterns are built. Since then: Combobox, DatePicker/DateRangePicker (พ.ศ.), DataTable, Chart, Stepper and 4 more patterns (sign-in/sign-up, settings list, multi-step form, table toolbar) are built. Still open: `usage-scanner`, and the manual screen-reader sign-off.
 
 | Item | Detail |
 |---|---|

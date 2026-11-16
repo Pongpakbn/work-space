@@ -1,0 +1,31 @@
+{
+  "name": "@wds/stylelint-config",
+  "version": "0.1.0",
+  "description": "Stylelint config for the Workspace Design System: no hard-coded colors, no !important, no numeric z-index in CSS.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js"
+  ],
+  "scripts": {
+    "test": "node --test test/config.test.js"
+  },
+  "peerDependencies": {
+    "stylelint": "^16.0.0 || ^17.0.0"
+  },
+  "devDependencies": {
+    "stylelint": "^16.0.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/workspace-design-system.git",
+    "directory": "packages/stylelint-config"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "$description": "Overlay — data-contrast=\"more\", light. Secondary/muted text ≥7:1, borders and control boundaries ≥4.5:1 (checked by token-lint against contrast-pairs.json \"contrast-more\").",
+  "color": {
+    "$type": "color",
+    "text": {
+      "secondary": { "$value": "{color.brand.neutral.800}" },
+      "muted":     { "$value": "{color.brand.neutral.700}" }
+    },
+    "border": {
+      "subtle":  { "$value": "{color.brand.neutral.400}" },
+      "default": { "$value": "{color.brand.neutral.500}" },
+      "strong":  { "$value": "{color.brand.neutral.700}" }
+    },
+    "control": {
+      "border":       { "$value": "{color.brand.neutral.700}" },
+      "border-hover": { "$value": "{color.brand.neutral.900}" },
+      "placeholder":  { "$value": "{color.brand.neutral.700}" }
+    }
+  }
+}

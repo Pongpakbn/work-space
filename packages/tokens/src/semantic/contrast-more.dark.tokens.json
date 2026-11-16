@@ -1,0 +1,20 @@
+{
+  "$description": "Overlay — data-contrast=\"more\", dark. Mirror of the light overlay on the dark surfaces.",
+  "color": {
+    "$type": "color",
+    "text": {
+      "secondary": { "$value": "{color.brand.neutral.100}" },
+      "muted":     { "$value": "{color.brand.neutral.200}" }
+    },
+    "border": {
+      "subtle":  { "$value": "{color.brand.neutral.600}" },
+      "default": { "$value": "{color.brand.neutral.400}" },
+      "strong":  { "$value": "{color.brand.neutral.300}" }
+    },
+    "control": {
+      "border":       { "$value": "{color.brand.neutral.300}" },
+      "border-hover": { "$value": "{color.brand.neutral.100}" },
+      "placeholder":  { "$value": "{color.brand.neutral.200}" }
+    }
+  }
+}

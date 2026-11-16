@@ -4,6 +4,9 @@
   "type": "module",
   "workspaces": [
     "packages/tokens",
+    "packages/fonts",
+    "packages/eslint-plugin",
+    "packages/stylelint-config",
     "packages/icons",
     "packages/themes",
     "packages/ui",
@@ -27,9 +30,25 @@
     "icons:build": "npm run build --workspace @wds/icons",
     "themes:build": "npm run build --workspace @wds/themes",
     "packages:build": "npm run tokens:build && npm run icons:build && npm run themes:build && npm run ui:build",
-    "packages:test": "npm run test --workspace @wds/icons && npm run test --workspace @wds/themes && npm run test --workspace @wds/ui"
+    "packages:test": "npm run test --workspace @wds/icons && npm run test --workspace @wds/themes && npm run test --workspace @wds/ui && npm run eslint-plugin:test && npm run stylelint-config:test",
+    "eslint-plugin:test": "npm run test --workspace @wds/eslint-plugin",
+    "stylelint-config:test": "npm run test --workspace @wds/stylelint-config",
+    "turbo:build": "turbo run build",
+    "turbo:test": "turbo run test",
+    "visual": "node tools/visual/visual.mjs",
+    "visual:update": "node tools/visual/visual.mjs --update",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "npm run packages:build && changeset publish"
   },
   "engines": {
     "node": ">=20.10"
-  }
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.0.3",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "turbo": "^2.11.11"
+  },
+  "packageManager": "npm@11.6.2"
 }

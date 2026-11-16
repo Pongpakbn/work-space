@@ -1,0 +1,8 @@
+{
+  "$description": "Layer 3 — navigation component tokens (Sidebar, Navigation, BottomNavigation).",
+  "nav": {
+    "sidebar-width": { "$type": "dimension", "$value": "{size.sidebar}", "$description": "Expanded Sidebar width. The collapsed width is derived from control size and spacing." },
+    "item-radius":   { "$type": "dimension", "$value": "{radius.control.md}" },
+    "item-height":   { "$type": "dimension", "$value": "{size.control.md}" }
+  }
+}

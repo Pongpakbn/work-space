@@ -130,6 +130,48 @@ for (const pair of pairs) {
 }
 
 // ---------------------------------------------------------------------------
+// Overlays (data-density="compact", data-contrast="more"): validated like any other cell, and the
+// contrast overlay must meet its own, higher thresholds ("contrast-more" in contrast-pairs.json).
+const overlayResolved = {};
+for (const { brand, mode } of combos) {
+  build(brand, mode, { overlay: 'density-compact' });
+  const label = `${brand}/${mode}/contrast-more`;
+  const tokens = build(brand, mode, { overlay: 'contrast-more' });
+  const resolve = resolver(tokens, label);
+  for (const p of tokens.keys()) resolve(p);
+  overlayResolved[label] = resolve;
+}
+const moreSpec = read(path.join(here, 'contrast-pairs.json'))['contrast-more'] ?? [];
+let moreChecks = 0;
+for (const p of moreSpec) for (const bg of p.bg) for (const label of Object.keys(overlayResolved)) {
+  const resolve = overlayResolved[label];
+  const fg = resolve(p.fg), bgv = resolve(bg);
+  const ratio = fg && bgv ? contrast(fg, bgv) : null;
+  moreChecks++;
+  if (ratio === null || Number.isNaN(ratio)) err(`[${label}] cannot compute contrast for ${p.fg} / ${bg}`);
+  else if (ratio < p.min) { failures++; err(`[${label}] contrast ${ratio.toFixed(2)}:1 < ${p.min}:1  ${p.fg} (${fg}) on ${bg} (${bgv})`); }
+}
+
+// ---------------------------------------------------------------------------
+// Vocabulary + documentation (tools/token-lint/vocabulary.json)
+// Every segment of a public (semantic/component) token name must be a known word, so "danger" can't
+// quietly become "error" or "destructive" in one corner. New words are added to vocabulary.json in the
+// same PR, which makes naming a reviewed decision. Missing $description is a warning, not an error.
+const vocabulary = fs.existsSync(path.join(here, 'vocabulary.json')) ? read(path.join(here, 'vocabulary.json')) : null;
+const undocumented = [];
+if (vocabulary) {
+  const known = new Set([...vocabulary.words, ...(vocabulary.scales ?? [])]);
+  for (const t of resolved[labels[0]].tokens.values()) {
+    if (t.layer === 'primitive') continue;
+    for (const seg of t.path.split('.')) {
+      if (!known.has(seg) && !/^\d+$/.test(seg)) err(`naming: "${t.path}" uses "${seg}", which is not in tools/token-lint/vocabulary.json (add it there if it is intentional)`);
+    }
+    if (!t.description) undocumented.push(t.path);
+  }
+}
+if (undocumented.length) warnings.push(`${undocumented.length} public token(s) have no $description on themselves or any parent group, e.g. ${undocumented.slice(0, 5).join(', ')}`);
+
+// ---------------------------------------------------------------------------
 // Reports
 const outDir = path.join(here, 'out');
 fs.mkdirSync(outDir, { recursive: true });
@@ -152,6 +194,8 @@ if (!quiet) {
   console.log(`token-lint: ${brands.length} brands × ${MODES.length} modes = ${combos.length} themes`);
   console.log(`tokens per theme: ${counts.primitive} primitive, ${counts.semantic} semantic, ${counts.component} component`);
   console.log(`contrast: ${pairs.length * labels.length} checks, ${failures} failing`);
+  console.log(`contrast-more overlay: ${moreChecks} checks`);
+  if (vocabulary) console.log(`naming: ${vocabulary.words.length} known words`);
   console.log(`reports: ${rel(path.join(outDir, 'contrast-matrix.md'))}, ${rel(path.join(outDir, 'resolved-semantic-colors.md'))}`);
 }
 for (const w of warnings) console.warn(`warn  ${w}`);

@@ -36,6 +36,7 @@
     "$type": "dimension",
     "$description": "Fixed dimensions (icons, controls, avatars, touch targets). Same step naming as space.",
     "container": {
+      "3xs": { "$value": "16rem", "$description": "256px" },
       "2xs": { "$value": "25rem", "$description": "400px" },
       "xs": { "$value": "35rem", "$description": "560px" },
       "sm": { "$value": "40rem", "$description": "640px" },

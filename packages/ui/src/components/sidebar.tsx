@@ -38,10 +38,10 @@ export function Sidebar({ label, header, footer, collapsible = true, collapsed: 
     <div
       data-slot="sidebar"
       data-collapsed={collapsed}
-      // Widths: expanded 16rem, collapsed = icon button + padding. TODO: nav.sidebar.width.* component tokens.
+      // Widths: expanded = nav.sidebar-width token, collapsed = icon button + padding.
       className={cn(
         'flex h-full shrink-0 flex-col gap-stack-sm border-e border-nav-border bg-nav-background p-inset-sm transition-[width] duration-moderate ease-standard',
-        collapsed ? 'w-[calc(var(--wds-size-control-lg)+2*var(--wds-space-inset-sm))]' : 'w-[16rem]',
+        collapsed ? 'w-[calc(var(--wds-size-control-lg)+2*var(--wds-space-inset-sm))]' : 'w-(--wds-nav-sidebar-width)',
         className,
       )}
     >

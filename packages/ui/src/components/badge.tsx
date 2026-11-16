@@ -5,12 +5,12 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../lib/cn.js';
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-inline-xs whitespace-nowrap rounded-pill border px-inline-sm text-label-sm tabular-nums',
+  'inline-flex items-center gap-inline-xs whitespace-nowrap rounded-(--wds-badge-radius) border px-(--wds-badge-padding-inline) text-label-sm tabular-nums',
   {
     variants: {
       tone: { neutral: '', brand: '', success: '', warning: '', danger: '', info: '' },
       emphasis: { subtle: '', solid: 'border-transparent' },
-      size: { sm: 'h-icon-md', md: 'h-icon-lg' },
+      size: { sm: 'h-(--wds-badge-height-sm)', md: 'h-(--wds-badge-height-md)' },
     },
     compoundVariants: [
       { emphasis: 'subtle', tone: 'neutral', className: 'border-border-default bg-background-subtle text-text-secondary' },

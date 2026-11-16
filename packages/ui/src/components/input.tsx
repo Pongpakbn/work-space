@@ -22,7 +22,7 @@ export function Input({ size = 'md', prefix, suffix, invalid, describedBy, class
   const ariaDescribedBy = [field?.describedBy, describedBy, props['aria-describedby']].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div data-slot="control" data-invalid={isInvalid} className={cn(controlBox, heights[size], 'px-inline-md', className)}>
+    <div data-slot="control" data-invalid={isInvalid} className={cn(controlBox, heights[size], 'px-(--wds-control-padding-inline)', className)}>
       {prefix && <span className="flex shrink-0 items-center text-body-md text-text-secondary">{prefix}</span>}
       <input
         id={id ?? field?.id}

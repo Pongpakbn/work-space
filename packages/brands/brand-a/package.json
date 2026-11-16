@@ -3,7 +3,22 @@
   "version": "0.1.0",
   "description": "Brand slot values and theme mappings for 'brand-a'.",
   "type": "module",
-  "files": ["tokens"],
-  "exports": { "./tokens/*": "./tokens/*" },
-  "peerDependencies": { "@wds/tokens": "^0.1.0" }
+  "files": [
+    "tokens"
+  ],
+  "exports": {
+    "./tokens/*": "./tokens/*"
+  },
+  "peerDependencies": {
+    "@wds/tokens": "^0.1.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/workspace-design-system.git",
+    "directory": "packages/brands/brand-a"
+  }
 }

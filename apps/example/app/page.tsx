@@ -1,10 +1,9 @@
 import { cookies } from 'next/headers';
-import { vars } from '@wds/tokens';
 import { LANG_COOKIE, parseLang } from '@/lib/theme';
 import { formatCurrency, formatDateTime, formatNumber, formatPercent, messages } from '@/lib/i18n';
 import { ThemeControls } from '@/components/theme-controls';
 import { SettingsForm } from '@/components/settings-form';
-import { Badge, Card, CardDescription, CardHeader, CardTitle } from '@wds/ui';
+import { Badge, Card, CardDescription, CardHeader, CardTitle, Chart } from '@wds/ui';
 
 const WEEK = [18, 26, 21, 34, 29, 12, 9];
 
@@ -12,7 +11,6 @@ export default async function Page() {
   const jar = await cookies();
   const lang = parseLang(jar.get(LANG_COOKIE)?.value);
   const t = messages[lang];
-  const max = Math.max(...WEEK);
 
   const stats = [
     { label: t.stats.projects, value: formatNumber(12, lang), delta: 2 / 10 },
@@ -52,31 +50,17 @@ export default async function Page() {
 
         <div className="grid items-start gap-stack-md lg:grid-cols-3">
           <div className="flex flex-col gap-stack-md lg:col-span-2">
-            {/* Chart — one series, so brand-following `sequential` colors via the TS `vars` map (categorical is the fixed multi-series palette) */}
+            {/* Chart: the @wds/ui Chart owns height, token colors, legend and the view-as-table alternative */}
             <Card>
-              <CardHeader>
-                <CardTitle>{t.chart.title}</CardTitle>
-                <CardDescription>{t.chart.description}</CardDescription>
-              </CardHeader>
-              <figure aria-label={`${t.chart.title}: ${WEEK.map((n, i) => `${t.chart.days[i]} ${n} ${t.chart.unit}`).join(', ')}`} className="flex flex-col gap-stack-xs">
-                {/* wds-allow: fixed chart height belongs inside the @wds/ui Chart component (Phase 3) */}
-                <div className="flex h-[10rem] items-end gap-inline-sm border-b border-chart-axis" aria-hidden="true">
-                  {WEEK.map((n, i) => (
-                    <div key={i} className="flex flex-1 flex-col items-center justify-end gap-stack-xs self-stretch">
-                      <span className="text-caption text-chart-label tabular-nums">{n}</span>
-                      <span
-                        className="w-full rounded-t-control-sm"
-                        style={{ height: `${(n / max) * 80}%`, background: n === max ? vars.color.chart.sequential[4] : vars.color.chart.sequential[2] }}
-                      />
-                    </div>
-                  ))}
-                </div>
-                <div className="flex gap-inline-sm" aria-hidden="true">
-                  {t.chart.days.map((d) => (
-                    <span key={d} className="flex-1 text-center text-caption text-chart-label">{d}</span>
-                  ))}
-                </div>
-              </figure>
+              <Chart
+                type="bar"
+                title={t.chart.title}
+                description={t.chart.description}
+                xKey="day"
+                xLabel={t.chart.dayLabel}
+                data={WEEK.map((n, i) => ({ day: t.chart.days[i]!, tasks: n }))}
+                series={[{ key: 'tasks', label: t.chart.unit }]}
+              />
             </Card>
 
             {/* Activity list */}

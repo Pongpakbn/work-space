@@ -39,6 +39,7 @@ const th = {
   chart: {
     title: 'กิจกรรมรายสัปดาห์',
     description: 'จำนวนงานที่อัปเดตในแต่ละวัน',
+    dayLabel: 'วัน',
     days: ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'],
     unit: 'งาน',
   },
@@ -83,7 +84,7 @@ const en: Messages = {
   controls: { brand: 'Brand', mode: 'Mode', light: 'Light', dark: 'Dark', system: 'System', language: 'Language' },
   updated: 'Last updated',
   stats: { projects: 'Active projects', spend: 'Spend this month', completion: 'Tasks completed', vsLast: 'vs last month' },
-  chart: { title: 'Weekly activity', description: 'Tasks updated per day', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], unit: 'tasks' },
+  chart: { title: 'Weekly activity', description: 'Tasks updated per day', dayLabel: 'Day', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], unit: 'tasks' },
   activity: {
     title: 'Recent activity',
     items: [

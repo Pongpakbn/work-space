@@ -38,7 +38,7 @@
 |---|---|---|---|
 | [x] | **ThemeProvider/ThemeScope + toolbar ของ Storybook ตั้ง `data-density` และ `data-contrast` ได้** | S | เสร็จ: `useTheme()` มี `density/setDensity`, `contrast/setContrast/resolvedContrast`; `readTheme` อ่านจาก cookie; `ThemeScript` ตั้ง contrast ก่อน paint ตาม `prefers-contrast`; ThemeScope รับ `density`/`contrast` |
 | [ ] | **ลองใช้ Combobox/DataTable/DatePicker กับโปรเจกต์จริง** | M | เขียนจากสัญญาและเทสต์ใน jsdom + Chromium แล้ว ยังไม่เคยเจอข้อมูลจริง (เช่น virtualize 10k แถว, ทดสอบ DST/timezone) |
-| [ ] | **เปลี่ยนกราฟตัวอย่างใน `apps/example` ให้ใช้ `<Chart>`** | S | ยังเป็นแท่งที่เขียนเองด้วย `h-[10rem]` |
+| [x] | **กราฟตัวอย่างใน `apps/example` ใช้ `<Chart>` แล้ว** | S | เสร็จ: ไม่มี `h-[10rem]` และไม่มี `wds-allow` เหลือในแอป; มีปุ่ม "ดูเป็นตาราง" |
 | [ ] | **ให้ Next.js แอปตัวอย่างใช้คอมโพเนนต์ batch 2–5** | S | |
 | [ ] | ทดสอบ DataTable บนมือถือจริง/อีมูเลเตอร์ (มุมมองการ์ด) และ `virtualize` กับตารางที่มีแถวสูงไม่เท่ากัน | S | |
 | [x] | **Table / DataTable** | L | ตารางบน TanStack: เรียงลำดับ, เลือกแถว, แบ่งหน้า, virtualize, แสดงเป็นรายการบนมือถือ, `<caption>` และ `aria-sort` |
@@ -103,6 +103,6 @@
 
 - **Storybook ครั้งแรกหลังติดตั้ง:** Vite อาจโหลดหน้าใหม่ระหว่างที่ play test รัน ทำให้ขึ้น FAIL ครั้งแรก กด Rerun แล้วผ่าน (`npm run storybook:test` ไม่มีปัญหานี้)
 - **เปิด story ผ่าน URL ที่มี `globals=`:** Storybook อาจ render ใหม่ระหว่างเทสต์ ผลลัพธ์เดียวกับข้อบน
-- **แอปตัวอย่าง (`apps/example`):** ยังไม่ได้ใช้คอมโพเนนต์ batch 2–5 และความสูงกราฟยังใช้ค่าตายตัว `h-[10rem]` (ฟอนต์เปลี่ยนเป็น `@wds/fonts` แล้ว และ build ผ่าน)
+- **แอปตัวอย่าง (`apps/example`):** ใช้ `<Chart>` แล้ว แต่ยังไม่ได้ใช้คอมโพเนนต์ batch 2–5 ตัวอื่น (ฟอนต์เปลี่ยนเป็น `@wds/fonts` แล้ว และ build ผ่าน)
 - **`apps/preview`:** หน้าตัวอย่าง HTML ยุคแรก ซ้ำซ้อนกับ Storybook แล้ว ลบได้
 - **dev server ของ Next.js หลัง rebuild แพ็กเกจ:** ถ้าเจอ error "no valid target file" ให้ลบ `apps/example/.next` แล้วเปิดใหม่

@@ -28,7 +28,7 @@ import { WdsProvider, Field, Input, Button } from '@wds/ui';
 </WdsProvider>
 ```
 
-## Components (v0.1, 31)
+## Components (v0.1, 32)
 
 | Component | Built on | Notes |
 |---|---|---|
@@ -45,6 +45,7 @@ import { WdsProvider, Field, Input, Button } from '@wds/ui';
 | `Checkbox` | Radix Checkbox | indeterminate → `aria-checked="mixed"`; label row clickable |
 | `Switch` | Radix Switch | `role="switch"`, label + description |
 | `Tabs` | Radix Tabs | `underline` · `pill`; roving arrow keys |
+| `SegmentedControl` | Radix ToggleGroup | pick one of 2–5 options; `subtle` · `solid`, `pill`, `fullWidth`, optional `count`; the selection can't be cleared |
 | `Select` (+ Item/Group/Separator) | Radix Select / native | Field-wired; `native` renders a real `<select>` (recommended on mobile) |
 | `RadioGroup` + `Radio` | Radix RadioGroup | fieldset/legend; arrows move + select; `variant="card"`; name excludes the description |
 | `Tag` | — | filter chip (`aria-pressed`) or removable (labelled remove button) |

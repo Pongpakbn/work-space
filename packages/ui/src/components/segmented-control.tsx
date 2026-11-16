@@ -1,0 +1,112 @@
+'use client';
+// SegmentedControl: pick exactly one of 2-5 short, mutually exclusive options that change a setting
+// or a view of the same content (list/grid, sort order, density). Radix ToggleGroup (single): one Tab
+// stop, arrow keys move between options, the selected option cannot be cleared.
+// For switching between panels of content use Tabs; for a form answer among many options use RadioGroup/Select.
+import { useState, type ReactNode } from 'react';
+import { ToggleGroup } from 'radix-ui';
+import { cva } from 'class-variance-authority';
+import { cn } from '../lib/cn.js';
+
+export interface SegmentedControlOption<T extends string = string> {
+  value: T;
+  label: ReactNode;
+  /** Optional count shown after the label (e.g. list size). */
+  count?: number;
+  icon?: ReactNode;
+  disabled?: boolean;
+}
+
+export interface SegmentedControlProps<T extends string = string> {
+  options: SegmentedControlOption<T>[];
+  value?: T;
+  defaultValue?: T;
+  onValueChange?: (value: T) => void;
+  /** Accessible name of the group (required: there is no visible legend). */
+  'aria-label': string;
+  size?: 'sm' | 'md';
+  /** subtle = raised segment on a tinted track; solid = filled primary segment. */
+  variant?: 'subtle' | 'solid';
+  /** Pill-shaped track and segments instead of control radius. */
+  pill?: boolean;
+  /** Segments share the width equally and the control fills its container. */
+  fullWidth?: boolean;
+  disabled?: boolean;
+  className?: string;
+}
+
+const track = cva('items-center gap-inline-xs p-inline-xs', {
+  variants: {
+    variant: { subtle: 'bg-background-subtle', solid: 'border border-border-subtle bg-surface-card' },
+    pill: { true: 'rounded-pill', false: 'rounded-control-md' },
+    fullWidth: { true: 'flex w-full', false: 'inline-flex' },
+  },
+});
+
+const segment = cva(
+  [
+    'wds-focus-ring inline-flex min-w-0 items-center justify-center gap-inline-xs whitespace-nowrap text-label-md',
+    'transition-colors duration-fast ease-standard text-text-secondary hover:text-text-primary',
+    'disabled:cursor-not-allowed disabled:text-disabled-foreground disabled:hover:text-disabled-foreground',
+  ],
+  {
+    variants: {
+      size: { sm: 'h-control-sm px-inline-md', md: 'h-control-md px-inline-lg' },
+      pill: { true: 'rounded-pill', false: 'rounded-control-sm' },
+      variant: {
+        subtle: 'data-[state=on]:bg-surface-overlay data-[state=on]:text-text-primary data-[state=on]:shadow-raised',
+        solid:
+          'data-[state=on]:bg-action-primary-default data-[state=on]:text-action-primary-foreground data-[state=on]:hover:text-action-primary-foreground',
+      },
+      fullWidth: { true: 'flex-1', false: '' },
+    },
+  },
+);
+
+export function SegmentedControl<T extends string = string>({
+  options,
+  value,
+  defaultValue,
+  onValueChange,
+  size = 'md',
+  variant = 'subtle',
+  pill = false,
+  fullWidth = false,
+  disabled,
+  className,
+  ...aria
+}: SegmentedControlProps<T>) {
+  // Always controlled underneath: Radix would clear its own state when the pressed item is pressed again.
+  const [inner, setInner] = useState<T | undefined>(defaultValue);
+  const current = value ?? inner;
+  return (
+    <ToggleGroup.Root
+      type="single"
+      data-slot="segmented-control"
+      aria-label={aria['aria-label']}
+      value={current ?? ''}
+      // Radix reports '' when the pressed item is pressed again; a segmented control always has a selection.
+      onValueChange={(v) => {
+        if (!v) return;
+        if (value === undefined) setInner(v as T);
+        onValueChange?.(v as T);
+      }}
+      disabled={disabled}
+      className={cn(track({ variant, pill, fullWidth }), className)}
+    >
+      {options.map((o) => (
+        <ToggleGroup.Item
+          key={o.value}
+          value={o.value}
+          disabled={o.disabled}
+          data-slot="segmented-control-item"
+          className={segment({ size, pill, variant, fullWidth })}
+        >
+          {o.icon}
+          {o.label}
+          {o.count !== undefined && <span className="tabular-nums opacity-70">{o.count}</span>}
+        </ToggleGroup.Item>
+      ))}
+    </ToggleGroup.Root>
+  );
+}

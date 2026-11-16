@@ -1,0 +1,70 @@
+import { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
+import { SegmentedControl } from './segmented-control.js';
+import { useT } from '../test/story-i18n.js';
+
+function Demo({ variant, pill, size, fullWidth }: { variant: 'subtle' | 'solid'; pill: boolean; size: 'sm' | 'md'; fullWidth: boolean }) {
+  const t = useT();
+  const [value, setValue] = useState('week');
+  return (
+    <div className="flex max-w-md flex-col gap-stack-sm">
+      <SegmentedControl
+        aria-label={t('ช่วงเวลา', 'Time range')}
+        value={value}
+        onValueChange={setValue}
+        variant={variant}
+        pill={pill}
+        size={size}
+        fullWidth={fullWidth}
+        options={[
+          { value: 'day', label: t('วัน', 'Day') },
+          { value: 'week', label: t('สัปดาห์', 'Week'), count: 3 },
+          { value: 'month', label: t('เดือน', 'Month') },
+          { value: 'year', label: t('ปี', 'Year'), disabled: true },
+        ]}
+      />
+      <p className="text-body-sm text-text-secondary">{t('ที่เลือก', 'Selected')}: {value}</p>
+    </div>
+  );
+}
+
+const meta = {
+  title: 'Components/Navigation/SegmentedControl',
+  component: SegmentedControl,
+  args: { options: [], 'aria-label': 'Time range', variant: 'subtle', pill: false, size: 'md', fullWidth: false },
+  argTypes: {
+    variant: { control: 'inline-radio', options: ['subtle', 'solid'] },
+    size: { control: 'inline-radio', options: ['sm', 'md'] },
+    pill: { control: 'boolean' },
+    fullWidth: { control: 'boolean' },
+  },
+  render: (args) => (
+    <Demo variant={args.variant ?? 'subtle'} pill={args.pill ?? false} size={args.size ?? 'md'} fullWidth={args.fullWidth ?? false} />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        component: `Choose exactly **one** of 2-5 short options that change a setting or a view of the same content (list/grid, sort order, range). Built on Radix ToggleGroup.
+
+**Keyboard:** a single Tab stop. Arrow keys move between options, disabled options are skipped, and the selected option cannot be cleared by pressing it again.
+
+**Don't** use it to switch between panels of content (use Tabs), or for more than ~5 options (use Select).
+
+**Tokens:** \`color.background.subtle\` track, \`color.surface.overlay\` selected segment, \`color.action.primary.*\` for the solid variant.`,
+      },
+    },
+  },
+} satisfies Meta<typeof SegmentedControl>;
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('radio', { name: /Month|เดือน/ }));
+    await expect(canvas.getByRole('radio', { name: /Month|เดือน/ })).toHaveAttribute('aria-checked', 'true');
+  },
+};
+export const Solid: Story = { args: { variant: 'solid', pill: true } };
+export const FullWidthSmall: Story = { args: { fullWidth: true, size: 'sm' } };

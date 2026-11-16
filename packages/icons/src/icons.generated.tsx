@@ -7,6 +7,8 @@ export const AlertTriangleIcon = createIcon('alert-triangle', <><path d="M10.3 4
 export const ArrowLeftIcon = createIcon('arrow-left', <><path d="M19 12H5M11 6l-6 6 6 6" /></>, { directional: true });
 export const ArrowRightIcon = createIcon('arrow-right', <><path d="M5 12h14M13 6l6 6-6 6" /></>, { directional: true });
 export const BellIcon = createIcon('bell', <><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></>);
+export const BookmarkIcon = createIcon('bookmark', <><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-4-6 4V5.5a1 1 0 0 1 1-1z" /></>);
+export const CalendarClockIcon = createIcon('calendar-clock', <><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /><circle cx="12" cy="15" r="3" /><path d="M12 13.5v1.75l1.25.75" /></>);
 export const CalendarIcon = createIcon('calendar', <><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>);
 export const CheckCircleIcon = createIcon('check-circle', <><circle cx="12" cy="12" r="9" /><path d="M8 12.25l2.75 2.75L16 9.5" /></>);
 export const CheckIcon = createIcon('check', <><path d="M5 12.5l4.5 4.5L19 7.5" /></>);
@@ -15,34 +17,60 @@ export const ChevronLeftIcon = createIcon('chevron-left', <><path d="M15 6l-6 6 
 export const ChevronRightIcon = createIcon('chevron-right', <><path d="M9 6l6 6-6 6" /></>, { directional: true });
 export const ChevronUpIcon = createIcon('chevron-up', <><path d="M6 15l6-6 6 6" /></>);
 export const ClockIcon = createIcon('clock', <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>);
+export const CloudOffIcon = createIcon('cloud-off', <><path d="M7 18.5h9.5a3.75 3.75 0 0 0 1.2-7.3A5.5 5.5 0 0 0 7.6 9.4 4.6 4.6 0 0 0 7 18.5z" /><path d="M4 4l16 16" /></>);
 export const CopyIcon = createIcon('copy', <><rect x="8.5" y="8.5" width="11" height="11" rx="2" /><path d="M15.5 5.5V5a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 5v8A1.5 1.5 0 0 0 6 14.5h.5" /></>);
+export const DatabaseIcon = createIcon('database', <><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6" /></>);
 export const DownloadIcon = createIcon('download', <><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" /></>);
 export const EditIcon = createIcon('edit', <><path d="M15.5 5.5l3 3L8 19H5v-3z" /><path d="M13.5 7.5l3 3" /></>);
+export const EraserIcon = createIcon('eraser', <><path d="M8.2 18.5L4.5 14.8a1.6 1.6 0 0 1 0-2.3l8-8a1.6 1.6 0 0 1 2.3 0l4.7 4.7a1.6 1.6 0 0 1 0 2.3l-6.5 6.5z" /><path d="M12.5 18.5H20M8 8.5l7.5 7.5" /></>);
 export const ExternalLinkIcon = createIcon('external-link', <><path d="M13.5 4.5H19.5V10.5M19.5 4.5L11 13" /><path d="M17 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1H10" /></>, { directional: true });
 export const EyeOffIcon = createIcon('eye-off', <><path d="M4 4l16 16M9.9 6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.6 3.4M6.6 6.9A16 16 0 0 0 2.5 12S6 18.5 12 18.5c1.5 0 2.9-.4 4.1-1" /><path d="M10 10.1a2.75 2.75 0 0 0 3.9 3.9" /></>);
 export const EyeIcon = createIcon('eye', <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.75" /></>);
 export const FilterIcon = createIcon('filter', <><path d="M4 6h16M7 12h10M10 18h4" /></>);
+export const FlameIcon = createIcon('flame', <><path d="M12 3c0 3-5 5-5 10a5 5 0 0 0 10 0c0-2-1-3.5-2-4.5 0 1.5-1 2.5-2 2.5 1-3 0-5.5-1-8z" /></>);
 export const GlobeIcon = createIcon('globe', <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.75 5.6 3.75 9S14.5 18.4 12 21c-2.5-2.6-3.75-5.6-3.75-9S9.5 5.6 12 3z" /></>);
+export const GraduationCapIcon = createIcon('graduation-cap', <><path d="M2.5 9.5L12 5l9.5 4.5L12 14z" /><path d="M6.5 11.5v4.25c0 1 2.5 2.25 5.5 2.25s5.5-1.25 5.5-2.25V11.5M21.5 9.5v5" /></>);
+export const HeadphonesIcon = createIcon('headphones', <><path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3" /><rect x="4.5" y="14.5" width="3.5" height="5.5" rx="1.5" /><rect x="16" y="14.5" width="3.5" height="5.5" rx="1.5" /></>);
 export const HeartIcon = createIcon('heart', <><path d="M12 20s-7.5-4.6-7.5-10.4A4.1 4.1 0 0 1 12 7.3a4.1 4.1 0 0 1 7.5 2.3C19.5 15.4 12 20 12 20z" /></>);
+export const HistoryIcon = createIcon('history', <><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5" /><path d="M12 8v4.25l2.75 1.75" /></>);
 export const HomeIcon = createIcon('home', <><path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" /></>);
 export const ImageIcon = createIcon('image', <><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><circle cx="9" cy="10" r="1.75" /><path d="M20.5 16l-4.5-4.5-8.5 8" /></>);
 export const InfoIcon = createIcon('info', <><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.75v.5" /></>);
+export const LanguagesIcon = createIcon('languages', <><path d="M4 6h9M8.5 4v2M6 6c0 3.5 2.5 6.5 6 7.5M11 6c-.5 3-3 6-6.5 7.5" /><path d="M13 20l4-9 4 9M14.5 17h5" /></>);
 export const LockIcon = createIcon('lock', <><rect x="5" y="10.5" width="14" height="9.5" rx="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></>);
 export const LogOutIcon = createIcon('log-out', <><path d="M14 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4M10 16l-4-4 4-4M6 12h9.5" /></>, { directional: true });
 export const MailIcon = createIcon('mail', <><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="M4 7l8 6 8-6" /></>);
 export const MenuIcon = createIcon('menu', <><path d="M4 7h16M4 12h16M4 17h16" /></>);
+export const MessageCircleIcon = createIcon('message-circle', <><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4z" /></>);
+export const MessageSquareIcon = createIcon('message-square', <><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-8l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5z" /></>);
+export const MicIcon = createIcon('mic', <><rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5M9 20.5h6" /></>);
 export const MinusIcon = createIcon('minus', <><path d="M5 12h14" /></>);
 export const MoonIcon = createIcon('moon', <><path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10z" /></>);
 export const MoreHorizontalIcon = createIcon('more-horizontal', <><circle cx="5.5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="18.5" cy="12" r="1" /></>);
 export const MoreVerticalIcon = createIcon('more-vertical', <><circle cx="12" cy="5.5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="12" cy="18.5" r="1" /></>);
+export const NewspaperIcon = createIcon('newspaper', <><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M7 9h6M7 12.5h10M7 16h10M16 8.5h1" /></>);
 export const PlusIcon = createIcon('plus', <><path d="M12 5v14M5 12h14" /></>);
+export const PresentationIcon = createIcon('presentation', <><path d="M3.5 4.5h17M5 4.5v9.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4.5M12 15v4.5M8.5 20h7M8.5 11.5l2.5-2.5 2 2 3-3.5" /></>);
+export const RotateCcwIcon = createIcon('rotate-ccw', <><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5" /></>);
 export const SearchIcon = createIcon('search', <><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.4-4.4" /></>);
+export const SendIcon = createIcon('send', <><path d="M20.5 3.5l-6 17-3-7.5L4 10z" /><path d="M11.5 13l9-9.5" /></>);
 export const SettingsIcon = createIcon('settings', <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>);
+export const ShuffleIcon = createIcon('shuffle', <><path d="M3.5 7h3c3 0 4 2 5.5 5s2.5 5 5.5 5h2.5M3.5 17h3c1.5 0 2.5-.6 3.3-1.6M14.2 8.6C15 7.6 16 7 17.5 7h3M17.5 4l3 3-3 3M17.5 14l3 3-3 3" /></>);
+export const SignalIcon = createIcon('signal', <><path d="M5 19v-3M10 19v-6.5M15 19V9M20 19V5" /></>);
+export const SlidersHorizontalIcon = createIcon('sliders-horizontal', <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>);
+export const SparklesIcon = createIcon('sparkles', <><path d="M10.5 4l1.6 4.4L16.5 10l-4.4 1.6L10.5 16l-1.6-4.4L4.5 10l4.4-1.6z" /><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z" /></>);
 export const StarIcon = createIcon('star', <><path d="M12 3.75l2.5 5.3 5.75.7-4.25 4 1.1 5.75L12 16.7l-5.1 2.8 1.1-5.75-4.25-4 5.75-.7z" /></>);
+export const StickyNoteIcon = createIcon('sticky-note', <><path d="M5 4.5h14a1 1 0 0 1 1 1V14l-5.5 5.5H5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1z" /><path d="M14.5 19.5V15a1 1 0 0 1 1-1H20" /></>);
 export const SunIcon = createIcon('sun', <><circle cx="12" cy="12" r="3.75" /><path d="M12 2.75v2M12 19.25v2M2.75 12h2M19.25 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4" /></>);
+export const TagsIcon = createIcon('tags', <><path d="M3.5 4.5H11l9 9a1.5 1.5 0 0 1 0 2.1l-4.9 4.9a1.5 1.5 0 0 1-2.1 0l-9.5-9.5z" /><circle cx="8" cy="9" r="1.1" /></>);
 export const TrashIcon = createIcon('trash', <><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5" /></>);
+export const TurtleIcon = createIcon('turtle', <><path d="M4.5 15.5a7.5 7.5 0 0 1 15 0z" /><path d="M8 15.5v3M16 15.5v3M4.5 15.5L3 17M19.5 15.5h1" /><circle cx="21" cy="13.25" r="1.25" /></>);
+export const Undo2Icon = createIcon('undo-2', <><path d="M9 14L4 9l5-5" /><path d="M4 9h10.5a5 5 0 0 1 0 10H11" /></>);
 export const UploadIcon = createIcon('upload', <><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14" /></>);
 export const UserIcon = createIcon('user', <><circle cx="12" cy="8" r="3.75" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></>);
+export const Volume2Icon = createIcon('volume-2', <><path d="M11 5L6.5 9H3.5v6h3L11 19z" /><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /></>);
+export const VolumeXIcon = createIcon('volume-x', <><path d="M11 5L6.5 9H3.5v6h3L11 19z" /><path d="M16 9.5l5 5M21 9.5l-5 5" /></>);
+export const WifiOffIcon = createIcon('wifi-off', <><path d="M4 4l16 16M2.5 9.2A15 15 0 0 1 8 6.2M21.5 9.2a15 15 0 0 0-8-3.9M5.5 12.7a10 10 0 0 1 3-1.8M18.5 12.7a10 10 0 0 0-3-1.8M9.5 16a5 5 0 0 1 4.5-1.2M12 19.5v.5" /></>);
 export const XIcon = createIcon('x', <><path d="M6 6l12 12M18 6L6 18" /></>);
 
 export const iconNames = [
@@ -51,6 +79,8 @@ export const iconNames = [
   "arrow-left",
   "arrow-right",
   "bell",
+  "bookmark",
+  "calendar-clock",
   "calendar",
   "check-circle",
   "check",
@@ -59,34 +89,60 @@ export const iconNames = [
   "chevron-right",
   "chevron-up",
   "clock",
+  "cloud-off",
   "copy",
+  "database",
   "download",
   "edit",
+  "eraser",
   "external-link",
   "eye-off",
   "eye",
   "filter",
+  "flame",
   "globe",
+  "graduation-cap",
+  "headphones",
   "heart",
+  "history",
   "home",
   "image",
   "info",
+  "languages",
   "lock",
   "log-out",
   "mail",
   "menu",
+  "message-circle",
+  "message-square",
+  "mic",
   "minus",
   "moon",
   "more-horizontal",
   "more-vertical",
+  "newspaper",
   "plus",
+  "presentation",
+  "rotate-ccw",
   "search",
+  "send",
   "settings",
+  "shuffle",
+  "signal",
+  "sliders-horizontal",
+  "sparkles",
   "star",
+  "sticky-note",
   "sun",
+  "tags",
   "trash",
+  "turtle",
+  "undo-2",
   "upload",
   "user",
+  "volume-2",
+  "volume-x",
+  "wifi-off",
   "x"
 ] as const;
 export type IconName = (typeof iconNames)[number];
@@ -97,6 +153,8 @@ export const icons = {
   'arrow-left': ArrowLeftIcon,
   'arrow-right': ArrowRightIcon,
   'bell': BellIcon,
+  'bookmark': BookmarkIcon,
+  'calendar-clock': CalendarClockIcon,
   'calendar': CalendarIcon,
   'check-circle': CheckCircleIcon,
   'check': CheckIcon,
@@ -105,33 +163,59 @@ export const icons = {
   'chevron-right': ChevronRightIcon,
   'chevron-up': ChevronUpIcon,
   'clock': ClockIcon,
+  'cloud-off': CloudOffIcon,
   'copy': CopyIcon,
+  'database': DatabaseIcon,
   'download': DownloadIcon,
   'edit': EditIcon,
+  'eraser': EraserIcon,
   'external-link': ExternalLinkIcon,
   'eye-off': EyeOffIcon,
   'eye': EyeIcon,
   'filter': FilterIcon,
+  'flame': FlameIcon,
   'globe': GlobeIcon,
+  'graduation-cap': GraduationCapIcon,
+  'headphones': HeadphonesIcon,
   'heart': HeartIcon,
+  'history': HistoryIcon,
   'home': HomeIcon,
   'image': ImageIcon,
   'info': InfoIcon,
+  'languages': LanguagesIcon,
   'lock': LockIcon,
   'log-out': LogOutIcon,
   'mail': MailIcon,
   'menu': MenuIcon,
+  'message-circle': MessageCircleIcon,
+  'message-square': MessageSquareIcon,
+  'mic': MicIcon,
   'minus': MinusIcon,
   'moon': MoonIcon,
   'more-horizontal': MoreHorizontalIcon,
   'more-vertical': MoreVerticalIcon,
+  'newspaper': NewspaperIcon,
   'plus': PlusIcon,
+  'presentation': PresentationIcon,
+  'rotate-ccw': RotateCcwIcon,
   'search': SearchIcon,
+  'send': SendIcon,
   'settings': SettingsIcon,
+  'shuffle': ShuffleIcon,
+  'signal': SignalIcon,
+  'sliders-horizontal': SlidersHorizontalIcon,
+  'sparkles': SparklesIcon,
   'star': StarIcon,
+  'sticky-note': StickyNoteIcon,
   'sun': SunIcon,
+  'tags': TagsIcon,
   'trash': TrashIcon,
+  'turtle': TurtleIcon,
+  'undo-2': Undo2Icon,
   'upload': UploadIcon,
   'user': UserIcon,
+  'volume-2': Volume2Icon,
+  'volume-x': VolumeXIcon,
+  'wifi-off': WifiOffIcon,
   'x': XIcon,
 } as const;

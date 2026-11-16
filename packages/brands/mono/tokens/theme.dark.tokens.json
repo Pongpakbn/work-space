@@ -52,7 +52,7 @@
     },
     "nav": {
       "item-foreground-active": { "$value": "{color.brand.primary.50}" },
-      "item-background-active": { "$value": "{color.brand.neutral.800}" },
+      "item-background-active": { "$value": "{color.brand.neutral.700}" },
       "indicator":              { "$value": "{color.brand.primary.100}" }
     },
     "chart": {

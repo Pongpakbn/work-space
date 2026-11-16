@@ -40,7 +40,7 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof T.Tri
         'group-data-[variant=underline]/tabs:data-[state=active]:border-nav-indicator group-data-[variant=underline]/tabs:data-[state=active]:text-nav-item-foreground-active',
         // pill
         'group-data-[variant=pill]/tabs:h-control-sm group-data-[variant=pill]/tabs:rounded-pill group-data-[variant=pill]/tabs:px-inline-md group-data-[variant=pill]/tabs:hover:bg-interactive-hover',
-        'group-data-[variant=pill]/tabs:data-[state=active]:bg-action-primary-subtle group-data-[variant=pill]/tabs:data-[state=active]:text-action-primary-subtle-foreground',
+        'group-data-[variant=pill]/tabs:data-[state=active]:bg-nav-item-background-active group-data-[variant=pill]/tabs:data-[state=active]:text-nav-item-foreground-active',
         className,
       )}
       {...props}

@@ -2,7 +2,6 @@ node_modules/
 packages/tokens/dist/
 tools/token-lint/out/
 .check/
-apps/preview/preview.css
 .next/
 next-env.d.ts
 *.tsbuildinfo

@@ -19,7 +19,6 @@
     "tokens:build": "npm run build --workspace @wds/tokens",
     "tokens:check": "npm run check --workspace @wds/tokens",
     "tokens": "npm run tokens:lint && npm run tokens:build && npm run tokens:check",
-    "preview": "npm run tokens:build && tailwindcss -i apps/preview/preview.src.css -o apps/preview/preview.css",
     "example:dev": "npm run packages:build && npm run dev --workspace @wds/example",
     "example:build": "npm run packages:build && npm run build --workspace @wds/example",
     "ui:build": "npm run build --workspace @wds/ui",

@@ -1,11 +1,10 @@
 # 02 — Repository structure
 
-**Tooling assumptions:** pnpm workspaces, Turborepo for task orchestration and caching, Changesets for versioning, GitHub Actions for CI, GitHub Packages as the private npm registry, package scope `@wds/*` (workspace design system).
+**Tooling assumptions:** npm workspaces, Turborepo for task orchestration and caching, Changesets for versioning, GitHub Actions for CI, GitHub Packages as the private npm registry, package scope `@wds/*` (workspace design system).
 
 ```text
 workspace-design-system/
 ├─ package.json                      # root scripts + npm workspaces (tokens, tokens:lint, tokens:build, tokens:check)
-├─ pnpm-workspace.yaml               # same workspace globs for pnpm (either package manager works)
 ├─ turbo.json                        # task graph: tokens:build → themes:build → ui:build → test/storybook
 ├─ tsconfig.base.json                # strict TS, path aliases for workspace packages
 ├─ .changeset/
@@ -165,7 +164,7 @@ workspace-design-system/
 │  ├─ token-lint/                    # refs, layers, slots, mode completeness, contrast matrix (working prototype)
 │  │  ├─ validate.mjs
 │  │  └─ contrast-pairs.json
-│  ├─ create-brand/                  # `pnpm create-brand brand-c` → scaffolds packages/brands/brand-c
+│  ├─ create-brand/                  # `npm run create-brand -- brand-c` → scaffolds packages/brands/brand-c
 │  ├─ create-component/              # scaffolds component folder with contract, story, test
 │  ├─ codemods/                      # jscodeshift transforms for breaking changes (token renames, prop renames)
 │  ├─ usage-scanner/                 # scans apps/* for token + component usage → adoption dashboard

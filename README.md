@@ -74,18 +74,6 @@ npm run tokens
 
 The build emits 324 CSS variables across 8 complete theme blocks, with 0 primitives, plus `[data-density="compact"]` and `[data-contrast="more"]` overlays and a `theme-compat.css` for migrating existing pages. An app's token CSS (base + one brand + Thai) is 3.9 KB gzipped. Tailwind's default palette and scales don't compile against the generated theme. Details: [09 Build & DX](docs/architecture/09-build-and-dx.md).
 
-Visual preview of all 8 themes (sample markup on the real generated CSS, Thai/English toggle):
-
-```bash
-npm run preview
-```
-
-```bash
-node apps/preview/serve.mjs
-```
-
-Then open http://localhost:4300.
-
 Sample Next.js product app using the tokens (theme switching, Thai/English, accessible form). See [apps/example](apps/example/README.md):
 
 ```bash
@@ -111,7 +99,7 @@ Current result: 4 brands × 2 modes = 8 themes, 266 primitive / 185 semantic / 4
 | # | Assumption | Default chosen |
 |---|---|---|
 | A1 | Framework versions | React 19, TypeScript 5.x, **Tailwind CSS v4** (CSS-first `@theme`), shadcn/ui on **Radix**, Storybook 9+, Style Dictionary v4+ in DTCG mode |
-| A2 | Monorepo tooling | pnpm workspaces, Turborepo, Changesets, GitHub Actions, GitHub Packages |
+| A2 | Monorepo tooling | npm workspaces, Turborepo, Changesets, GitHub Actions, GitHub Packages |
 | A3 | Names | Package scope `@wds/*`, CSS variable prefix `--wds-` |
 | A4 | Brand per app | Each product app runs **one** brand, set server-side. Runtime switching is supported for Storybook and nested scopes. |
 | A5 | Locales | `th-TH` primary, `en` secondary with en-GB conventions. Display timezone Asia/Bangkok. Thai dates in Buddhist era by default (display only). |

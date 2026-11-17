@@ -19,8 +19,8 @@ Pilot       product-a (default→brand-a) ─────────► product
 
 | Item | Detail |
 |---|---|
-| **Deliverables** | Monorepo (pnpm, Turborepo, Changesets, CI skeleton). `@wds/tokens` with primitives (color, typography, spacing, sizing, radius, border, shadow, z-index, motion, opacity, breakpoints), semantic `base`/`light`/`dark`/`locale-th`, density and contrast overlays. `default` brand package defining slots. Style Dictionary build → CSS, Tailwind `theme.css`, TS types. token-lint promoted from prototype (adds vocabulary, schema, description coverage). `@wds/themes`: ThemeProvider, ThemeScope, no-flash script, preflight, forced-colors CSS. Font loading strategy with Thai subsets. Storybook shell with theme/locale toolbar and Foundations pages. `@wds/eslint-plugin` v0 (`no-arbitrary-values`, `no-raw-style-values` as warnings). ADR-001…014 written. |
-| **Acceptance criteria** | `pnpm build` from clean in < 3 min. token-lint passes: 0 broken refs, 0 layer violations, 100% light/dark parity, **0 contrast failures across all themes**. Tailwind in a sample app compiles `bg-surface-card` but **fails** on `bg-blue-600` and `p-4`. Theme toggle has no flash on hard reload (verified in Lighthouse and a slow-3G recording). `:lang(th)` line-heights applied and no clipped marks in the stress-string story. Reduced-motion and forced-colors demos work. |
+| **Deliverables** | Monorepo (npm workspaces, Turborepo, Changesets, CI skeleton). `@wds/tokens` with primitives (color, typography, spacing, sizing, radius, border, shadow, z-index, motion, opacity, breakpoints), semantic `base`/`light`/`dark`/`locale-th`, density and contrast overlays. `default` brand package defining slots. Style Dictionary build → CSS, Tailwind `theme.css`, TS types. token-lint promoted from prototype (adds vocabulary, schema, description coverage). `@wds/themes`: ThemeProvider, ThemeScope, no-flash script, preflight, forced-colors CSS. Font loading strategy with Thai subsets. Storybook shell with theme/locale toolbar and Foundations pages. `@wds/eslint-plugin` v0 (`no-arbitrary-values`, `no-raw-style-values` as warnings). ADR-001…014 written. |
+| **Acceptance criteria** | `npm run packages:build` from clean in < 3 min. token-lint passes: 0 broken refs, 0 layer violations, 100% light/dark parity, **0 contrast failures across all themes**. Tailwind in a sample app compiles `bg-surface-card` but **fails** on `bg-blue-600` and `p-4`. Theme toggle has no flash on hard reload (verified in Lighthouse and a slow-3G recording). `:lang(th)` line-heights applied and no clipped marks in the stress-string story. Reduced-motion and forced-colors demos work. |
 | **Dependencies** | Brand-neutral default palette approved by design. Font licenses confirmed (OFL faces). GitHub Packages access. |
 | **Effort** | **L** |
 | **Risks** | Over-designing the token set before components exist → *timebox semantic tokens to what Phase 2 components need. Add the rest later via RFC.* Tailwind v4 / shadcn integration surprises → *spike in week 1.* Team disagreement on naming → *the ADR decides it, and token-lint enforces it.* |
@@ -65,7 +65,7 @@ Pilot       product-a (default→brand-a) ─────────► product
 
 ```text
 Setup (product team, ~0.5 day)
-[ ] pnpm create-brand brand-c       → scaffolds packages/brands/brand-c from default
+[ ] npm run create-brand brand-c       → scaffolds packages/brands/brand-c from default
 [ ] Fill tokens/primitives.tokens.json: color.brand.primary/accent (11 steps each),
     neutral (0, 50–950), font.family.brand.body/display/mono
     - Prefer referencing core hues; custom hex scales must be perceptually even

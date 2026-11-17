@@ -234,26 +234,37 @@ for (const story of await listStories({ tag: 'visual:matrix' })) {
 | Consumers | In-monorepo apps use `workspace:*`. External repos get Renovate grouped updates. |
 
 ```yaml
-# .github/workflows/ci.yml (abridged)
-name: ci
-on: [pull_request]
+# .github/workflows/ci.yml (abridged; the file in the repo is authoritative)
+name: CI
+on:
+  pull_request:
+  push: { branches: [main] }
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm }
-      - run: pnpm install --frozen-lockfile
-      - run: npm run tokens                              # gate 1: token-lint → build → check-dist
-      - run: pnpm turbo run build typecheck lint test     # gate 2: code
-      - run: pnpm turbo run test:storybook                # gate 3: a11y + interaction (all themes)
-      - run: pnpm turbo run test:visual                   # gate 4: visual matrix (Docker)
-      - run: pnpm changeset status --since=origin/main    # gate 5: changeset present
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: reports, path: "tools/token-lint/out\ntests/visual/test-results" }
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run tokens                      # gate 1: token-lint -> build -> check-dist
+      - run: npm run packages:build              # gate 2: tokens -> icons -> themes -> ui (Turborepo cache)
+      - run: npm run packages:test               # gate 3: unit tests (icons, themes, ui + axe, eslint-plugin, stylelint-config)
+      - run: npx playwright install --with-deps chromium
+      - run: npm run storybook:test              # gate 4: every story in every brand x mode x language, axe on rendered pixels
+      - run: npm run build --workspace @wds/example   # gate 5: the example app still builds
+  changeset:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx changeset status --since=origin/${{ github.base_ref }}   # only when published-package source changed
+# .github/workflows/visual.yml: screenshot regression on Linux (pull requests + manual; `update=true` regenerates baselines)
+# .github/workflows/release.yml: on push to main, Changesets opens "Version Packages" and publishes to GitHub Packages
 ```
 
 ## 9.10 Documenting components in Storybook

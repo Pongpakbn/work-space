@@ -104,5 +104,5 @@
 - **Storybook ครั้งแรกหลังติดตั้ง:** Vite อาจโหลดหน้าใหม่ระหว่างที่ play test รัน ทำให้ขึ้น FAIL ครั้งแรก กด Rerun แล้วผ่าน (`npm run storybook:test` ไม่มีปัญหานี้)
 - **เปิด story ผ่าน URL ที่มี `globals=`:** Storybook อาจ render ใหม่ระหว่างเทสต์ ผลลัพธ์เดียวกับข้อบน
 - **แอปตัวอย่าง (`apps/example`):** ใช้ `<Chart>` แล้ว แต่ยังไม่ได้ใช้คอมโพเนนต์ batch 2–5 ตัวอื่น (ฟอนต์เปลี่ยนเป็น `@wds/fonts` แล้ว และ build ผ่าน)
-- **`apps/preview`:** หน้าตัวอย่าง HTML ยุคแรก ซ้ำซ้อนกับ Storybook แล้ว ลบได้
+- **`apps/preview`:** ลบแล้ว (ซ้ำซ้อนกับ Storybook)
 - **dev server ของ Next.js หลัง rebuild แพ็กเกจ:** ถ้าเจอ error "no valid target file" ให้ลบ `apps/example/.next` แล้วเปิดใหม่

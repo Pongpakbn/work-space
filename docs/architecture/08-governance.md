@@ -149,7 +149,7 @@ PR merged to main ──► Changesets bot updates "Version Packages" PR (accumu
 | `@wds/eslint-plugin/color-utility-role` | `bg-text-primary`, `text-surface-card` (role mismatch) | Lint |
 | `@wds/eslint-plugin/no-deep-import` | `@wds/ui/src/...` imports and copies of DS components | Lint |
 | `@wds/stylelint-config` | raw colors, `!important`, `z-index: <number>`, `font-family` declarations in product CSS | Lint |
-| `pnpm` `overrides` lock + CODEOWNERS | forking/patching `@wds/ui` (`patch-package` blocked in CI) | CI |
+| npm `overrides` + committed `package-lock.json` + CODEOWNERS | forking/patching `@wds/ui` (`patch-package` blocked in CI) | CI |
 | `usage-scanner` dashboard | Tracks per-product adoption %, suppressions, deprecated usage, non-DS buttons/inputs (detects `<button className=` outside DS) | Weekly report |
 | Design review checklist | Figma files detached from the library | Design QA |
 

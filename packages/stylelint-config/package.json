@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/stylelint-config",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Stylelint config for the Workspace Design System: no hard-coded colors, no !important, no numeric z-index in CSS.",
   "type": "module",
   "main": "./index.js",

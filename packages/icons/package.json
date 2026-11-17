@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/icons",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Original line icons for the Workspace Design System: 24px grid, 1.75px stroke, currentColor, sized by size.icon.* tokens.",
   "type": "module",
   "sideEffects": false,

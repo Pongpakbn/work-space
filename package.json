@@ -37,7 +37,7 @@
     "visual": "node tools/visual/visual.mjs",
     "visual:update": "node tools/visual/visual.mjs --update",
     "changeset": "changeset",
-    "version-packages": "changeset version",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
     "release": "npm run packages:build && changeset publish"
   },
   "engines": {

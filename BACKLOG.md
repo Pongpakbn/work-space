@@ -24,7 +24,7 @@
 | | งาน | ขนาด | หมายเหตุ |
 |---|---|---|---|
 | [x] | **ติดตั้ง dependencies หลังย้ายโฟลเดอร์** | S | `node_modules` ไม่ได้ถูก copy มา ให้รัน `npm install` ใน repo และ `npx playwright install chromium` สำหรับเทสต์ Storybook |
-| [ ] | **สร้าง remote และ push ขึ้น GitHub** | S | ตอนนี้ repo อยู่ในเครื่องอย่างเดียว ยังไม่มี backup |
+| [x] | **สร้าง remote และ push ขึ้น GitHub** | S | เสร็จ: `Pongpakbn/work-space` (CI, Visual regression และ Release รันผ่านบน GitHub แล้ว) |
 | [ ] | **ดูโค้ดของ 3 โปรเจกต์จริง** | S | หาว่าใช้คอมโพเนนต์อะไรที่ยังไม่มี, เวอร์ชัน Tailwind/React, หน้าจอที่ควรทำเป็น pattern |
 | [x] | **Theme แบบ compat** | S | ไฟล์ theme อีกแบบที่ไม่ปิด class เดิมของ Tailwind (`bg-blue-600`, `p-4`) ให้โปรเจกต์เดิมย้ายทีละหน้าได้โดยหน้าเก่าไม่พัง (แก้ `packages/tokens/build/build.mjs`) — เสร็จ: `@pongpakbn/tokens/tailwind/theme-compat.css` |
 | [ ] | **แบรนด์จริงของ 3 โปรเจกต์** | S–M | สร้าง `packages/brands/<ชื่อ>` (สี ฟอนต์ มุม) แทนแบรนด์ตัวอย่าง แล้วรัน `npm run tokens` ให้ระบบตรวจ contrast |

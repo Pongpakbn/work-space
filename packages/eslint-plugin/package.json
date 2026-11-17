@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/eslint-plugin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ESLint rules that keep product code on the Workspace Design System: no arbitrary or raw-scale Tailwind values, no dynamic class names, no visual overrides on DS components, no outline removal.",
   "type": "module",
   "main": "./src/index.js",

@@ -16,10 +16,10 @@ npm run tokens
 
 ```text
 token-lint: 4 brands × 2 modes = 8 themes · contrast: 672 checks, 0 failing        ✔
-@wds/tokens: built 4 brands × 2 modes from 211 public tokens
+@pongpakbn/tokens: built 4 brands × 2 modes from 211 public tokens
   brand-variable tokens: 10   locale-th overrides: 17
 info  Tailwind: 24 token utilities compile; 17 default utilities blocked by the theme reset
-info  Tailwind: still compiles without a theme (must be caught by @wds/eslint-plugin): bg-[#123456] p-[13px] z-50 duration-300 opacity-50 border-2
+info  Tailwind: still compiles without a theme (must be caught by @pongpakbn/eslint-plugin): bg-[#123456] p-[13px] z-50 duration-300 opacity-50 border-2
 ✔ dist OK — 279 CSS variables, 0 primitives, 0 dangling var(), 8 complete theme blocks, TS + Tailwind verified
 ```
 
@@ -97,7 +97,7 @@ A product loads `base.css` + one brand + `locale-th.css` = **3.9 KB gzipped** of
 
 | Token group | Tailwind mechanism | Utilities |
 |---|---|---|
-| (reset) | `@theme inline { --*: initial; … }` | removes the whole default theme: palette, numeric spacing, radius, shadows, fonts, type scale, weights, leading, tracking, containers, `animate-*`. The build adds `--spacing-0: 0px` back, so `inset-0`/`m-0`/`p-0`/`top-0` work (a missing zero broke Modal centering, caught in Storybook, now in `check-dist`). Looping animations (`wds-anim-spin`, `-indeterminate`, `-shimmer`) live in `@wds/ui/styles.css`. |
+| (reset) | `@theme inline { --*: initial; … }` | removes the whole default theme: palette, numeric spacing, radius, shadows, fonts, type scale, weights, leading, tracking, containers, `animate-*`. The build adds `--spacing-0: 0px` back, so `inset-0`/`m-0`/`p-0`/`top-0` work (a missing zero broke Modal centering, caught in Storybook, now in `check-dist`). Looping animations (`wds-anim-spin`, `-indeterminate`, `-shimmer`) live in `@pongpakbn/ui/styles.css`. |
 | Preflight defaults | `--default-font-family`, `--default-mono-font-family`, `--default-transition-duration`, `--default-transition-timing-function` | (body font, transitions) |
 | `color.*` | `--color-<path without "color.">` | `bg-surface-card`, `text-text-primary`, `border-border-subtle`, `outline-focus-ring` |
 | `space.*`, `size.control.*`, `size.icon.*`, `size.touch-target` | `--spacing-*` (named keys only) | `p-inset-md`, `gap-stack-sm`, `px-layout-gutter`, `h-control-md`, `size-icon-md`, `min-h-touch-target` |
@@ -112,7 +112,7 @@ A product loads `base.css` + one brand + `locale-th.css` = **3.9 KB gzipped** of
 | `breakpoint.*` (primitive exception) | `--breakpoint-*` raw values | `sm:` … `2xl:` |
 | dark variant | `@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *))` | `dark:bg-surface-raised` |
 
-Verified by compiling with the real Tailwind CLI in `check-dist`. **Blocked:** `bg-blue-600`, `text-gray-900`, `bg-white`, `p-4`, `gap-2`, `w-64`, `h-10`, `rounded-lg`, `rounded-md`, `shadow-md`, `text-lg`, `text-sm`, `font-sans`, `font-bold`, `leading-6`, `tracking-wide`, `max-w-md`. **Still compile** because Tailwind accepts bare values without a theme: arbitrary values (`bg-[#123456]`, `p-[13px]`) and bare-number utilities (`z-50`, `duration-300`, `opacity-50`, `border-2`). These are the job of `@wds/eslint-plugin` (`no-arbitrary-values`, `no-raw-scale-utilities`).
+Verified by compiling with the real Tailwind CLI in `check-dist`. **Blocked:** `bg-blue-600`, `text-gray-900`, `bg-white`, `p-4`, `gap-2`, `w-64`, `h-10`, `rounded-lg`, `rounded-md`, `shadow-md`, `text-lg`, `text-sm`, `font-sans`, `font-bold`, `leading-6`, `tracking-wide`, `max-w-md`. **Still compile** because Tailwind accepts bare values without a theme: arbitrary values (`bg-[#123456]`, `p-[13px]`) and bare-number utilities (`z-50`, `duration-300`, `opacity-50`, `border-2`). These are the job of `@pongpakbn/eslint-plugin` (`no-arbitrary-values`, `no-raw-scale-utilities`).
 
 **TypeScript** (`dist/ts/index.js` + `index.d.ts`):
 
@@ -164,15 +164,15 @@ Outputs (`reports/token-usage.json` plus a Markdown summary posted weekly):
 | Semantic or component tokens with **0 usages for 2 consecutive releases** | Deprecation candidates (reviewed, not auto-removed: some are brand-only) |
 | Deprecated tokens still used, by product | Migration tracking |
 | `wds-allow` suppressions | Quarterly review |
-| Non-DS interactive elements (`<button>`, `<input>` with styling classes outside `@wds/ui`) | Adoption gaps |
+| Non-DS interactive elements (`<button>`, `<input>` with styling classes outside `@pongpakbn/ui`) | Adoption gaps |
 
 ## 9.5b Tooling that exists today
 
 | Piece | Where | What it does |
 |---|---|---|
-| `@wds/eslint-plugin` | `packages/eslint-plugin` | Rules `no-arbitrary-values`, `no-raw-scale-utilities`, `no-dynamic-classnames`, `no-visual-override`, `color-utility-role`, `no-outline-none`. Flat config: `[wds.configs.recommended]`. Suppress one line with a `// wds-allow: reason` comment. |
-| `@wds/stylelint-config` | `packages/stylelint-config` | No hex/rgb()/named colors, no `!important`, no numeric `z-index`. |
-| `@wds/fonts` | `packages/fonts` | Self-hosted IBM Plex Sans (+Thai, +Mono), Inter, Noto Sans Thai (+Looped), Prompt, JetBrains Mono, split by script with `unicode-range`. |
+| `@pongpakbn/eslint-plugin` | `packages/eslint-plugin` | Rules `no-arbitrary-values`, `no-raw-scale-utilities`, `no-dynamic-classnames`, `no-visual-override`, `color-utility-role`, `no-outline-none`. Flat config: `[wds.configs.recommended]`. Suppress one line with a `// wds-allow: reason` comment. |
+| `@pongpakbn/stylelint-config` | `packages/stylelint-config` | No hex/rgb()/named colors, no `!important`, no numeric `z-index`. |
+| `@pongpakbn/fonts` | `packages/fonts` | Self-hosted IBM Plex Sans (+Thai, +Mono), Inter, Noto Sans Thai (+Looped), Prompt, JetBrains Mono, split by script with `unicode-range`. |
 | Turborepo | `turbo.json` | `npm run turbo:build` / `turbo:test` cache unchanged packages. |
 | Changesets | `.changeset/` | Fixed version group for tokens, ui, icons, themes, fonts. |
 | CI | `.github/workflows/ci.yml` | tokens (lint+build+check) → build → unit tests → Chromium Storybook tests → example build; PRs also need a changeset. |
@@ -212,21 +212,21 @@ for (const story of await listStories({ tag: 'visual:matrix' })) {
 |---|---|
 | Story-level axe | `@storybook/addon-a11y` with `parameters.a11y.test = 'error'`, run by the Storybook Vitest addon in Playwright browser mode for every story × every theme |
 | Keyboard flows | Play functions: `await userEvent.tab(); expect(trigger).toHaveFocus(); await userEvent.keyboard('{Escape}')` |
-| Unit-level | `vitest-axe` on rendered components via `@wds/test-utils` `renderWithTheme()` |
+| Unit-level | `vitest-axe` on rendered components via `@pongpakbn/test-utils` `renderWithTheme()` |
 | App routes | `@axe-core/playwright` on product smoke routes, nightly |
 | Token contrast | token-lint (gate) |
 
 ## 9.8 Unit tests
 
 - **Vitest** + **Testing Library** + `@testing-library/user-event`. Logic-heavy units (AmountInput parsing, date conversion, Thai compact formatter, Combobox filtering) get table-driven tests with Thai fixtures.
-- Coverage targets: `@wds/i18n` and `@wds/utils` ≥ 95%, `@wds/ui` ≥ 85% lines (stories + play tests count toward behavior coverage).
-- `@wds/test-utils` exports `renderWithTheme(ui, { brand, mode, locale })`.
+- Coverage targets: `@pongpakbn/i18n` and `@pongpakbn/utils` ≥ 95%, `@pongpakbn/ui` ≥ 85% lines (stories + play tests count toward behavior coverage).
+- `@pongpakbn/test-utils` exports `renderWithTheme(ui, { brand, mode, locale })`.
 
 ## 9.9 Publishing and versioning
 
 | Item | Choice |
 |---|---|
-| Registry | GitHub Packages (`@wds` scope). `.npmrc` in products points the scope there. |
+| Registry | GitHub Packages (`@pongpakbn` scope). `.npmrc` in products points the scope there. |
 | Versioning | Changesets. `fixed` group for core packages, independent brands (see 08 §8.4). |
 | Build | `tsup` → ESM only, `sideEffects: ["*.css"]`, `exports` map per entry, `"use client"` banners preserved for RSC. |
 | Provenance | `npm publish --provenance` from GitHub Actions OIDC |
@@ -252,7 +252,7 @@ jobs:
       - run: npm run packages:test               # gate 3: unit tests (icons, themes, ui + axe, eslint-plugin, stylelint-config)
       - run: npx playwright install --with-deps chromium
       - run: npm run storybook:test              # gate 4: every story in every brand x mode x language, axe on rendered pixels
-      - run: npm run build --workspace @wds/example   # gate 5: the example app still builds
+      - run: npm run build --workspace @pongpakbn/example   # gate 5: the example app still builds
   changeset:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -269,7 +269,7 @@ jobs:
 
 ## 9.10 Documenting components in Storybook
 
-**Implemented** in `apps/storybook` (Storybook 10.6, React + Vite 8, Tailwind v4 via `@tailwindcss/vite`). It differs from the plan below in two ways: stories run as tests through `@storybook/addon-vitest` in real Chromium (Vitest browser mode + Playwright), and the theme matrix is a Vitest **project per brand × mode** (`vitest.config.ts` passes `__WDS_TEST_THEME__` to `preview.tsx`), not Chromatic modes. axe runs with `a11y.test: 'error'`, so contrast failures on rendered pixels fail the run. A deliberate low-contrast story proved this. Stories import `@wds/ui` source through a Vite alias, for HMR without a build step.
+**Implemented** in `apps/storybook` (Storybook 10.6, React + Vite 8, Tailwind v4 via `@tailwindcss/vite`). It differs from the plan below in two ways: stories run as tests through `@storybook/addon-vitest` in real Chromium (Vitest browser mode + Playwright), and the theme matrix is a Vitest **project per brand × mode** (`vitest.config.ts` passes `__WDS_TEST_THEME__` to `preview.tsx`), not Chromatic modes. axe runs with `a11y.test: 'error'`, so contrast failures on rendered pixels fail the run. A deliberate low-contrast story proved this. Stories import `@pongpakbn/ui` source through a Vite alias, for HMR without a build step.
 
 | Element | Implementation |
 |---|---|
@@ -286,6 +286,6 @@ jobs:
 |---|---|
 | **Code → Figma (default, on every release)** | `tools/figma-sync` pushes resolved tokens to **Figma Variables** via the REST API (needs a Figma Enterprise plan): collection **Primitives** (one mode per brand: Default/Brand A/Brand B), **Semantic** (modes Light/Dark, aliasing primitives), **Component**. Typography and shadows become Styles. |
 | **Figma → Code (design proposals)** | Designers edit in **Tokens Studio** synced to a branch. Its export opens a PR against the token files, which goes through the normal review and token-lint. Never a direct commit to main. Works on any Figma plan. |
-| Components | **Figma Code Connect** maps Figma library components to `@wds/ui` imports, so Dev Mode shows real code snippets (`<Button variant="primary" size="md">`). |
+| Components | **Figma Code Connect** maps Figma library components to `@pongpakbn/ui` imports, so Dev Mode shows real code snippets (`<Button variant="primary" size="md">`). |
 | Naming parity | Figma variable names use `/` for the same path (`color/action/primary/default`). The sync fails if a name doesn't map 1:1. |
 | Drift check | Weekly job compares Figma Variables with `dist/json` and opens an issue on mismatch. |

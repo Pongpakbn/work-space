@@ -56,7 +56,7 @@ Goal: products move fast, and the system stays coherent. Governance is mostly **
 
 ## 8.4 Semantic versioning strategy
 
-Core packages (`@wds/tokens`, `themes`, `ui`, `icons`, `hooks`, `utils`, `i18n`) are versioned **together** (Changesets `fixed` group). Brand packages version independently.
+Core packages (`@pongpakbn/tokens`, `themes`, `ui`, `icons`, `hooks`, `utils`, `i18n`) are versioned **together** (Changesets `fixed` group). Brand packages version independently.
 
 | Bump | Triggers |
 |---|---|
@@ -70,7 +70,7 @@ Pre-releases: `next` dist-tag (`2.3.0-next.4`) from `main` on demand, for produc
 
 1. **Max 2 majors per year**, batched and scheduled (e.g. March and September). Emergency majors only for security issues.
 2. Every breaking change is **deprecated in a prior minor** first (§8.6). No surprise removals.
-3. Every breaking change ships with a **codemod** (`npx @wds/codemods v3`) or a documented manual step if a codemod isn't feasible.
+3. Every breaking change ships with a **codemod** (`npx @pongpakbn/codemods v3`) or a documented manual step if a codemod isn't feasible.
 4. The **migration guide** is written *before* the major is cut and tried on at least one product app in the monorepo.
 5. **Support window:** the previous major gets security and a11y patches for 6 months after the new major.
 6. Visual changes aren't "breaking" in SemVer terms, but large ones (>5% of visual baselines changed) need owner sign-off and a heads-up 2 weeks before release.
@@ -81,7 +81,7 @@ Pre-releases: `next` dist-tag (`2.3.0-next.4`) from `main` on demand, for produc
 |---|---|---|
 | 1. Mark | `$deprecated: "Use color.surface.raised. Removal in v3."` (DTCG `$deprecated`) | `@deprecated` JSDoc + Storybook "Deprecated" badge |
 | 2. Keep working | Old token aliases the new one (`{color.surface.raised}`). CSS var still emitted. | Old prop mapped to new internally |
-| 3. Warn | token-lint warning in DS. `@wds/eslint-plugin/no-deprecated` warns in products. Build prints usage counts. | Dev-only `console.warn` once per session, plus the lint rule |
+| 3. Warn | token-lint warning in DS. `@pongpakbn/eslint-plugin/no-deprecated` warns in products. Build prints usage counts. | Dev-only `console.warn` once per session, plus the lint rule |
 | 4. Measure | `tools/usage-scanner` dashboard tracks remaining usages per product | Same |
 | 5. Remove | Next major, at least **1 minor release and 60 days** after step 1 | Same |
 
@@ -120,7 +120,7 @@ PR merged to main ──► Changesets bot updates "Version Packages" PR (accumu
          → Slack #design-system announcement with highlights + migration notes
                                 ▼
  Product apps in the monorepo upgrade automatically (workspace:*); external
- consumers get Renovate PRs grouped as "@wds/* core".
+ consumers get Renovate PRs grouped as "@pongpakbn/* core".
 ```
 
 ## 8.9 Handling one-off style requests
@@ -141,15 +141,15 @@ PR merged to main ──► Changesets bot updates "Version Packages" PR (accumu
 |---|---|---|
 | Primitives never emitted (ADR-003) | `var(--wds-color-blue-600)`, which doesn't exist | Build |
 | Tailwind defaults reset (ADR-008) | `bg-blue-600`, `p-4`, `rounded-lg`, `shadow-md`, `text-lg`, `font-bold` don't compile (verified by `check-dist` with the real Tailwind CLI) | Build |
-| `@wds/eslint-plugin/no-dynamic-classnames` | class names built at runtime (`` `text-${role}` ``): Tailwind can't see them, so the utility silently doesn't exist. Found in our own Storybook foundations page. | Lint (error) |
-| `@wds/eslint-plugin/no-raw-scale-utilities` | bare-number utilities Tailwind still accepts without a theme: `z-50`, `opacity-50`, `border-2`, `duration-300` | Lint (error) |
-| `@wds/eslint-plugin/no-arbitrary-values` | `bg-[#123]`, `p-[13px]`, `text-[15px]`, `z-[999]` | Lint (error) |
-| `@wds/eslint-plugin/no-raw-style-values` | hex/rgb/hsl, px values in `style={{…}}` | Lint |
-| `@wds/eslint-plugin/no-visual-override` | color, typography or radius classes on `@wds/ui` components | Lint |
-| `@wds/eslint-plugin/color-utility-role` | `bg-text-primary`, `text-surface-card` (role mismatch) | Lint |
-| `@wds/eslint-plugin/no-deep-import` | `@wds/ui/src/...` imports and copies of DS components | Lint |
-| `@wds/stylelint-config` | raw colors, `!important`, `z-index: <number>`, `font-family` declarations in product CSS | Lint |
-| npm `overrides` + committed `package-lock.json` + CODEOWNERS | forking/patching `@wds/ui` (`patch-package` blocked in CI) | CI |
+| `@pongpakbn/eslint-plugin/no-dynamic-classnames` | class names built at runtime (`` `text-${role}` ``): Tailwind can't see them, so the utility silently doesn't exist. Found in our own Storybook foundations page. | Lint (error) |
+| `@pongpakbn/eslint-plugin/no-raw-scale-utilities` | bare-number utilities Tailwind still accepts without a theme: `z-50`, `opacity-50`, `border-2`, `duration-300` | Lint (error) |
+| `@pongpakbn/eslint-plugin/no-arbitrary-values` | `bg-[#123]`, `p-[13px]`, `text-[15px]`, `z-[999]` | Lint (error) |
+| `@pongpakbn/eslint-plugin/no-raw-style-values` | hex/rgb/hsl, px values in `style={{…}}` | Lint |
+| `@pongpakbn/eslint-plugin/no-visual-override` | color, typography or radius classes on `@pongpakbn/ui` components | Lint |
+| `@pongpakbn/eslint-plugin/color-utility-role` | `bg-text-primary`, `text-surface-card` (role mismatch) | Lint |
+| `@pongpakbn/eslint-plugin/no-deep-import` | `@pongpakbn/ui/src/...` imports and copies of DS components | Lint |
+| `@pongpakbn/stylelint-config` | raw colors, `!important`, `z-index: <number>`, `font-family` declarations in product CSS | Lint |
+| npm `overrides` + committed `package-lock.json` + CODEOWNERS | forking/patching `@pongpakbn/ui` (`patch-package` blocked in CI) | CI |
 | `usage-scanner` dashboard | Tracks per-product adoption %, suppressions, deprecated usage, non-DS buttons/inputs (detects `<button className=` outside DS) | Weekly report |
 | Design review checklist | Figma files detached from the library | Design QA |
 
@@ -172,7 +172,7 @@ Lint rules start as **warnings** for one minor release, then become errors.
 2. Design spec in Figma using only library tokens and components.
 3. Contract (`<name>.contract.md`) reviewed by DS designer, DS engineer and a11y champion **before code**.
 4. Implementation behind the base contract (§05.2). Stories, play tests, axe in all themes, th/en, unit tests.
-5. Released as **`@experimental`** (exported from `@wds/ui/experimental`, API may change in minors) for at least one minor, with ≥1 product using it.
+5. Released as **`@experimental`** (exported from `@pongpakbn/ui/experimental`, API may change in minors) for at least one minor, with ≥1 product using it.
 6. Promoted to stable: moved to the main export, and SemVer guarantees apply.
 
 ## 8.13 Deprecating a token or component safely

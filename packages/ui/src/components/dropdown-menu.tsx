@@ -3,7 +3,7 @@
 // Radix: arrow keys, typeahead, Home/End, Esc returns focus; checkbox and radio items announce state.
 import type { ComponentProps, ReactNode } from 'react';
 import { DropdownMenu as M } from 'radix-ui';
-import { CheckIcon } from '@wds/icons';
+import { CheckIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 
 export const DropdownMenu = M.Root;

@@ -49,7 +49,7 @@ jobs:
 
       # 5. The example app must still build against the packages.
       - name: Build example app
-        run: npm run build --workspace @wds/example
+        run: npm run build --workspace @pongpakbn/example
 
   changeset:
     # A PR that touches a published package needs a changeset (see .changeset/README.md).

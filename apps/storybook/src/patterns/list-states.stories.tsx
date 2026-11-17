@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
-import { SearchIcon } from '@wds/icons';
-import { Badge, Button, Card, EmptyState, ErrorState, Field, Input, LoadingState, Skeleton } from '@wds/ui';
+import { SearchIcon } from '@pongpakbn/icons';
+import { Badge, Button, Card, EmptyState, ErrorState, Field, Input, LoadingState, Skeleton } from '@pongpakbn/ui';
 import { PatternPage, pick, useProjects, useT } from './_shared.js';
 
 type ListState = 'loading' | 'empty' | 'no-results' | 'error' | 'content';

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
-import { BellIcon, CalendarIcon, HomeIcon, ImageIcon, PlusIcon, SettingsIcon, UserIcon } from '@wds/icons';
-import { Badge, BottomNavigation, Button, Card, IconButton, Navigation, Sidebar, SidebarGroup, SidebarItem } from '@wds/ui';
+import { BellIcon, CalendarIcon, HomeIcon, ImageIcon, PlusIcon, SettingsIcon, UserIcon } from '@pongpakbn/icons';
+import { Badge, BottomNavigation, Button, Card, IconButton, Navigation, Sidebar, SidebarGroup, SidebarItem } from '@pongpakbn/ui';
 import { pick, useProjects, useT } from './_shared.js';
 
 function useNav() {

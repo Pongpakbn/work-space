@@ -1,4 +1,4 @@
-// @wds/ui — public API. Explicit named exports only (tree-shakable; no barrel-of-barrels).
+// @pongpakbn/ui — public API. Explicit named exports only (tree-shakable; no barrel-of-barrels).
 export { Button, buttonVariants, type ButtonProps } from './components/button.js';
 export { IconButton, type IconButtonProps } from './components/icon-button.js';
 export { Tooltip, type TooltipProps } from './components/tooltip.js';

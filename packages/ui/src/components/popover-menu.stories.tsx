@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { CopyIcon, EditIcon, ExternalLinkIcon, MoreHorizontalIcon, TrashIcon } from '@wds/icons';
+import { CopyIcon, EditIcon, ExternalLinkIcon, MoreHorizontalIcon, TrashIcon } from '@pongpakbn/icons';
 import { Button } from './button.js';
 import { Field } from './field.js';
 import { Input } from './input.js';

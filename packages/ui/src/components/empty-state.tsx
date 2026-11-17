@@ -1,7 +1,7 @@
 // EmptyState — contract: docs/architecture/05 §EmptyState. Explains why there's no content and what to
 // do next. Server-component safe. Never show it while loading (use Skeleton / LoadingState).
 import type { ReactNode } from 'react';
-import { CheckCircleIcon, PlusIcon, SearchIcon } from '@wds/icons';
+import { CheckCircleIcon, PlusIcon, SearchIcon } from '@pongpakbn/icons';
 import { StatusPanel, type StatusSize } from './status-panel.js';
 
 export interface EmptyStateProps {

@@ -24,7 +24,7 @@ declare const process: { env: { NODE_ENV?: string } };
 
 export function BottomNavigation({ items, label, hideAbove = 'md', position = 'fixed', linkAs, className }: BottomNavigationProps) {
   if (typeof process !== 'undefined' && process.env.NODE_ENV !== 'production' && (items.length < 3 || items.length > 5)) {
-    console.warn(`[@wds/ui] BottomNavigation expects 3–5 items, got ${items.length}. Move the rest into a "More" destination.`);
+    console.warn(`[@pongpakbn/ui] BottomNavigation expects 3–5 items, got ${items.length}. Move the rest into a "More" destination.`);
   }
   return (
     <nav

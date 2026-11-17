@@ -59,18 +59,18 @@ tester.run('no-dynamic-classnames', rules['no-dynamic-classnames'], {
 
 tester.run('no-visual-override', rules['no-visual-override'], {
   valid: [
-    `import { Button } from '@wds/ui'; const a = <Button className="mt-stack-md w-full text-center" />;`,
+    `import { Button } from '@pongpakbn/ui'; const a = <Button className="mt-stack-md w-full text-center" />;`,
     `import { Button } from './mine'; const a = <Button className="bg-surface-card" />;`,
-    `import { Stack } from '@wds/ui'; const a = <Stack className="bg-surface-card rounded-container-md" />;`,
-    `import { Card } from '@wds/ui'; const a = <Card className="p-0 flex-1" />;`,
-    `import { Button } from '@wds/ui'; const a = <div className="bg-surface-card" />;`,
-    `import { Card } from '@wds/ui';\n// wds-allow: marketing hero\nconst a = <Card className="bg-action-primary-default" />;`,
+    `import { Stack } from '@pongpakbn/ui'; const a = <Stack className="bg-surface-card rounded-container-md" />;`,
+    `import { Card } from '@pongpakbn/ui'; const a = <Card className="p-0 flex-1" />;`,
+    `import { Button } from '@pongpakbn/ui'; const a = <div className="bg-surface-card" />;`,
+    `import { Card } from '@pongpakbn/ui';\n// wds-allow: marketing hero\nconst a = <Card className="bg-action-primary-default" />;`,
   ],
   invalid: [
-    { code: `import { Button } from '@wds/ui'; const a = <Button className="bg-action-danger-default" />;`, errors: [{ messageId: 'override' }] },
-    { code: `import { Card } from '@wds/ui'; const a = <Card className="rounded-pill shadow-modal mt-stack-sm" />;`, errors: [{ messageId: 'override' }, { messageId: 'override' }] },
-    { code: `import { Button as B } from '@wds/ui'; const a = <B className="text-text-brand font-bold" />;`, errors: [{ messageId: 'override' }, { messageId: 'override' }] },
-    { code: `import { Badge } from '@wds/ui'; const a = <Badge className={cond ? 'border-2' : ''} />;`, errors: [{ messageId: 'override' }] },
+    { code: `import { Button } from '@pongpakbn/ui'; const a = <Button className="bg-action-danger-default" />;`, errors: [{ messageId: 'override' }] },
+    { code: `import { Card } from '@pongpakbn/ui'; const a = <Card className="rounded-pill shadow-modal mt-stack-sm" />;`, errors: [{ messageId: 'override' }, { messageId: 'override' }] },
+    { code: `import { Button as B } from '@pongpakbn/ui'; const a = <B className="text-text-brand font-bold" />;`, errors: [{ messageId: 'override' }, { messageId: 'override' }] },
+    { code: `import { Badge } from '@pongpakbn/ui'; const a = <Badge className={cond ? 'border-2' : ''} />;`, errors: [{ messageId: 'override' }] },
   ],
 });
 

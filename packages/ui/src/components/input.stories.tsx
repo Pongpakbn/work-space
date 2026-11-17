@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import { Field } from './field.js';
 import { Input } from './input.js';
-import { SearchIcon } from '@wds/icons';
+import { SearchIcon } from '@pongpakbn/icons';
 import { pick, useT } from '../test/story-i18n.js';
 
 interface Args {

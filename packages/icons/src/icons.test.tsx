@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { CheckIcon, ChevronRightIcon, iconNames, icons } from './index.js';
 
-describe('@wds/icons', () => {
+describe('@pongpakbn/icons', () => {
   it('ships every generated icon and the source files are in sync', () => {
     expect(iconNames.length).toBeGreaterThanOrEqual(40);
     expect(() => execFileSync(process.execPath, ['scripts/generate.mjs', '--check'], { stdio: 'pipe' })).not.toThrow();

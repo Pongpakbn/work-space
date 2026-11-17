@@ -4,7 +4,7 @@
 // Shared dialog.* component tokens keep them visually identical (radius, padding, scrim, elevation).
 import type { ComponentProps } from 'react';
 import { Dialog as D } from 'radix-ui';
-import { XIcon } from '@wds/icons';
+import { XIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
 import { IconButton } from './icon-button.js';

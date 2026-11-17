@@ -12,16 +12,16 @@ const DEFAULT_LAYOUT_COMPONENTS = ['Stack', 'Inline', 'Grid', 'Container'];
 export default {
   meta: {
     type: 'problem',
-    docs: { description: 'Disallow restyling @wds/ui components (color, border, radius, shadow, font) through className.' },
+    docs: { description: 'Disallow restyling @pongpakbn/ui components (color, border, radius, shadow, font) through className.' },
     schema: [{ type: 'object', properties: { source: { type: 'string' }, ignore: { type: 'array', items: { type: 'string' } } }, additionalProperties: false }],
     messages: {
       override: '"{{token}}" restyles <{{name}}>. Use its props/variants, or ask for a new variant; className on DS components is for layout only (margin, width, position).',
     },
   },
   create(context) {
-    const source = context.options[0]?.source ?? '@wds/ui';
+    const source = context.options[0]?.source ?? '@pongpakbn/ui';
     const ignore = new Set(context.options[0]?.ignore ?? DEFAULT_LAYOUT_COMPONENTS);
-    /** local name -> imported name, for `import { Button as B } from '@wds/ui'` */
+    /** local name -> imported name, for `import { Button as B } from '@pongpakbn/ui'` */
     const local = new Map();
     return {
       ImportDeclaration(node) {

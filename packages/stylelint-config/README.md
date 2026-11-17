@@ -1,10 +1,10 @@
-# @wds/stylelint-config
+# @pongpakbn/stylelint-config
 
 The CSS side of "no value that isn't a token".
 
 ```js
 // stylelint.config.js
-export default { extends: ['@wds/stylelint-config'] };
+export default { extends: ['@pongpakbn/stylelint-config'] };
 ```
 
 | Rule | Blocks | Use instead |
@@ -22,4 +22,4 @@ One-off exceptions need a reason:
 .logo { fill: #123456; }
 ```
 
-Test: `npm run test --workspace @wds/stylelint-config` (8 cases).
+Test: `npm run test --workspace @pongpakbn/stylelint-config` (8 cases).

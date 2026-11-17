@@ -21,7 +21,7 @@ const check = process.argv.includes('--check');
 
 const TAGS = new Set(['path', 'circle', 'rect', 'line', 'polyline', 'ellipse']);
 const ATTRS = new Set(['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'width', 'height', 'points']);
-// Icons that point in a reading direction; mirrored under dir="rtl" (see @wds/ui styles.css).
+// Icons that point in a reading direction; mirrored under dir="rtl" (see @pongpakbn/ui styles.css).
 const DIRECTIONAL = new Set(['arrow-left', 'arrow-right', 'chevron-left', 'chevron-right', 'log-out', 'external-link']);
 
 const errors = [];
@@ -68,9 +68,9 @@ ${icons.map((i) => `  '${i.name}': ${i.component},`).join('\n')}
 
 if (check) {
   const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
-  if (current !== out) { console.error('✖ src/icons.generated.tsx is stale: run `npm run generate --workspace @wds/icons`'); process.exit(1); }
+  if (current !== out) { console.error('✖ src/icons.generated.tsx is stale: run `npm run generate --workspace @pongpakbn/icons`'); process.exit(1); }
   console.log(`✔ icons up to date (${icons.length})`);
 } else {
   fs.writeFileSync(OUT, out);
-  console.log(`@wds/icons: generated ${icons.length} icons (${icons.filter((i) => i.directional).length} directional)`);
+  console.log(`@pongpakbn/icons: generated ${icons.length} icons (${icons.filter((i) => i.directional).length} directional)`);
 }

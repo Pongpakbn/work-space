@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { BellIcon, GlobeIcon, LockIcon, LogOutIcon, MailIcon, UserIcon } from '@wds/icons';
+import { BellIcon, GlobeIcon, LockIcon, LogOutIcon, MailIcon, UserIcon } from '@pongpakbn/icons';
 import { Card } from './card.js';
 import { List, ListItem } from './list.js';
 import { Switch } from './switch.js';

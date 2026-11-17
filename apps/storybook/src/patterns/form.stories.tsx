@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
-import { Alert, Button, Card, Field, Input, Radio, RadioGroup, Select, Switch, Toaster, dismissToast, toast } from '@wds/ui';
+import { Alert, Button, Card, Field, Input, Radio, RadioGroup, Select, Switch, Toaster, dismissToast, toast } from '@pongpakbn/ui';
 import { PatternPage, pick, useT } from './_shared.js';
 
 type FieldName = 'name' | 'email' | 'province';

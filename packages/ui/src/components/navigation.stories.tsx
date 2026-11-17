@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
-import { BellIcon, SearchIcon, UserIcon } from '@wds/icons';
+import { BellIcon, SearchIcon, UserIcon } from '@pongpakbn/icons';
 import { Navigation } from './navigation.js';
 import { BottomNavigation } from './bottom-navigation.js';
 import { IconButton } from './icon-button.js';
 import { Badge } from './badge.js';
-import { HomeIcon, CalendarIcon, ImageIcon, SettingsIcon } from '@wds/icons';
+import { HomeIcon, CalendarIcon, ImageIcon, SettingsIcon } from '@pongpakbn/icons';
 import { pick, useT } from '../test/story-i18n.js';
 
 function useItems() {

@@ -29,16 +29,16 @@ packages/tokens/build/cascade.mjs                 shared source order + layer ru
 packages/tokens/build/build.mjs                   Style Dictionary 5 build → dist/{css,tailwind,ts,json,native}
 packages/tokens/build/check-dist.mjs              verifies dist incl. real tsc + Tailwind v4 compile
 packages/brands/{default,brand-a,brand-b,mono}/tokens  brand slot files + theme mappings (mono = black-and-white)
-packages/icons                                    @wds/icons: 42 original line icons, linted SVG source → React components (6 tests)
-packages/themes                                   @wds/themes: ThemeProvider, useTheme, ThemeScope, no-flash ThemeScript, server cookie reader (10 tests)
-packages/ui                                       @wds/ui v0.1: all 32 contract components (+ Stepper, layout primitives) on Radix/TanStack/Recharts, token-only styling, 101 tests (keyboard, ARIA, timing, axe)
-packages/fonts                                    @wds/fonts: self-hosted fonts split by script with unicode-range
-packages/eslint-plugin                            @wds/eslint-plugin: 6 rules that keep product code on the tokens (51 tests)
-packages/stylelint-config                         @wds/stylelint-config: no hard-coded colors, !important or numeric z-index (8 tests)
+packages/icons                                    @pongpakbn/icons: 42 original line icons, linted SVG source → React components (6 tests)
+packages/themes                                   @pongpakbn/themes: ThemeProvider, useTheme, ThemeScope, no-flash ThemeScript, server cookie reader (10 tests)
+packages/ui                                       @pongpakbn/ui v0.1: all 32 contract components (+ Stepper, layout primitives) on Radix/TanStack/Recharts, token-only styling, 101 tests (keyboard, ARIA, timing, axe)
+packages/fonts                                    @pongpakbn/fonts: self-hosted fonts split by script with unicode-range
+packages/eslint-plugin                            @pongpakbn/eslint-plugin: 6 rules that keep product code on the tokens (51 tests)
+packages/stylelint-config                         @pongpakbn/stylelint-config: no hard-coded colors, !important or numeric z-index (8 tests)
 tools/visual                                      screenshot visual regression runner (baselines made on Linux CI)
 .github/workflows                                 ci.yml, visual.yml, release.yml (Changesets → GitHub Packages)
 turbo.json, .changeset/                           Turborepo task cache; fixed-version Changesets group
-apps/example                                      Next.js 16 sample product app using @wds/tokens + @wds/ui
+apps/example                                      Next.js 16 sample product app using @pongpakbn/tokens + @pongpakbn/ui
 apps/storybook                                    Storybook 10: guides, foundations, component docs, 9 patterns, theme/language toolbar, All-themes view; every story runs as a browser test (play + axe) in 4 brands × 2 modes × 2 languages
 tools/token-lint/validate.mjs                     zero-dependency validator
 tools/token-lint/contrast-pairs.json              98 fg/bg pairs in every theme, plus the stricter contrast-more set
@@ -100,7 +100,7 @@ Current result: 4 brands × 2 modes = 8 themes, 266 primitive / 185 semantic / 4
 |---|---|---|
 | A1 | Framework versions | React 19, TypeScript 5.x, **Tailwind CSS v4** (CSS-first `@theme`), shadcn/ui on **Radix**, Storybook 9+, Style Dictionary v4+ in DTCG mode |
 | A2 | Monorepo tooling | npm workspaces, Turborepo, Changesets, GitHub Actions, GitHub Packages |
-| A3 | Names | Package scope `@wds/*`, CSS variable prefix `--wds-` |
+| A3 | Names | Package scope `@pongpakbn/*`, CSS variable prefix `--wds-` |
 | A4 | Brand per app | Each product app runs **one** brand, set server-side. Runtime switching is supported for Storybook and nested scopes. |
 | A5 | Locales | `th-TH` primary, `en` secondary with en-GB conventions. Display timezone Asia/Bangkok. Thai dates in Buddhist era by default (display only). |
 | A6 | Browser support | Last 2 versions of evergreen browsers, iOS Safari 16.4+, Android Chrome 2 latest (needed for `@layer`, `:focus-visible`, `forced-colors`, `text-wrap`) |

@@ -1,13 +1,13 @@
-# @wds/themes
+# @pongpakbn/themes
 
-Runtime theming for apps on `@wds/tokens`: brand and light/dark/system mode with **no flash of the wrong theme**, plus nested theme regions.
+Runtime theming for apps on `@pongpakbn/tokens`: brand and light/dark/system mode with **no flash of the wrong theme**, plus nested theme regions.
 
 ## Next.js (App Router)
 
 ```tsx
 // app/layout.tsx (server)
 import { cookies } from 'next/headers';
-import { readTheme, ThemeProvider, ThemeScript } from '@wds/themes';
+import { readTheme, ThemeProvider, ThemeScript } from '@pongpakbn/themes';
 
 export default async function RootLayout({ children }) {
   const jar = await cookies();

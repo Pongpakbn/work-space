@@ -1,7 +1,7 @@
-# @wds/ui
+# @pongpakbn/ui
 
 Core React components for the Workspace Design System. Built on Radix primitives (the shadcn/ui
-approach) and styled **only** with `@wds/tokens`: semantic utilities plus `button.*` component-token
+approach) and styled **only** with `@pongpakbn/tokens`: semantic utilities plus `button.*` component-token
 vars. A brand or mode change never needs a code change.
 
 ## Use it
@@ -9,16 +9,16 @@ vars. A brand or mode change never needs a code change.
 ```css
 /* app.css — order matters */
 @import "tailwindcss";
-@import "@wds/tokens/css/base.css";
-@import "@wds/tokens/css/mono.css";          /* your ONE brand */
-@import "@wds/tokens/css/locale-th.css";
-@import "@wds/tokens/tailwind/theme.css";
-@import "@wds/ui/styles.css";                /* focus utilities + makes Tailwind scan @wds/ui */
+@import "@pongpakbn/tokens/css/base.css";
+@import "@pongpakbn/tokens/css/mono.css";          /* your ONE brand */
+@import "@pongpakbn/tokens/css/locale-th.css";
+@import "@pongpakbn/tokens/tailwind/theme.css";
+@import "@pongpakbn/ui/styles.css";                /* focus utilities + makes Tailwind scan @pongpakbn/ui */
 ```
 
 ```tsx
 // layout: <html lang="th" data-brand="mono" data-theme="light">
-import { WdsProvider, Field, Input, Button } from '@wds/ui';
+import { WdsProvider, Field, Input, Button } from '@pongpakbn/ui';
 
 <WdsProvider lang="th">
   <Field label="อีเมล" hint="ใช้สำหรับใบเสร็จ" required error={emailError}>
@@ -71,17 +71,17 @@ import { WdsProvider, Field, Input, Button } from '@wds/ui';
 
 Stock tailwind-merge doesn't know WDS class names. It treats `text-body-md` (a type role) and
 `text-text-primary` (a color) as the same group and **drops one** (there's a test proving it).
-`cn()` builds its config from `@wds/tokens`' generated token list, so `className` overrides merge
+`cn()` builds its config from `@pongpakbn/tokens`' generated token list, so `className` overrides merge
 correctly and can't drift from the theme.
 
 ## Develop
 
 ```bash
-npm run test --workspace @wds/ui
+npm run test --workspace @pongpakbn/ui
 ```
 
 ```bash
-npm run build --workspace @wds/ui
+npm run build --workspace @pongpakbn/ui
 ```
 
 The build is a per-file `tsc` emit, not a bundler, so each module keeps its own `'use client'`

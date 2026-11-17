@@ -3,7 +3,7 @@
 // Localized defaults per kind; retry button; selectable error code for support. Injected errors get
 // role="alert" (`live`); page-level errors can move focus to the heading (`autoFocus`).
 import { useEffect, useRef, type ReactNode } from 'react';
-import { AlertCircleIcon, AlertTriangleIcon, LockIcon, SearchIcon } from '@wds/icons';
+import { AlertCircleIcon, AlertTriangleIcon, LockIcon, SearchIcon } from '@pongpakbn/icons';
 import { useWdsI18n, type WdsMessages } from '../i18n/provider.js';
 import { Button } from './button.js';
 import { StatusPanel, type StatusSize } from './status-panel.js';

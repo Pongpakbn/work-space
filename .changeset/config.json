@@ -1,11 +1,11 @@
 {
   "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
-  "changelog": ["@changesets/cli/changelog", { "repo": "OWNER/workspace-design-system" }],
+  "changelog": ["@changesets/cli/changelog", { "repo": "Pongpakbn/work-space" }],
   "commit": false,
-  "fixed": [["@wds/tokens", "@wds/ui", "@wds/icons", "@wds/themes", "@wds/fonts"]],
+  "fixed": [["@pongpakbn/tokens", "@pongpakbn/ui", "@pongpakbn/icons", "@pongpakbn/themes", "@pongpakbn/fonts"]],
   "linked": [],
   "access": "restricted",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@wds/example", "@wds/storybook"]
+  "ignore": ["@pongpakbn/example", "@pongpakbn/storybook"]
 }

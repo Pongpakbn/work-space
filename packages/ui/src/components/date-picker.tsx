@@ -7,7 +7,7 @@
 //   - Calendar is an ARIA grid: arrows move by day/week, Home/End by week edge, PageUp/PageDown by
 //     month (Shift = year), Enter/Space selects, Esc closes.
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from '@wds/icons';
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n, type WdsLang } from '../i18n/provider.js';
 import { Button } from './button.js';

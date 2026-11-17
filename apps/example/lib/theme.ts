@@ -1,5 +1,5 @@
-// Theme (brand + mode) is handled by @wds/themes. This file only keeps the app's own settings.
-import { brands, type Brand } from '@wds/tokens';
+// Theme (brand + mode) is handled by @pongpakbn/themes. This file only keeps the app's own settings.
+import { brands, type Brand } from '@pongpakbn/tokens';
 
 export type Lang = 'th' | 'en';
 

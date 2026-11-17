@@ -1,6 +1,6 @@
 # Changesets
 
-Every PR that changes a published package (`@wds/tokens`, `ui`, `icons`, `themes`, `fonts`, `eslint-plugin`,
+Every PR that changes a published package (`@pongpakbn/tokens`, `ui`, `icons`, `themes`, `fonts`, `eslint-plugin`,
 `stylelint-config`, brands) needs a changeset:
 
 ```bash

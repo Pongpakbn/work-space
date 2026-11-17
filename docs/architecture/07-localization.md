@@ -1,18 +1,18 @@
 # 07 — Localization architecture (Thai + English)
 
-**Assumptions:** Thai (`th-TH`) is the primary locale and English (`en`) is secondary. Display timezone is `Asia/Bangkok` and data is stored as UTC ISO 8601. English formatting follows `en-GB` conventions (day-month order, 24-hour clock) to match Thai expectations and avoid MM/DD ambiguity. Every example output below was produced by the Node 24 `Intl` APIs, except rows marked "DS formatter", which specify `@wds/i18n` behavior.
+**Assumptions:** Thai (`th-TH`) is the primary locale and English (`en`) is secondary. Display timezone is `Asia/Bangkok` and data is stored as UTC ISO 8601. English formatting follows `en-GB` conventions (day-month order, 24-hour clock) to match Thai expectations and avoid MM/DD ambiguity. Every example output below was produced by the Node 24 `Intl` APIs, except rows marked "DS formatter", which specify `@pongpakbn/i18n` behavior.
 
 ## 7.1 Ownership
 
 | Concern | Owner | Location |
 |---|---|---|
-| Formatting functions (number, currency, percent, date, relative time) | DS | `@wds/i18n/format` |
-| DS-internal strings ("Close", "Next month", "Loading…", "Remove {label}") | DS | `@wds/i18n/messages/{th,en}.json` |
+| Formatting functions (number, currency, percent, date, relative time) | DS | `@pongpakbn/i18n/format` |
+| DS-internal strings ("Close", "Next month", "Loading…", "Remove {label}") | DS | `@pongpakbn/i18n/messages/{th,en}.json` |
 | Script-specific typography (line-height, letter-spacing) | DS | `semantic/locale-th.tokens.json` → `:lang(th)` |
 | Font stacks and files | Brand package | `brands/<b>/tokens/primitives.tokens.json`, `brands/<b>/fonts/` |
 | Product copy, translation keys, i18n library choice (FormatJS/next-intl/i18next) | Product | `apps/<p>/src/locales/` |
 
-The DS doesn't depend on a product's i18n library. `<I18nProvider locale="th" messages={overrides}>` from `@wds/i18n` provides the locale and DS-string overrides, and products bridge their library into it in one line.
+The DS doesn't depend on a product's i18n library. `<I18nProvider locale="th" messages={overrides}>` from `@pongpakbn/i18n` provides the locale and DS-string overrides, and products bridge their library into it in one line.
 
 ## 7.2 Font stack and fallback strategy
 
@@ -58,7 +58,7 @@ font-family: "<Brand Latin>", "<Brand Thai>", system-ui, -apple-system, "Segoe U
 
 ## 7.5 Number, currency and percentage formatting
 
-`@wds/i18n` wraps `Intl` with cached formatters and DS defaults. Products never call `toFixed()` or concatenate symbols.
+`@pongpakbn/i18n` wraps `Intl` with cached formatters and DS defaults. Products never call `toFixed()` or concatenate symbols.
 
 | Function | th-TH | en | Notes |
 |---|---|---|---|
@@ -67,7 +67,7 @@ font-family: "<Brand Latin>", "<Brand Thai>", system-ui, -apple-system, "Segoe U
 | `formatCurrency("-1234.5", "THB")` | `-฿1,234.50` | `-฿1,234.50` | `signDisplay` configurable. Accounting style `(฿1,234.50)` opt-in. |
 | `formatCurrency("1234.5", "USD")` | `US$1,234.50` | `$1,234.50` | When several currencies appear on one screen, use `currencyDisplay: 'code'` → `USD 1,234.50`. |
 | `formatPercent(0.125, { delta: true })` | `+12.5%` | `+12.5%` | `signDisplay: 'exceptZero'` for changes. Max 1 decimal by default. |
-| `formatCompact(1250000)` | `1.25 ล้าน` (DS formatter) | `1.3M` | `Intl` compact output for Thai depends on the engine's ICU data (Node 24 returns `1.3M`), so `@wds/i18n` ships its own Thai compact units (พัน, หมื่น, แสน, ล้าน) with tests. |
+| `formatCompact(1250000)` | `1.25 ล้าน` (DS formatter) | `1.3M` | `Intl` compact output for Thai depends on the engine's ICU data (Node 24 returns `1.3M`), so `@pongpakbn/i18n` ships its own Thai compact units (พัน, หมื่น, แสน, ล้าน) with tests. |
 | Units | `formatUnit(2.5, 'kilogram')` → `2.5 กก.` | `2.5 kg` | `Intl.NumberFormat` `style: 'unit'` |
 
 Display rules: numbers in tables and amounts use `font-variant-numeric: tabular-nums` and are right-aligned. Negative values show a sign *and* tone (never color only).
@@ -104,7 +104,7 @@ Display rules: numbers in tables and amounts use `font-variant-numeric: tabular-
 ```text
 {namespace}.{feature}.{element}.{qualifier}
 
-wds.dialog.close                       → DS-internal (owned by @wds/i18n)
+wds.dialog.close                       → DS-internal (owned by @pongpakbn/i18n)
 wds.datePicker.nextMonth
 common.actions.save                    → shared product vocabulary (per product, may be shared via a package)
 common.validation.email.invalid

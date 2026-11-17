@@ -3,7 +3,7 @@ import { LANG_COOKIE, parseLang } from '@/lib/theme';
 import { formatCurrency, formatDateTime, formatNumber, formatPercent, messages } from '@/lib/i18n';
 import { ThemeControls } from '@/components/theme-controls';
 import { SettingsForm } from '@/components/settings-form';
-import { Badge, Card, CardDescription, CardHeader, CardTitle, Chart } from '@wds/ui';
+import { Badge, Card, CardDescription, CardHeader, CardTitle, Chart } from '@pongpakbn/ui';
 
 const WEEK = [18, 26, 21, 34, 29, 12, 9];
 
@@ -50,7 +50,7 @@ export default async function Page() {
 
         <div className="grid items-start gap-stack-md lg:grid-cols-3">
           <div className="flex flex-col gap-stack-md lg:col-span-2">
-            {/* Chart: the @wds/ui Chart owns height, token colors, legend and the view-as-table alternative */}
+            {/* Chart: the @pongpakbn/ui Chart owns height, token colors, legend and the view-as-table alternative */}
             <Card>
               <Chart
                 type="bar"

@@ -1,10 +1,10 @@
 'use client';
 // Brand / mode / language controls. A real product has a fixed brand; mode and language are user settings.
-// Brand and mode come from @wds/themes (cookies + <html data-*>, no flash); language is the app's own cookie.
+// Brand and mode come from @pongpakbn/themes (cookies + <html data-*>, no flash); language is the app's own cookie.
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Brand } from '@wds/tokens';
-import { useTheme, type ModePreference } from '@wds/themes';
+import type { Brand } from '@pongpakbn/tokens';
+import { useTheme, type ModePreference } from '@pongpakbn/themes';
 import { LANG_COOKIE, type Lang } from '@/lib/theme';
 import type { Messages } from '@/lib/i18n';
 import { Segmented } from './ui/segmented';

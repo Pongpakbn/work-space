@@ -20,4 +20,4 @@ for (const f of fs.readdirSync('dist', { recursive: true })) {
   if (wants && !has) missing.push(f);
 }
 if (missing.length) { console.error('lost "use client" in:', missing); process.exit(1); }
-console.log(`@wds/ui: built ${fs.readdirSync('dist', { recursive: true }).filter((f) => String(f).endsWith('.js')).length} modules → dist/`);
+console.log(`@pongpakbn/ui: built ${fs.readdirSync('dist', { recursive: true }).filter((f) => String(f).endsWith('.js')).length} modules → dist/`);

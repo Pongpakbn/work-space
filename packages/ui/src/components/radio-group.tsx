@@ -4,7 +4,7 @@
 // variant="card" turns each option into a bordered, fully clickable card.
 import { createContext, use, useId, type ReactNode } from 'react';
 import { RadioGroup as R } from 'radix-ui';
-import { AlertCircleIcon } from '@wds/icons';
+import { AlertCircleIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
 

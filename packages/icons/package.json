@@ -1,5 +1,5 @@
 {
-  "name": "@wds/icons",
+  "name": "@pongpakbn/icons",
   "version": "0.1.0",
   "description": "Original line icons for the Workspace Design System: 24px grid, 1.75px stroke, currentColor, sized by size.icon.* tokens.",
   "type": "module",
@@ -41,7 +41,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/workspace-design-system.git",
+    "url": "git+https://github.com/Pongpakbn/work-space.git",
     "directory": "packages/icons"
   }
 }

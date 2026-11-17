@@ -1,8 +1,8 @@
 'use client';
 // Form pattern from docs/architecture/06 §6.9: validate on blur, error summary + focus on submit,
-// success announced via role="status". All controls come from @wds/ui.
+// success announced via role="status". All controls come from @pongpakbn/ui.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Alert, AmountInput, Button, Field, Input, Switch } from '@wds/ui';
+import { Alert, AmountInput, Button, Field, Input, Switch } from '@pongpakbn/ui';
 import { plural, type Messages } from '@/lib/i18n';
 import type { Lang } from '@/lib/theme';
 

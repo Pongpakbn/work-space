@@ -1,7 +1,7 @@
-// @wds/eslint-plugin — keeps product code on the design system.
+// @pongpakbn/eslint-plugin — keeps product code on the design system.
 //
 // Flat config (ESLint 9):
-//   import wds from '@wds/eslint-plugin';
+//   import wds from '@pongpakbn/eslint-plugin';
 //   export default [wds.configs.recommended];
 import noArbitraryValues from './rules/no-arbitrary-values.js';
 import noRawScaleUtilities from './rules/no-raw-scale-utilities.js';
@@ -20,13 +20,13 @@ const rules = {
 };
 
 const plugin = {
-  meta: { name: '@wds/eslint-plugin', version: '0.1.0' },
+  meta: { name: '@pongpakbn/eslint-plugin', version: '0.1.0' },
   rules,
   configs: {},
 };
 
 plugin.configs.recommended = {
-  name: '@wds/recommended',
+  name: '@pongpakbn/recommended',
   files: ['**/*.{js,jsx,ts,tsx,mjs,cjs}'],
   plugins: { wds: plugin },
   languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },

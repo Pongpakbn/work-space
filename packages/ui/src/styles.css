@@ -1,7 +1,7 @@
 /*
- * @wds/ui styles. Import AFTER @wds/tokens/tailwind/theme.css:
- *   @import "@wds/ui/styles.css";
- * The @source line makes Tailwind scan @wds/ui's compiled components wherever the package is
+ * @pongpakbn/ui styles. Import AFTER @pongpakbn/tokens/tailwind/theme.css:
+ *   @import "@pongpakbn/ui/styles.css";
+ * The @source line makes Tailwind scan @pongpakbn/ui's compiled components wherever the package is
  * installed, so products don't have to know the path.
  */
 @source "./";

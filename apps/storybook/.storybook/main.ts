@@ -19,9 +19,9 @@ const config: StorybookConfig = {
     const { mergeConfig } = await import('vite');
     return mergeConfig(config, {
       plugins: [tailwindcss()],
-      // Use @wds/* SOURCE (HMR, no build step). Stories import components relatively, so the
+      // Use @pongpakbn/* SOURCE (HMR, no build step). Stories import components relatively, so the
       // preview's WdsProvider and the components share one module instance.
-      resolve: { alias: { '@wds/ui': pkg('ui'), '@wds/icons': pkg('icons'), '@wds/themes': pkg('themes') } },
+      resolve: { alias: { '@pongpakbn/ui': pkg('ui'), '@pongpakbn/icons': pkg('icons'), '@pongpakbn/themes': pkg('themes') } },
     });
   },
 };

@@ -71,7 +71,7 @@ Accessibility is a system property. The DS guarantees it for components and toke
 | DatePicker | Date picker dialog + grid | `role=grid`, `aria-selected`, live month label |
 | Chart | Image with long description, or group with focusable points | `role=img` + `aria-label`, table alternative |
 
-**Rule:** no ARIA is better than wrong ARIA. Use native elements first. Every ARIA usage in `@wds/ui` gets a test asserting the attributes.
+**Rule:** no ARIA is better than wrong ARIA. Use native elements first. Every ARIA usage in `@pongpakbn/ui` gets a test asserting the attributes.
 
 ## 6.6 Screen-reader expectations
 
@@ -79,7 +79,7 @@ Accessibility is a system property. The DS guarantees it for components and toke
 - Accessible names come from visible labels (2.5.3 Label in Name). An `aria-label` must contain the visible text.
 - Icons are `aria-hidden` unless they're the only content, and then the parent has the label.
 - Language: `<html lang>` matches the UI locale, and inline foreign text gets `lang` (`<span lang="en">Dashboard</span>` inside Thai UI) so the TTS voice switches.
-- Numbers and dates are read in the localized form (`aria-valuetext`, formatters from `@wds/i18n`). Currency is read as words via the accessible name ("฿1,234.50" is fine for VoiceOver Thai; verify per release).
+- Numbers and dates are read in the localized form (`aria-valuetext`, formatters from `@pongpakbn/i18n`). Currency is read as words via the accessible name ("฿1,234.50" is fine for VoiceOver Thai; verify per release).
 - Dynamic updates use exactly one live region per update, polite by default. Never announce on every keystroke.
 - Loading: `aria-busy` on the region plus one "Loading…" status.
 
@@ -115,7 +115,7 @@ See [04-theming §4.6](04-theming.md#46-reduced-motion). Summary: durations go t
 | Layer | Tool | Runs | Catches | Gate? |
 |---|---|---|---|---|
 | Tokens | `tools/token-lint` contrast matrix | every PR | palette contrast in all themes | ✅ blocks |
-| Static | `eslint-plugin-jsx-a11y` + `@wds/eslint-plugin` (`icon-button-label`, `no-outline-none`, `field-has-label`) | every PR, editor | missing labels, bad ARIA | ✅ blocks |
+| Static | `eslint-plugin-jsx-a11y` + `@pongpakbn/eslint-plugin` (`icon-button-label`, `no-outline-none`, `field-has-label`) | every PR, editor | missing labels, bad ARIA | ✅ blocks |
 | Component | Storybook + `@storybook/addon-a11y` (axe) in the Vitest runner, every story × every theme | every PR | rendered contrast, roles, names | ✅ blocks on violations ≥ "serious" |
 | Interaction | Storybook play functions (keyboard flows: Tab, arrows, Esc, focus return) | every PR | keyboard regressions | ✅ blocks |
 | App | Playwright + `@axe-core/playwright` on key product routes | nightly + pre-release | page-level issues (headings, landmarks) | ⚠ reports |

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
-import { Alert, Button, Card, Field, Input, Stepper } from '@wds/ui';
+import { Alert, Button, Card, Field, Input, Stepper } from '@pongpakbn/ui';
 import { PatternPage, pick, useT } from './_shared.js';
 
 function Wizard() {

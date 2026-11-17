@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { Button, type ButtonProps } from './button.js';
-import { ArrowRightIcon, PlusIcon, TrashIcon } from '@wds/icons';
+import { ArrowRightIcon, PlusIcon, TrashIcon } from '@pongpakbn/icons';
 import { pick, useT } from '../test/story-i18n.js';
 
 const meta = {

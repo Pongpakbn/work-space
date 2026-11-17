@@ -30,18 +30,18 @@ One monorepo holds a **token pipeline**, a **runtime theming layer**, and a **co
     └─────┬─────┴─────┬─────┘
           ▼           ▼
 ┌──────────────────┐ ┌───────────────────────────────────────────────┐
-│ @wds/themes      │ │ @wds/ui  (React + Radix + Tailwind + cva)     │
+│ @pongpakbn/themes      │ │ @pongpakbn/ui  (React + Radix + Tailwind + cva)     │
 │ ThemeProvider    │ │ core components, read semantic/component      │
 │ no-flash script  │ │ tokens only; Storybook docs + tests           │
-│ font loading     │ │ @wds/icons · @wds/hooks · @wds/utils · @wds/i18n
+│ font loading     │ │ @pongpakbn/icons · @pongpakbn/hooks · @pongpakbn/utils · @pongpakbn/i18n
 └────────┬─────────┘ └──────────────────────┬────────────────────────┘
          └────────────────┬─────────────────┘
                           ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ PRODUCTS (apps/product-a, apps/product-b, …)                                 │
 │ <html data-brand="brand-a" data-theme="dark" lang="th">                      │
-│ Domain components + patterns built FROM @wds/ui. Business logic, copy, i18n. │
-│ Guard rails: @wds/eslint-plugin, stylelint, CODEOWNERS, CI token-lint        │
+│ Domain components + patterns built FROM @pongpakbn/ui. Business logic, copy, i18n. │
+│ Guard rails: @pongpakbn/eslint-plugin, stylelint, CODEOWNERS, CI token-lint        │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -111,11 +111,11 @@ Each row becomes a full ADR in `docs/adr/` (template in [02-repository-structure
 | ADR-006 | **Feedback colors (success/warning/danger/info) use core hues, not brand slots.** | "Red means error" has to hold across products. Brands may override only after a design-system review. | Brand-tinted feedback: meaning drifts and contrast regresses. |
 | ADR-007 | **Runtime theming through data attributes plus CSS custom properties**, with every brand × mode combination pre-resolved at build time. | No JS in the paint path, theme scopes can nest, and it works with SSR and React Server Components. | CSS-in-JS ThemeProvider: runtime cost, RSC friction. Build-time-only themes: no in-app switching. |
 | ADR-008 | **Tailwind v4 CSS-first `@theme inline`**, generated from tokens. The default palette, spacing and radius are reset. | Products only get utilities that map to semantic tokens (`bg-surface-card`, `p-inset-md`). | Tailwind defaults plus lint: `bg-blue-600` would still compile. |
-| ADR-009 | **shadcn/ui is the source; `@wds/ui` is the distribution.** Core components are owned, versioned and imported, not copied into products. A private shadcn *registry* hosts copy-and-adapt **patterns/blocks**. | Fixes reach every product with one version bump, while products keep copy-paste freedom for compositions. | Each product runs the shadcn CLI: N divergent Buttons. |
-| ADR-010 | **Fixed versioning** for core `@wds/*` packages. Brand packages version independently and declare a peer range on `@wds/tokens`. | Removes the "which ui works with which tokens" matrix. Brands are owned and released by products. | Independent versions everywhere: compatibility hell. |
+| ADR-009 | **shadcn/ui is the source; `@pongpakbn/ui` is the distribution.** Core components are owned, versioned and imported, not copied into products. A private shadcn *registry* hosts copy-and-adapt **patterns/blocks**. | Fixes reach every product with one version bump, while products keep copy-paste freedom for compositions. | Each product runs the shadcn CLI: N divergent Buttons. |
+| ADR-010 | **Fixed versioning** for core `@pongpakbn/*` packages. Brand packages version independently and declare a peer range on `@pongpakbn/tokens`. | Removes the "which ui works with which tokens" matrix. Brands are owned and released by products. | Independent versions everywhere: compatibility hell. |
 | ADR-011 | **Contrast is a build gate.** Every declared fg/bg pair is checked in every theme. | A new brand can't ship an inaccessible palette. See the working validator in `tools/token-lint/`. | Manual audits: always late. |
-| ADR-012 | **Thai is a first-class script**: a locale token overlay (`:lang(th)`) for line-height and letter-spacing, Thai-capable font stacks in every brand, and `Intl` formatting in `@wds/i18n`. | Thai clips at Latin line-heights and breaks with letter-spacing. Fixing this late means touching every component. | Fix per product: inconsistent and forgotten. |
-| ADR-013 | **The DS owns no business logic and no product copy.** Components take labels via props, and DS-internal strings ship in `@wds/i18n` (th/en). | Clear ownership boundary. The DS doesn't depend on a product's i18n library. | DS imports i18next: version coupling. |
+| ADR-012 | **Thai is a first-class script**: a locale token overlay (`:lang(th)`) for line-height and letter-spacing, Thai-capable font stacks in every brand, and `Intl` formatting in `@pongpakbn/i18n`. | Thai clips at Latin line-heights and breaks with letter-spacing. Fixing this late means touching every component. | Fix per product: inconsistent and forgotten. |
+| ADR-013 | **The DS owns no business logic and no product copy.** Components take labels via props, and DS-internal strings ship in `@pongpakbn/i18n` (th/en). | Clear ownership boundary. The DS doesn't depend on a product's i18n library. | DS imports i18next: version coupling. |
 | ADR-014 | **Native support at the token level only (for now).** Style Dictionary emits per-theme JSON, Swift and Compose; native components implement the same *contracts*. | React components don't port to native. Shared tokens and contracts give ~80% of the consistency for ~10% of the cost. | React Native Web everywhere: compromises web a11y and performance. |
 
 ## 1.6 Risks, trade-offs and mitigations
@@ -124,11 +124,11 @@ Each row becomes a full ADR in `docs/adr/` (template in [02-repository-structure
 |---|---|---|---|
 | **Semantic token sprawl.** Every request becomes a token. | API bloat, inconsistent usage | High | Token RFC with a 3-consumer rule (see [08-governance](08-governance.md)), unused-token report in CI, quarterly prune. |
 | **Brand needs exceed the slot model** (e.g. a brand wants a gradient primary). | Pressure to fork | Medium | Escalation path: (1) brand override, (2) new component token, (3) new slot added to *all* brands with defaults. Never a fork. |
-| **Products bypass the system** with arbitrary Tailwind values, inline styles or their own CSS. | Visual drift, broken dark mode | High | Tailwind reset (ADR-008), `@wds/eslint-plugin` (`no-arbitrary-values`, `no-raw-color`, `no-primitive-var`), stylelint, CODEOWNERS on brand folders, a drift dashboard. |
+| **Products bypass the system** with arbitrary Tailwind values, inline styles or their own CSS. | Visual drift, broken dark mode | High | Tailwind reset (ADR-008), `@pongpakbn/eslint-plugin` (`no-arbitrary-values`, `no-raw-color`, `no-primitive-var`), stylelint, CODEOWNERS on brand folders, a drift dashboard. |
 | **CSS size grows** with brands × modes × contrast. | Slower first paint | Low–Med | Each app ships only its own brand's CSS. Measured: `base.css` + `brand-a.css` + `locale-th.css` = **3.9 KB gzipped** (light and dark). `all-brands.css` (4.8 KB gz) is for Storybook only. High-contrast overlays will add roughly 0.5 KB per brand. |
-| **Pre-resolved values mean no runtime "custom brand color"** (e.g. tenant-picked hex). | White-label limits | Low | If needed later: a runtime brand generator writes a `<style>` block with the same variable names, validated by the same contrast function shipped in `@wds/utils`. |
+| **Pre-resolved values mean no runtime "custom brand color"** (e.g. tenant-picked hex). | White-label limits | Low | If needed later: a runtime brand generator writes a `<style>` block with the same variable names, validated by the same contrast function shipped in `@pongpakbn/utils`. |
 | **Thai font weight** (Noto Sans Thai/IBM Plex Thai ≈ 30–90 KB per weight). | LCP on mobile | Medium | `unicode-range` subsetting, preload only regular and semibold, `font-display: swap` with `size-adjust` fallback metrics. |
 | **Figma ↔ code drift.** | Designers spec values that don't exist | Medium | One-way export from code to Figma Variables on every release. Designer edits go through a Tokens Studio PR, never by hand. |
-| **shadcn upstream changes** | Merge pain | Medium | `@wds/ui` owns its fork. Track upstream monthly and cherry-pick fixes. Radix version pinned in one place. |
+| **shadcn upstream changes** | Merge pain | Medium | `@pongpakbn/ui` owns its fork. Track upstream monthly and cherry-pick fixes. Radix version pinned in one place. |
 | **Visual regression cost** (stories × every theme). | CI time | Medium | Snapshot the full matrix only for stories tagged `visual:matrix`. Everything else runs default/light plus brand-b/dark (the most divergent pair). |
 | **Over-rigid governance slows product teams** | Shadow components | Medium | 2-business-day SLA for token RFCs. "Incubating" tier lets product components live in the product before promotion. |

@@ -9,7 +9,7 @@ export default {
     docs: { description: 'Disallow Tailwind arbitrary values such as bg-[#123456] or p-[13px]; use design tokens.' },
     schema: [{ type: 'object', properties: { allow: { type: 'array', items: { type: 'string' } } }, additionalProperties: false }],
     messages: {
-      arbitrary: '"{{token}}" is an arbitrary value. Use a design token utility (see @wds/tokens) or ask the design system team for a new token. A token variable, e.g. p-(--wds-card-padding-md), is allowed.',
+      arbitrary: '"{{token}}" is an arbitrary value. Use a design token utility (see @pongpakbn/tokens) or ask the design system team for a new token. A token variable, e.g. p-(--wds-card-padding-md), is allowed.',
     },
   },
   create(context) {

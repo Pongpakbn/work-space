@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import type { Decorator, Preview } from '@storybook/react-vite';
-import { brands, modes, type Brand, type Mode } from '@wds/tokens';
-import { WdsProvider, type WdsLang } from '@wds/ui';
-import { ThemeScope, type Density, type ResolvedContrast } from '@wds/themes';
-import '@wds/fonts/styles.css';
+import { brands, modes, type Brand, type Mode } from '@pongpakbn/tokens';
+import { WdsProvider, type WdsLang } from '@pongpakbn/ui';
+import { ThemeScope, type Density, type ResolvedContrast } from '@pongpakbn/themes';
+import '@pongpakbn/fonts/styles.css';
 import './storybook.css';
 
-// Self-hosted fonts for every brand, split by script with unicode-range (@wds/fonts).
+// Self-hosted fonts for every brand, split by script with unicode-range (@pongpakbn/fonts).
 // Test runs set this per Vitest project (vitest.config.ts) so every story is tested in every theme.
 declare const __WDS_TEST_THEME__: string | undefined;
 const testTheme = typeof __WDS_TEST_THEME__ !== 'undefined' ? __WDS_TEST_THEME__ : undefined;

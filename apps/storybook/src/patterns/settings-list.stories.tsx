@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { BellIcon, LockIcon, MailIcon, MoonIcon, UserIcon } from '@wds/icons';
-import { Card, List, ListItem, Switch } from '@wds/ui';
+import { BellIcon, LockIcon, MailIcon, MoonIcon, UserIcon } from '@pongpakbn/icons';
+import { Card, List, ListItem, Switch } from '@pongpakbn/ui';
 import { PatternPage, pick, useT } from './_shared.js';
 
 function SettingsPage() {

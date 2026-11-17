@@ -5,7 +5,7 @@
 import { createContext, use, useId, type ReactNode } from 'react';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
-import { AlertCircleIcon } from '@wds/icons';
+import { AlertCircleIcon } from '@pongpakbn/icons';
 
 interface FieldContextValue {
   id: string;

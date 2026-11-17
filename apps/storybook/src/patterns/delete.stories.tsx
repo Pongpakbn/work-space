@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
-import { EditIcon, MoreHorizontalIcon, TrashIcon } from '@wds/icons';
+import { EditIcon, MoreHorizontalIcon, TrashIcon } from '@pongpakbn/icons';
 import {
   Badge, Button, Card, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
   IconButton, Modal, ModalClose, ModalContent, ModalDescription, ModalFooter, ModalHeader, ModalTitle, Toaster, dismissToast, toast,
-} from '@wds/ui';
+} from '@pongpakbn/ui';
 import { PatternPage, pick, useProjects, useT, type Project } from './_shared.js';
 
 function DeleteFlow() {

@@ -7,7 +7,7 @@
 // is active (otherwise confirming a Thai/Japanese candidate would also select an option).
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Popover as P } from 'radix-ui';
-import { CheckIcon, ChevronDownIcon, XIcon } from '@wds/icons';
+import { CheckIcon, ChevronDownIcon, XIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { format, useWdsI18n } from '../i18n/provider.js';
 import { controlBox, useField } from './field.js';

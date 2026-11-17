@@ -3,7 +3,7 @@
 // text, never by color alone. Display only: the page owns navigation (Back / Next buttons).
 // Server-component safe (takes the already-translated strings as props).
 import type { ReactNode } from 'react';
-import { CheckIcon } from '@wds/icons';
+import { CheckIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 
 export interface StepperStep {

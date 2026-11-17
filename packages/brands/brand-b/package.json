@@ -1,5 +1,5 @@
 {
-  "name": "@wds/brand-b",
+  "name": "@pongpakbn/brand-b",
   "version": "0.1.0",
   "description": "Brand slot values and theme mappings for 'brand-b'.",
   "type": "module",
@@ -10,7 +10,7 @@
     "./tokens/*": "./tokens/*"
   },
   "peerDependencies": {
-    "@wds/tokens": "^0.1.0"
+    "@pongpakbn/tokens": "^0.1.0"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
@@ -18,7 +18,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/workspace-design-system.git",
+    "url": "git+https://github.com/Pongpakbn/work-space.git",
     "directory": "packages/brands/brand-b"
   }
 }

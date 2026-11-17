@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { IconButton } from './icon-button.js';
-import { HeartIcon, MoreHorizontalIcon as MoreIcon, PlusIcon, TrashIcon } from '@wds/icons';
+import { HeartIcon, MoreHorizontalIcon as MoreIcon, PlusIcon, TrashIcon } from '@pongpakbn/icons';
 import { pick, useT } from '../test/story-i18n.js';
 
 const meta = {

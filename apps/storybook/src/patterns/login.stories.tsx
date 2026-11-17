@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { EyeIcon, EyeOffIcon } from '@wds/icons';
-import { Alert, Button, Card, Field, IconButton, Input, Tabs, TabsContent, TabsList, TabsTrigger } from '@wds/ui';
+import { EyeIcon, EyeOffIcon } from '@pongpakbn/icons';
+import { Alert, Button, Card, Field, IconButton, Input, Tabs, TabsContent, TabsList, TabsTrigger } from '@pongpakbn/ui';
 import { PatternPage, pick, useT } from './_shared.js';
 
 function PasswordInput({ autoComplete, label }: { autoComplete: 'current-password' | 'new-password'; label: string }) {

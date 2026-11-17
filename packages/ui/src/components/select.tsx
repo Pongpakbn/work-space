@@ -4,7 +4,7 @@
 // <select> (best on touch devices: OS picker, Thai input, screen readers).
 import type { ReactNode } from 'react';
 import { Select as S } from 'radix-ui';
-import { CheckIcon, ChevronDownIcon } from '@wds/icons';
+import { CheckIcon, ChevronDownIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
 import { controlBox, useField } from './field.js';

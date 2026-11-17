@@ -1,6 +1,6 @@
 'use client';
 // DS-internal strings and locale (docs/architecture/07 §7.1). Products bridge their own i18n library
-// into this provider; @wds/ui never depends on one. Without a provider, Thai is the default.
+// into this provider; @pongpakbn/ui never depends on one. Without a provider, Thai is the default.
 import { createContext, use, useMemo, type ReactNode } from 'react';
 
 export type WdsLang = 'th' | 'en';

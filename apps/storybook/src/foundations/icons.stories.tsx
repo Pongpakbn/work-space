@@ -1,8 +1,8 @@
-// Icon gallery, generated from @wds/icons' manifest. Search, pick a size, click to copy the import.
+// Icon gallery, generated from @pongpakbn/icons' manifest. Search, pick a size, click to copy the import.
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { iconNames, icons, type IconSize } from '@wds/icons';
+import { iconNames, icons, type IconSize } from '@pongpakbn/icons';
 import { useT } from '../../../../packages/ui/src/test/story-i18n.js';
 
 const meta = { title: 'Foundations/Icons', parameters: { docs: { disable: true } }, tags: ['!autodocs'] } satisfies Meta;
@@ -63,7 +63,7 @@ function Gallery() {
               <button
                 type="button"
                 onClick={() => {
-                  void navigator.clipboard?.writeText(`import { ${component} } from '@wds/icons';`);
+                  void navigator.clipboard?.writeText(`import { ${component} } from '@pongpakbn/icons';`);
                   setCopied(component);
                 }}
                 className="wds-focus-ring flex w-full flex-col items-center gap-stack-xs rounded-control-md border border-border-subtle bg-surface-card p-inset-sm text-text-primary hover:bg-interactive-hover"

@@ -2,7 +2,7 @@
 // Tag — contract: docs/architecture/05 §Tag. An interactive label: filter chip (toggle, aria-pressed)
 // or removable selection (with a labelled remove button). For read-only status use Badge.
 import type { ReactNode } from 'react';
-import { CheckIcon, XIcon } from '@wds/icons';
+import { CheckIcon, XIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { format, useWdsI18n } from '../i18n/provider.js';
 

@@ -6,9 +6,9 @@ Contracts come before code. Each contract below becomes `packages/ui/src/compone
 
 | Tier | Lives in | Examples | Owner | Stability promise |
 |---|---|---|---|---|
-| **Foundations** | `@wds/ui/primitives`, `@wds/ui/layout` | Box, Stack, Inline, Grid, Container, Field, Label, VisuallyHidden, Portal, FocusRing | DS | SemVer, very stable |
-| **Core components** | `@wds/ui` | everything in §5.4 | DS | SemVer |
-| **Patterns / blocks** | `@wds/ui/registry` (shadcn registry, copied into products) | FilterBar, SettingsSection, DataTableToolbar, AuthForm | DS publishes, product adapts | none after copy |
+| **Foundations** | `@pongpakbn/ui/primitives`, `@pongpakbn/ui/layout` | Box, Stack, Inline, Grid, Container, Field, Label, VisuallyHidden, Portal, FocusRing | DS | SemVer, very stable |
+| **Core components** | `@pongpakbn/ui` | everything in §5.4 | DS | SemVer |
+| **Patterns / blocks** | `@pongpakbn/ui/registry` (shadcn registry, copied into products) | FilterBar, SettingsSection, DataTableToolbar, AuthForm | DS publishes, product adapts | none after copy |
 | **Domain components** | `apps/<product>/src/components` | PortfolioCard, ShipmentTimeline | Product | Product's own |
 | **Incubating** | `apps/<product>/src/components/_incubating` | candidates for promotion | Product → DS | none |
 
@@ -17,7 +17,7 @@ Contracts come before code. Each contract below becomes `packages/ui/src/compone
 | Aspect | Rule |
 |---|---|
 | Refs | Forward a ref to the main DOM element (React 19 `ref` prop). |
-| `className` | Accepted and merged with `cn()`. **Layout-only**: margin, width, flex/grid placement, `hidden`/visibility. `@wds/eslint-plugin/no-visual-override` flags color, typography, radius, shadow, padding or border classes on DS components in product code. |
+| `className` | Accepted and merged with `cn()`. **Layout-only**: margin, width, flex/grid placement, `hidden`/visibility. `@pongpakbn/eslint-plugin/no-visual-override` flags color, typography, radius, shadow, padding or border classes on DS components in product code. |
 | `style` | Accepted for dynamic layout values (e.g. virtualized row offsets). Lint flags color, font and spacing properties. |
 | `asChild` | Supported on components that render a single interactive element (Button, IconButton, ListItem, Navigation items, Tag) via Radix `Slot`, so a router `<Link>` gets Button styling. |
 | Polymorphism | Prefer `asChild` over `as`. No `as` prop on interactive components. |
@@ -25,7 +25,7 @@ Contracts come before code. Each contract below becomes `packages/ui/src/compone
 | Variants | `variant` names describe **intent** (`primary`, `danger`), never appearance (`blue`, `filled-rounded`). |
 | Controlled/uncontrolled | Every stateful component supports both: `value`/`defaultValue`/`onValueChange`, `open`/`defaultOpen`/`onOpenChange`, `checked`/`defaultChecked`/`onCheckedChange` (Radix naming). |
 | Data attributes | Root has `data-slot="<component>"` and state attributes (`data-state`, `data-disabled`, `data-invalid`, `data-size`, `data-variant`) for testing and *sanctioned* styling hooks. |
-| Labels & copy | Every human-readable string is a prop or child. DS-internal defaults ("Close", "Next month", "Loading") come from `@wds/i18n` messages in th/en, overridable per instance. |
+| Labels & copy | Every human-readable string is a prop or child. DS-internal defaults ("Close", "Next month", "Loading") come from `@pongpakbn/i18n` messages in th/en, overridable per instance. |
 | Disabled | `disabled` for native semantics. `aria-disabled` + `focusable` for disabled-but-discoverable buttons with a tooltip explaining why. |
 | Tokens | Classes come only from token-backed utilities or component-token vars. `create-variants.ts` throws in dev on a non-token class. |
 | Testing | Every component ships stories for all variants × sizes × states, a play test for keyboard flow, axe clean in every brand × mode theme, unit tests for logic. |
@@ -42,7 +42,7 @@ Contracts come before code. Each contract below becomes `packages/ui/src/compone
 
 | Not allowed | Why |
 |---|---|
-| Edit or fork `@wds/ui` source, `patch-package` | Breaks upgrades for everyone |
+| Edit or fork `@pongpakbn/ui` source, `patch-package` | Breaks upgrades for everyone |
 | Override colors, typography, radius or shadows via `className`/`style` | Breaks dark mode, brands, contrast |
 | Arbitrary Tailwind values (`bg-[#123456]`, `p-[13px]`) | Lint error. Not a token. |
 | Re-implement a DS component under another name | Duplicates a11y work. Use or extend the DS one. |
@@ -53,7 +53,7 @@ Contracts come before code. Each contract below becomes `packages/ui/src/compone
 
 | Status | Components |
 |---|---|
-| ✅ Built in `@wds/ui` (stories + tests) | All 32 contracts: Button, IconButton, Input, Textarea, Select, Combobox, Checkbox, Radio, Switch, DatePicker, AmountInput, Tag, Badge, Card, ListItem, Table (`DataTable`), Tabs, Navigation, Sidebar, BottomNavigation, Modal, Drawer, Popover, Tooltip, Toast, Alert, Progress, Skeleton, Chart, EmptyState, LoadingState, ErrorState. Plus DropdownMenu, List, Spinner, **Stepper**, and the layout primitives **Stack, Inline, Grid, Container** (token-only spacing) |
+| ✅ Built in `@pongpakbn/ui` (stories + tests) | All 32 contracts: Button, IconButton, Input, Textarea, Select, Combobox, Checkbox, Radio, Switch, DatePicker, AmountInput, Tag, Badge, Card, ListItem, Table (`DataTable`), Tabs, Navigation, Sidebar, BottomNavigation, Modal, Drawer, Popover, Tooltip, Toast, Alert, Progress, Skeleton, Chart, EmptyState, LoadingState, ErrorState. Plus DropdownMenu, List, Spinner, **Stepper**, and the layout primitives **Stack, Inline, Grid, Container** (token-only spacing) |
 | ⏳ Not built yet | none of the 32 |
 
 Implementation notes for the last five: **Combobox** is an ARIA 1.2 editable combobox (focus stays in the input, `aria-activedescendant`), matches NFC-normalised and case-folded text so Thai input works, ignores Enter during IME composition, and takes `onSearch` for server-side options. **DatePicker / DateRangePicker** hold ISO dates and show/accept พ.ศ. in Thai (`16/11/2569`), also Thai digits; the popover becomes a bottom sheet at ≤ 40rem; the calendar is an ARIA grid with arrow/Home/End/PageUp/PageDown keys. **DataTable** wraps TanStack Table v8: required caption, `aria-sort`, selection with real checkboxes, pagination or `virtualize`, and a card list below 40rem (`meta.hideOnMobile` drops columns there). **Chart** wraps Recharts, uses only `chart.*` tokens, draws at most 6 series and always offers "View as table". Row height, cell padding and header colors come from `table.*` component tokens, so the compact density overlay tightens tables automatically.
@@ -91,7 +91,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | States | as Button, plus `pressed` (`aria-pressed`) for toggles |
 | Accessibility | `label` is mandatory and enforced by TypeScript. A Tooltip shows the same text on hover and focus. Toggle IconButtons use `aria-pressed`, and the label must not change when toggled. |
 | Tokens | Same as Button: `button.*` (shares file), `size.icon.*` |
-| Product may / may not | May pick the icon and variant. May not omit `label` or use a non-`@wds/icons` icon without matching stroke and grid. |
+| Product may / may not | May pick the icon and variant. May not omit `label` or use a non-`@pongpakbn/icons` icon without matching stroke and grid. |
 
 ### Input
 
@@ -411,7 +411,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | Token-themed wrapper around Recharts (shadcn chart pattern) for line, bar, area, pie/donut and sparkline. |
-| API | `ChartContainer` (`config: Record<seriesKey, { label, color?: 'categorical.1'…'6' \| 'positive' \| 'negative' \| 'sequential.n' }>`, `aria-label`, `description`), `ChartTooltip`, `ChartLegend`, plus Recharts children. Data and number formatting via `@wds/i18n` formatters (`valueFormatter`). `table?: boolean` renders an accessible data-table alternative. |
+| API | `ChartContainer` (`config: Record<seriesKey, { label, color?: 'categorical.1'…'6' \| 'positive' \| 'negative' \| 'sequential.n' }>`, `aria-label`, `description`), `ChartTooltip`, `ChartLegend`, plus Recharts children. Data and number formatting via `@pongpakbn/i18n` formatters (`valueFormatter`). `table?: boolean` renders an accessible data-table alternative. |
 | States | loading (skeleton), empty (EmptyState), error (ErrorState), interactive hover/focus point |
 | Accessibility | Container `role="img"` + `aria-label` + long description, **or** `role="group"` with focusable points when interactive (arrow keys between points, tooltip on focus). A "View as table" toggle is required for any chart conveying exact values. Max 6 categorical series. Series also differ by shape or dash/pattern. Up/down uses ▲▼ and sign, not only green/red. Animations off under reduced motion. |
 | Semantic tokens | `chart.categorical.*`, `chart.sequential.*`, `chart.positive/negative/neutral`, `chart.grid/axis/label`, `surface.overlay` (tooltip), `typography.caption` |

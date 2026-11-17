@@ -3,7 +3,7 @@
 // links, utility actions. Below `collapse` the links move into a menu Drawer. <nav aria-label>, the
 // current page gets aria-current="page", and the skip link is the first focusable element on the page.
 import { useState, type ReactNode } from 'react';
-import { MenuIcon } from '@wds/icons';
+import { MenuIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
 import { IconButton } from './icon-button.js';

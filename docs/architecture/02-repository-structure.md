@@ -1,6 +1,6 @@
 # 02 — Repository structure
 
-**Tooling assumptions:** npm workspaces, Turborepo for task orchestration and caching, Changesets for versioning, GitHub Actions for CI, GitHub Packages as the private npm registry, package scope `@wds/*` (workspace design system).
+**Tooling assumptions:** npm workspaces, Turborepo for task orchestration and caching, Changesets for versioning, GitHub Actions for CI, GitHub Packages as the private npm registry, package scope `@pongpakbn/*` (workspace design system).
 
 ```text
 workspace-design-system/
@@ -8,8 +8,8 @@ workspace-design-system/
 ├─ turbo.json                        # task graph: tokens:build → themes:build → ui:build → test/storybook
 ├─ tsconfig.base.json                # strict TS, path aliases for workspace packages
 ├─ .changeset/
-│  ├─ config.json                    # "fixed": [["@wds/tokens","@wds/themes","@wds/ui","@wds/icons",
-│  │                                 #            "@wds/hooks","@wds/utils","@wds/i18n"]]
+│  ├─ config.json                    # "fixed": [["@pongpakbn/tokens","@pongpakbn/themes","@pongpakbn/ui","@pongpakbn/icons",
+│  │                                 #            "@pongpakbn/hooks","@pongpakbn/utils","@pongpakbn/i18n"]]
 │  └─ README.md
 ├─ .github/
 │  ├─ CODEOWNERS                     # ownership map (see bottom of this file)
@@ -25,7 +25,7 @@ workspace-design-system/
 │     └─ figma-sync.yml              # release: push tokens to Figma Variables
 │
 ├─ packages/
-│  ├─ tokens/                        # @wds/tokens — DATA. No runtime code.
+│  ├─ tokens/                        # @pongpakbn/tokens — DATA. No runtime code.
 │  │  ├─ src/
 │  │  │  ├─ primitives/              # L1 — shared raw scales. Never emitted to CSS.
 │  │  │  │  ├─ color.tokens.json
@@ -68,10 +68,10 @@ workspace-design-system/
 │  │  └─ package.json                # exports: ".", "./css/*", "./tailwind", "./json/*", "./native/*"
 │  │
 │  ├─ brands/                        # one workspace package per brand; PRODUCT-OWNED, DS-reviewed
-│  │  ├─ default/                    # @wds/brand-default (DS-owned reference brand; defines the slot set)
+│  │  ├─ default/                    # @pongpakbn/brand-default (DS-owned reference brand; defines the slot set)
 │  │  │  ├─ tokens/primitives.tokens.json
 │  │  │  └─ package.json
-│  │  ├─ brand-a/                    # @wds/brand-a
+│  │  ├─ brand-a/                    # @pongpakbn/brand-a
 │  │  │  ├─ tokens/
 │  │  │  │  ├─ primitives.tokens.json        # REQUIRED: fills every brand slot
 │  │  │  │  ├─ theme.tokens.json             # optional: mode-independent overrides
@@ -81,10 +81,10 @@ workspace-design-system/
 │  │  │  ├─ assets/                  # logo.svg, logo-inverse.svg, favicon set, og-image template
 │  │  │  ├─ brand.config.ts          # { id, displayName, defaultMode, fonts: [...preload], meta }
 │  │  │  ├─ CHANGELOG.md
-│  │  │  └─ package.json             # peerDependencies: { "@wds/tokens": "^2.0.0" }
+│  │  │  └─ package.json             # peerDependencies: { "@pongpakbn/tokens": "^2.0.0" }
 │  │  └─ brand-b/                    # same shape
 │  │
-│  ├─ themes/                        # @wds/themes — RUNTIME theming (tiny, framework-light)
+│  ├─ themes/                        # @pongpakbn/themes — RUNTIME theming (tiny, framework-light)
 │  │  ├─ src/
 │  │  │  ├─ ThemeProvider.tsx        # context: brand, mode preference, resolved mode, density, contrast
 │  │  │  ├─ ThemeScope.tsx           # nested scope: always sets data-brand AND data-theme
@@ -98,7 +98,7 @@ workspace-design-system/
 │  │  │  └─ forced-colors.css        # Windows High Contrast fixes
 │  │  └─ package.json
 │  │
-│  ├─ ui/                            # @wds/ui — core components
+│  ├─ ui/                            # @pongpakbn/ui — core components
 │  │  ├─ src/
 │  │  │  ├─ components/
 │  │  │  │  ├─ button/
@@ -122,25 +122,25 @@ workspace-design-system/
 │  │  ├─ registry/                   # private shadcn registry: copy-and-adapt PATTERNS (not core)
 │  │  │  ├─ registry.json
 │  │  │  └─ blocks/                  # login-form, settings-page, filter-bar, data-table-toolbar …
-│  │  └─ package.json                # peerDependencies: react, react-dom, @wds/themes
+│  │  └─ package.json                # peerDependencies: react, react-dom, @pongpakbn/themes
 │  │
-│  ├─ icons/                         # @wds/icons
+│  ├─ icons/                         # @pongpakbn/icons
 │  │  ├─ svg/                        # source SVGs, 24px grid, 1.5px stroke, currentColor only
 │  │  ├─ scripts/build-icons.ts      # SVGO → React components (+ native vector drawables later)
 │  │  ├─ src/generated/              # git-ignored
 │  │  └─ package.json
-│  ├─ hooks/                         # @wds/hooks — useMediaQuery, useReducedMotion, useControllableState,
+│  ├─ hooks/                         # @pongpakbn/hooks — useMediaQuery, useReducedMotion, useControllableState,
 │  │                                 #   useDisclosure, useFocusReturn, useBreakpoint, useId (SSR-safe)
-│  ├─ utils/                         # @wds/utils — contrast(), compose refs, polymorphic helpers, assertNever
-│  ├─ i18n/                          # @wds/i18n — formatNumber/Currency/Percent/Date, Buddhist calendar,
+│  ├─ utils/                         # @pongpakbn/utils — contrast(), compose refs, polymorphic helpers, assertNever
+│  ├─ i18n/                          # @pongpakbn/i18n — formatNumber/Currency/Percent/Date, Buddhist calendar,
 │  │  ├─ src/format/                 #   DS-internal messages (th/en), I18nProvider (locale + messages)
 │  │  ├─ src/messages/{th,en}.json
 │  │  └─ package.json
-│  ├─ eslint-plugin/                 # @wds/eslint-plugin — custom rules (see 08-governance §8.9)
-│  ├─ stylelint-config/              # @wds/stylelint-config — bans raw colors/px in product CSS
-│  ├─ tailwind-config/               # @wds/tailwind-config — app.css entry that imports theme + resets
-│  ├─ tsconfig/                      # @wds/tsconfig — base, react-library, nextjs
-│  └─ test-utils/                    # @wds/test-utils — renderWithTheme(brand, mode, locale), axe matchers
+│  ├─ eslint-plugin/                 # @pongpakbn/eslint-plugin — custom rules (see 08-governance §8.9)
+│  ├─ stylelint-config/              # @pongpakbn/stylelint-config — bans raw colors/px in product CSS
+│  ├─ tailwind-config/               # @pongpakbn/tailwind-config — app.css entry that imports theme + resets
+│  ├─ tsconfig/                      # @pongpakbn/tsconfig — base, react-library, nextjs
+│  └─ test-utils/                    # @pongpakbn/test-utils — renderWithTheme(brand, mode, locale), axe matchers
 │
 ├─ apps/
 │  ├─ storybook/                     # Storybook 9+: composes stories from packages/ui + brand toolbar
@@ -152,11 +152,11 @@ workspace-design-system/
 │  ├─ product-a/                     # Next.js app — data-brand="brand-a"
 │  │  ├─ src/
 │  │  │  ├─ app/                     # routes
-│  │  │  ├─ components/              # DOMAIN components built from @wds/ui (product-owned)
+│  │  │  ├─ components/              # DOMAIN components built from @pongpakbn/ui (product-owned)
 │  │  │  ├─ patterns/                # product patterns (copied from registry & adapted)
 │  │  │  └─ locales/{th,en}/*.json   # product copy (product-owned)
-│  │  ├─ app.css                     # @import "@wds/tailwind-config/brand-a.css";
-│  │  └─ package.json                # depends on @wds/ui, @wds/brand-a (workspace:*)
+│  │  ├─ app.css                     # @import "@pongpakbn/tailwind-config/brand-a.css";
+│  │  └─ package.json                # depends on @pongpakbn/ui, @pongpakbn/brand-a (workspace:*)
 │  ├─ product-b/
 │  └─ playground/                    # sandbox app that renders every component × theme (manual QA)
 │
@@ -193,13 +193,13 @@ workspace-design-system/
 |---|---|---|---|---|
 | `packages/tokens` | DS team | yes | Token source, build, and generated outputs | Brand values, React code |
 | `packages/brands/*` | Product team (DS reviews) | yes, independent version | Brand slot values, overrides, fonts, logos | New token names, components |
-| `packages/themes` | DS team | yes | Applying themes at runtime, persistence, no-flash | Token values (they come from `@wds/tokens`) |
+| `packages/themes` | DS team | yes | Applying themes at runtime, persistence, no-flash | Token values (they come from `@pongpakbn/tokens`) |
 | `packages/ui` | DS team | yes | Core components, layout primitives, the pattern registry | Business logic, product copy, raw values |
 | `packages/icons` | DS team (+ contributors) | yes | Icon source and generated components | Colored or multi-tone icons (illustrations go elsewhere) |
 | `packages/hooks`, `utils`, `i18n` | DS team | yes | Shared behavior, formatting, DS messages | Product formatting rules |
 | `packages/eslint-plugin`, `stylelint-config`, `tailwind-config`, `tsconfig` | DS team | yes | Guard rails and shared config | — |
 | `apps/storybook` | DS team | deployed | Documentation and the test harness | Product-specific stories |
-| `apps/product-*` | Product team | deployed | Domain UI, patterns, logic, copy | Edits to `@wds/ui` source, primitives, raw values |
+| `apps/product-*` | Product team | deployed | Domain UI, patterns, logic, copy | Edits to `@pongpakbn/ui` source, primitives, raw values |
 | `tools/*` | DS team | no | Developer tooling | — |
 | `tests/*` | DS team | no | Cross-package visual, a11y and e2e | Unit tests (those sit next to components) |
 

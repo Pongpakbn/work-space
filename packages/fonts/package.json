@@ -1,5 +1,5 @@
 {
-  "name": "@wds/fonts",
+  "name": "@pongpakbn/fonts",
   "version": "0.1.0",
   "description": "Self-hosted fonts for the Workspace Design System, split by script with unicode-range so Thai pages download only the glyph subsets they use.",
   "type": "module",
@@ -28,7 +28,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/workspace-design-system.git",
+    "url": "git+https://github.com/Pongpakbn/work-space.git",
     "directory": "packages/fonts"
   }
 }

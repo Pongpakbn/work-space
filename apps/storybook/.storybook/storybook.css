@@ -1,10 +1,10 @@
 @import "tailwindcss" source(none);
 
 /* Every brand (for the toolbar + matrix), base, and the Thai overlay. */
-@import "@wds/tokens/css/all-brands.css";
-@import "@wds/tokens/tailwind/theme.css";
+@import "@pongpakbn/tokens/css/all-brands.css";
+@import "@pongpakbn/tokens/tailwind/theme.css";
 
-/* @wds/ui SOURCE styles: its `@source "./"` scans packages/ui/src (components + stories). */
+/* @pongpakbn/ui SOURCE styles: its `@source "./"` scans packages/ui/src (components + stories). */
 @import "../../../packages/ui/src/styles.css";
 @source "../src";
 @source "./";  /* .storybook/preview.tsx (theme decorator + All-themes matrix) */

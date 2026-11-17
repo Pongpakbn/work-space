@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { CalendarIcon, HomeIcon, ImageIcon, MailIcon, SettingsIcon, UserIcon } from '@wds/icons';
+import { CalendarIcon, HomeIcon, ImageIcon, MailIcon, SettingsIcon, UserIcon } from '@pongpakbn/icons';
 import { Badge } from './badge.js';
 import { Sidebar, SidebarGroup, SidebarItem } from './sidebar.js';
 import { pick, useT } from '../test/story-i18n.js';

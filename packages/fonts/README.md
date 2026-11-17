@@ -1,12 +1,12 @@
-# @wds/fonts
+# @pongpakbn/fonts
 
 Self-hosted fonts for every brand, split by script with `unicode-range`. A Thai page with some English text downloads the Thai and Latin files only, never Cyrillic or Vietnamese, and nothing is requested from Google.
 
 ```css
-@import "@wds/fonts/styles.css";
+@import "@pongpakbn/fonts/styles.css";
 ```
 
-or, in a Next.js / Vite entry: `import '@wds/fonts/styles.css';`
+or, in a Next.js / Vite entry: `import '@pongpakbn/fonts/styles.css';`
 
 | Family | Weights |
 |---|---|

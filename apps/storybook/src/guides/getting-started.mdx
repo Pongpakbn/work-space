@@ -11,18 +11,18 @@ Use the design system in a React app with Tailwind CSS v4. A working reference i
 Inside the workspace, apps depend on the packages directly:
 
 ```json
-"dependencies": { "@wds/tokens": "0.1.0", "@wds/ui": "0.1.0" }
+"dependencies": { "@pongpakbn/tokens": "0.1.0", "@pongpakbn/ui": "0.1.0" }
 ```
 
 ## 2. CSS (order matters)
 
 ```css
 @import "tailwindcss";
-@import "@wds/tokens/css/base.css";
-@import "@wds/tokens/css/mono.css";        /* exactly ONE brand: default · brand-a · brand-b · mono */
-@import "@wds/tokens/css/locale-th.css";   /* Thai line-heights */
-@import "@wds/tokens/tailwind/theme.css";  /* token utilities; resets Tailwind's default palette */
-@import "@wds/ui/styles.css";              /* focus utilities + lets Tailwind see @wds/ui */
+@import "@pongpakbn/tokens/css/base.css";
+@import "@pongpakbn/tokens/css/mono.css";        /* exactly ONE brand: default · brand-a · brand-b · mono */
+@import "@pongpakbn/tokens/css/locale-th.css";   /* Thai line-heights */
+@import "@pongpakbn/tokens/tailwind/theme.css";  /* token utilities; resets Tailwind's default palette */
+@import "@pongpakbn/ui/styles.css";              /* focus utilities + lets Tailwind see @pongpakbn/ui */
 ```
 
 ## 3. Theme attributes + provider
@@ -41,7 +41,7 @@ Inside the workspace, apps depend on the packages directly:
 ## 4. Build UI
 
 ```tsx
-import { Button, Card, CardTitle, Field, Input } from '@wds/ui';
+import { Button, Card, CardTitle, Field, Input } from '@pongpakbn/ui';
 
 <Card>
   <CardTitle>ตั้งค่าโปรเจกต์</CardTitle>
@@ -67,6 +67,6 @@ Tailwind's default classes (`bg-blue-600`, `p-4` …) **don't exist** with this 
 ## 5. JS access (charts, canvas)
 
 ```ts
-import { vars, cssVar } from '@wds/tokens';
+import { vars, cssVar } from '@pongpakbn/tokens';
 <Line stroke={vars.color.chart.sequential[4]} />   // follows brand + mode
 ```

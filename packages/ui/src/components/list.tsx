@@ -2,7 +2,7 @@
 // One focusable element per row: a link (href) or button (onClick) covering the row, OR a trailing
 // control (Switch, IconButton) that is the interactive part. Never both. Server-component safe.
 import type { ComponentProps, ReactNode } from 'react';
-import { ChevronRightIcon } from '@wds/icons';
+import { ChevronRightIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { NavLink, type LinkComponent } from './nav-shared.js';
 

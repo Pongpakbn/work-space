@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Shared build for @wds React packages (ui, icons, themes). Run from the package directory.
+// Shared build for @pongpakbn React packages (ui, icons, themes). Run from the package directory.
 //
 // Per-file ESM emit with tsc, not a bundler, so each module keeps its own 'use client' directive:
 // server-safe modules (Card, Badge, icons) stay usable in React Server Components. The build fails

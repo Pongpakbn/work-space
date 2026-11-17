@@ -32,7 +32,7 @@ export type Status = 'success' | 'warning' | 'danger' | 'info';
 
 const th = {
   appName: 'Workspace',
-  tagline: 'แอปตัวอย่างที่ใช้ @wds/tokens',
+  tagline: 'แอปตัวอย่างที่ใช้ @pongpakbn/tokens',
   controls: { brand: 'แบรนด์', mode: 'โหมด', light: 'สว่าง', dark: 'มืด', system: 'ตามระบบ', language: 'ภาษา' },
   updated: 'อัปเดตล่าสุด',
   stats: { projects: 'โปรเจกต์ที่ใช้งาน', spend: 'ค่าใช้จ่ายเดือนนี้', completion: 'งานที่เสร็จแล้ว', vsLast: 'เทียบเดือนก่อน' },
@@ -80,7 +80,7 @@ type Messages = typeof th;
 
 const en: Messages = {
   appName: 'Workspace',
-  tagline: 'Sample app built on @wds/tokens',
+  tagline: 'Sample app built on @pongpakbn/tokens',
   controls: { brand: 'Brand', mode: 'Mode', light: 'Light', dark: 'Dark', system: 'System', language: 'Language' },
   updated: 'Last updated',
   stats: { projects: 'Active projects', spend: 'Spend this month', completion: 'Tasks completed', vsLast: 'vs last month' },

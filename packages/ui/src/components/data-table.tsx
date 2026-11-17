@@ -10,7 +10,7 @@ import {
   type ColumnDef, type RowSelectionState, type SortingState,
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { ArrowLeftIcon, ArrowRightIcon, ChevronDownIcon, ChevronUpIcon } from '@wds/icons';
+import { ArrowLeftIcon, ArrowRightIcon, ChevronDownIcon, ChevronUpIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { format, useWdsI18n } from '../i18n/provider.js';
 import { Button } from './button.js';

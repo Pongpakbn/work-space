@@ -1,8 +1,8 @@
-// Foundations pages are generated from @wds/tokens' token list, so they can't drift from the build.
+// Foundations pages are generated from @pongpakbn/tokens' token list, so they can't drift from the build.
 // Values shown are read from the live CSS variables, so they follow the toolbar brand/mode.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { cssVar, tokens, vars } from '@wds/tokens';
+import { cssVar, tokens, vars } from '@pongpakbn/tokens';
 
 const meta = { title: 'Foundations', parameters: { docs: { disable: true } }, tags: ['!autodocs'] } satisfies Meta;
 export default meta;

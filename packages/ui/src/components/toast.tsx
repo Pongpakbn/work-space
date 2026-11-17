@@ -9,7 +9,7 @@
 // tone icons get the same token-lint-guaranteed contrast as everywhere else.
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { Toast as T } from 'radix-ui';
-import { AlertCircleIcon, AlertTriangleIcon, CheckCircleIcon, InfoIcon, XIcon } from '@wds/icons';
+import { AlertCircleIcon, AlertTriangleIcon, CheckCircleIcon, InfoIcon, XIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
 import { Button } from './button.js';

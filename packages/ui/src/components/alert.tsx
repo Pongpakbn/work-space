@@ -1,7 +1,7 @@
 // Alert — contract: docs/architecture/05 §Alert. Static alerts are plain content; pass role="alert"
 // (danger/warning) or role="status" only when the alert is injected after load. Server-component safe.
 import type { ComponentProps, ReactNode } from 'react';
-import { AlertCircleIcon, AlertTriangleIcon, CheckCircleIcon, InfoIcon } from '@wds/icons';
+import { AlertCircleIcon, AlertTriangleIcon, CheckCircleIcon, InfoIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger';

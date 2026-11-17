@@ -8,7 +8,7 @@ const lint = async (code) => {
   return results[0].warnings.map((w) => w.rule);
 };
 
-describe('@wds/stylelint-config', () => {
+describe('@pongpakbn/stylelint-config', () => {
   it('accepts token-based CSS', async () => {
     const css = `
       .a { color: var(--wds-color-text-primary); background: var(--wds-color-surface-card); z-index: var(--wds-layer-modal); }

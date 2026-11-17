@@ -8,14 +8,14 @@
 
 ## ✅ เสร็จแล้ว (รอบล่าสุด)
 
-- [x] Build แพ็กเกจใหม่ทั้งหมด (`npm run packages:build`): `@wds/ui` 35 โมดูล รวม batch 2–4
+- [x] Build แพ็กเกจใหม่ทั้งหมด (`npm run packages:build`): `@pongpakbn/ui` 35 โมดูล รวม batch 2–4
 - [x] อัปเดตเอกสาร: README, roadmap, สัญญาคอมโพเนนต์ (05), เอกสาร build (09), README ของแพ็กเกจ
 - [x] สร้าง git repo และ commit แรก (`main`) แล้วย้ายเข้า `Documents\wds-workspace\workspace-design-system`
 
 - [x] **Layout primitives, Combobox, Chart, DataTable, DatePicker/DateRangePicker (พ.ศ.), Stepper** (`packages/ui`, เทสต์ใน `batch5.test.tsx` 20 เคส + stories)
 - [x] **Pattern 4 อัน:** เข้าสู่ระบบ/สมัคร (OTP วางได้), ตั้งค่าแบบรายการ, ฟอร์มหลายขั้นตอน, แถบเครื่องมือของตาราง
-- [x] **เครื่องมือกันหลุด:** `@wds/eslint-plugin` (6 กฎ, 51 เทสต์), `@wds/stylelint-config` (8 เทสต์), CI/visual/release workflows, Turborepo, Changesets (fixed group)
-- [x] **Token:** overlay high contrast + compact, component tokens (card, badge, control, nav, table), คู่สี Progress, ตรวจคำศัพท์ชื่อ token + เตือน `$description`, ฟอนต์โฮสต์เอง `@wds/fonts`
+- [x] **เครื่องมือกันหลุด:** `@pongpakbn/eslint-plugin` (6 กฎ, 51 เทสต์), `@pongpakbn/stylelint-config` (8 เทสต์), CI/visual/release workflows, Turborepo, Changesets (fixed group)
+- [x] **Token:** overlay high contrast + compact, component tokens (card, badge, control, nav, table), คู่สี Progress, ตรวจคำศัพท์ชื่อ token + เตือน `$description`, ฟอนต์โฮสต์เอง `@pongpakbn/fonts`
 
 ---
 
@@ -26,9 +26,9 @@
 | [x] | **ติดตั้ง dependencies หลังย้ายโฟลเดอร์** | S | `node_modules` ไม่ได้ถูก copy มา ให้รัน `npm install` ใน repo และ `npx playwright install chromium` สำหรับเทสต์ Storybook |
 | [ ] | **สร้าง remote และ push ขึ้น GitHub** | S | ตอนนี้ repo อยู่ในเครื่องอย่างเดียว ยังไม่มี backup |
 | [ ] | **ดูโค้ดของ 3 โปรเจกต์จริง** | S | หาว่าใช้คอมโพเนนต์อะไรที่ยังไม่มี, เวอร์ชัน Tailwind/React, หน้าจอที่ควรทำเป็น pattern |
-| [x] | **Theme แบบ compat** | S | ไฟล์ theme อีกแบบที่ไม่ปิด class เดิมของ Tailwind (`bg-blue-600`, `p-4`) ให้โปรเจกต์เดิมย้ายทีละหน้าได้โดยหน้าเก่าไม่พัง (แก้ `packages/tokens/build/build.mjs`) — เสร็จ: `@wds/tokens/tailwind/theme-compat.css` |
+| [x] | **Theme แบบ compat** | S | ไฟล์ theme อีกแบบที่ไม่ปิด class เดิมของ Tailwind (`bg-blue-600`, `p-4`) ให้โปรเจกต์เดิมย้ายทีละหน้าได้โดยหน้าเก่าไม่พัง (แก้ `packages/tokens/build/build.mjs`) — เสร็จ: `@pongpakbn/tokens/tailwind/theme-compat.css` |
 | [ ] | **แบรนด์จริงของ 3 โปรเจกต์** | S–M | สร้าง `packages/brands/<ชื่อ>` (สี ฟอนต์ มุม) แทนแบรนด์ตัวอย่าง แล้วรัน `npm run tokens` ให้ระบบตรวจ contrast |
-| [ ] | **อัปเกรดโปรเจกต์ที่ยังเก่า** | M | `@wds/ui` ต้องการ Tailwind v4 และ React 19 (Next.js 15 ขึ้นไป) |
+| [ ] | **อัปเกรดโปรเจกต์ที่ยังเก่า** | M | `@pongpakbn/ui` ต้องการ Tailwind v4 และ React 19 (Next.js 15 ขึ้นไป) |
 
 ---
 
@@ -64,11 +64,11 @@
 
 | | งาน | ขนาด | หมายเหตุ |
 |---|---|---|---|
-| [x] | **ESLint plugin** (`@wds/eslint-plugin`) | M | กฎ: `no-arbitrary-values` (`bg-[#…]`), `no-raw-scale-utilities` (`z-50`, `opacity-50`, `border-2`), `no-dynamic-classnames` (`` `text-${x}` ``), `no-visual-override`, `color-utility-role`, `no-outline-none` |
+| [x] | **ESLint plugin** (`@pongpakbn/eslint-plugin`) | M | กฎ: `no-arbitrary-values` (`bg-[#…]`), `no-raw-scale-utilities` (`z-50`, `opacity-50`, `border-2`), `no-dynamic-classnames` (`` `text-${x}` ``), `no-visual-override`, `color-utility-role`, `no-outline-none` |
 | [x] | **Stylelint config** | S | กันสีตายตัว, `!important`, `z-index` เป็นตัวเลขในไฟล์ CSS |
 | [x] | **CI (GitHub Actions)** | M | ทุก PR: `npm run tokens` → `packages:build` → `packages:test` → Storybook browser tests — **เขียนแล้วแต่ยังไม่เคยรันบน GitHub** (ยังไม่มี remote) ขั้นตอนเทียบเท่าทั้งหมดรันผ่านในเครื่องแล้ว |
 | [x] | **Visual regression** | M | เทียบภาพหน้าจอ story หลัก ต้องรันบน Linux ใน CI เพื่อให้ภาพตรงกัน — **runner เสร็จและลองในเครื่องแล้ว แต่ยังไม่มี baseline**: หลัง push ให้รัน workflow "Visual regression" ด้วย `update=true` ครั้งแรก |
-| [x] | **การจัดเวอร์ชันและ publish** | M | Changesets (fixed group สำหรับแพ็กเกจหลัก), registry (GitHub Packages) — **ต้องแก้ `OWNER`** ใน `.changeset/config.json` และ `repository.url` ของแพ็กเกจ และ scope `@wds` ต้องตรงกับชื่อ owner บน GitHub (เป็นข้อกำหนดของ GitHub Packages) ยังไม่เคย publish จริง |
+| [x] | **การจัดเวอร์ชันและ publish** | M | Changesets (fixed group สำหรับแพ็กเกจหลัก), registry (GitHub Packages) — **ต้องแก้ `OWNER`** ใน `.changeset/config.json` และ `repository.url` ของแพ็กเกจ และ scope `@pongpakbn` ต้องตรงกับชื่อ owner บน GitHub (เป็นข้อกำหนดของ GitHub Packages) ยังไม่เคย publish จริง |
 | [x] | Turborepo | S | cache การ build/test ให้เร็วขึ้นเมื่อมีหลายแอป |
 
 ---
@@ -103,6 +103,6 @@
 
 - **Storybook ครั้งแรกหลังติดตั้ง:** Vite อาจโหลดหน้าใหม่ระหว่างที่ play test รัน ทำให้ขึ้น FAIL ครั้งแรก กด Rerun แล้วผ่าน (`npm run storybook:test` ไม่มีปัญหานี้)
 - **เปิด story ผ่าน URL ที่มี `globals=`:** Storybook อาจ render ใหม่ระหว่างเทสต์ ผลลัพธ์เดียวกับข้อบน
-- **แอปตัวอย่าง (`apps/example`):** ใช้ `<Chart>` แล้ว แต่ยังไม่ได้ใช้คอมโพเนนต์ batch 2–5 ตัวอื่น (ฟอนต์เปลี่ยนเป็น `@wds/fonts` แล้ว และ build ผ่าน)
+- **แอปตัวอย่าง (`apps/example`):** ใช้ `<Chart>` แล้ว แต่ยังไม่ได้ใช้คอมโพเนนต์ batch 2–5 ตัวอื่น (ฟอนต์เปลี่ยนเป็น `@pongpakbn/fonts` แล้ว และ build ผ่าน)
 - **`apps/preview`:** ลบแล้ว (ซ้ำซ้อนกับ Storybook)
 - **dev server ของ Next.js หลัง rebuild แพ็กเกจ:** ถ้าเจอ error "no valid target file" ให้ลบ `apps/example/.next` แล้วเปิดใหม่

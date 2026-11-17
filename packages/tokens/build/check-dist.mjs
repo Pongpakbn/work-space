@@ -156,7 +156,7 @@ try {
   for (const c of mustNotCompile) check(!has(c), `Tailwind generated .${c}, a non-token utility that should not exist`);
   const leaks = lintOnly.filter(has);
   notes.push(`Tailwind: ${mustCompile.length} token utilities compile; ${mustNotCompile.length} default utilities blocked by the theme reset`);
-  if (leaks.length) notes.push(`Tailwind: still compiles without a theme (must be caught by @wds/eslint-plugin): ${leaks.join(' ')}`);
+  if (leaks.length) notes.push(`Tailwind: still compiles without a theme (must be caught by @pongpakbn/eslint-plugin): ${leaks.join(' ')}`);
   check(out.includes('var(--wds-color-surface-card)'), 'Tailwind utilities do not reference --wds-* vars');
 } catch (e) {
   failures.push(`Tailwind compile failed:\n${e.stderr?.toString() || e.message}`);

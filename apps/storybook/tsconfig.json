@@ -14,13 +14,13 @@
     "noEmit": true,
     "isolatedModules": true,
     "paths": {
-      "@wds/ui": [
+      "@pongpakbn/ui": [
         "../../packages/ui/src/index.ts"
       ],
-      "@wds/icons": [
+      "@pongpakbn/icons": [
         "../../packages/icons/src/index.ts"
       ],
-      "@wds/themes": [
+      "@pongpakbn/themes": [
         "../../packages/themes/src/index.ts"
       ]
     }

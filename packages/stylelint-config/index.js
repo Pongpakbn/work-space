@@ -1,7 +1,7 @@
-// @wds/stylelint-config — the CSS side of "no value that isn't a token".
+// @pongpakbn/stylelint-config — the CSS side of "no value that isn't a token".
 //
 //   // stylelint.config.js
-//   export default { extends: ['@wds/stylelint-config'] };
+//   export default { extends: ['@pongpakbn/stylelint-config'] };
 //
 // Rules:
 //   - no hard-coded colors (hex, rgb()/hsl()/oklch()/…, or named colors); use var(--wds-color-*) or a role utility
@@ -15,7 +15,7 @@ const NAMED_COLOR_PROPS = '/^(color|background(-color)?|border(-(top|right|botto
 /** @type {import('stylelint').Config} */
 export default {
   rules: {
-    'color-no-hex': [true, { message: 'Hex colors are not allowed. Use a color token: var(--wds-color-…) (see @wds/tokens).' }],
+    'color-no-hex': [true, { message: 'Hex colors are not allowed. Use a color token: var(--wds-color-…) (see @pongpakbn/tokens).' }],
     'function-disallowed-list': [
       ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch', 'color', 'color-mix'],
       { message: 'Color functions with literal values are not allowed. Use a color token: var(--wds-color-…).' },

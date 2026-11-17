@@ -3,7 +3,7 @@
 // aria-checked="mixed" for indeterminate). The whole label row is clickable; ≥44px tall on touch.
 import { useId, type ReactNode } from 'react';
 import { Checkbox as C } from 'radix-ui';
-import { CheckIcon, MinusIcon } from '@wds/icons';
+import { CheckIcon, MinusIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 
 export interface CheckboxProps {

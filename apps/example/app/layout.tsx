@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
-import { WdsProvider } from '@wds/ui';
-import { readTheme, ThemeProvider, ThemeScript } from '@wds/themes';
+import { WdsProvider } from '@pongpakbn/ui';
+import { readTheme, ThemeProvider, ThemeScript } from '@pongpakbn/themes';
 import { LANG_COOKIE, parseLang, THEME_OPTIONS } from '@/lib/theme';
-import '@wds/fonts/styles.css';
+import '@pongpakbn/fonts/styles.css';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Workspace — WDS example',
-  description: 'Sample Next.js app consuming @wds/tokens',
+  description: 'Sample Next.js app consuming @pongpakbn/tokens',
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

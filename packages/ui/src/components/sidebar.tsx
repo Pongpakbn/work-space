@@ -3,7 +3,7 @@
 // products on tablet/desktop (pair with Navigation's menu or BottomNavigation on mobile).
 // Collapses to an icon rail: labels stay for screen readers and show as tooltips.
 import { createContext, use, useState, type ReactNode } from 'react';
-import { ChevronLeftIcon, ChevronRightIcon } from '@wds/icons';
+import { ChevronLeftIcon, ChevronRightIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
 import { IconButton } from './icon-button.js';

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
-import { FilterIcon } from '@wds/icons';
+import { FilterIcon } from '@pongpakbn/icons';
 import {
   Badge, Button, Card, Checkbox, Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger,
   Popover, PopoverContent, PopoverTrigger, Tag,
-} from '@wds/ui';
+} from '@pongpakbn/ui';
 import { PatternPage, pick, useProjects, useT, type Status } from './_shared.js';
 
 interface Filters { status: Status[]; owners: string[] }

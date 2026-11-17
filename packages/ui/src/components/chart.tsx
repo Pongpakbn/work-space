@@ -48,7 +48,7 @@ export function Chart({ title, description, data, xKey, xLabel, series: allSerie
   const [asTable, setAsTable] = useState(false);
 
   if (allSeries.length > MAX_CHART_SERIES && typeof console !== 'undefined') {
-    console.warn(`@wds/ui Chart: ${allSeries.length} series given; only the first ${MAX_CHART_SERIES} are drawn. Group the rest into "Other" or split the chart.`);
+    console.warn(`@pongpakbn/ui Chart: ${allSeries.length} series given; only the first ${MAX_CHART_SERIES} are drawn. Group the rest into "Other" or split the chart.`);
   }
   const series = allSeries.slice(0, MAX_CHART_SERIES);
 

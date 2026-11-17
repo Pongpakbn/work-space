@@ -1,5 +1,5 @@
 import { extendTailwindMerge } from 'tailwind-merge';
-import { tokens } from '@wds/tokens';
+import { tokens } from '@pongpakbn/tokens';
 
 /**
  * tailwind-merge configured from the generated token list.

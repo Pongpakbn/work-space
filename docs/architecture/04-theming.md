@@ -17,12 +17,12 @@
 
 **How they combine:** the build resolves each brand × mode cell into one CSS block (the cascade in 01 §1.4). Contrast and density are separate overlay blocks with higher specificity, which keeps CSS linear (brands × modes + overlays) instead of multiplying out every combination.
 
-## 4.2 Generated CSS (shape of `@wds/tokens/css/brand-a.css`)
+## 4.2 Generated CSS (shape of `@pongpakbn/tokens/css/brand-a.css`)
 
 Names: `--wds-` + kebab-cased token path. No primitive variables exist. A token whose value is exactly one reference to another public token (all component tokens, and typography sub-values pointing at font roles) is emitted as a `var()` alias, so it follows theme changes automatically. Everything else is the **resolved value**. The blocks below are illustrative: the real generated files are in `packages/tokens/dist/css/` (run `npm run tokens`), and the exact rules are in [09 §9.3](09-build-and-dx.md#93-how-tokens-become). The `data-density="compact"` and `data-contrast="more"` overlays are generated from `semantic/density-compact.tokens.json` and `semantic/contrast-more.{tokens,light,dark}.tokens.json`. Contrast-more is checked in token-lint against the stricter pairs under `contrast-more` in `contrast-pairs.json` (secondary/muted text ≥ 7:1, borders and control boundaries ≥ 4.5:1).
 
 ```css
-/* @wds/tokens/css/base.css — mode- and brand-independent. GENERATED. */
+/* @pongpakbn/tokens/css/base.css — mode- and brand-independent. GENERATED. */
 @layer wds.tokens {
   :root {
     /* semantic: space / size / motion / layer */
@@ -47,7 +47,7 @@ Names: `--wds-` + kebab-cased token path. No primitive variables exist. A token 
   }
 }
 
-/* @wds/tokens/css/brand-a.css — GENERATED. One block per mode + overlays. */
+/* @pongpakbn/tokens/css/brand-a.css — GENERATED. One block per mode + overlays. */
 @layer wds.tokens {
   /* Brand-scoped, mode-independent: fonts, radius, component overrides */
   [data-brand="brand-a"] {
@@ -96,7 +96,7 @@ Names: `--wds-` + kebab-cased token path. No primitive variables exist. A token 
   }
 }
 
-/* @wds/tokens/css/base.css (continued) — orthogonal overlays */
+/* @pongpakbn/tokens/css/base.css (continued) — orthogonal overlays */
 @layer wds.tokens {
   [data-density="compact"] {
     --wds-size-control-md: 2rem;
@@ -141,7 +141,7 @@ Names: `--wds-` + kebab-cased token path. No primitive variables exist. A token 
 Tailwind is generated from tokens, and the **whole default theme is reset** (`--*: initial`) so only token-backed utilities exist. Below is an excerpt of the real `dist/tailwind/theme.css`. The full mapping table and the compile test results are in [09 §9.3](09-build-and-dx.md#93-how-tokens-become).
 
 ```css
-/* @wds/tokens/dist/tailwind/theme.css — GENERATED (excerpt) */
+/* @pongpakbn/tokens/dist/tailwind/theme.css — GENERATED (excerpt) */
 @theme inline {
   /* Start from nothing: no default palette, numeric spacing, radius, shadows, fonts or type scale. */
   --*: initial;
@@ -188,22 +188,22 @@ Tailwind is generated from tokens, and the **whole default theme is reset** (`--
 Verified with the real Tailwind CLI: `bg-blue-600`, `p-4`, `rounded-lg`, `shadow-md`, `text-lg`, `font-bold` and others **don't compile**. Arbitrary values (`bg-[#123456]`) and bare-number utilities (`z-50`, `opacity-50`, `border-2`, `duration-300`) still do, because Tailwind accepts them without a theme. Lint has to catch those (08 §8.10).
 
 ```css
-/* @wds/tailwind-config/brand-a.css — what a product imports (one line in its app.css) */
+/* @pongpakbn/tailwind-config/brand-a.css — what a product imports (one line in its app.css) */
 @import "tailwindcss";
-@import "@wds/tokens/css/base.css";
-@import "@wds/tokens/css/brand-a.css";
-@import "@wds/tokens/css/locale-th.css";
-@import "@wds/tokens/tailwind/theme.css";
-@import "@wds/themes/css/preflight.css";
-@import "@wds/themes/css/forced-colors.css";
-@import "@wds/brand-a/fonts/fonts.css";
-@source "../../node_modules/@wds/ui/dist";      /* let Tailwind see DS component classes */
+@import "@pongpakbn/tokens/css/base.css";
+@import "@pongpakbn/tokens/css/brand-a.css";
+@import "@pongpakbn/tokens/css/locale-th.css";
+@import "@pongpakbn/tokens/tailwind/theme.css";
+@import "@pongpakbn/themes/css/preflight.css";
+@import "@pongpakbn/themes/css/forced-colors.css";
+@import "@pongpakbn/brand-a/fonts/fonts.css";
+@source "../../node_modules/@pongpakbn/ui/dist";      /* let Tailwind see DS component classes */
 /* the dark variant ships inside theme.css */
 ```
 
 Usage in product code: `className="bg-surface-card text-text-primary p-inset-md rounded-container-md shadow-raised"`. Class names repeat the role word (`text-text-primary`, `border-border-subtle`). That's intentional: the mapping is mechanical and greppable, and a lint rule (`wds/color-utility-role`) blocks cross-role misuse such as `bg-text-primary`.
 
-**shadcn/ui compatibility.** shadcn components expect `--background`, `--primary` and similar names. `@wds/ui` aliases them once so upstream components drop in unchanged:
+**shadcn/ui compatibility.** shadcn components expect `--background`, `--primary` and similar names. `@pongpakbn/ui` aliases them once so upstream components drop in unchanged:
 
 ```css
 @layer wds.tokens {
@@ -230,7 +230,7 @@ Usage in product code: `className="bg-surface-card text-text-primary p-inset-md 
 ## 4.4 Runtime: `data-*` attributes and ThemeProvider
 
 ```tsx
-// @wds/themes — public API (contract; implementation in Phase 1)
+// @pongpakbn/themes — public API (contract; implementation in Phase 1)
 export type Brand = 'default' | 'brand-a' | 'brand-b' | (string & {});
 export type ModePreference = 'light' | 'dark' | 'system';
 export type ResolvedMode = 'light' | 'dark';
@@ -271,7 +271,7 @@ Three layers of defense:
 <head>
   <meta name="color-scheme" content="light dark" />
   <script>
-  /* @wds/themes/theme-script — inlined, ~600 bytes minified, no imports */
+  /* @pongpakbn/themes/theme-script — inlined, ~600 bytes minified, no imports */
   (function () {
     try {
       var d = document.documentElement;
@@ -306,7 +306,7 @@ Also: theme transitions are disabled during the switch (a `data-theme-switching`
 | Mode | Trigger | Implementation |
 |---|---|---|
 | **Increased contrast** | `prefers-contrast: more` (via theme script) or user toggle → `data-contrast="more"` | Token overlay files `contrast-more.{light,dark}.tokens.json` raise text.secondary and muted to ≥7:1, border.default and control.border to ≥4.5:1, focus width to 3px, and drop translucent state layers in favor of solid ones. Contrast pairs re-run with `min × 1.5` targets (AAA-ish) for this overlay. |
-| **Forced colors** (Windows High Contrast) | `@media (forced-colors: active)` | `@wds/themes/css/forced-colors.css`: components keep **transparent borders** (`border: 1px solid transparent`) so system colors make them visible. Focus uses `outline` (not box-shadow, which forced colors strip). Selected states use `Highlight`/`HighlightText`. Icons use `currentColor`. `forced-color-adjust: none` is allowed only on charts and swatches, with a documented reason. |
+| **Forced colors** (Windows High Contrast) | `@media (forced-colors: active)` | `@pongpakbn/themes/css/forced-colors.css`: components keep **transparent borders** (`border: 1px solid transparent`) so system colors make them visible. Focus uses `outline` (not box-shadow, which forced colors strip). Selected states use `Highlight`/`HighlightText`. Icons use `currentColor`. `forced-color-adjust: none` is allowed only on charts and swatches, with a documented reason. |
 
 ```css
 @media (forced-colors: active) {

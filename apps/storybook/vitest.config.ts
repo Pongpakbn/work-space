@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
-import { brands, modes } from '@wds/tokens';
+import { brands, modes } from '@pongpakbn/tokens';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 // Every brand × mode × language (th, en): 16 projects.

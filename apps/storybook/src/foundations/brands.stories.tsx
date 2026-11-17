@@ -1,7 +1,7 @@
 // Brands side by side: the same semantic roles resolved in every brand × mode.
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { brands, modes, vars } from '@wds/tokens';
-import { Badge, Button } from '@wds/ui';
+import { brands, modes, vars } from '@pongpakbn/tokens';
+import { Badge, Button } from '@pongpakbn/ui';
 
 const meta = { title: 'Foundations/Brands', parameters: { docs: { disable: true } }, tags: ['!autodocs'] } satisfies Meta;
 export default meta;

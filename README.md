@@ -148,6 +148,8 @@ Then `npm install @pongpakbn/tokens @pongpakbn/ui @pongpakbn/icons @pongpakbn/th
 <html data-brand="mono" data-theme="light">  <!-- data-theme="dark" for dark; add data-density / data-contrast overlays as needed -->
 ```
 
+**7. Merge class names with the design system's `cn`.** Import `cn` from `@pongpakbn/ui` instead of writing `twMerge(clsx(...))` with stock `tailwind-merge` (the shadcn default). Stock `tailwind-merge` can't tell `text-caption` (a size) from `text-text-secondary` (a colour) and silently drops the first, so text falls back to 16px with no error. If you need `clsx` inputs: `export const cn = (...i: ClassValue[]) => wdsCn(clsx(i))` with `import { cn as wdsCn } from '@pongpakbn/ui'`. Details: [packages/ui/README.md](packages/ui/README.md#why-cn-is-token-aware).
+
 `@pongpakbn/themes` provides `ThemeProvider` and a no-flash `ThemeScript` if the product switches mode at runtime. Packages stay private; to make a package public later, change its `publishConfig.access`.
 
 ## Assumptions

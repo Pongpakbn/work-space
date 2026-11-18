@@ -74,6 +74,17 @@ Stock tailwind-merge doesn't know WDS class names. It treats `text-body-md` (a t
 `cn()` builds its config from `@pongpakbn/tokens`' generated token list, so `className` overrides merge
 correctly and can't drift from the theme.
 
+**Products: use this `cn`, don't write your own.** The shadcn-style default (`twMerge(clsx(...))` from stock `tailwind-merge`) silently
+drops `text-caption`, `text-body-*`, `text-heading-*` and `text-label-*` whenever a text colour follows them. The symptom is text that
+renders at the 16px default size and no error anywhere. If you also need `clsx` inputs, wrap it:
+
+```ts
+import { clsx, type ClassValue } from 'clsx';
+import { cn as wdsCn } from '@pongpakbn/ui';
+
+export const cn = (...inputs: ClassValue[]) => wdsCn(clsx(inputs));
+```
+
 ## Develop
 
 ```bash

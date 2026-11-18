@@ -12,6 +12,14 @@ describe('cn (token-aware tailwind-merge)', () => {
     expect(stock('text-body-md text-text-primary')).toBe('text-text-primary');
   });
 
+  it('keeps a size role next to ANY text colour, including a product CSS variable (a dropped text-caption renders at 16px)', () => {
+    expect(cn('text-caption', 'text-text-secondary')).toBe('text-caption text-text-secondary');
+    expect(cn('text-caption leading-none', 'text-(--brand-accent)')).toBe('text-caption leading-none text-(--brand-accent)');
+    expect(cn('text-label-md', 'text-action-primary-foreground')).toBe('text-label-md text-action-primary-foreground');
+    // the failure a product hits when it builds its own cn() from stock tailwind-merge (the shadcn default):
+    expect(extendTailwindMerge({})('text-caption text-text-secondary')).toBe('text-text-secondary');
+  });
+
   it('dedupes within a group, last one wins', () => {
     expect(cn('text-text-primary', 'text-text-secondary')).toBe('text-text-secondary');
     expect(cn('p-inset-md', 'p-inset-lg')).toBe('p-inset-lg');

@@ -29,7 +29,7 @@ packages/tokens/build/cascade.mjs                 shared source order + layer ru
 packages/tokens/build/build.mjs                   Style Dictionary 5 build → dist/{css,tailwind,ts,json,native}
 packages/tokens/build/check-dist.mjs              verifies dist incl. real tsc + Tailwind v4 compile
 packages/brands/{default,brand-a,brand-b,mono}/tokens  brand slot files + theme mappings (mono = black-and-white)
-packages/icons                                    @pongpakbn/icons: 42 original line icons, linted SVG source → React components (6 tests)
+packages/icons                                    @pongpakbn/icons: 89 original line icons, linted SVG source → React components (6 tests)
 packages/themes                                   @pongpakbn/themes: ThemeProvider, useTheme, ThemeScope, no-flash ThemeScript, server cookie reader (10 tests)
 packages/ui                                       @pongpakbn/ui v0.1: all 32 contract components (+ Stepper, layout primitives) on Radix/TanStack/Recharts, token-only styling, 101 tests (keyboard, ARIA, timing, axe)
 packages/fonts                                    @pongpakbn/fonts: self-hosted fonts split by script with unicode-range
@@ -93,6 +93,62 @@ npm run storybook:test
 ```
 
 Current result: 4 brands × 2 modes = 8 themes, 266 primitive / 185 semantic / 40 component tokens per theme, **784 contrast checks plus 120 contrast-more checks, 0 failing**. Negative tests confirm it catches contrast failures (removing Brand A's light override fails at 3.74:1) and layer violations (a component token referencing a primitive).
+
+## Using the packages in a product
+
+The packages are published **privately** to GitHub Packages under the `@pongpakbn` scope (the scope must equal the GitHub owner). Every product needs a read token once, and the scope pointed at the registry.
+
+**1. Create a token** (GitHub → Settings → Developer settings → Tokens (classic)) with only `read:packages`. Keep it out of chat, issues and git.
+
+**2. Local machine:** add it to `~/.npmrc` (user level, never committed):
+
+```ini
+//npm.pkg.github.com/:_authToken=<your token>
+```
+
+**3. In the product repo**, commit an `.npmrc` that only names the registry (no token):
+
+```ini
+@pongpakbn:registry=https://npm.pkg.github.com
+```
+
+Then `npm install @pongpakbn/tokens @pongpakbn/ui @pongpakbn/icons @pongpakbn/themes @pongpakbn/fonts` (the packages are versioned together). Peer requirements: React 19 and Tailwind CSS v4.
+
+**4. CI (GitHub Actions):** store the token as a repository secret (for example `GH_PACKAGES_TOKEN`) and give `setup-node` the registry:
+
+```yaml
+- uses: actions/setup-node@v4
+  with:
+    node-version: 22
+    cache: npm
+    registry-url: https://npm.pkg.github.com
+    scope: "@pongpakbn"
+- run: npm ci
+  env:
+    NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
+```
+
+`GITHUB_TOKEN` of another repository cannot read these packages; use a token with `read:packages`.
+
+**5. Vercel (or any host):** add `NODE_AUTH_TOKEN` as an environment variable (Production and Preview) with the same token, then redeploy. Without it `npm install` fails on the private scope.
+
+**6. Wire the styles** (Tailwind v4, in the app's global CSS, in this order) and mark `<html>` with the brand and mode:
+
+```css
+@import "tailwindcss";
+@import "@pongpakbn/tokens/css/base.css";
+@import "@pongpakbn/tokens/css/<brand>.css";          /* default | brand-a | brand-b | mono */
+@import "@pongpakbn/tokens/css/locale-th.css";
+@import "@pongpakbn/tokens/tailwind/theme.css";        /* strict: only token utilities. Use theme-compat.css to migrate an app that still uses p-4 / bg-blue-600 */
+@import "@pongpakbn/ui/styles.css";
+@import "@pongpakbn/fonts/styles.css";
+```
+
+```html
+<html data-brand="mono" data-theme="light">  <!-- data-theme="dark" for dark; add data-density / data-contrast overlays as needed -->
+```
+
+`@pongpakbn/themes` provides `ThemeProvider` and a no-flash `ThemeScript` if the product switches mode at runtime. Packages stay private; to make a package public later, change its `publishConfig.access`.
 
 ## Assumptions
 

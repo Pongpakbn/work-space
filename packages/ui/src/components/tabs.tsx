@@ -18,7 +18,8 @@ export function TabsList({ className, ...props }: ComponentProps<typeof T.List>)
     <T.List
       data-slot="tabs-list"
       className={cn(
-        'flex gap-inline-md overflow-x-auto',
+        // overflow-y-hidden: with overflow-x-auto the other axis computes to auto, and the 1px underline border made the list scroll vertically.
+        'flex gap-inline-md overflow-x-auto overflow-y-hidden',
         'group-data-[variant=underline]/tabs:border-b group-data-[variant=underline]/tabs:border-nav-border',
         'group-data-[variant=pill]/tabs:gap-inline-xs',
         className,

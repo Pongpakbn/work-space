@@ -1,6 +1,6 @@
 # @pongpakbn/icons
 
-42 original line icons on a 24px grid with a 1.75px stroke, colored by `currentColor` and sized by the `size.icon.*` tokens. Server-component safe.
+89 original line icons on a 24px grid with a 1.75px stroke, colored by `currentColor` and sized by the `size.icon.*` tokens. Server-component safe.
 
 ```tsx
 import { SearchIcon, AlertCircleIcon } from '@pongpakbn/icons';

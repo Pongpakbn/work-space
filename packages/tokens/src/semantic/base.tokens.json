@@ -214,7 +214,8 @@
     "container": {
       "sm": { "$value": "{radius.400}" },
       "md": { "$value": "{radius.600}" },
-      "lg": { "$value": "{radius.800}" }
+      "lg": { "$value": "{radius.800}" },
+      "xl": { "$value": "{radius.1200}", "$description": "24px: large hero surfaces such as a flashcard" }
     },
     "pill": { "$value": "{radius.full}" }
   },

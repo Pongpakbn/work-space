@@ -228,7 +228,10 @@ for (const t of publicTokens) {
   else if (p.startsWith('motion.easing.')) themeVars.push([`--ease-${strip(p, 'motion.easing.')}`, cssVarRef(p)]);
   else if (p.startsWith('typography.') && t.type === 'typography') {
     const n = varName(p);
-    utilities.push(`@utility text-${strip(p, 'typography.')} {\n${Object.values(TYPO_PROPS).map((s) => `  ${s}: var(${n}-${s});`).join('\n')}\n}`);
+    // font-weight reads Tailwind's --tw-font-weight first (set by font-normal / font-bold, which exist when the theme is not
+    // reset, e.g. theme-compat.css), so an explicit font-* class overrides the role's weight whatever the CSS order.
+    const decl = (s) => (s === 'font-weight' ? `  ${s}: var(--tw-font-weight, var(${n}-${s}));` : `  ${s}: var(${n}-${s});`);
+    utilities.push(`@utility text-${strip(p, 'typography.')} {\n${Object.values(TYPO_PROPS).map(decl).join('\n')}\n}`);
   } else if (p.startsWith('layer.')) utilities.push(`@utility z-${strip(p, 'layer.')} {\n  z-index: ${cssVarRef(p)};\n}`);
   else if (p.startsWith('motion.duration.')) utilities.push(`@utility duration-${strip(p, 'motion.duration.')} {\n  transition-duration: ${cssVarRef(p)};\n}`);
 }

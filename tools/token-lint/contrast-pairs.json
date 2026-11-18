@@ -21,6 +21,8 @@
     { "each": ["success", "warning", "danger", "info"], "fg": "color.feedback.$.icon",       "bg": ["color.feedback.$.background", "color.surface.card", "color.surface.overlay"], "min": 3, "note": "overlay = Toast/Popover surface" },
     { "each": ["success", "warning", "danger", "info"], "fg": "color.feedback.$.on-solid",   "bg": ["color.feedback.$.solid"], "min": 4.5 },
 
+    { "each": ["success", "warning", "danger", "info"], "fg": "color.label.$.foreground", "bg": ["color.label.$.background", "color.surface.card", "color.background.canvas"], "min": 4.5, "note": "soft chip text, and the same colour used as plain text on the page" },
+    { "each": ["success", "warning", "danger", "info"], "fg": "color.label.$.solid", "bg": ["color.surface.card", "color.background.canvas"], "min": 3, "note": "bar/dot marks (1.4.11)" },
     { "fg": "color.control.placeholder", "bg": ["color.control.background"], "min": 4.5 },
     { "fg": "color.control.border",       "bg": ["color.control.background", "color.surface.card", "color.background.canvas"], "min": 3 },
     { "fg": "color.control.border-invalid", "bg": ["color.control.background"], "min": 3 },

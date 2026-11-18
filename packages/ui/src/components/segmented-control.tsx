@@ -31,6 +31,8 @@ export interface SegmentedControlProps<T extends string = string> {
   pill?: boolean;
   /** Segments share the width equally and the control fills its container. */
   fullWidth?: boolean;
+  /** More options than fit (e.g. 6+ languages): the track scrolls horizontally instead of overflowing; segments don't shrink. */
+  scrollable?: boolean;
   disabled?: boolean;
   className?: string;
 }
@@ -40,6 +42,7 @@ const track = cva('items-center gap-inline-xs p-inline-xs', {
     variant: { subtle: 'bg-background-subtle', solid: 'border border-border-subtle bg-surface-card' },
     pill: { true: 'rounded-pill', false: 'rounded-control-md' },
     fullWidth: { true: 'flex w-full', false: 'inline-flex' },
+    scrollable: { true: 'max-w-full overflow-x-auto overflow-y-hidden', false: '' },
   },
 });
 
@@ -59,6 +62,7 @@ const segment = cva(
           'data-[state=on]:bg-action-primary-default data-[state=on]:text-action-primary-foreground data-[state=on]:hover:text-action-primary-foreground',
       },
       fullWidth: { true: 'flex-1', false: '' },
+      scrollable: { true: 'shrink-0', false: '' },
     },
   },
 );
@@ -72,6 +76,7 @@ export function SegmentedControl<T extends string = string>({
   variant = 'subtle',
   pill = false,
   fullWidth = false,
+  scrollable = false,
   disabled,
   className,
   ...aria
@@ -92,7 +97,7 @@ export function SegmentedControl<T extends string = string>({
         onValueChange?.(v as T);
       }}
       disabled={disabled}
-      className={cn(track({ variant, pill, fullWidth }), className)}
+      className={cn(track({ variant, pill, fullWidth, scrollable }), className)}
     >
       {options.map((o) => (
         <ToggleGroup.Item
@@ -100,7 +105,7 @@ export function SegmentedControl<T extends string = string>({
           value={o.value}
           disabled={o.disabled}
           data-slot="segmented-control-item"
-          className={segment({ size, pill, variant, fullWidth })}
+          className={segment({ size, pill, variant, fullWidth, scrollable })}
         >
           {o.icon}
           {o.label}

@@ -49,7 +49,7 @@ const meta = {
 
 **Keyboard:** a single Tab stop. Arrow keys move between options, disabled options are skipped, and the selected option cannot be cleared by pressing it again.
 
-**Don't** use it to switch between panels of content (use Tabs), or for more than ~5 options (use Select).
+**Don't** use it to switch between panels of content (use Tabs), or for more than ~5 options (use Select). The one exception is a row of **short codes** such as languages (EN, JA, KO…): add \`scrollable\` so the track scrolls sideways instead of overflowing, up to about 8 options.
 
 **Tokens:** \`color.background.subtle\` track, \`color.surface.overlay\` selected segment, \`color.action.primary.*\` for the solid variant.`,
       },
@@ -68,3 +68,15 @@ export const Default: Story = {
 };
 export const Solid: Story = { args: { variant: 'solid', pill: true } };
 export const FullWidthSmall: Story = { args: { fullWidth: true, size: 'sm' } };
+
+export const ManyShortOptions: Story = {
+  render: () => {
+    const langs = ['EN', 'JA', 'KO', 'ZH', 'ID', 'DE', 'FR', 'ES'].map((c) => ({ value: c, label: c }));
+    return (
+      <div className="max-w-xs">
+        <SegmentedControl aria-label="Language" options={langs} defaultValue="JA" size="sm" scrollable />
+      </div>
+    );
+  },
+  parameters: { docs: { description: { story: '`scrollable`: the track gets `max-w-full overflow-x-auto` and the segments stop shrinking.' } } },
+};

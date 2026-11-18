@@ -78,11 +78,13 @@ export interface DrawerContentProps extends ComponentProps<typeof D.Content> {
   side?: 'right' | 'left' | 'bottom' | 'top';
 }
 
+// Edges are set with individual top/bottom/start/end (not inset-y/inset-x) so a consumer className such as `top-auto bottom-4`
+// merges cleanly in cn() — tailwind-merge doesn't treat `top-*` as overriding an earlier `inset-y-*`.
 const drawerSide = {
-  right: 'wds-anim-slide-right inset-y-0 end-0 h-full w-full max-w-(--wds-dialog-drawer-width) rounded-s-(--wds-dialog-radius)',
-  left: 'wds-anim-slide-left inset-y-0 start-0 h-full w-full max-w-(--wds-dialog-drawer-width) rounded-e-(--wds-dialog-radius)',
-  bottom: 'wds-anim-slide-bottom inset-x-0 bottom-0 max-h-[85dvh] rounded-t-(--wds-dialog-radius) pb-[calc(var(--wds-dialog-padding)+env(safe-area-inset-bottom))]',
-  top: 'wds-anim-slide-top inset-x-0 top-0 max-h-[85dvh] rounded-b-(--wds-dialog-radius)',
+  right: 'wds-anim-slide-right top-0 bottom-0 end-0 h-full w-full max-w-(--wds-dialog-drawer-width) rounded-s-(--wds-dialog-radius)',
+  left: 'wds-anim-slide-left top-0 bottom-0 start-0 h-full w-full max-w-(--wds-dialog-drawer-width) rounded-e-(--wds-dialog-radius)',
+  bottom: 'wds-anim-slide-bottom start-0 end-0 bottom-0 max-h-[85dvh] rounded-t-(--wds-dialog-radius) pb-[calc(var(--wds-dialog-padding)+env(safe-area-inset-bottom))]',
+  top: 'wds-anim-slide-top start-0 end-0 top-0 max-h-[85dvh] rounded-b-(--wds-dialog-radius)',
 } as const;
 
 export function DrawerContent({ side = 'right', className, children, ...props }: DrawerContentProps) {

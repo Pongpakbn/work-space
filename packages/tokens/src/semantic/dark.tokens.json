@@ -62,6 +62,29 @@
         "foreground": { "$value": "{color.gray.950}" }
       }
     },
+    "label": {
+      "$description": "Categorical label colours that stay coloured in EVERY brand: feedback.* is neutral in Mono on purpose (success/info are gray there), so chips and tags that must keep their meaning (a memory status, a tag, a result) use label.* instead. Same four meanings as feedback, brand-independent. background+foreground = a soft chip; solid = a bar/dot mark.",
+      "info": {
+        "background": { "$value": "{color.blue.950}" },
+        "foreground": { "$value": "{color.blue.300}" },
+        "solid":      { "$value": "{color.blue.400}" }
+      },
+      "warning": {
+        "background": { "$value": "{color.amber.950}" },
+        "foreground": { "$value": "{color.amber.300}" },
+        "solid":      { "$value": "{color.amber.400}" }
+      },
+      "success": {
+        "background": { "$value": "{color.green.950}" },
+        "foreground": { "$value": "{color.green.300}" },
+        "solid":      { "$value": "{color.green.400}" }
+      },
+      "danger": {
+        "background": { "$value": "{color.red.950}" },
+        "foreground": { "$value": "{color.red.300}" },
+        "solid":      { "$value": "{color.red.400}" }
+      }
+    },
     "feedback": {
       "success": {
         "background": { "$value": "{color.green.950}" },

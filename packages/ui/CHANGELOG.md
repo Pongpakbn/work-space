@@ -1,5 +1,13 @@
 # @pongpakbn/ui
 
+## 0.3.1
+
+### Patch Changes
+
+- 9bb39a3: Docs and tests only: the install guide and the `@pongpakbn/ui` README now tell products to use the design system's `cn` instead of stock `tailwind-merge` (which silently drops `text-caption` and the other type roles before a text colour, so text renders at 16px). Added tests covering `text-caption` with a colour and with a product CSS variable.
+- @pongpakbn/icons@0.3.1
+  - @pongpakbn/tokens@0.3.1
+
 ## 0.3.0
 
 ### Minor Changes

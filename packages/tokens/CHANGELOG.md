@@ -1,5 +1,27 @@
 # @pongpakbn/tokens
 
+## 0.3.0
+
+### Minor Changes
+
+- 6510629: Gaps found while migrating a real app:
+
+  - **`color.label.{success,warning,danger,info}.{background,foreground,solid}`**: categorical chip/mark colours that stay coloured in every brand. The Mono brand turns `feedback.success` and `info` gray on purpose, so a label that must keep its meaning (a memory status, a tag) can't use them. 4 hues x 3 roles, contrast-gated in all 8 themes (foreground on its background, the page and the card at 4.5:1; solid marks at 3:1).
+  - **`radius.container.xl`** (24px) for large hero surfaces such as a flashcard.
+  - **`Slider`**: Radix slider (single value or a range) with a visible label or `aria-label`, `showValue`, `onValueCommit`; same control tokens as Switch.
+  - **`Kbd`**: keyboard key / shortcut hint at the 12px caption size.
+  - **`SegmentedControl`**: new `scrollable` prop for a row of short options (e.g. 6+ language codes); the track scrolls sideways instead of overflowing.
+  - Docs: "Using the packages in a product" in the README (private GitHub Packages: token, `.npmrc`, CI, Vercel, which styles to import).
+
+### Patch Changes
+
+- 6510629: Polish found while migrating a real app:
+
+  - **Tabs (`underline`)**: `TabsList` no longer shows a vertical scroll arrow. With `overflow-x-auto` the other axis computed to `auto`, and the 1px underline border made the list overflow by 1px. It now sets `overflow-y-hidden`.
+  - **Type role utilities** (`text-heading-*`, `text-body-*`, …): `font-weight` now reads `--tw-font-weight` first, so an explicit `font-normal` / `font-bold` class overrides the role's weight regardless of CSS order (where those utilities exist, i.e. with `theme-compat.css`). The strict `theme.css` is unchanged: it still has no `font-*` weight utilities.
+  - **Drawer**: edges are positioned with individual `top-0 bottom-0 end-0` (and `start-0`) instead of `inset-y-0` / `inset-x-0`, so a consumer class such as `top-auto bottom-4` merges in `cn()` without needing `!important`.
+  - **Icons**: +10 icons: `book-open`, `cards`, `list`, `grid`, `flag`, `play`, `maximize`, `lightbulb`, `keyboard`, `refresh-cw` (89 total).
+
 ## 0.2.0
 
 ### Minor Changes

@@ -8,6 +8,8 @@
 
 ## ✅ เสร็จแล้ว (รอบล่าสุด)
 
+- [x] **Batch 6 จากโปรเจกต์จริง (vaultessed):** `SectionCard` + `SectionCardLink`, `ActionMenu`, `FileDropzone`, `SignedAmount`, `UsageMeter` — เทสต์ `batch6.test.tsx` 14 เคส + stories ผ่าน a11y ทุกแบรนด์/โหมด/ภาษา
+
 - [x] Build แพ็กเกจใหม่ทั้งหมด (`npm run packages:build`): `@pongpakbn/ui` 35 โมดูล รวม batch 2–4
 - [x] อัปเดตเอกสาร: README, roadmap, สัญญาคอมโพเนนต์ (05), เอกสาร build (09), README ของแพ็กเกจ
 - [x] สร้าง git repo และ commit แรก (`main`) แล้วย้ายเข้า `Documents\wds-workspace\workspace-design-system`

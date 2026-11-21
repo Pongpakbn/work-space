@@ -395,6 +395,17 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Component tokens | none |
 | Product may / may not | May label steps. May not use Progress as a decorative meter (use a Meter pattern with `role="meter"`). |
 
+### UsageMeter
+
+| Aspect | Contract |
+|---|---|
+| Purpose | How much of a limit is used (budget, quota, plan), including going over it. |
+| API | `value`, `max` (> 0), `label` (required), `labelHidden?`, `warnAt` (ratio, default 0.8), `dangerAbove` (ratio, default 1), `tone?` (override), `size` |
+| Accessibility | Built on Progress: `role="progressbar"` named "label + true %"; the bar value is clamped to `max`, the visible text shows the real percentage (e.g. 112%). Tone is never the only signal: the percentage is always shown. |
+| Semantic tokens | as Progress: `background.subtle` (track), `feedback.{success,warning,danger}.icon` (fill), `text.secondary/primary` |
+| Component tokens | none |
+| Product may / may not | May set thresholds per domain. May not use it for task completion (use Progress). |
+
 ### Skeleton
 
 | Aspect | Contract |
@@ -417,6 +428,50 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Semantic tokens | `chart.categorical.*`, `chart.sequential.*`, `chart.positive/negative/neutral`, `chart.grid/axis/label`, `surface.overlay` (tooltip), `typography.caption` |
 | Component tokens | none. Colors are passed to SVG via CSS (`style={{ fill: 'var(--wds-color-chart-categorical-1)' }}`), or `useTokenValue()` for canvas renderers. |
 | Product may / may not | May choose chart type and series mapping. May not pass hex colors or exceed 6 categorical series (group the rest into "Other"). |
+
+### SectionCard
+
+| Aspect | Contract |
+|---|---|
+| Purpose | A titled region on an overview page with at most one header action (usually "View all"). |
+| API | `title`, `description?`, `action?`, `titleAs: 'h2' \| 'h3' \| 'h4'`, `children`. `SectionCardLink`: `href`, `as?: LinkComponent`, `children?` (default i18n "View all") |
+| Accessibility | `<section aria-labelledby>` pointing at the title, so it is a named region. The link has a trailing decorative arrow and a touch-target height on coarse pointers. |
+| Semantic tokens | `card.*` (border, background, radius, padding, gap), `text.link`, `typography.heading.sm` |
+| Component tokens | reuses `card` |
+| Product may / may not | May put any single action in the header. May not stack several buttons there (use ActionMenu). |
+
+### ActionMenu
+
+| Aspect | Contract |
+|---|---|
+| Purpose | The "…" menu of a row, card or list item for secondary actions. |
+| API | `label` (required, names the trigger for its row), `items: { label, onSelect, icon?, destructive?, disabled? }[]`, `align`, `size` |
+| Accessibility | DropdownMenu menu-button pattern (arrows, typeahead, Esc returns focus). Destructive items are grouped last after a separator and use danger colour plus their wording. The trigger click stops propagation so a clickable row does not also activate. |
+| Semantic tokens | as DropdownMenu and IconButton |
+| Component tokens | none |
+| Product may / may not | May keep one primary action outside the menu. May not run a destructive action without confirming it (Modal). |
+
+### FileDropzone
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Pick one file by dropping or clicking, localized and styled, instead of the native file control. |
+| API | `file` (controlled), `onFileChange`, `accept?`, `hint?`, `disabled?`, `invalid?`, `id?`, `name?`. Reads id/disabled/invalid/describedBy from `Field`. |
+| Accessibility | The real `<input type="file">` stays in the DOM, visually hidden, so `<label>`, keyboard focus (visible ring on the zone) and form submission work. Shows the chosen file name and size. Drops ignore `accept`: the product checks the type. |
+| Semantic tokens | `border.default`, `background.subtle`, `interactive.hover`, `action.primary.default/subtle` (dragging), `feedback.danger.border` (invalid), `feedback.success.icon` |
+| Component tokens | none |
+| Product may / may not | May add a hint and validate the file. May not upload or read the file inside the component. |
+
+### SignedAmount
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Show a money amount with its direction (income, expense, change). |
+| API | `amount`, `sign: '+' \| '-' \| 'none' \| 'auto'` (default auto), `currency` (ISO 4217, default THB), `fractionDigits` (default 2), `colored?` |
+| Accessibility | Visible text (true minus U+2212, symbol) is `aria-hidden`; a visually hidden "plus/minus {amount in words}" (localized, currency name) is read instead. Never shows "−0". Colour is optional and never the only signal (the sign is always shown). |
+| Semantic tokens | `feedback.success.foreground` / `feedback.danger.foreground` when `colored` |
+| Component tokens | none |
+| Product may / may not | May choose the sign per list. May not format money by hand next to it. |
 
 ### EmptyState
 

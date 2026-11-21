@@ -1,0 +1,46 @@
+'use client';
+// SignedAmount — a money amount with an explicit direction: "+฿1,200.00" / "−฿120.00" on screen,
+// "plus 1,200 Thai baht" / "minus 120 Thai baht" (localized) to a screen reader, because readers skip
+// or mispronounce "−฿". Uses the true minus sign (U+2212). An amount that rounds to zero is never
+// shown as negative. Server-component safe apart from reading the locale.
+import { cn } from '../lib/cn.js';
+import { format, useWdsI18n } from '../i18n/provider.js';
+
+export type AmountSign = '+' | '-' | 'none' | 'auto';
+
+export interface SignedAmountProps {
+  amount: number;
+  /**
+   * '+' / '-' force the sign and show the absolute value (income / expense lists).
+   * 'auto' (default) takes the sign from the number. 'none' shows no sign.
+   */
+  sign?: AmountSign;
+  /** ISO 4217 code. Default THB. */
+  currency?: string;
+  /** Default 2. */
+  fractionDigits?: number;
+  /** Colour by direction: positive success, negative danger. Default false (inherit). */
+  colored?: boolean;
+  className?: string;
+}
+
+const MINUS = '−';
+
+export function SignedAmount({ amount, sign = 'auto', currency = 'THB', fractionDigits = 2, colored = false, className }: SignedAmountProps) {
+  const { t, locale } = useWdsI18n();
+  const rounded = Math.round(Math.abs(amount) * 10 ** fractionDigits) / 10 ** fractionDigits;
+  const direction = rounded === 0 ? 'none' : sign === 'auto' ? (amount < 0 ? '-' : 'none') : sign;
+  const visible = new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(rounded);
+  const spokenValue = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'name', minimumFractionDigits: 0, maximumFractionDigits: fractionDigits }).format(rounded);
+  const spoken = direction === '+' ? format(t.amountPlus, { amount: spokenValue }) : direction === '-' ? format(t.amountMinus, { amount: spokenValue }) : spokenValue;
+  return (
+    <span
+      data-slot="signed-amount"
+      data-direction={direction}
+      className={cn('tabular-nums', colored && direction === '+' && 'text-feedback-success-foreground', colored && direction === '-' && 'text-feedback-danger-foreground', className)}
+    >
+      <span aria-hidden="true">{direction === '+' ? '+' : direction === '-' ? MINUS : ''}{visible}</span>
+      <span className="sr-only">{spoken}</span>
+    </span>
+  );
+}

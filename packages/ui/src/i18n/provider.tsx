@@ -62,6 +62,11 @@ const defaults = {
     stepOf: 'ขั้นตอนที่ {current} จาก {total}',
     stepComplete: 'เสร็จแล้ว',
     stepCurrent: 'ขั้นตอนปัจจุบัน',
+    viewAll: 'ดูทั้งหมด',
+    dropzoneIdle: 'ลากไฟล์มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์',
+    dropzoneReplace: '{size} · คลิกหรือลากไฟล์ใหม่มาวางเพื่อเปลี่ยน',
+    amountPlus: 'บวก {amount}',
+    amountMinus: 'ลบ {amount}',
   },
   en: {
     loading: 'Loading…',
@@ -119,6 +124,11 @@ const defaults = {
     stepOf: 'Step {current} of {total}',
     stepComplete: 'Completed',
     stepCurrent: 'Current step',
+    viewAll: 'View all',
+    dropzoneIdle: 'Drop a file here, or click to choose one',
+    dropzoneReplace: '{size} · click or drop another file to replace it',
+    amountPlus: 'plus {amount}',
+    amountMinus: 'minus {amount}',
   },
 } satisfies Record<WdsLang, Record<string, string>>;
 

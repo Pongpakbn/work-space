@@ -28,7 +28,7 @@ import { WdsProvider, Field, Input, Button } from '@pongpakbn/ui';
 </WdsProvider>
 ```
 
-## Components (v0.1, 32)
+## Components (37)
 
 | Component | Built on | Notes |
 |---|---|---|
@@ -64,6 +64,11 @@ import { WdsProvider, Field, Input, Button } from '@pongpakbn/ui';
 | `Sidebar` (+ Group/Item) | Tooltip | collapsible icon rail; labels stay in the accessible name |
 | `BottomNavigation` | — | 3–5 destinations, labels always visible, safe-area aware; server-safe |
 | `Spinner` | — | decorative; spins only under motion-safe |
+| `SectionCard` + `SectionCardLink` | Card tokens | titled `<section aria-labelledby>` with one header action; the link takes your router (`as`) and defaults to localized "View all" |
+| `ActionMenu` | DropdownMenu + IconButton | row "…" menu from an item list; destructive items last after a separator; trigger click does not bubble to a clickable row |
+| `FileDropzone` | native file input | drop or click to pick one file; the real input stays (visually hidden) for labels, keyboard and `accept`; Field-wired |
+| `SignedAmount` | Intl | "+฿1,200.00" / "−฿120.00" with a true minus; spoken "plus/minus …" for screen readers; any ISO currency; never "−0" |
+| `UsageMeter` | Progress | used vs limit; shows the true % past 100 while the bar stays full; tone success → warning (`warnAt`) → danger (`dangerAbove`) |
 | `cn()` | tailwind-merge | configured from the token list (see below) |
 | `WdsProvider` | — | `lang` (th/en) + DS-internal strings; Thai by default |
 

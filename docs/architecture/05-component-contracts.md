@@ -261,7 +261,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | Display and compare structured data. Built headless on TanStack Table. |
-| API | Primitives (`Table`, `Table.Header`, `Table.Row`, `Table.Head`, `Table.Cell`, `Table.Caption`) plus `DataTable` with `columns`, `data`, `sorting`, `onSortingChange`, `selection?`, `pagination?` or `virtualize?`, `stickyHeader?`, `emptyState`, `loading` (skeleton rows), `density` |
+| API | Primitives (`Table` with a required `caption` and `captionVisible?`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`: token-styled semantic parts for lists that need their own row markup such as row click, per-row state or a custom phone layout; a clickable row must also contain a real button or link) plus `DataTable` with `columns`, `data`, `sorting`, `onSortingChange`, `selection?`, `pagination?` or `virtualize?`, `stickyHeader?`, `emptyState`, `loading` (skeleton rows), `density` |
 | Variants | `plain`, `striped`, `bordered` |
 | States | loading, empty, error, row hover, row selected, sorted column |
 | Accessibility | Real `<table>` semantics, with `<caption>` required (visible or visually hidden). Sortable headers are buttons with `aria-sort`. Selection checkboxes are labelled "Select row {name}". Numeric columns are right-aligned with `tabular-nums`. **Mobile:** below `md`, `DataTable` switches to a stacked ListItem layout or horizontal scroll with a sticky first column, configured per column with `priority`. |
@@ -472,6 +472,28 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Semantic tokens | `feedback.success.foreground` / `feedback.danger.foreground` when `colored` |
 | Component tokens | none |
 | Product may / may not | May choose the sign per list. May not format money by hand next to it. |
+
+### Label
+
+| Aspect | Contract |
+|---|---|
+| Purpose | A standalone `<label>` for a control outside a Field: a row with a Switch, a composite control, or a form not yet moved to Field. |
+| API | Native `<label>` props (`htmlFor`, `className`, children). No state. |
+| Accessibility | Always associated with its control through `htmlFor`/`id` (or by wrapping it). Does not wire hint or error text: the product sets the control's `aria-describedby` and `aria-invalid` itself. |
+| Semantic tokens | `text.primary`, `disabled.foreground`, `typography.label.md` |
+| Component tokens | none |
+| Product may / may not | May use it where Field does not fit. May not use it instead of Field for a plain text control that needs hint or error text. |
+
+### Pagination
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Previous/next paging for lists the product pages itself (server-side or its own state). A DataTable pages its own rows with `pageSize`. |
+| API | `page` (1-based), `pageCount`, `onPageChange`, `summary?` (e.g. the visible range), `pageSizeOptions?` + `pageSize?` + `onPageSizeChange?` (the rows-per-page select shows only when options and handler are both given), `aria-label?` |
+| Accessibility | A `<nav>` landmark (localized "Pagination" by default); previous/next are labelled buttons, disabled at the ends; the summary is a polite live region; "Page x of y" is visible text. Renders nothing for one page unless a page-size choice is offered. |
+| Semantic tokens | `text.secondary`, as Button (secondary) and Select |
+| Component tokens | none |
+| Product may / may not | May compute the summary text and the page-size choices. May not replace it with bare numbered links that do not mark the current page. |
 
 ### EmptyState
 

@@ -6,6 +6,7 @@ export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, 
 export { Badge, type BadgeProps } from './components/badge.js';
 export { Alert, type AlertProps, type AlertTone } from './components/alert.js';
 export { Field, useField, type FieldProps } from './components/field.js';
+export { Label } from './components/label.js';
 export { Input, type InputProps } from './components/input.js';
 export { Textarea, type TextareaProps } from './components/textarea.js';
 export { AmountInput, type AmountInputProps } from './components/amount-input.js';
@@ -47,6 +48,8 @@ export { Stack, Inline, Grid, Container, type StackProps, type InlineProps, type
 export { Combobox, type ComboboxProps, type ComboboxOption } from './components/combobox.js';
 export { Chart, MAX_CHART_SERIES, type ChartProps, type ChartSeries, type ChartDatum } from './components/chart.js';
 export { DataTable, type DataTableProps } from './components/data-table.js';
+export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, type TableProps } from './components/table.js';
+export { Pagination, type PaginationProps } from './components/pagination.js';
 export { DatePicker, DateRangePicker, Calendar, type DatePickerProps, type DateRangePickerProps, type DateRange, type CalendarProps } from './components/date-picker.js';
 export { Stepper, type StepperProps, type StepperStep } from './components/stepper.js';
 export { SectionCard, SectionCardLink, type SectionCardProps, type SectionCardLinkProps } from './components/section-card.js';

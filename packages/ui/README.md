@@ -28,7 +28,7 @@ import { WdsProvider, Field, Input, Button } from '@pongpakbn/ui';
 </WdsProvider>
 ```
 
-## Components (37)
+## Components (40)
 
 | Component | Built on | Notes |
 |---|---|---|
@@ -69,6 +69,9 @@ import { WdsProvider, Field, Input, Button } from '@pongpakbn/ui';
 | `FileDropzone` | native file input | drop or click to pick one file; the real input stays (visually hidden) for labels, keyboard and `accept`; Field-wired |
 | `SignedAmount` | Intl | "+฿1,200.00" / "−฿120.00" with a true minus; spoken "plus/minus …" for screen readers; any ISO currency; never "−0" |
 | `UsageMeter` | Progress | used vs limit; shows the true % past 100 while the bar stays full; tone success → warning (`warnAt`) → danger (`dangerAbove`) |
+| `Table` + `TableHeader/Body/Row/Head/Cell` | `table.*` tokens | token-styled semantic table parts with a required caption, for lists that need row click, per-row state or their own phone layout; use `DataTable` for sorting, selection and paging |
+| `Pagination` | Button, Select | previous/next with "page x of y", optional summary text and rows-per-page select; for lists the product pages itself |
+| `Label` | native label | standalone label for controls outside a `Field`; you wire `htmlFor` and the control's `aria-describedby`; prefer `Field` for text controls |
 | `cn()` | tailwind-merge | configured from the token list (see below) |
 | `WdsProvider` | — | `lang` (th/en) + DS-internal strings; Thai by default |
 

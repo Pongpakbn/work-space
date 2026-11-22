@@ -8,6 +8,8 @@
 
 ## ✅ เสร็จแล้ว (รอบล่าสุด)
 
+- [x] **Batch 7 จากโปรเจกต์จริง (vaultessed):** `Label`, `Table` + `TableHeader/Body/Row/Head/Cell` (ส่วนประกอบตารางที่บังคับ caption สำหรับรายการที่ต้องคลิกทั้งแถว มีสถานะรายแถว หรือมีเลย์เอาต์มือถือเอง) และ `Pagination` — เทสต์ `batch7.test.tsx` 9 เคส + stories
+
 - [x] **Batch 6 จากโปรเจกต์จริง (vaultessed):** `SectionCard` + `SectionCardLink`, `ActionMenu`, `FileDropzone`, `SignedAmount`, `UsageMeter` — เทสต์ `batch6.test.tsx` 14 เคส + stories ผ่าน a11y ทุกแบรนด์/โหมด/ภาษา
 
 - [x] Build แพ็กเกจใหม่ทั้งหมด (`npm run packages:build`): `@pongpakbn/ui` 35 โมดูล รวม batch 2–4

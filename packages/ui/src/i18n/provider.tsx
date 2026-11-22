@@ -67,6 +67,8 @@ const defaults = {
     dropzoneReplace: '{size} · คลิกหรือลากไฟล์ใหม่มาวางเพื่อเปลี่ยน',
     amountPlus: 'บวก {amount}',
     amountMinus: 'ลบ {amount}',
+    pagination: 'เลขหน้า',
+    rowsPerPage: 'ต่อหน้า',
   },
   en: {
     loading: 'Loading…',
@@ -129,6 +131,8 @@ const defaults = {
     dropzoneReplace: '{size} · click or drop another file to replace it',
     amountPlus: 'plus {amount}',
     amountMinus: 'minus {amount}',
+    pagination: 'Pagination',
+    rowsPerPage: 'Rows per page',
   },
 } satisfies Record<WdsLang, Record<string, string>>;
 

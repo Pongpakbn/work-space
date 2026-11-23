@@ -1,0 +1,8 @@
+{
+  "$schema": "../schema/registration.schema.json",
+  "id": "vaultessed",
+  "status": "active",
+  "manifestUrl": "https://vaultessed.vercel.app/wds-workspace.json",
+  "repo": "https://github.com/Pongpakbn/vaultessed",
+  "registeredAt": "2026-11-23"
+}

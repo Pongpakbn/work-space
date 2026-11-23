@@ -1,0 +1,46 @@
+{
+  "manifest": {
+    "manifestVersion": 1,
+    "id": "riphsa",
+    "name": "RiPhSa",
+    "description": "Language learning: read articles, chat, review and look up phrases.",
+    "icon": "languages",
+    "brand": "mono",
+    "pages": [
+      {
+        "id": "home",
+        "title": "Home",
+        "path": "/"
+      },
+      {
+        "id": "article",
+        "title": "Article",
+        "path": "/article"
+      },
+      {
+        "id": "chat",
+        "title": "Chat",
+        "path": "/chat"
+      },
+      {
+        "id": "review",
+        "title": "Review",
+        "path": "/review"
+      }
+    ],
+    "links": {
+      "app": "https://riphsa.vercel.app/"
+    },
+    "designSystem": {
+      "@pongpakbn/fonts": "0.4.0",
+      "@pongpakbn/icons": "0.4.0",
+      "@pongpakbn/tokens": "0.4.0",
+      "@pongpakbn/ui": "0.4.0"
+    },
+    "builtAt": "2026-11-23T17:03:32.251Z",
+    "commit": "0242b31c57c7"
+  },
+  "lastSuccessAt": "2026-11-23T17:04:28.142Z",
+  "lastAttemptAt": "2026-11-23T17:04:28.142Z",
+  "lastError": null
+}

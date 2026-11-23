@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manifest.schema.json",
+  "title": "Workspace project manifest",
+  "description": "Published by each project at <site>/wds-workspace.json on every deploy. Cross-field checks (id match, same origin, icon and brand exist, Storybook index.json reachable) run in tools/registry/sync.mjs; see docs/architecture/11-workspace-registry.md section 11.6.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifestVersion", "id", "name", "icon", "links", "designSystem", "builtAt"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "manifestVersion": { "const": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "description": { "type": "string", "maxLength": 200 },
+    "icon": {
+      "description": "A name from @pongpakbn/icons (kebab-case). No emoji, no image URLs.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "brand": {
+      "description": "A brand from packages/brands/*. Defaults to 'default'.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["app"],
+      "properties": {
+        "app": { "$ref": "#/$defs/siteUrl" },
+        "storybook": {
+          "description": "Base URL of the project's Storybook; <url>/index.json must be reachable.",
+          "$ref": "#/$defs/siteUrl"
+        },
+        "docs": { "$ref": "#/$defs/siteUrl" }
+      }
+    },
+    "designSystem": {
+      "description": "Installed versions (read from node_modules at build time, never typed by hand).",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^@pongpakbn/[a-z0-9-]+$" },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+      }
+    },
+    "pages": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "path"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "path": { "type": "string", "pattern": "^/" }
+        }
+      }
+    },
+    "builtAt": { "type": "string", "format": "date-time" },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" }
+  },
+  "$defs": {
+    "siteUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^(https://|http://localhost(:[0-9]+)?/)"
+    }
+  }
+}

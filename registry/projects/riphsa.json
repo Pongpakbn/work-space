@@ -1,0 +1,8 @@
+{
+  "$schema": "../schema/registration.schema.json",
+  "id": "riphsa",
+  "status": "proposed",
+  "manifestUrl": "https://riphsa.vercel.app/wds-workspace.json",
+  "repo": "https://github.com/Pongpakbn/riphsa",
+  "registeredAt": "2026-11-23"
+}

@@ -238,7 +238,8 @@ Each step reuses the same two artifacts; only where the registration is stored a
 ## 11.13 Implementation status (first slice)
 
 Built
-- `registry/projects/vaultessed.json` and `riphsa.json`, both `proposed` until their manifest is live.
+- `registry/projects/vaultessed.json` and `riphsa.json`, both `active` since their manifests went live on 23 Nov 2026
+  (they started as `proposed`), with a committed snapshot each.
 - `tools/registry/sync.mjs` and `lib.mjs`: fetch (10 s, 64 KB, no redirects), JSON Schema (Ajv 8, draft 2020-12), the
   11.6 cross-checks, snapshot per project, and `projects.generated.json`. Modes: default, `--offline`, `--check`, `--dev`.
   Tests: `npm run registry:test` (part of `packages:test`).

@@ -49,7 +49,7 @@ function ProjectCard({ project }: { project: ProjectEntry }) {
         {project.description && <CardDescription>{project.description}</CardDescription>}
       </CardHeader>
       <CardContent>
-        <ul className="flex flex-wrap gap-x-inline-lg gap-y-stack-xs text-body-sm">
+        <ul className="m-0 flex list-none flex-wrap gap-x-inline-lg gap-y-stack-xs p-0 text-body-sm">
           {linkLabels.filter(([key]) => project.links[key]).map(([key, label]) => (
             <li key={key}>
               <a className="inline-flex items-center gap-inline-xs text-text-link underline" href={project.links[key]} target="_blank" rel="noreferrer">
@@ -85,7 +85,7 @@ function ProjectCard({ project }: { project: ProjectEntry }) {
         {project.pages.length > 0 && (
           <details className="text-body-sm">
             <summary className="cursor-pointer text-text-secondary">{project.pages.length} pages</summary>
-            <ul className="mt-stack-xs flex flex-col gap-stack-xs">
+            <ul className="m-0 mt-stack-xs flex list-none flex-col gap-stack-xs p-0">
               {project.pages.map((page) => (
                 <li key={page.id}>
                   <a className="text-text-link underline" href={new URL(page.path, project.links.app).href} target="_blank" rel="noreferrer">{page.title}</a>

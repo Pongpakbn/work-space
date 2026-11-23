@@ -8,5 +8,147 @@
     "@pongpakbn/tokens": "0.5.0",
     "@pongpakbn/ui": "0.5.0"
   },
-  "projects": []
+  "projects": [
+    {
+      "id": "riphsa",
+      "status": "active",
+      "name": "RiPhSa",
+      "description": "Language learning: read articles, chat, review and look up phrases.",
+      "icon": "languages",
+      "brand": "mono",
+      "links": {
+        "app": "https://riphsa.vercel.app/",
+        "repo": "https://github.com/Pongpakbn/riphsa"
+      },
+      "pages": [
+        {
+          "id": "home",
+          "title": "Home",
+          "path": "/"
+        },
+        {
+          "id": "article",
+          "title": "Article",
+          "path": "/article"
+        },
+        {
+          "id": "chat",
+          "title": "Chat",
+          "path": "/chat"
+        },
+        {
+          "id": "review",
+          "title": "Review",
+          "path": "/review"
+        }
+      ],
+      "designSystem": {
+        "packages": {
+          "@pongpakbn/fonts": {
+            "installed": "0.4.0",
+            "current": "0.5.0",
+            "state": "behind"
+          },
+          "@pongpakbn/icons": {
+            "installed": "0.4.0",
+            "current": "0.5.0",
+            "state": "behind"
+          },
+          "@pongpakbn/tokens": {
+            "installed": "0.4.0",
+            "current": "0.5.0",
+            "state": "behind"
+          },
+          "@pongpakbn/ui": {
+            "installed": "0.4.0",
+            "current": "0.5.0",
+            "state": "behind"
+          }
+        },
+        "overall": "behind"
+      },
+      "builtAt": "2026-11-23T17:03:32.251Z",
+      "commit": "0242b31c57c7",
+      "lastSuccessAt": "2026-11-23T17:04:28.142Z",
+      "lastError": null
+    },
+    {
+      "id": "vaultessed",
+      "status": "active",
+      "name": "Vaultessed",
+      "description": "Personal finance: expenses, income, bills, budgets and savings goals.",
+      "icon": "cards",
+      "brand": "mono",
+      "links": {
+        "app": "https://vaultessed.vercel.app/",
+        "repo": "https://github.com/Pongpakbn/vaultessed"
+      },
+      "pages": [
+        {
+          "id": "overview",
+          "title": "Overview",
+          "path": "/"
+        },
+        {
+          "id": "expenses",
+          "title": "Expenses",
+          "path": "/expenses"
+        },
+        {
+          "id": "incomes",
+          "title": "Income",
+          "path": "/incomes"
+        },
+        {
+          "id": "bills",
+          "title": "Bills",
+          "path": "/bills"
+        },
+        {
+          "id": "budgets",
+          "title": "Budgets",
+          "path": "/budgets"
+        },
+        {
+          "id": "goals",
+          "title": "Goals",
+          "path": "/goals"
+        },
+        {
+          "id": "reports",
+          "title": "Reports",
+          "path": "/reports"
+        }
+      ],
+      "designSystem": {
+        "packages": {
+          "@pongpakbn/fonts": {
+            "installed": "0.5.0",
+            "current": "0.5.0",
+            "state": "current"
+          },
+          "@pongpakbn/icons": {
+            "installed": "0.5.0",
+            "current": "0.5.0",
+            "state": "current"
+          },
+          "@pongpakbn/tokens": {
+            "installed": "0.5.0",
+            "current": "0.5.0",
+            "state": "current"
+          },
+          "@pongpakbn/ui": {
+            "installed": "0.5.0",
+            "current": "0.5.0",
+            "state": "current"
+          }
+        },
+        "overall": "current"
+      },
+      "builtAt": "2026-11-23T17:03:06.580Z",
+      "commit": "406640a1e5c8",
+      "lastSuccessAt": "2026-11-23T17:04:28.142Z",
+      "lastError": null
+    }
+  ]
 }

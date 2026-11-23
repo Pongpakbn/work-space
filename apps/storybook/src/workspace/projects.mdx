@@ -1,4 +1,4 @@
-import { Meta } from '@storybook/addon-docs/blocks';
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
 import { ProjectsPage } from './ProjectsPage';
 import data from './projects.generated.json';
 
@@ -14,4 +14,7 @@ compared with the versions in this repository.
 - A project's card is built from its own `wds-workspace.json`, synced by `npm run registry:sync`. Projects join
   with one file in `registry/projects/` (see `docs/architecture/11-workspace-registry.md`).
 
-<ProjectsPage data={data} />
+{/* Unstyled: keep Storybook's prose list and table styles off the cards. */}
+<Unstyled>
+  <ProjectsPage data={data} />
+</Unstyled>

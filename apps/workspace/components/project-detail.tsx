@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Alert, Badge } from '@pongpakbn/ui';
 import { ExternalLinkIcon, icons, type IconName } from '@pongpakbn/icons';
 import { DriftTable, LinkList, day, driftLabel, driftTone } from './parts';
-import type { ProjectEntry } from './types';
+import type { ProjectEntry } from '../lib/types';
 
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (

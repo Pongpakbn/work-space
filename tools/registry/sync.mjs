@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { ROOT, REGISTRY, createValidators, iconNames, brandNames, currentVersions, checkManifest, buildProjectsFile, projectMdx } from './lib.mjs';
+import { ROOT, REGISTRY, createValidators, iconNames, brandNames, currentVersions, checkManifest, buildProjectsFile } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
@@ -26,8 +26,7 @@ const TIMEOUT_MS = 10_000;
 const MAX_BYTES = 64 * 1024;
 const PROJECTS_DIR = path.join(REGISTRY, 'projects');
 const SNAPSHOT_DIR = path.join(REGISTRY, 'snapshot');
-const GENERATED = path.join(ROOT, 'apps/storybook/src/workspace/projects.generated.json');
-const PAGES_DIR = path.join(ROOT, 'apps/storybook/src/workspace/projects');
+const GENERATED = path.join(ROOT, 'apps/workspace/data/projects.generated.json');
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const writeJson = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
@@ -112,20 +111,7 @@ for (const file of files) {
 }
 
 if (!check) {
-  const projectsFile = buildProjectsFile(entries, current);
-  writeJson(GENERATED, projectsFile);
-
-  // One generated Storybook page per shown project; pages of projects that are no longer shown are removed.
-  fs.mkdirSync(PAGES_DIR, { recursive: true });
-  const keep = new Set();
-  for (const project of projectsFile.projects) {
-    const file = `${project.id}.mdx`;
-    keep.add(file);
-    fs.writeFileSync(path.join(PAGES_DIR, file), projectMdx(project));
-  }
-  for (const file of fs.readdirSync(PAGES_DIR)) {
-    if (file.endsWith('.mdx') && !keep.has(file)) fs.unlinkSync(path.join(PAGES_DIR, file));
-  }
+  writeJson(GENERATED, buildProjectsFile(entries, current));
 }
 
 for (const w of warnings) console.warn(`warning  ${w}`);

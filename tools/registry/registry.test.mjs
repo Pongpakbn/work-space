@@ -1,7 +1,7 @@
 // Run with: npm run registry:test (node's built-in test runner; no extra dependency).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createValidators, checkManifest, driftState, overallDrift, projectDrift, buildProjectsFile, iconNames, brandNames, currentVersions, looksSecret, isRepoPath, projectMdx } from './lib.mjs';
+import { createValidators, checkManifest, driftState, overallDrift, projectDrift, buildProjectsFile, iconNames, brandNames, currentVersions, looksSecret, isRepoPath } from './lib.mjs';
 
 const validators = createValidators();
 const facts = { icons: ['database', 'languages'], brands: ['default', 'mono'] };
@@ -171,11 +171,4 @@ test('buildProjectsFile: passes the project block through and links docs to the 
   assert.equal(buildProjectsFile([entry(undefined)], {}).projects[0].project.docs[0].url, null);
   const without = { registration, snapshot: { manifest: manifest(), lastSuccessAt: '2026-11-23T10:05:00Z', lastError: null } };
   assert.equal(buildProjectsFile([without], {}).projects[0].project, null);
-});
-
-test('projectMdx: a page titled under Workspace/Projects that looks the project up by id', () => {
-  const mdx = projectMdx({ id: 'vaultessed', name: 'Vault/essed' });
-  assert.match(mdx, /<Meta title="Workspace\/Projects\/Vault essed" \/>/);
-  assert.match(mdx, /p\.id === "vaultessed"/);
-  assert.match(mdx, /Do not edit by hand/);
 });

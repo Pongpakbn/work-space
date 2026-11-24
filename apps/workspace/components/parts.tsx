@@ -1,6 +1,6 @@
 import { Badge } from '@pongpakbn/ui';
 import { ExternalLinkIcon } from '@pongpakbn/icons';
-import type { ProjectEntry } from './types';
+import type { ProjectEntry } from '../lib/types';
 
 export const driftLabel = { current: 'Current', behind: 'Behind', outdated: 'Outdated', unknown: 'Unknown' } as const;
 export const driftTone = { current: 'success', behind: 'warning', outdated: 'danger', unknown: 'neutral' } as const;
@@ -8,9 +8,8 @@ export const driftTone = { current: 'success', behind: 'warning', outdated: 'dan
 const linkLabels: [keyof ProjectEntry['links'], string][] = [['app', 'App'], ['storybook', 'Storybook'], ['docs', 'Docs'], ['repo', 'Repository']];
 export const day = (iso: string) => iso.slice(0, 10);
 
-/** Storybook's story id for a sidebar title, e.g. "Workspace/Projects/Vaultessed" -> workspace-projects-vaultessed. */
-export const detailHref = (name: string) =>
-  `/?path=/docs/workspace-projects-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}--docs`;
+/** Where a project's page lives (static export, trailing slash). */
+export const projectHref = (id: string) => `/projects/${id}/`;
 
 export function LinkList({ links }: { links: ProjectEntry['links'] }) {
   return (

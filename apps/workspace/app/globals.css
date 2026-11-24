@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* 1. Token CSS: base first, then ONE brand, then locale. */
+@import "@pongpakbn/tokens/css/base.css";
+@import "@pongpakbn/tokens/css/mono.css";
+@import "@pongpakbn/tokens/css/locale-th.css";
+
+/* 2. Tailwind theme generated from tokens (resets Tailwind's default palette/scales). */
+@import "@pongpakbn/tokens/tailwind/theme.css";
+
+/* 3. Components: focus utilities + tells Tailwind to scan @pongpakbn/ui wherever it is installed. */
+@import "@pongpakbn/ui/styles.css";
+
+@layer base {
+  html {
+    background: var(--wds-color-background-canvas);
+    color: var(--wds-color-text-primary);
+  }
+  body {
+    font-family: var(--wds-typography-family-body);
+    -webkit-font-smoothing: antialiased;
+  }
+}

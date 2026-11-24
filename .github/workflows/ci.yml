@@ -51,6 +51,10 @@ jobs:
       - name: Build example app
         run: npm run build --workspace @pongpakbn/example
 
+      # 6. The Workspace site (static export from the committed registry data) must still build.
+      - name: Build Workspace site
+        run: npm run build --workspace @pongpakbn/workspace
+
   changeset:
     # A PR that touches a published package needs a changeset (see .changeset/README.md).
     if: github.event_name == 'pull_request'

@@ -1,8 +1,8 @@
 # 11 — Workspace registry
 
 Status: **first slice implemented** (23 Nov 2026): registrations, manifests, `registry:sync` / `registry:check`, and the
-Projects page with design-system drift. Storybook composition refs and the shared `workspace-kit` are still design only
-(see 11.13).
+Projects page with design-system drift. Since 11.15 the Workspace UI is the standalone static site `apps/workspace`, not a
+Storybook page. Storybook composition refs and the shared `workspace-kit` are still design only (see 11.13).
 
 ## 11.1 The idea in one paragraph
 
@@ -25,7 +25,7 @@ Goals
 Non-goals (for now)
 - No SSO, user accounts, roles or audit log. One maintainer, public or personal deployments.
 - No database or admin UI. Files in git are the registry; PR review is the approval step.
-- No runtime launcher app. The Storybook hub is the Workspace UI until there is a reason for more (11.10).
+- No runtime backend. The Workspace UI is the static site `apps/workspace` (11.15); Storybook is a link from it.
 
 ## 11.3 Shape
 
@@ -41,13 +41,11 @@ Non-goals (for now)
                    /wds-workspace.json ◄────┤ tools/registry/sync.mjs                    │
                    /storybook/index.json    │   fetch → validate → snapshot → generate   │
                                             │          │                                 │
-                                            │          ├► apps/storybook/.storybook/     │
-                                            │          │    refs.generated.json          │
-                                            │          └► apps/storybook/src/workspace/  │
-                                            │               projects.generated.json      │
-                                            │ apps/storybook (hub)                       │
-                                            │   main.ts refs  ← refs.generated.json      │
-                                            │   Workspace/Projects.mdx ← projects…json   │
+                                            │          ├► apps/workspace/data/           │
+                                            │          │    projects.generated.json      │
+                                            │          └► (later) storybook refs         │
+                                            │ apps/workspace (the Workspace site)        │
+                                            │   Projects + project pages ← the json      │
                                             └───────────────────────────────────────────┘
 ```
 
@@ -158,7 +156,7 @@ A project with no valid snapshot yet is skipped with a warning; it never fails t
 
    The sidebar then shows: this repo's Foundations, Components, Patterns, then one section per project.
 
-2. **Projects page** (`apps/storybook/src/workspace/projects.mdx`, under a new "Workspace" sidebar group). One card per
+2. **Projects page** (the home page of `apps/workspace`, 11.15). One card per
    project built with `@pongpakbn/ui` (`Card`, `Badge`, icon from `@pongpakbn/icons`): name, description, links to app,
    Storybook and repo, status, last sync time, and **design-system drift** per package:
 
@@ -211,8 +209,8 @@ Leave
 | `registry/projects/` | one registration per project |
 | `registry/snapshot/` | last valid manifest per project (committed) |
 | `tools/registry/sync.mjs` | fetch, validate, snapshot, generate (`--check` for PRs, `--offline` uses snapshots only) |
-| `apps/storybook/src/workspace/projects.mdx` | Projects page |
-| root `package.json` | `registry:check`, `registry:sync`; `storybook` and `storybook:build` run `registry:sync --offline` first |
+| `apps/workspace/` | the Workspace site: Projects page and one page per project (11.15) |
+| root `package.json` | `registry:check`, `registry:sync`, `registry:test`, `workspace:dev`, `workspace:build` |
 
 Validation needs a JSON Schema validator; add `ajv` (+ `ajv-formats`) as a root devDependency, the only new dependency.
 
@@ -221,7 +219,7 @@ Validation needs a JSON Schema validator; add `ajv` (+ `ajv-formats`) as a root 
 | Trigger | Step |
 |---|---|
 | A third or fourth project, copying preview setup | publish `@pongpakbn/storybook-preset` and `@pongpakbn/workspace-kit` (manifest bin) |
-| Want a real launcher, not a Storybook page | small `apps/workspace` site rendering the same generated JSON |
+| Want launcher features (sign-in, per-user views) | extend `apps/workspace`; it already renders the same generated JSON |
 | Other people register projects | move registrations to a database with an admin page; PR review becomes an approval step there |
 | Shared login across projects | an OIDC provider; the registration gains `clientId` and redirect URIs |
 | Manifest updates must show instantly | project deploy calls a hub webhook that runs the sync |
@@ -243,8 +241,8 @@ Built
 - `tools/registry/sync.mjs` and `lib.mjs`: fetch (10 s, 64 KB, no redirects), JSON Schema (Ajv 8, draft 2020-12), the
   11.6 cross-checks, snapshot per project, and `projects.generated.json`. Modes: default, `--offline`, `--check`, `--dev`.
   Tests: `npm run registry:test` (part of `packages:test`).
-- `apps/storybook/src/workspace/`: the Projects page (`projects.mdx` + `ProjectsPage.tsx`) and a sample-data story
-  that exercises every drift state, so axe and the play tests cover the page.
+- `apps/workspace/` (11.15): the Projects page and one page per project, with tests (jsdom and axe) on sample data that
+  exercises every drift state.
 - Each project generates its own manifest at build from a hand-written `wds-workspace.config.json` plus the installed
   `@pongpakbn/*` versions (a copied script, as 11.5 allows until a `workspace-kit` exists).
 
@@ -266,7 +264,7 @@ Decisions taken
 
 ## 11.14 Project information (the `project` block)
 
-Each project page in the Workspace (Storybook: Workspace / Projects / &lt;name&gt;) shows what a maintainer needs to start on a
+Each project page in the Workspace (`/projects/<id>/` in `apps/workspace`) shows what a maintainer needs to start on a
 project and keep it running. It is read-only; nothing is edited or stored in the hub. The data is the optional `project`
 block of the manifest (manifestVersion stays 1, the block is additive; a manifest without it still validates and the page
 says so).
@@ -289,5 +287,26 @@ with credentials, a database connection string, a long hex string or a Supabase 
 https. These checks are a safety net, not a substitute for judgement: do not write values, ids of private resources or
 personal data into the config.
 
-Pages are generated: `sync.mjs` writes `apps/storybook/src/workspace/projects/<id>.mdx` for every shown project and removes
-the page of one that is retired or no longer shown. The overview (Workspace / Projects / Overview) links to each page.
+Pages are built from the data: `sync.mjs` writes `apps/workspace/data/projects.generated.json`, and the site builds one page per
+shown project (a retired or hidden project has no page). The home page links to each one.
+
+## 11.15 The Workspace is a standalone site (revision of 11.2, 11.7 and 11.10)
+
+The Workspace UI is not a Storybook page. It is its own small web app, `apps/workspace` (package `@pongpakbn/workspace`),
+built with Next.js as a **static export** (`output: 'export'`): no server, no database, no sign-in. Storybook stays what it is,
+the design system's component and pattern documentation, and is one link in the Workspace header (set
+`NEXT_PUBLIC_STORYBOOK_URL` at build time; without it the link is omitted).
+
+| Route | Shows |
+|---|---|
+| `/` | every shown project as a card: design-system drift, links, packages in use, pages, last sync |
+| `/projects/<id>/` | the project page of 11.14: know-before-you-touch notes, getting started, commands, stack, environments, env var names, docs, pages, drift |
+
+- Data: `registry:sync` writes `apps/workspace/data/projects.generated.json` (committed), so the site builds offline and a
+  failing project never breaks the build. `generateStaticParams` builds one page per shown project; any other id is a 404.
+- Scripts: `npm run workspace:dev` (port 4320) and `npm run workspace:build` (output in `apps/workspace/out/`, git-ignored).
+- Tests: `apps/workspace/test` (vitest, jsdom, axe) run in `packages:test`. Contrast is enforced at the token level and in
+  Storybook, as for the other packages.
+- Not here: editing, creating or approving anything. Changing a project means changing its repository (the manifest follows
+  from the next deploy) or its registration file in this repository.
+- Where it is deployed, and whether it is public or password-protected, is still open (11.12 item 1).

@@ -1,9 +1,8 @@
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pongpakbn/ui';
 import { icons, type IconName } from '@pongpakbn/icons';
-import { DriftTable, LinkList, day, detailHref, driftLabel, driftTone } from './parts';
-import type { ProjectEntry, ProjectsData } from './types';
-
-export type { ProjectEntry, ProjectsData } from './types';
+import Link from 'next/link';
+import { DriftTable, LinkList, day, driftLabel, driftTone, projectHref } from './parts';
+import type { ProjectEntry, ProjectsData } from '../lib/types';
 
 function ProjectCard({ project }: { project: ProjectEntry }) {
   const Icon = icons[project.icon as IconName] ?? icons.grid;
@@ -27,7 +26,7 @@ function ProjectCard({ project }: { project: ProjectEntry }) {
         <div className="flex flex-wrap items-center justify-between gap-inline-md">
           <LinkList links={project.links} />
           {project.project && (
-            <a className="text-body-sm text-text-link underline" href={detailHref(project.name)} target="_top">Project details</a>
+            <Link className="text-body-sm text-text-link underline" href={projectHref(project.id)}>Project details</Link>
           )}
         </div>
 
@@ -58,14 +57,14 @@ function ProjectCard({ project }: { project: ProjectEntry }) {
   );
 }
 
-export function ProjectsPage({ data }: { data: ProjectsData }) {
+export function ProjectsOverview({ data }: { data: ProjectsData }) {
   if (data.projects.length === 0) {
     return <EmptyState title="No projects yet" description="A project appears here once it is registered as active in registry/projects and its manifest has synced." />;
   }
   return (
     <div className="flex flex-col gap-stack-md">
       <p className="text-body-sm text-text-secondary">
-        Current here: {Object.entries(data.current).filter(([name]) => ['@pongpakbn/ui', '@pongpakbn/tokens', '@pongpakbn/themes', '@pongpakbn/icons'].includes(name)).map(([name, v]) => `${name.replace('@pongpakbn/', '')} ${v}`).join(', ')}
+        Current in the design system repository: {Object.entries(data.current).filter(([name]) => ['@pongpakbn/ui', '@pongpakbn/tokens', '@pongpakbn/themes', '@pongpakbn/icons'].includes(name)).map(([name, v]) => `${name.replace('@pongpakbn/', '')} ${v}`).join(', ')}
       </p>
       <div className="grid gap-stack-md md:grid-cols-2">
         {data.projects.map((project) => <ProjectCard key={project.id} project={project} />)}

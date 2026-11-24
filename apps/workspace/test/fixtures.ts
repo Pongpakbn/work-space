@@ -5,17 +5,22 @@ import type { ProjectEntry, ProjectsData } from '@/lib/types';
 export const current = { '@pongpakbn/ui': '0.5.0', '@pongpakbn/tokens': '0.5.0', '@pongpakbn/themes': '0.5.0', '@pongpakbn/icons': '0.5.0' };
 
 export const full: ProjectEntry = {
-  id: 'sample-ledger', status: 'active', name: 'Sample Ledger', description: 'A personal budgeting app.', icon: 'database', brand: 'mono',
+  id: 'sample-ledger', status: 'active', name: 'Sample Ledger', description: 'A personal budgeting app.', icon: 'database', accent: 2, brand: 'mono',
   links: { app: 'https://ledger.example.dev/', repo: 'https://github.com/example/ledger' },
   pages: [{ id: 'overview', title: 'Overview', path: '/' }, { id: 'reports', title: 'Reports', path: '/reports' }],
   project: {
+    lang: 'en-GB',
     summary: 'Personal budgeting: expenses, income, bills and savings goals, with statement import.',
     stack: [{ name: 'next', version: '16.3.6' }, { name: 'react', version: '19.2.8' }],
     commands: [{ name: 'dev', command: 'next dev' }, { name: 'build', command: 'next build' }],
     gettingStarted: ['Clone the repository and use Node 22.', 'Run npm ci.', 'Copy .env.example to .env.local.', 'Run npm run dev.'],
     environments: [{ name: 'Production', host: 'Vercel', url: 'https://ledger.example.dev/' }, { name: 'Database', host: 'Supabase', notes: 'Migrations are applied by hand.' }],
     envVars: [{ name: 'DATABASE_URL', note: 'Connection string for the database' }, { name: 'APP_TIMEZONE' }],
-    notes: [{ title: 'Migrations', text: 'There is no CLI migration history. Never re-run the first migrations, they drop tables.' }],
+    notes: [
+      { title: 'Migrations', level: 'warning', text: 'There is no CLI migration history. Never re-run the first migrations, they drop tables.' },
+      { title: 'Lockfile', level: 'info', text: 'Generate package-lock.json with npm 10.' },
+      { title: 'Unmarked note', text: 'A note without a level is treated as good to know.' },
+    ],
     docs: [{ title: 'README.md', path: 'README.md', url: 'https://github.com/example/ledger/blob/HEAD/README.md' }, { title: 'DEPLOY.md', path: 'DEPLOY.md', url: null }],
   },
   designSystem: { overall: 'behind', packages: { '@pongpakbn/ui': { installed: '0.4.0', current: '0.5.0', state: 'behind' } } },
@@ -23,7 +28,7 @@ export const full: ProjectEntry = {
 };
 
 export const bare: ProjectEntry = {
-  id: 'sample-reader', status: 'deprecated', name: 'Sample Reader', description: 'A reading app that is being retired.', icon: 'languages', brand: 'default',
+  id: 'sample-reader', status: 'deprecated', name: 'Sample Reader', description: 'A reading app that is being retired.', icon: 'languages', accent: null, brand: 'default',
   links: { app: 'https://reader.example.dev/' },
   pages: [],
   project: null,

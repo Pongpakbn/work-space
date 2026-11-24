@@ -69,6 +69,28 @@ describe('ProjectDetail', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('marks the project-authored prose with its language and leaves the site chrome alone', () => {
+    const { container } = render(<ProjectDetail project={full} />);
+    const marked = [...container.querySelectorAll('[lang]')];
+    expect(marked.length).toBeGreaterThan(4);
+    for (const el of marked) expect(el.getAttribute('lang')).toBe('en-GB');
+    expect(screen.getByRole('heading', { name: 'Getting started' }).closest('[lang]')).toBeNull();
+    expect(screen.getByText(/Clone the repository/).closest('[lang]')).not.toBeNull();
+    expect(screen.getByText('Personal budgeting: expenses, income, bills and savings goals, with statement import.')).toHaveAttribute('lang', 'en-GB');
+  });
+
+  it('shows warning notes as alerts and the other notes as a calm list, and puts Getting started first', () => {
+    render(<ProjectDetail project={full} />);
+    const alerts = screen.getAllByText('Migrations').map((el) => el.closest('[data-slot="alert"]')).filter(Boolean);
+    expect(alerts).toHaveLength(1);
+    expect(screen.getByText('Lockfile').closest('[data-slot="alert"]')).toBeNull();
+    expect(screen.getByText('Unmarked note').closest('[data-slot="alert"]')).toBeNull();
+    const links = within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link').map((a) => a.textContent);
+    expect(links.slice(0, 2)).toEqual(['Getting started', 'Know before you touch it']);
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(headings.indexOf('Getting started')).toBeLessThan(headings.indexOf('Know before you touch it'));
+  });
+
   it('has an "On this page" menu that only links to sections that exist', () => {
     render(<ProjectDetail project={full} />);
     const menu = within(screen.getByRole('navigation', { name: 'On this page' }));

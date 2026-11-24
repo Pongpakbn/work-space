@@ -271,14 +271,17 @@ says so).
 
 | Field | Source | Notes |
 |---|---|---|
+| `lang` | hand-written | language of the prose in the block (BCP 47, e.g. `th`); the Workspace marks that text with it so screen readers and browsers treat it correctly; default `en` |
 | `summary` | hand-written in `wds-workspace.config.json` | what the project does and who uses it, at most 400 characters |
 | `gettingStarted[]` | hand-written | the first steps on a new machine, at most 12 |
 | `environments[]` | hand-written | name, host, optional https URL, note: where it runs, never an identifier of a private resource |
-| `notes[]` | hand-written | "know before you touch it": traps and rules that are not obvious from the code |
+| `notes[]` | hand-written | "know before you touch it": traps and rules that are not obvious from the code. Each has an optional `level`: `warning` (can lose data or break production if ignored; shown as an alert) or `info` (the default; shown as a calm list). Keep warnings for what is really dangerous |
 | `stack[]` | build script | declared versions of next, react, tailwindcss, typescript and the node engine, read from `package.json` |
 | `commands[]` | build script | an allowlist of `package.json` scripts (name and command) |
 | `envVars[]` | build script | **names** parsed from `.env.example`; an optional note per name comes from the config's `envNotes` |
 | `docs[]` | build script plus config | README, AGENTS, CLAUDE, DEPLOY, DESIGN, ARCHITECTURE_RULES, handoff and `docs/*.md` and `docs/deployments/*.md` that exist, plus extra paths from the config; the hub links them to the repository's default branch |
+
+Outside the block, the manifest may carry `accent` (1 to 6): the project's tile colour, one of the six categorical chart tokens. Without it the Workspace derives one from the id. On the page, Getting started comes before the notes, because someone new needs the steps first.
 
 The manifest is a public file, so the block carries names and prose only. `sync.mjs` rejects the whole manifest (and keeps the
 last good snapshot) when a string in the block looks like a JWT, an `sk-` or Google or Supabase or GitHub or Slack key, a URL
@@ -300,9 +303,9 @@ the design system's component and pattern documentation, and is one link in the 
 The frame follows the shape of a product workspace, in our own style (design-system components and tokens only):
 
 - **Left rail** (a drawer on phones, collapsible to icons on desktop): Home and every project, each with its icon on a tile in an
-  accent colour. The accent is one of the six categorical chart tokens picked from the project id (never stored), so it follows
-  the brand and the light or dark mode.
-- **Header**: search (Ctrl or Cmd + K), the Storybook link when configured, and the light/dark toggle.
+  accent colour. The accent is one of the six categorical chart tokens: the slot the project chose, or one derived from its id
+  (never stored), so it follows the brand and the light or dark mode.
+- **Header**: search (Ctrl or Cmd + K), the Storybook link when configured, a brand switcher (all four brands are loaded, the default is the coloured `default` brand so the accents show) and the light/dark toggle.
 - **Search**: client-side over the registry data: projects, their pages, commands, env var names, notes and docs, grouped in a
   fixed order. It opens a project section (`#commands`, `#environment-variables`, ...) or, for an app page or a repository file,
   the link outside the Workspace.

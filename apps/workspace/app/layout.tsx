@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   // A static export has no request, so there is no cookie to read: the defaults apply and <ThemeScript>
   // resolves "system" light or dark before first paint.
   const theme = readTheme(() => undefined, THEME_OPTIONS);
-  const projects = projectsData.projects.map(({ id, name, icon }) => ({ id, name, icon }));
+  const projects = projectsData.projects.map(({ id, name, icon, accent }) => ({ id, name, icon, accent }));
 
   return (
     <html lang="en" data-brand={theme.brand} data-theme={theme.ssrMode} data-density={theme.density} data-contrast={theme.ssrContrast} suppressHydrationWarning>

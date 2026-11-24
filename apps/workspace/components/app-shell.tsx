@@ -4,13 +4,15 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ExternalLinkIcon, GridIcon, HomeIcon, MenuIcon, MoonIcon, SunIcon } from '@pongpakbn/icons';
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger, IconButton, Sidebar, SidebarGroup, SidebarItem, type LinkComponent } from '@pongpakbn/ui';
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger, IconButton, Select, Sidebar, SidebarGroup, SidebarItem, type LinkComponent } from '@pongpakbn/ui';
 import { useTheme } from '@pongpakbn/themes';
+import { brands } from '@pongpakbn/tokens';
 import type { SearchEntry } from '@/lib/search';
+import { BRAND_LABELS } from '@/lib/theme';
 import { ProjectMark } from './project-mark';
 import { SearchDialog } from './search-dialog';
 
-export interface ShellProject { id: string; name: string; icon: string }
+export interface ShellProject { id: string; name: string; icon: string; accent: number | null }
 
 function Brand() {
   return (
@@ -30,7 +32,7 @@ function Nav({ projects, pathname, collapsible }: { projects: ShellProject[]; pa
       {projects.length > 0 && (
         <SidebarGroup label="Projects">
           {projects.map((p) => (
-            <SidebarItem key={p.id} label={p.name} href={`/projects/${p.id}/`} icon={<ProjectMark id={p.id} icon={p.icon} size="sm" />} current={pathname.startsWith(`/projects/${p.id}`)} />
+            <SidebarItem key={p.id} label={p.name} href={`/projects/${p.id}/`} icon={<ProjectMark id={p.id} icon={p.icon} accent={p.accent} size="sm" />} current={pathname.startsWith(`/projects/${p.id}`)} />
           ))}
         </SidebarGroup>
       )}
@@ -47,6 +49,20 @@ function ThemeToggle() {
       icon={dark ? <SunIcon /> : <MoonIcon />}
       variant="ghost"
       onClick={() => setMode(dark ? 'light' : 'dark')}
+    />
+  );
+}
+
+function BrandSwitcher() {
+  const { brand, setBrand } = useTheme();
+  return (
+    <Select
+      size="sm"
+      aria-label="Brand"
+      className="w-32"
+      value={brand}
+      onValueChange={setBrand}
+      options={brands.map((b) => ({ value: b, label: BRAND_LABELS[b] ?? b }))}
     />
   );
 }
@@ -86,6 +102,7 @@ export function AppShell({ projects, searchIndex, storybookUrl, children }: { pr
                 <ExternalLinkIcon size="sm" aria-hidden="true" />
               </a>
             )}
+            <BrandSwitcher />
             <ThemeToggle />
           </div>
         </header>

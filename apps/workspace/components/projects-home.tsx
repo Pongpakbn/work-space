@@ -33,7 +33,7 @@ function Tile({ project }: { project: ProjectEntry }) {
   return (
     <li className="relative flex flex-col gap-stack-sm rounded-container-md border border-border-subtle bg-surface-card p-inset-lg transition-shadow hover:shadow-(--wds-card-elevation)" data-testid={`project-${project.id}`}>
       <div className="flex items-start gap-inline-md">
-        <ProjectMark id={project.id} icon={project.icon} size="lg" />
+        <ProjectMark id={project.id} icon={project.icon} accent={project.accent} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-stack-xs">
           <h2 className="m-0 text-heading-sm text-text-primary">
             {/* The title link covers the whole tile; the links below sit above it. */}
@@ -74,7 +74,7 @@ function List({ projects }: { projects: ProjectEntry[] }) {
             <TableRow key={p.id} data-testid={`row-${p.id}`}>
               <TableCell>
                 <span className="inline-flex items-center gap-inline-sm">
-                  <ProjectMark id={p.id} icon={p.icon} size="sm" />
+                  <ProjectMark id={p.id} icon={p.icon} accent={p.accent} size="sm" />
                   <Link href={projectHref(p.id)} className="text-label-md text-text-link underline">{p.name}</Link>
                   {p.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
                 </span>

@@ -17,6 +17,8 @@ export interface SearchEntry {
   /** In the site ("/projects/x/#commands") or outside it (an app page, a repository file). */
   href: string;
   external: boolean;
+  /** Language of the title when it is project-authored prose (a note), so it can be marked as such. */
+  lang?: string;
 }
 
 const GROUP_ORDER: SearchGroup[] = ['Projects', 'Pages', 'Commands', 'Environment variables', 'Notes', 'Docs'];
@@ -36,7 +38,7 @@ export function buildIndex(data: ProjectsData): SearchEntry[] {
       out.push({ id: `${p.id}:env:${v.name}`, group: 'Environment variables', title: v.name, context: p.name, keywords: v.note ?? '', href: `${base}#${sectionId(SECTION.envVars)}`, external: false });
     }
     for (const n of p.project?.notes ?? []) {
-      out.push({ id: `${p.id}:note:${n.title}`, group: 'Notes', title: n.title, context: p.name, keywords: n.text, href: `${base}#${sectionId(SECTION.notes)}`, external: false });
+      out.push({ id: `${p.id}:note:${n.title}`, group: 'Notes', title: n.title, context: p.name, keywords: n.text, href: `${base}#${sectionId(SECTION.notes)}`, external: false, lang: p.project?.lang });
     }
     for (const d of p.project?.docs ?? []) {
       out.push({ id: `${p.id}:doc:${d.path}`, group: 'Docs', title: d.title, context: `${p.name} ${d.path}`, keywords: '', href: d.url ?? `${base}#${sectionId(SECTION.docs)}`, external: Boolean(d.url) });

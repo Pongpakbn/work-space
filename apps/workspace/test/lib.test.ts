@@ -4,6 +4,14 @@ import { buildIndex, search } from '@/lib/search';
 import { sample } from './fixtures';
 
 describe('accent', () => {
+  it('uses the slot a project chose (1 to 6) and ignores anything else', () => {
+    expect(accentIndex('vaultessed', 4)).toBe(3);
+    expect(accentIndex('vaultessed', 1)).toBe(0);
+    expect(accentIndex('vaultessed', 6)).toBe(5);
+    for (const bad of [0, 7, 2.5, -1, null, undefined]) expect(accentIndex('vaultessed', bad)).toBe(accentIndex('vaultessed'));
+    expect(accentClass('x', 5)).toContain('chart-categorical-5');
+  });
+
   it('is stable for an id and always one of the six chart tokens', () => {
     expect(accentIndex('vaultessed')).toBe(accentIndex('vaultessed'));
     for (const id of ['vaultessed', 'riphsa', 'a', 'sample-ledger', '']) {
@@ -24,6 +32,9 @@ describe('search', () => {
     expect(byGroup('Commands')[0]).toMatchObject({ title: 'npm run dev', href: '/projects/sample-ledger/#commands', external: false });
     expect(byGroup('Environment variables').map((e) => e.title)).toEqual(['DATABASE_URL', 'APP_TIMEZONE']);
     expect(byGroup('Notes')[0].href).toBe('/projects/sample-ledger/#know-before-you-touch-it');
+    // Note titles are project-authored prose, so they carry the project's language; other entries do not.
+    expect(byGroup('Notes')[0].lang).toBe('en-GB');
+    expect(byGroup('Commands')[0].lang).toBeUndefined();
     expect(byGroup('Docs').find((e) => e.title === 'README.md')).toMatchObject({ external: true, href: 'https://github.com/example/ledger/blob/HEAD/README.md' });
     // A doc without a repository URL falls back to the docs section of the project page.
     expect(byGroup('Docs').find((e) => e.title === 'DEPLOY.md')).toMatchObject({ external: false, href: '/projects/sample-ledger/#docs-in-the-repository' });

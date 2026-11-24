@@ -172,3 +172,20 @@ test('buildProjectsFile: passes the project block through and links docs to the 
   const without = { registration, snapshot: { manifest: manifest(), lastSuccessAt: '2026-11-23T10:05:00Z', lastError: null } };
   assert.equal(buildProjectsFile([without], {}).projects[0].project, null);
 });
+
+test('manifest schema: accent is a slot from 1 to 6, lang is a language tag, a note level is warning or info', () => {
+  assert.deepEqual(validators.manifest(manifest({ accent: 1 })), []);
+  assert.deepEqual(validators.manifest(manifest({ accent: 6 })), []);
+  for (const bad of [0, 7, 2.5, '3']) assert.notDeepEqual(validators.manifest(manifest({ accent: bad })), [], String(bad));
+  assert.deepEqual(validators.manifest(manifest({ project: info({ lang: 'th' }) })), []);
+  assert.deepEqual(validators.manifest(manifest({ project: info({ lang: 'en-GB' }) })), []);
+  for (const bad of ['', 'Thai', 'th_TH', '1']) assert.notDeepEqual(validators.manifest(manifest({ project: info({ lang: bad }) })), [], bad);
+  assert.deepEqual(validators.manifest(manifest({ project: info({ notes: [{ title: 'T', text: 'x', level: 'warning' }, { title: 'U', text: 'y', level: 'info' }, { title: 'V', text: 'z' }] }) })), []);
+  assert.notDeepEqual(validators.manifest(manifest({ project: info({ notes: [{ title: 'T', text: 'x', level: 'danger' }] }) })), []);
+});
+
+test('buildProjectsFile: carries the accent slot, or null when the project has none', () => {
+  const entry = (m) => ({ registration, snapshot: { manifest: m, lastSuccessAt: '2026-11-23T10:05:00Z', lastError: null } });
+  assert.equal(buildProjectsFile([entry(manifest({ accent: 3 }))], {}).projects[0].accent, 3);
+  assert.equal(buildProjectsFile([entry(manifest())], {}).projects[0].accent, null);
+});

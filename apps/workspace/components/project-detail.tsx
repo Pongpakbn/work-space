@@ -28,8 +28,8 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
 
   // Which sections exist decides the "On this page" menu, so it never links to a section that is not there.
   const sections = [
-    info?.notes?.length ? SECTION.notes : null,
     info?.gettingStarted?.length ? SECTION.gettingStarted : null,
+    info?.notes?.length ? SECTION.notes : null,
     info?.commands?.length ? SECTION.commands : null,
     info?.stack?.length ? SECTION.stack : null,
     info?.environments?.length ? SECTION.environments : null,
@@ -43,12 +43,12 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
     <div className="flex flex-col gap-stack-lg" data-testid={`project-detail-${project.id}`}>
       <header className="flex flex-col gap-stack-sm">
         <div className="flex flex-wrap items-center gap-inline-md">
-          <ProjectMark id={project.id} icon={project.icon} size="lg" />
+          <ProjectMark id={project.id} icon={project.icon} accent={project.accent} size="lg" />
           <h2 className="m-0 text-heading-md text-text-primary">{project.name}</h2>
           {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
           <Badge tone={driftTone[overall]}>Design system: {driftLabel[overall]}</Badge>
         </div>
-        <p className="m-0 max-w-3xl text-body-md text-text-primary">{info?.summary ?? project.description}</p>
+        <p lang={info?.summary ? info.lang : undefined} className="m-0 max-w-3xl text-body-md text-text-primary">{info?.summary ?? project.description}</p>
         <LinkList links={project.links} />
         <p className="m-0 text-caption text-text-secondary">
           Built {day(project.builtAt)}{project.commit ? ` (${project.commit.slice(0, 7)})` : ''}. Last sync {day(project.lastSuccessAt)}.
@@ -67,19 +67,27 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
         </Alert>
       )}
 
-      {info?.notes && info.notes.length > 0 && (
-        <Section title={SECTION.notes}>
-          <div className="flex flex-col gap-stack-sm">
-            {info.notes.map((n) => <Alert key={n.title} tone="warning" title={n.title}>{n.text}</Alert>)}
-          </div>
+      {info?.gettingStarted && info.gettingStarted.length > 0 && (
+        <Section title={SECTION.gettingStarted}>
+          <ol lang={info.lang} className="m-0 flex list-decimal flex-col gap-stack-xs ps-inset-lg text-body-md">
+            {info.gettingStarted.map((step, i) => <li key={i}>{step}</li>)}
+          </ol>
         </Section>
       )}
 
-      {info?.gettingStarted && info.gettingStarted.length > 0 && (
-        <Section title={SECTION.gettingStarted}>
-          <ol className="m-0 flex list-decimal flex-col gap-stack-xs ps-inset-lg text-body-md">
-            {info.gettingStarted.map((step, i) => <li key={i}>{step}</li>)}
-          </ol>
+      {info?.notes && info.notes.length > 0 && (
+        <Section title={SECTION.notes} note="Warnings can lose data or break production if ignored. The rest is good to know.">
+          <div className="flex flex-col gap-stack-sm">
+            {info.notes.filter((n) => n.level === 'warning').map((n) => <Alert key={n.title} lang={info.lang} tone="warning" title={n.title}>{n.text}</Alert>)}
+          </div>
+          <dl lang={info.lang} className="m-0 flex flex-col gap-stack-sm text-body-md">
+            {info.notes.filter((n) => n.level !== 'warning').map((n) => (
+              <div key={n.title} className="border-s-2 border-border-default ps-inset-md">
+                <dt className="text-label-md text-text-primary">{n.title}</dt>
+                <dd className="m-0 text-text-secondary">{n.text}</dd>
+              </div>
+            ))}
+          </dl>
         </Section>
       )}
 
@@ -116,7 +124,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
                 <span className="text-label-md">{e.name}</span>
                 {e.host && <span className="text-text-secondary">{e.host}</span>}
                 {e.url && <a className="inline-flex items-center gap-inline-xs text-text-link underline" href={e.url} target="_blank" rel="noreferrer">{e.url.replace(/^https:\/\//, '')}<ExternalLinkIcon size="sm" aria-hidden="true" /></a>}
-                {e.notes && <span className="text-body-sm text-text-secondary">{e.notes}</span>}
+                {e.notes && <span lang={info.lang} className="text-body-sm text-text-secondary">{e.notes}</span>}
               </li>
             ))}
           </ul>
@@ -132,7 +140,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
               {info.envVars.map((v) => (
                 <tr key={v.name} className="border-t border-border-subtle">
                   <th scope="row" className="py-inset-xs text-start font-normal"><code>{v.name}</code></th>
-                  <td className="py-inset-xs text-text-secondary">{v.note ?? ''}</td>
+                  <td lang={info.lang} className="py-inset-xs text-text-secondary">{v.note ?? ''}</td>
                 </tr>
               ))}
             </tbody>

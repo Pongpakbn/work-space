@@ -188,6 +188,7 @@ export function buildProjectsFile(entries, current) {
         name: m.name,
         description: m.description ?? '',
         icon: m.icon,
+        accent: m.accent ?? null,
         brand: m.brand ?? 'default',
         links: { ...m.links, ...(registration.repo ? { repo: registration.repo } : {}) },
         pages: m.pages ?? [],

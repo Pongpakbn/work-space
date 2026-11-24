@@ -88,7 +88,7 @@ export function SearchDialog({ index }: { index: SearchEntry[] }) {
                     onClick={() => choose(entry)}
                     className="flex cursor-pointer items-baseline gap-inline-sm rounded-control-md px-inline-md py-inset-xs text-body-md aria-selected:bg-interactive-selected"
                   >
-                    <span className="text-label-md text-text-primary">{entry.title}</span>
+                    <span lang={entry.lang} className="text-label-md text-text-primary">{entry.title}</span>
                     <span className="min-w-0 flex-1 truncate text-body-sm text-text-secondary">{entry.context}</span>
                     {entry.external && <ExternalLinkIcon size="sm" aria-label="opens outside the Workspace" />}
                   </div>

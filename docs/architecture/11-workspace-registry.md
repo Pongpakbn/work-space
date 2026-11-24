@@ -314,8 +314,20 @@ The frame follows the shape of a product workspace, in our own style (design-sys
 | Route | Shows |
 |---|---|
 | `/` | totals by design-system state, then every shown project as a tile (or a dense table with the Tiles / List switch) |
-| `/projects/<id>/` | the project page of 11.14, with an "On this page" menu that lists only the sections the project has |
+| `/projects/<id>/` | the project page: a header, then two tabs, **Status** (default) and **Maintain** (see below) |
 | `/tokens/` | every design token for the chosen brand and mode (see below) |
+
+**Project page tabs.** *Status* answers "is it OK?": a Reachability card, a Last deploy card (the time and commit in the
+manifest the project built on that deploy) and a Design system card, then the version table and the pages. *Maintain* is the
+project block of 11.14: getting started, know-before-you-touch notes, commands, stack, environments, env var names and docs.
+Each tab has its own "On this page" menu that lists only the sections it has. A link to a section (`#commands` from the search, a
+menu link, a pasted URL) opens the tab that holds it and scrolls there.
+
+*Reachability* is recorded by `registry:sync` when it fetches the manifest: the HTTP status and how long the answer took. Any
+answer below 500 counts as reachable (the site is up even if the manifest is missing); a timeout, a network error or a 5xx does
+not. It is stored in the snapshot as `lastCheck` and shown as "reachable at the last check" with the date, never as "up now":
+the Workspace is not a live monitor until the sync runs on a schedule. The home page shows the same state on every tile and a
+"Reachable 2/2" total.
 
 **Tokens page.** Read-only, built from what the token package already produces: `scripts/build-data.mjs` (run by `predev` and
 `prebuild`) reads `packages/tokens/dist/json/<brand>.<mode>.json` (every resolved token per theme) and

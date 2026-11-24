@@ -31,6 +31,8 @@ export interface ProjectEntry {
   commit: string | null;
   lastSuccessAt: string;
   lastError: string | null;
+  /** What the last check of the site showed (made by registry:sync), or null when none was recorded. */
+  health: { at: string; reachable: boolean; status: number | null; ms: number | null } | null;
 }
 
 export interface ProjectsData {

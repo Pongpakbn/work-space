@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Badge, EmptyState, SegmentedControl, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@pongpakbn/ui';
 import type { Drift, ProjectEntry, ProjectsData } from '@/lib/types';
+import { healthOf, reachableCount } from '@/lib/health';
 import { LinkList, day, driftLabel, driftTone, projectHref } from './parts';
 import { ProjectMark } from './project-mark';
 
@@ -11,12 +12,14 @@ const DRIFTS: Drift[] = ['current', 'behind', 'outdated', 'unknown'];
 
 function Summary({ projects }: { projects: ProjectEntry[] }) {
   const count = (d: Drift) => projects.filter((p) => p.designSystem.overall === d).length;
-  const tiles: [string, number, string][] = [
+  const { reachable, checked } = reachableCount(projects);
+  const tiles: [string, string | number, string][] = [
     ['Projects', projects.length, 'text-text-primary'],
-    ...DRIFTS.filter((d) => d !== 'unknown' || count(d) > 0).map((d): [string, number, string] => [driftLabel[d], count(d), 'text-text-primary']),
+    ['Reachable', checked ? `${reachable}/${checked}` : '-', reachable === checked ? 'text-text-primary' : 'text-feedback-danger-foreground'],
+    ...DRIFTS.filter((d) => d !== 'unknown' || count(d) > 0).map((d): [string, string | number, string] => [driftLabel[d], count(d), 'text-text-primary']),
   ];
   return (
-    <dl className="m-0 grid grid-cols-2 gap-stack-sm sm:grid-cols-4">
+    <dl className="m-0 grid grid-cols-2 gap-stack-sm sm:grid-cols-3 lg:grid-cols-5">
       {tiles.map(([label, n, tone]) => (
         <div key={label} className="rounded-container-sm border border-border-subtle bg-surface-card p-inset-md">
           <dt className="text-label-md text-text-secondary">{label}</dt>
@@ -29,6 +32,7 @@ function Summary({ projects }: { projects: ProjectEntry[] }) {
 
 function Tile({ project }: { project: ProjectEntry }) {
   const { overall } = project.designSystem;
+  const health = healthOf(project);
   const next = project.project?.stack?.find((s) => s.name === 'next');
   return (
     <li className="relative flex flex-col gap-stack-sm rounded-container-md border border-border-subtle bg-surface-card p-inset-lg transition-shadow hover:shadow-(--wds-card-elevation)" data-testid={`project-${project.id}`}>
@@ -44,12 +48,13 @@ function Tile({ project }: { project: ProjectEntry }) {
       </div>
       <div className="flex flex-wrap gap-inline-xs">
         {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
+        <Badge tone={health.tone}>{health.label}</Badge>
         <Badge tone={driftTone[overall]}>Design system: {driftLabel[overall]}</Badge>
         {next && <Badge tone="neutral">next {next.version}</Badge>}
       </div>
       <div className="relative z-10 w-fit"><LinkList links={project.links} /></div>
       <p className="m-0 text-caption text-text-secondary">
-        Built {day(project.builtAt)}. {project.project ? `${project.pages.length} pages` : 'No project information yet'}.
+        Last deploy {day(project.builtAt)}. {project.project ? `${project.pages.length} pages` : 'No project information yet'}.
       </p>
       {project.lastError && <p role="status" className="m-0 text-caption text-feedback-warning-foreground">Latest sync failed, showing the last good copy: {project.lastError}</p>}
     </li>
@@ -63,9 +68,10 @@ function List({ projects }: { projects: ProjectEntry[] }) {
         <TableHeader>
           <TableRow>
             <TableHead>Project</TableHead>
+            <TableHead>Status</TableHead>
             <TableHead>Design system</TableHead>
             <TableHead>Next.js</TableHead>
-            <TableHead>Built</TableHead>
+            <TableHead>Last deploy</TableHead>
             <TableHead>Links</TableHead>
           </TableRow>
         </TableHeader>
@@ -79,6 +85,7 @@ function List({ projects }: { projects: ProjectEntry[] }) {
                   {p.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
                 </span>
               </TableCell>
+              <TableCell><Badge tone={healthOf(p).tone}>{healthOf(p).label}</Badge></TableCell>
               <TableCell><Badge tone={driftTone[p.designSystem.overall]}>{driftLabel[p.designSystem.overall]}</Badge></TableCell>
               <TableCell className="tabular-nums">{p.project?.stack?.find((s) => s.name === 'next')?.version ?? '-'}</TableCell>
               <TableCell className="whitespace-nowrap tabular-nums">{day(p.builtAt)}</TableCell>

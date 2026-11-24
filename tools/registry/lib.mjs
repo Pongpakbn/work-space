@@ -198,6 +198,7 @@ export function buildProjectsFile(entries, current) {
         commit: m.commit ?? null,
         lastSuccessAt: snapshot.lastSuccessAt,
         lastError: snapshot.lastError ?? null,
+        health: snapshot.lastCheck ?? null,
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));

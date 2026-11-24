@@ -3,8 +3,10 @@ import { Alert, Badge } from '@pongpakbn/ui';
 import { ExternalLinkIcon } from '@pongpakbn/icons';
 import { DriftTable, LinkList, day, driftLabel, driftTone } from './parts';
 import { ProjectMark } from './project-mark';
-import { SECTION, sectionId } from '../lib/sections';
-import type { ProjectEntry } from '../lib/types';
+import { ProjectTabs } from './project-tabs';
+import { healthOf } from '@/lib/health';
+import { SECTION, sectionId } from '@/lib/sections';
+import type { ProjectEntry } from '@/lib/types';
 
 export { sectionId };
 
@@ -18,56 +20,94 @@ function Section({ title, note, children }: { title: string; note?: string; chil
   );
 }
 
+function PageMenu({ titles }: { titles: string[] }) {
+  return (
+    <nav aria-label="On this page">
+      <ul className="m-0 flex list-none flex-wrap gap-x-inline-md gap-y-stack-xs p-0 text-body-sm">
+        {titles.map((s) => <li key={s}><a className="text-text-link underline" href={`#${sectionId(s)}`}>{s}</a></li>)}
+      </ul>
+    </nav>
+  );
+}
+
 const th = 'py-inset-xs text-start font-normal text-text-secondary';
 
-/** One project's page: what it is, how to start, how it runs, what to know before touching it. Read-only. */
-export function ProjectDetail({ project }: { project: ProjectEntry | undefined }) {
-  if (!project) return <Alert tone="warning" title="Project not found in the registry data">Run npm run registry:sync to regenerate this page.</Alert>;
-  const info = project.project;
-  const { overall } = project.designSystem;
-
-  // Which sections exist decides the "On this page" menu, so it never links to a section that is not there.
-  const sections = [
-    info?.gettingStarted?.length ? SECTION.gettingStarted : null,
-    info?.notes?.length ? SECTION.notes : null,
-    info?.commands?.length ? SECTION.commands : null,
-    info?.stack?.length ? SECTION.stack : null,
-    info?.environments?.length ? SECTION.environments : null,
-    info?.envVars?.length ? SECTION.envVars : null,
-    info?.docs?.length ? SECTION.docs : null,
-    project.pages.length ? SECTION.pages : null,
-    SECTION.designSystem,
-  ].filter((s): s is string => s !== null);
-
+function StatusCard({ title, note, children }: { title: string; note: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-stack-lg" data-testid={`project-detail-${project.id}`}>
-      <header className="flex flex-col gap-stack-sm">
-        <div className="flex flex-wrap items-center gap-inline-md">
-          <ProjectMark id={project.id} icon={project.icon} accent={project.accent} size="lg" />
-          <h2 className="m-0 text-heading-md text-text-primary">{project.name}</h2>
-          {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
-          <Badge tone={driftTone[overall]}>Design system: {driftLabel[overall]}</Badge>
+    <div className="flex flex-col gap-stack-xs rounded-container-sm border border-border-subtle bg-surface-card p-inset-md">
+      <h4 className="m-0 text-label-md text-text-secondary">{title}</h4>
+      {children}
+      <p className="m-0 text-caption text-text-secondary">{note}</p>
+    </div>
+  );
+}
+
+/** The Status tab: is the site answering, when was it last deployed, how far behind the design system is it. */
+function StatusSections({ project, titles }: { project: ProjectEntry; titles: string[] }) {
+  const health = healthOf(project);
+  const { overall, packages } = project.designSystem;
+  const entries = Object.values(packages);
+  const currentCount = entries.filter((p) => p.state === 'current').length;
+  const deployed = new Date(project.builtAt);
+  return (
+    <>
+      <PageMenu titles={titles} />
+      <Section title={SECTION.health}>
+        <div className="grid gap-stack-sm md:grid-cols-3">
+          <StatusCard title="Reachability" note={health.checkedAt ? `Checked ${health.checkedAt} when the manifest was fetched. Not a live monitor.` : 'Made when the manifest is fetched.'}>
+            <div><Badge tone={health.tone}>{health.label}</Badge></div>
+            <p className="m-0 text-body-sm text-text-primary">{health.detail}</p>
+          </StatusCard>
+          <StatusCard title="Last deploy" note="From the manifest the project built on that deploy.">
+            <p className="m-0 text-heading-sm tabular-nums text-text-primary">{day(project.builtAt)}</p>
+            <p className="m-0 text-body-sm text-text-secondary tabular-nums">
+              {Number.isNaN(deployed.getTime()) ? '' : `${deployed.toISOString().slice(11, 16)} UTC`}{project.commit ? ` - commit ${project.commit.slice(0, 7)}` : ''}
+            </p>
+          </StatusCard>
+          <StatusCard title="Design system" note="Installed versions against the versions in the design system repository.">
+            <div><Badge tone={driftTone[overall]}>{driftLabel[overall]}</Badge></div>
+            <p className="m-0 text-body-sm text-text-primary tabular-nums">{currentCount} of {entries.length} packages current</p>
+          </StatusCard>
         </div>
-        <p lang={info?.summary ? info.lang : undefined} className="m-0 max-w-prose text-body-md text-text-primary">{info?.summary ?? project.description}</p>
-        <LinkList links={project.links} />
-        <p className="m-0 text-caption text-text-secondary">
-          Built {day(project.builtAt)}{project.commit ? ` (${project.commit.slice(0, 7)})` : ''}. Last sync {day(project.lastSuccessAt)}.
-        </p>
+        <p className="m-0 text-caption text-text-secondary">Last sync {day(project.lastSuccessAt)}.</p>
         {project.lastError && <p role="status" className="m-0 text-caption text-feedback-warning-foreground">Latest sync failed, showing the last good copy: {project.lastError}</p>}
-        <nav aria-label="On this page" className="mt-stack-xs">
-          <ul className="m-0 flex list-none flex-wrap gap-x-inline-md gap-y-stack-xs p-0 text-body-sm">
-            {sections.map((s) => <li key={s}><a className="text-text-link underline" href={`#${sectionId(s)}`}>{s}</a></li>)}
+      </Section>
+
+      <Section title={SECTION.designSystem}>
+        <DriftTable project={project} />
+      </Section>
+
+      {project.pages.length > 0 && (
+        <Section title={SECTION.pages}>
+          <ul className="m-0 flex list-none flex-wrap gap-x-inline-lg gap-y-stack-xs p-0 text-body-sm">
+            {project.pages.map((page) => (
+              <li key={page.id}>
+                <a className="text-text-link underline" href={new URL(page.path, project.links.app).href} target="_blank" rel="noreferrer">{page.title}</a>
+                <span className="ms-inline-xs text-text-secondary">{page.path}</span>
+              </li>
+            ))}
           </ul>
-        </nav>
-      </header>
-
-      {!info && (
-        <Alert tone="info" title="No project information yet">
-          This project's manifest has no project block. Add one to wds-workspace.config.json (see docs/architecture/11-workspace-registry.md, 11.14).
-        </Alert>
+        </Section>
       )}
+    </>
+  );
+}
 
-      {info?.gettingStarted && info.gettingStarted.length > 0 && (
+/** The Maintain tab: how to start on the project and keep it running. */
+function MaintainSections({ project, titles }: { project: ProjectEntry; titles: string[] }) {
+  const info = project.project;
+  if (!info) {
+    return (
+      <Alert tone="info" title="No project information yet">
+        This project's manifest has no project block. Add one to wds-workspace.config.json (see docs/architecture/11-workspace-registry.md, 11.14).
+      </Alert>
+    );
+  }
+  return (
+    <>
+      <PageMenu titles={titles} />
+
+      {info.gettingStarted && info.gettingStarted.length > 0 && (
         <Section title={SECTION.gettingStarted}>
           <ol lang={info.lang} className="m-0 flex list-decimal flex-col gap-stack-xs ps-inset-lg text-body-md">
             {info.gettingStarted.map((step, i) => <li key={i}>{step}</li>)}
@@ -75,7 +115,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
         </Section>
       )}
 
-      {info?.notes && info.notes.length > 0 && (
+      {info.notes && info.notes.length > 0 && (
         <Section title={SECTION.notes} note="Warnings can lose data or break production if ignored. The rest is good to know.">
           <div className="flex flex-col gap-stack-sm">
             {info.notes.filter((n) => n.level === 'warning').map((n) => <Alert key={n.title} lang={info.lang} tone="warning" title={n.title}>{n.text}</Alert>)}
@@ -91,7 +131,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
         </Section>
       )}
 
-      {info?.commands && info.commands.length > 0 && (
+      {info.commands && info.commands.length > 0 && (
         <Section title={SECTION.commands} note="From the scripts in package.json, read at build time.">
           <table className="w-full text-body-sm">
             <caption className="sr-only">{project.name}: commands</caption>
@@ -108,7 +148,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
         </Section>
       )}
 
-      {info?.stack && info.stack.length > 0 && (
+      {info.stack && info.stack.length > 0 && (
         <Section title={SECTION.stack} note="Declared versions from package.json, read at build time.">
           <ul className="m-0 flex list-none flex-wrap gap-inline-xs p-0">
             {info.stack.map((s) => <li key={s.name}><Badge tone="neutral">{s.name} {s.version}</Badge></li>)}
@@ -116,7 +156,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
         </Section>
       )}
 
-      {info?.environments && info.environments.length > 0 && (
+      {info.environments && info.environments.length > 0 && (
         <Section title={SECTION.environments}>
           <ul className="m-0 flex list-none flex-col gap-stack-xs p-0 text-body-md">
             {info.environments.map((e) => (
@@ -131,7 +171,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
         </Section>
       )}
 
-      {info?.envVars && info.envVars.length > 0 && (
+      {info.envVars && info.envVars.length > 0 && (
         <Section title={SECTION.envVars} note="Names only, from .env.example. Values are never published here.">
           <table className="w-full text-body-sm">
             <caption className="sr-only">{project.name}: environment variable names</caption>
@@ -148,7 +188,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
         </Section>
       )}
 
-      {info?.docs && info.docs.length > 0 && (
+      {info.docs && info.docs.length > 0 && (
         <Section title={SECTION.docs} note="Links open the repository, which may be private.">
           <ul className="m-0 flex list-none flex-col gap-stack-xs p-0 text-body-md">
             {info.docs.map((d) => (
@@ -162,23 +202,49 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
           </ul>
         </Section>
       )}
+    </>
+  );
+}
 
-      {project.pages.length > 0 && (
-        <Section title={SECTION.pages}>
-          <ul className="m-0 flex list-none flex-wrap gap-x-inline-lg gap-y-stack-xs p-0 text-body-sm">
-            {project.pages.map((page) => (
-              <li key={page.id}>
-                <a className="text-text-link underline" href={new URL(page.path, project.links.app).href} target="_blank" rel="noreferrer">{page.title}</a>
-                <span className="ms-inline-xs text-text-secondary">{page.path}</span>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
+/** One project's page: a header, then Status (is it up, when deployed, how far behind) and Maintain (how to start and keep it running). Read-only. */
+export function ProjectDetail({ project }: { project: ProjectEntry | undefined }) {
+  if (!project) return <Alert tone="warning" title="Project not found in the registry data">Run npm run registry:sync to regenerate this page.</Alert>;
+  const info = project.project;
+  const health = healthOf(project);
+  const { overall } = project.designSystem;
 
-      <Section title={SECTION.designSystem}>
-        <DriftTable project={project} />
-      </Section>
+  // Which sections exist decides each tab's "On this page" menu and which hash opens which tab, so a menu never links to a section that is not there.
+  const statusTitles = [SECTION.health, SECTION.designSystem, project.pages.length ? SECTION.pages : null].filter((s): s is string => s !== null);
+  const maintainTitles = [
+    info?.gettingStarted?.length ? SECTION.gettingStarted : null,
+    info?.notes?.length ? SECTION.notes : null,
+    info?.commands?.length ? SECTION.commands : null,
+    info?.stack?.length ? SECTION.stack : null,
+    info?.environments?.length ? SECTION.environments : null,
+    info?.envVars?.length ? SECTION.envVars : null,
+    info?.docs?.length ? SECTION.docs : null,
+  ].filter((s): s is string => s !== null);
+
+  return (
+    <div className="flex flex-col gap-stack-lg" data-testid={`project-detail-${project.id}`}>
+      <header className="flex flex-col gap-stack-sm">
+        <div className="flex flex-wrap items-center gap-inline-md">
+          <ProjectMark id={project.id} icon={project.icon} accent={project.accent} size="lg" />
+          <h2 className="m-0 text-heading-md text-text-primary">{project.name}</h2>
+          {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
+          <Badge tone={health.tone}>{health.label}</Badge>
+          <Badge tone={driftTone[overall]}>Design system: {driftLabel[overall]}</Badge>
+        </div>
+        <p lang={info?.summary ? info.lang : undefined} className="m-0 max-w-prose text-body-md text-text-primary">{info?.summary ?? project.description}</p>
+        <LinkList links={project.links} />
+      </header>
+
+      <ProjectTabs
+        status={<StatusSections project={project} titles={statusTitles} />}
+        maintain={<MaintainSections project={project} titles={maintainTitles} />}
+        statusIds={statusTitles.map(sectionId)}
+        maintainIds={maintainTitles.map(sectionId)}
+      />
     </div>
   );
 }

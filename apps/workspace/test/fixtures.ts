@@ -25,6 +25,7 @@ export const full: ProjectEntry = {
   },
   designSystem: { overall: 'behind', packages: { '@pongpakbn/ui': { installed: '0.4.0', current: '0.5.0', state: 'behind' } } },
   builtAt: '2026-11-23T10:00:00Z', commit: 'a1b2c3d4e5', lastSuccessAt: '2026-11-23T10:05:00Z', lastError: null,
+  health: { at: '2026-11-23T10:05:00Z', reachable: true, status: 200, ms: 184 },
 };
 
 export const bare: ProjectEntry = {
@@ -41,6 +42,7 @@ export const bare: ProjectEntry = {
     },
   },
   builtAt: '2026-10-01T08:00:00Z', commit: null, lastSuccessAt: '2026-10-01T08:05:00Z', lastError: 'HTTP 503',
+  health: { at: '2026-11-23T10:05:00Z', reachable: false, status: 503, ms: 90 },
 };
 
 export const sample: ProjectsData = { current, projects: [full, bare] };

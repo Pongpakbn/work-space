@@ -31,7 +31,10 @@ export function SearchDialog({ index }: { index: SearchEntry[] }) {
   const choose = (entry: SearchEntry | undefined) => {
     if (!entry) return;
     close();
-    if (entry.external) window.open(entry.href, '_blank', 'noopener,noreferrer');
+    if (entry.external) { window.open(entry.href, '_blank', 'noopener,noreferrer'); return; }
+    const url = new URL(entry.href, window.location.origin);
+    // A section of the page we are already on: set the hash so the project page opens the tab that holds it.
+    if (url.pathname === window.location.pathname && url.hash) window.location.hash = url.hash;
     else router.push(entry.href);
   };
 

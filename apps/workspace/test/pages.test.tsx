@@ -1,6 +1,6 @@
 import axe from 'axe-core';
-import { describe, expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ProjectDetail, sectionId } from '@/components/project-detail';
 import { ProjectsHome } from '@/components/projects-home';
@@ -15,36 +15,45 @@ async function expectNoAxeViolations(container: Element) {
   if (results.violations.length) throw new Error(`axe found ${results.violations.length} violation(s):\n${message}`);
 }
 
+const openMaintain = () => userEvent.click(screen.getByRole('tab', { name: 'Maintain' }));
+
+afterEach(() => { window.location.hash = ''; });
+
 describe('ProjectsHome', () => {
-  it('counts projects by design-system state', () => {
+  it('counts projects by reachability and design-system state', () => {
     render(<ProjectsHome data={sample} />);
     const totals = screen.getAllByRole('term').map((t) => [t.textContent, t.nextElementSibling?.textContent]);
-    expect(totals).toEqual([['Projects', '2'], ['Current', '0'], ['Behind', '1'], ['Outdated', '1']]);
+    expect(totals).toEqual([['Projects', '2'], ['Reachable', '1/2'], ['Current', '0'], ['Behind', '1'], ['Outdated', '1']]);
   });
 
-  it('shows a tile per project with its drift badge, the sync error and a link to its page', async () => {
+  it('shows a tile per project with its status badges, the last deploy, the sync error and a link to its page', async () => {
     const { container } = render(<ProjectsHome data={sample} />);
     const ledger = screen.getByTestId('project-sample-ledger');
+    expect(within(ledger).getByText('Reachable')).toBeInTheDocument();
     expect(within(ledger).getByText('Design system: Behind')).toBeInTheDocument();
     expect(within(ledger).getByText('next 16.3.6')).toBeInTheDocument();
+    expect(within(ledger).getByText(/Last deploy 2026-11-23/)).toBeInTheDocument();
     // next/link adds the trailing slash itself when the app config says trailingSlash, which a unit test has no config for.
     expect(within(ledger).getByRole('link', { name: 'Sample Ledger' }).getAttribute('href')).toMatch(/^\/projects\/sample-ledger\/?$/);
     const reader = screen.getByTestId('project-sample-reader');
     expect(within(reader).getByText('Deprecated')).toBeInTheDocument();
+    expect(within(reader).getByText('Unreachable')).toBeInTheDocument();
     expect(within(reader).getByText('Design system: Outdated')).toBeInTheDocument();
     expect(within(reader).getByText('No project information yet.', { exact: false })).toBeInTheDocument();
     expect(within(reader).getByText(/Latest sync failed, showing the last good copy: HTTP 503/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
-  it('switches to a dense list with one row per project', async () => {
+  it('switches to a dense list with a status column and one row per project', async () => {
     const { container } = render(<ProjectsHome data={sample} />);
     await userEvent.click(screen.getByRole('radio', { name: 'List' }));
     expect(screen.getByRole('table', { name: 'Projects in the Workspace' })).toBeInTheDocument();
     const row = screen.getByTestId('row-sample-ledger');
+    expect(within(row).getByText('Reachable')).toBeInTheDocument();
     expect(within(row).getByText('Behind')).toBeInTheDocument();
     expect(within(row).getByText('16.3.6')).toBeInTheDocument();
     expect(within(row).getByRole('link', { name: 'Sample Ledger' })).toBeInTheDocument();
+    expect(within(screen.getByTestId('row-sample-reader')).getByText('Unreachable')).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
@@ -54,14 +63,47 @@ describe('ProjectsHome', () => {
   });
 });
 
-describe('ProjectDetail', () => {
+describe('ProjectDetail: Status tab', () => {
+  it('opens on Status with health, last deploy and design-system cards, then the version table and the pages', async () => {
+    const { container } = render(<ProjectDetail project={full} />);
+    expect(screen.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('heading', { name: 'Sample Ledger' })).toBeInTheDocument();
+    for (const name of ['Health', 'Design system', 'Pages']) expect(screen.getByRole('heading', { name, level: 3 })).toBeInTheDocument();
+    for (const name of ['Reachability', 'Last deploy', 'Design system']) expect(screen.getByRole('heading', { name, level: 4 }), name).toBeInTheDocument();
+    expect(screen.getByText('HTTP 200 in 184 ms')).toBeInTheDocument();
+    expect(screen.getByText(/Checked 2026-11-23 when the manifest was fetched. Not a live monitor./)).toBeInTheDocument();
+    expect(screen.getByText('2026-11-23')).toBeInTheDocument();
+    expect(screen.getByText('10:00 UTC - commit a1b2c3d')).toBeInTheDocument();
+    expect(screen.getByText('0 of 1 packages current')).toBeInTheDocument();
+    // The maintainer sections are on the other tab.
+    expect(screen.queryByRole('heading', { name: 'Getting started' })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('says what went wrong when the site is unreachable, and keeps the last good copy visible', () => {
+    render(<ProjectDetail project={bare} />);
+    expect(screen.getAllByText('Unreachable').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('HTTP 503').length).toBeGreaterThan(0);
+    expect(screen.getByText(/Latest sync failed, showing the last good copy: HTTP 503/)).toBeInTheDocument();
+  });
+
+  it('has an "On this page" menu that only links to sections on the tab', () => {
+    render(<ProjectDetail project={full} />);
+    const links = within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link');
+    expect(links.map((a) => a.textContent)).toEqual(['Health', 'Design system', 'Pages']);
+    for (const link of links) expect(document.getElementById(link.getAttribute('href')!.slice(1)), link.textContent ?? '').not.toBeNull();
+    expect(sectionId('Know before you touch it')).toBe('know-before-you-touch-it');
+    expect(sectionId('Environment variables')).toBe('environment-variables');
+  });
+});
+
+describe('ProjectDetail: Maintain tab', () => {
   it('shows every section a maintainer needs, names only for env vars, and links docs to the repository', async () => {
     const { container } = render(<ProjectDetail project={full} />);
-    expect(screen.getByRole('heading', { name: 'Sample Ledger' })).toBeInTheDocument();
-    for (const name of ['Know before you touch it', 'Getting started', 'Commands', 'Stack', 'Environments', 'Environment variables', 'Docs in the repository', 'Pages', 'Design system']) {
+    await openMaintain();
+    for (const name of ['Getting started', 'Know before you touch it', 'Commands', 'Stack', 'Environments', 'Environment variables', 'Docs in the repository']) {
       expect(screen.getByRole('heading', { name })).toBeInTheDocument();
     }
-    expect(screen.getByText('Migrations')).toBeInTheDocument();
     expect(screen.getByText('DATABASE_URL')).toBeInTheDocument();
     expect(screen.getByText('Names only, from .env.example. Values are never published here.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /README\.md/ })).toHaveAttribute('href', 'https://github.com/example/ledger/blob/HEAD/README.md');
@@ -69,8 +111,19 @@ describe('ProjectDetail', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('marks the project-authored prose with its language and leaves the site chrome alone', () => {
+  it('has a menu in the order of the page and every link lands on a section', async () => {
+    render(<ProjectDetail project={full} />);
+    await openMaintain();
+    const links = within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link');
+    expect(links.map((a) => a.textContent)).toEqual(['Getting started', 'Know before you touch it', 'Commands', 'Stack', 'Environments', 'Environment variables', 'Docs in the repository']);
+    for (const link of links) expect(document.getElementById(link.getAttribute('href')!.slice(1)), link.textContent ?? '').not.toBeNull();
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(headings.indexOf('Getting started')).toBeLessThan(headings.indexOf('Know before you touch it'));
+  });
+
+  it('marks the project-authored prose with its language and leaves the site chrome alone', async () => {
     const { container } = render(<ProjectDetail project={full} />);
+    await openMaintain();
     const marked = [...container.querySelectorAll('[lang]')];
     expect(marked.length).toBeGreaterThan(4);
     for (const el of marked) expect(el.getAttribute('lang')).toBe('en-GB');
@@ -79,39 +132,45 @@ describe('ProjectDetail', () => {
     expect(screen.getByText('Personal budgeting: expenses, income, bills and savings goals, with statement import.')).toHaveAttribute('lang', 'en-GB');
   });
 
-  it('shows warning notes as alerts and the other notes as a calm list, and puts Getting started first', () => {
+  it('shows warning notes as alerts and the other notes as a calm list', async () => {
     render(<ProjectDetail project={full} />);
+    await openMaintain();
     const alerts = screen.getAllByText('Migrations').map((el) => el.closest('[data-slot="alert"]')).filter(Boolean);
     expect(alerts).toHaveLength(1);
     expect(screen.getByText('Lockfile').closest('[data-slot="alert"]')).toBeNull();
     expect(screen.getByText('Unmarked note').closest('[data-slot="alert"]')).toBeNull();
-    const links = within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link').map((a) => a.textContent);
-    expect(links.slice(0, 2)).toEqual(['Getting started', 'Know before you touch it']);
-    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
-    expect(headings.indexOf('Getting started')).toBeLessThan(headings.indexOf('Know before you touch it'));
   });
 
-  it('has an "On this page" menu that only links to sections that exist', () => {
-    render(<ProjectDetail project={full} />);
-    const menu = within(screen.getByRole('navigation', { name: 'On this page' }));
-    expect(menu.getAllByRole('link')).toHaveLength(9);
-    for (const link of menu.getAllByRole('link')) {
-      const id = link.getAttribute('href')!.slice(1);
-      expect(document.getElementById(id), id).not.toBeNull();
-    }
-    expect(sectionId('Know before you touch it')).toBe('know-before-you-touch-it');
-    expect(sectionId('Environment variables')).toBe('environment-variables');
-    expect(sectionId('Docs in the repository')).toBe('docs-in-the-repository');
-  });
-
-  it('says so when the project has no project block yet, and offers fewer sections', async () => {
+  it('says so when the project has no project block yet', async () => {
     const { container } = render(<ProjectDetail project={bare} />);
+    await openMaintain();
     expect(screen.getByText('No project information yet')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Getting started' })).not.toBeInTheDocument();
-    expect(within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link')).toHaveLength(1);
     await expectNoAxeViolations(container);
   });
 
+  it('opens this tab when the URL points at one of its sections, and the Status tab for a status section', async () => {
+    window.location.hash = '#environment-variables';
+    const { unmount } = render(<ProjectDetail project={full} />);
+    await waitFor(() => expect(screen.getByRole('tab', { name: 'Maintain' })).toHaveAttribute('aria-selected', 'true'));
+    expect(document.getElementById('environment-variables')).not.toBeNull();
+    unmount();
+
+    window.location.hash = '#design-system';
+    render(<ProjectDetail project={full} />);
+    await waitFor(() => expect(screen.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true'));
+    expect(document.getElementById('design-system')).not.toBeNull();
+  });
+
+  it('follows a hash change on the same page', async () => {
+    render(<ProjectDetail project={full} />);
+    expect(screen.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true');
+    window.location.hash = '#commands';
+    await waitFor(() => expect(screen.getByRole('tab', { name: 'Maintain' })).toHaveAttribute('aria-selected', 'true'));
+  });
+});
+
+describe('ProjectDetail: missing project', () => {
   it('explains a missing project instead of crashing', () => {
     render(<ProjectDetail project={undefined} />);
     expect(screen.getByText('Project not found in the registry data')).toBeInTheDocument();

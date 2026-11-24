@@ -189,3 +189,10 @@ test('buildProjectsFile: carries the accent slot, or null when the project has n
   assert.equal(buildProjectsFile([entry(manifest({ accent: 3 }))], {}).projects[0].accent, 3);
   assert.equal(buildProjectsFile([entry(manifest())], {}).projects[0].accent, null);
 });
+
+test('buildProjectsFile: carries the last health check, or null for an older snapshot without one', () => {
+  const check = { at: '2026-11-24T10:05:00.000Z', reachable: true, status: 200, ms: 184 };
+  const entry = (lastCheck) => ({ registration, snapshot: { manifest: manifest(), lastSuccessAt: '2026-11-24T10:05:00.000Z', lastError: null, ...(lastCheck ? { lastCheck } : {}) } });
+  assert.deepEqual(buildProjectsFile([entry(check)], {}).projects[0].health, check);
+  assert.equal(buildProjectsFile([entry(null)], {}).projects[0].health, null);
+});

@@ -47,7 +47,7 @@ export function SearchDialog({ index }: { index: SearchEntry[] }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="wds-focus-ring flex h-control-md w-full max-w-sm items-center gap-inline-sm rounded-control-md border border-control-border bg-control-background px-inline-md text-body-md text-text-secondary hover:border-control-border-hover"
+        className="wds-focus-ring flex h-control-md w-full max-w-[24rem] items-center gap-inline-sm rounded-control-md border border-control-border bg-control-background px-inline-md text-body-md text-text-secondary hover:border-control-border-hover"
       >
         <SearchIcon size="sm" aria-hidden="true" />
         <span className="flex-1 truncate text-start">Search projects, pages, commands</span>
@@ -73,7 +73,7 @@ export function SearchDialog({ index }: { index: SearchEntry[] }) {
             onChange={(e) => { setQuery(e.target.value); setActive(0); }}
             onKeyDown={onKeyDown}
           />
-          <div id={listId} role="listbox" aria-label="Results" className="flex max-h-80 flex-col overflow-y-auto">
+          <div id={listId} role="listbox" aria-label="Results" className="flex max-h-[20rem] flex-col overflow-y-auto">
             {results.map((entry, i) => {
               const header = entry.group !== lastGroup ? entry.group : null;
               lastGroup = entry.group;

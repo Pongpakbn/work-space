@@ -10,7 +10,7 @@ export { sectionId };
 
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
-    <section id={sectionId(title)} aria-label={title} className="flex scroll-mt-24 flex-col gap-stack-sm">
+    <section id={sectionId(title)} aria-label={title} className="flex scroll-mt-[6rem] flex-col gap-stack-sm">
       <h3 className="m-0 text-heading-sm text-text-primary">{title}</h3>
       {note && <p className="m-0 text-caption text-text-secondary">{note}</p>}
       {children}
@@ -48,7 +48,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
           {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
           <Badge tone={driftTone[overall]}>Design system: {driftLabel[overall]}</Badge>
         </div>
-        <p lang={info?.summary ? info.lang : undefined} className="m-0 max-w-3xl text-body-md text-text-primary">{info?.summary ?? project.description}</p>
+        <p lang={info?.summary ? info.lang : undefined} className="m-0 max-w-prose text-body-md text-text-primary">{info?.summary ?? project.description}</p>
         <LinkList links={project.links} />
         <p className="m-0 text-caption text-text-secondary">
           Built {day(project.builtAt)}{project.commit ? ` (${project.commit.slice(0, 7)})` : ''}. Last sync {day(project.lastSuccessAt)}.

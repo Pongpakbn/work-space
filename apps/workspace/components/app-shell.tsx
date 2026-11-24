@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ExternalLinkIcon, GridIcon, HomeIcon, MenuIcon, MoonIcon, SunIcon } from '@pongpakbn/icons';
+import { BookOpenIcon, ExternalLinkIcon, GridIcon, HomeIcon, MenuIcon, MoonIcon, SlidersHorizontalIcon, SunIcon } from '@pongpakbn/icons';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger, IconButton, Select, Sidebar, SidebarGroup, SidebarItem, type LinkComponent } from '@pongpakbn/ui';
 import { useTheme } from '@pongpakbn/themes';
 import { brands } from '@pongpakbn/tokens';
@@ -17,17 +17,21 @@ export interface ShellProject { id: string; name: string; icon: string; accent: 
 function Brand() {
   return (
     <span className="inline-flex items-center gap-inline-sm">
-      <span aria-hidden="true" className="inline-flex size-7 items-center justify-center rounded-control-sm bg-action-primary-default text-action-primary-foreground"><GridIcon size="sm" /></span>
+      <span aria-hidden="true" className="inline-flex size-[1.75rem] items-center justify-center rounded-control-sm bg-action-primary-default text-action-primary-foreground"><GridIcon size="sm" /></span>
       <span>Workspace</span>
     </span>
   );
 }
 
-function Nav({ projects, pathname, collapsible }: { projects: ShellProject[]; pathname: string; collapsible: boolean }) {
+function Nav({ projects, pathname, collapsible, storybookUrl }: { projects: ShellProject[]; pathname: string; collapsible: boolean; storybookUrl?: string }) {
   return (
     <Sidebar label="Workspace" header={<Brand />} collapsible={collapsible} linkAs={Link as unknown as LinkComponent} className={collapsible ? undefined : 'w-full border-0'}>
       <SidebarGroup>
         <SidebarItem label="Home" href="/" icon={<HomeIcon />} current={pathname === '/'} />
+      </SidebarGroup>
+      <SidebarGroup label="Design system">
+        <SidebarItem label="Tokens" href="/tokens/" icon={<SlidersHorizontalIcon />} current={pathname.startsWith('/tokens')} />
+        {storybookUrl && <SidebarItem label="Storybook" href={storybookUrl} icon={<BookOpenIcon />} />}
       </SidebarGroup>
       {projects.length > 0 && (
         <SidebarGroup label="Projects">
@@ -59,7 +63,7 @@ function BrandSwitcher() {
     <Select
       size="sm"
       aria-label="Brand"
-      className="w-32"
+      className="w-[8rem]"
       value={brand}
       onValueChange={setBrand}
       options={brands.map((b) => ({ value: b, label: BRAND_LABELS[b] ?? b }))}
@@ -77,7 +81,7 @@ export function AppShell({ projects, searchIndex, storybookUrl, children }: { pr
     <div className="flex min-h-screen">
       <a href="#content" className="sr-only focus:not-sr-only">Skip to content</a>
       <div className="sticky top-0 hidden h-screen md:block">
-        <Nav projects={projects} pathname={pathname} collapsible />
+        <Nav projects={projects} pathname={pathname} collapsible storybookUrl={storybookUrl} />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -90,7 +94,7 @@ export function AppShell({ projects, searchIndex, storybookUrl, children }: { pr
               <DrawerContent side="left" className="p-0">
                 <DrawerTitle className="sr-only">Workspace menu</DrawerTitle>
                 <DrawerDescription className="sr-only">Home and the list of projects</DrawerDescription>
-                <Nav projects={projects} pathname={pathname} collapsible={false} />
+                <Nav projects={projects} pathname={pathname} collapsible={false} storybookUrl={storybookUrl} />
               </DrawerContent>
             </Drawer>
           </div>
@@ -106,7 +110,7 @@ export function AppShell({ projects, searchIndex, storybookUrl, children }: { pr
             <ThemeToggle />
           </div>
         </header>
-        <main id="content" className="mx-auto w-full max-w-6xl px-inset-lg py-inset-xl">{children}</main>
+        <main id="content" className="mx-auto w-full max-w-[72rem] px-inset-lg py-inset-xl">{children}</main>
       </div>
     </div>
   );

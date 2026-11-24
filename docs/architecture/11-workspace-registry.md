@@ -302,7 +302,8 @@ the design system's component and pattern documentation, and is one link in the 
 
 The frame follows the shape of a product workspace, in our own style (design-system components and tokens only):
 
-- **Left rail** (a drawer on phones, collapsible to icons on desktop): Home and every project, each with its icon on a tile in an
+- **Left rail** (a drawer on phones, collapsible to icons on desktop): Home, a **Design system** group (Tokens, and Storybook when
+  `NEXT_PUBLIC_STORYBOOK_URL` is set) and every project, each with its icon on a tile in an
   accent colour. The accent is one of the six categorical chart tokens: the slot the project chose, or one derived from its id
   (never stored), so it follows the brand and the light or dark mode.
 - **Header**: search (Ctrl or Cmd + K), the Storybook link when configured, a brand switcher (all four brands are loaded, the default is the coloured `default` brand so the accents show) and the light/dark toggle.
@@ -314,6 +315,17 @@ The frame follows the shape of a product workspace, in our own style (design-sys
 |---|---|
 | `/` | totals by design-system state, then every shown project as a tile (or a dense table with the Tiles / List switch) |
 | `/projects/<id>/` | the project page of 11.14, with an "On this page" menu that lists only the sections the project has |
+| `/tokens/` | every design token for the chosen brand and mode (see below) |
+
+**Tokens page.** Read-only, built from what the token package already produces: `scripts/build-data.mjs` (run by `predev` and
+`prebuild`) reads `packages/tokens/dist/json/<brand>.<mode>.json` (every resolved token per theme) and
+`tools/token-lint/out/contrast-matrix.md` (the linter's contrast results) into the git-ignored `data/tokens.generated.json`.
+Nothing is typed by hand, so the page cannot disagree with the tokens. It shows colour swatches grouped by role, every typography
+style at its real size (with Thai), space and size bars at their real width, radius and elevation specimens, motion values, a
+contrast table for the chosen theme (failing pairs first, then the tightest margins) and a table of the remaining component
+tokens. Brand, mode and a name filter apply to all sections; every token lands in exactly one section. Without the contrast
+report (`npm run tokens:lint` not run) the page says so. `workspace:dev` and `workspace:build` run `tokens:lint` first.
+To change a token, change its source in `packages/tokens`; nothing here edits it.
 
 - Data: `registry:sync` writes `apps/workspace/data/projects.generated.json` (committed), so the site builds offline and a
   failing project never breaks the build. `generateStaticParams` builds one page per shown project; any other id is a 404.

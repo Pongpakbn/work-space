@@ -13,3 +13,4 @@ packages/themes/dist/
 .turbo/
 tools/visual/out/
 apps/workspace/out/
+apps/workspace/data/tokens.generated.json

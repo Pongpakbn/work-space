@@ -114,9 +114,13 @@ The packages are published **privately** to GitHub Packages under the `@pongpakb
 
 Then `npm install @pongpakbn/tokens @pongpakbn/ui @pongpakbn/icons @pongpakbn/themes @pongpakbn/fonts` (the packages are versioned together). Peer requirements: React 19 and Tailwind CSS v4.
 
-**4. CI (GitHub Actions):** store the token as a repository secret (for example `GH_PACKAGES_TOKEN`) and give `setup-node` the registry:
+**4. CI (GitHub Actions):** no personal token needed. On each package's settings page (`https://github.com/users/Pongpakbn/packages/npm/<name>/settings`, for tokens, ui, icons, fonts and themes if used), add the product repository under **Manage Actions access** with the Read role. Then the workflow's own `GITHUB_TOKEN` can install them:
 
 ```yaml
+permissions:
+  contents: read
+  packages: read
+# ...
 - uses: actions/setup-node@v4
   with:
     node-version: 22
@@ -125,12 +129,20 @@ Then `npm install @pongpakbn/tokens @pongpakbn/ui @pongpakbn/icons @pongpakbn/th
     scope: "@pongpakbn"
 - run: npm ci
   env:
-    NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
+    NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
 ```
 
-`GITHUB_TOKEN` of another repository cannot read these packages; use a token with `read:packages`.
+Without Actions access on **every** `@pongpakbn/*` package the project installs, `npm ci` fails with `403 permission_denied: read_package` on the missing one. A repository secret `GH_PACKAGES_TOKEN` holding a `read:packages` token works instead.
 
-**5. Vercel (or any host):** add `NODE_AUTH_TOKEN` as an environment variable (Production and Preview) with the same token, then redeploy. Without it `npm install` fails on the private scope.
+**5. Vercel:** Vercel does not read `NODE_AUTH_TOKEN`. Add an environment variable **`NPM_RC`** (Production and Preview) whose value is a whole `.npmrc`; Vercel writes it before `npm install`:
+
+```ini
+registry=https://registry.npmjs.org
+@pongpakbn:registry=https://npm.pkg.github.com/
+//npm.pkg.github.com/:_authToken=<a token with read:packages>
+```
+
+Then redeploy (a variable applies only to deployments created after it). Without it the build fails at `npm install` with `401 Unauthorized`. Keep the token out of the repository: the committed `.npmrc` only names the registry.
 
 **6. Wire the styles** (Tailwind v4, in the app's global CSS, in this order) and mark `<html>` with the brand and mode:
 

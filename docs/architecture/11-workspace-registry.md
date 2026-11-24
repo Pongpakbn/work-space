@@ -411,8 +411,9 @@ does nothing for them yet; the rest of `project.json` works. For Renovate to mov
 
 1. Depend on versions (`"@pongpakbn/ui": "0.5.0"`), delete `vendor/`, keep the committed `.npmrc` that maps `@pongpakbn` to
    GitHub Packages.
-2. Give a `read:packages` token to CI (`NODE_AUTH_TOKEN` from a repository secret, see the README) and to Vercel
-   (`NODE_AUTH_TOKEN`, Production and Preview).
+2. CI: add the project repository under Manage Actions access (Read) on every `@pongpakbn/*` package it installs, so the
+   workflow's `GITHUB_TOKEN` can read them. Vercel: an `NPM_RC` environment variable (Production and Preview) holding a whole
+   `.npmrc` with a `read:packages` token; Vercel ignores `NODE_AUTH_TOKEN`. Both are in the README, steps 4 and 5.
 3. Renovate: the Mend app adds a token for `*.pkg.github.com` by itself; if it still reports a 401 on `@pongpakbn/*`, store the
    same kind of token as a secret in the Mend web UI (Credentials) and add to the project's `renovate.json`:
 

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate setup for every project in the Workspace. A project's renovate.json is one line: \"extends\": [\"local>Pongpakbn/work-space//renovate/project\"] (see docs/architecture/11-workspace-registry.md, 11.16).",
+  "extends": ["config:recommended", "local>Pongpakbn/work-space//renovate/design-system"],
+  "timezone": "Asia/Bangkok",
+  "schedule": ["before 9am on monday"],
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "Runtime dependencies, stable non-major: one PR a week, merged by a person. A push to the default branch deploys to production, so code that ships is reviewed (check the Vercel preview on the PR).",
+      "matchPackageNames": ["!@pongpakbn/**"],
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchCurrentVersion": "!/^[\\^~]?0\\./",
+      "groupName": "non-major dependencies",
+      "groupSlug": "non-major-dependencies"
+    },
+    {
+      "description": "Dev tooling, stable non-major: one PR a week that merges itself once CI passes. It does not change what is served.",
+      "matchPackageNames": ["!@pongpakbn/**"],
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchCurrentVersion": "!/^[\\^~]?0\\./",
+      "groupName": "non-major dev dependencies",
+      "groupSlug": "non-major-dev-dependencies",
+      "automerge": true
+    },
+    {
+      "description": "GitHub Actions non-major: grouped and merged once CI passes.",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "GitHub Actions",
+      "groupSlug": "github-actions",
+      "automerge": true
+    }
+  ]
+}

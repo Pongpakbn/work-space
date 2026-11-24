@@ -28,6 +28,7 @@
     "ui:test": "npm run test --workspace @pongpakbn/ui",
     "registry:sync": "node tools/registry/sync.mjs",
     "registry:check": "node tools/registry/sync.mjs --check",
+    "registry:changed": "node tools/registry/changed.mjs",
     "registry:test": "node --test tools/registry/registry.test.mjs",
     "storybook": "npm run tokens:build && npm run dev --workspace @pongpakbn/storybook",
     "storybook:build": "npm run tokens:build && npm run build --workspace @pongpakbn/storybook",

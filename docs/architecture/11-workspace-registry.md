@@ -195,7 +195,8 @@ Join
 4. Merge, then flip to `active` (or merge as `active` directly once the checks are trusted).
 
 Keep fresh
-- `npm run registry:sync` runs before `storybook:build` and on a nightly CI schedule; a changed snapshot is committed by CI.
+- `npm run registry:sync` runs before `storybook:build` and nightly in `.github/workflows/registry-sync.yml`, which commits
+  to `main` only when something real changed (11.16).
 - Nothing is pushed from projects to the hub; the hub pulls. (A deploy webhook can trigger the sync later.)
 
 Leave
@@ -249,8 +250,8 @@ Built
 Not built yet
 - Storybook composition refs and the `links.storybook` `index.json` check beyond a plain fetch: neither project has a
   Storybook, so `refs.generated.json` is not generated.
-- The nightly sync job and CI `registry:check`: `registry:check` fails for a new registration until its manifest is
-  deployed, so it is added to CI after the first projects are live.
+- CI `registry:check`: it fetches live sites, so a project that is down would fail an unrelated hub PR. Still open.
+  (The nightly sync job is built, see 11.16.)
 - Search entries beyond the page list on each card.
 
 Decisions taken
@@ -347,3 +348,77 @@ To change a token, change its source in `packages/tokens`; nothing here edits it
 - Not here: editing, creating or approving anything. Changing a project means changing its repository (the manifest follows
   from the next deploy) or its registration file in this repository.
 - Where it is deployed, and whether it is public or password-protected, is still open (11.12 item 1).
+
+## 11.16 Keeping the data and the projects current
+
+Two jobs close the loop the Projects page only shows: one keeps the Workspace data fresh, the other moves a project that is
+behind back to current.
+
+**Nightly sync** (`.github/workflows/registry-sync.yml`, 02:00 Asia/Bangkok, or by hand from the Actions tab). It runs
+`registry:sync` on `main`, then `registry:changed` (`tools/registry/changed.mjs`) to list the files that changed in a way worth
+keeping, and commits those to `main` as `chore(registry): sync project manifests`.
+
+| Counts as a change | Does not |
+|---|---|
+| a new or different manifest (the project deployed: `builtAt`, `commit`, versions, the project block) | `lastAttemptAt`, `lastSuccessAt` |
+| `lastError` appears, changes or clears | `lastCheck.at` and `lastCheck.ms` (and `health.at`, `health.ms` in the Projects file) |
+| `lastCheck.reachable` or `lastCheck.status` changes | |
+
+So the committed check time is the time of the last recorded change, not of the last run; the Actions history shows every run.
+A failing project never fails the job. The push uses `GITHUB_TOKEN`, which does not start CI or Release.
+
+**Renovate presets** (`renovate/`). Every project shares one setup, kept here so a change applies to all of them:
+
+| Preset | What it does |
+|---|---|
+| `renovate/project.json` | the one a project extends: `config:recommended` plus the design-system preset and the rules below |
+| `renovate/design-system.json` | every `@pongpakbn/*` package in one PR labelled `design-system`, at once (no weekly wait, no release-age wait); patches merge themselves once CI passes, minor and major wait for review (in 0.x a minor can break) |
+
+Rules in `project.json`, chosen because a push to a project's default branch deploys to production (Vercel):
+
+| Update | PR | Merges |
+|---|---|---|
+| runtime `dependencies`, stable (1.0 and up), minor or patch | one grouped PR a week | by a person, after a look at the Vercel preview |
+| `devDependencies`, stable, minor or patch | one grouped PR a week | by itself once CI passes |
+| GitHub Actions, minor, patch or digest | one grouped PR a week | by itself once CI passes |
+| any major, and any 0.x package | one PR per package | by a person |
+| security fix (needs Dependabot alerts on in the repository settings) | outside the weekly schedule | by a person |
+
+Common settings: schedule Monday before 09:00 Asia/Bangkok; a release must be 3 days old (`minimumReleaseAge`, with
+`internalChecksFilter: strict` so no PR opens before then), which skips releases that are pulled soon after publishing;
+`platformAutomerge: false`, because the projects are private repositories without branch protection, where GitHub's own
+auto-merge would not wait for CI; Renovate merges only after it sees the checks pass. The Dependency Dashboard issue lists
+everything waiting.
+
+To set it up in a project:
+
+1. Install the Renovate GitHub app (developer.mend.io) on the project repository **and on `work-space`**, so it can read the
+   presets (all three repositories are private; a `local>` preset needs the app on the preset's repository).
+2. Merge the onboarding PR with this `renovate.json`:
+
+   ```json
+   {
+     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+     "extends": ["local>Pongpakbn/work-space//renovate/project"]
+   }
+   ```
+
+3. Expect a first wave of major PRs. Merge them one at a time, or approve them later from the Dashboard.
+
+**Vendored design system (current state of vaultessed and riphsa).** Both projects install `@pongpakbn/*` from
+`file:vendor/*.tgz`, so CI and Vercel need no registry token. Renovate skips `file:` dependencies, so the design-system preset
+does nothing for them yet; the rest of `project.json` works. For Renovate to move them, a project switches to the registry:
+
+1. Depend on versions (`"@pongpakbn/ui": "0.5.0"`), delete `vendor/`, keep the committed `.npmrc` that maps `@pongpakbn` to
+   GitHub Packages.
+2. Give a `read:packages` token to CI (`NODE_AUTH_TOKEN` from a repository secret, see the README) and to Vercel
+   (`NODE_AUTH_TOKEN`, Production and Preview).
+3. Renovate: the Mend app adds a token for `*.pkg.github.com` by itself; if it still reports a 401 on `@pongpakbn/*`, store the
+   same kind of token as a secret in the Mend web UI (Credentials) and add to the project's `renovate.json`:
+
+   ```json
+   "hostRules": [{ "matchHost": "npm.pkg.github.com", "hostType": "npm", "token": "{{ secrets.GH_PACKAGES_TOKEN }}" }]
+   ```
+
+Never put a token value in a repository file. The presets hold no secrets, so they stay in this repository. Pin a project to a
+reviewed version of a preset with `#<tag>` on the `extends` entry if a preset ever changes in a way a project should opt into.

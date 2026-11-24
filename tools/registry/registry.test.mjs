@@ -196,3 +196,16 @@ test('buildProjectsFile: carries the last health check, or null for an older sna
   assert.deepEqual(buildProjectsFile([entry(check)], {}).projects[0].health, check);
   assert.equal(buildProjectsFile([entry(null)], {}).projects[0].health, null);
 });
+
+test('withoutTiming: drops only the fields every sync rewrites', async () => {
+  const { withoutTiming } = await import('./lib.mjs');
+  const snap = (at, ms, extra = {}) => ({ manifest: manifest(), lastSuccessAt: at, lastAttemptAt: at, lastError: null, lastCheck: { at, reachable: true, status: 200, ms }, ...extra });
+  assert.deepEqual(withoutTiming(snap('2026-11-24T10:00:00Z', 120)), withoutTiming(snap('2026-11-25T10:00:00Z', 900)));
+  assert.notDeepEqual(withoutTiming(snap('2026-11-24T10:00:00Z', 120)), withoutTiming(snap('2026-11-24T10:00:00Z', 120, { lastError: 'HTTP 404' })));
+  const down = { ...snap('2026-11-24T10:00:00Z', 120), lastCheck: { at: '2026-11-24T10:00:00Z', reachable: false, status: 503, ms: 120 } };
+  assert.notDeepEqual(withoutTiming(snap('2026-11-24T10:00:00Z', 120)), withoutTiming(down));
+  assert.notDeepEqual(withoutTiming(snap('2026-11-24T10:00:00Z', 120)), withoutTiming({ ...snap('2026-11-24T10:00:00Z', 120), manifest: manifest({ commit: 'b2c3d4e' }) }));
+  const file = (at, ms) => buildProjectsFile([{ registration, snapshot: snap(at, ms) }], {});
+  assert.deepEqual(withoutTiming(file('2026-11-24T10:00:00Z', 120)), withoutTiming(file('2026-11-25T10:00:00Z', 900)));
+  assert.deepEqual(withoutTiming({ manifest: manifest(), lastError: null }), { manifest: manifest(), lastError: null });
+});

@@ -177,6 +177,24 @@ export function withDocUrls(project, repo) {
   return { ...project, docs: project.docs.map((d) => ({ ...d, url: base ? `${base}/blob/HEAD/${d.path.split('/').map(encodeURIComponent).join('/')}` : null })) };
 }
 
+/**
+ * A snapshot or the Projects file without the fields every sync rewrites (when it ran, how long the answer took). Two
+ * files that are equal after this differ only in timing, so the nightly job has nothing worth committing.
+ */
+export function withoutTiming(value) {
+  const check = (c) => {
+    if (!c) return c;
+    const { at, ms, ...rest } = c;
+    return rest;
+  };
+  const record = ({ lastAttemptAt, lastSuccessAt, lastCheck, health, ...rest }) => ({
+    ...rest,
+    ...(lastCheck !== undefined ? { lastCheck: check(lastCheck) } : {}),
+    ...(health !== undefined ? { health: check(health) } : {}),
+  });
+  return Array.isArray(value?.projects) ? { ...value, projects: value.projects.map(record) } : record(value);
+}
+
 export function buildProjectsFile(entries, current) {
   const projects = entries
     .filter(({ registration, snapshot }) => isShown(registration.status) && snapshot?.manifest)

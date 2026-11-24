@@ -1,0 +1,21 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Keeps a project on the current @pongpakbn/* design system. Extend it from a project's renovate.json with \"local>Pongpakbn/work-space//renovate/design-system\" (see docs/architecture/11-workspace-registry.md, 11.16).",
+  "packageRules": [
+    {
+      "description": "One PR for every @pongpakbn/* package: tokens, ui, icons, themes and fonts are released together, so they move together. Our own releases arrive at once, outside the weekly schedule and the release-age wait. Renovate skips file: (vendored tarball) dependencies, so a project must install @pongpakbn/* from GitHub Packages for this to apply.",
+      "matchPackageNames": ["@pongpakbn/**"],
+      "groupName": "@pongpakbn design system",
+      "groupSlug": "pongpakbn-design-system",
+      "labels": ["design-system"],
+      "schedule": ["at any time"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Patches merge on their own once the project's checks pass. Minor and major wait for review: in 0.x a minor can break.",
+      "matchPackageNames": ["@pongpakbn/**"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    }
+  ]
+}

@@ -297,10 +297,20 @@ built with Next.js as a **static export** (`output: 'export'`): no server, no da
 the design system's component and pattern documentation, and is one link in the Workspace header (set
 `NEXT_PUBLIC_STORYBOOK_URL` at build time; without it the link is omitted).
 
+The frame follows the shape of a product workspace, in our own style (design-system components and tokens only):
+
+- **Left rail** (a drawer on phones, collapsible to icons on desktop): Home and every project, each with its icon on a tile in an
+  accent colour. The accent is one of the six categorical chart tokens picked from the project id (never stored), so it follows
+  the brand and the light or dark mode.
+- **Header**: search (Ctrl or Cmd + K), the Storybook link when configured, and the light/dark toggle.
+- **Search**: client-side over the registry data: projects, their pages, commands, env var names, notes and docs, grouped in a
+  fixed order. It opens a project section (`#commands`, `#environment-variables`, ...) or, for an app page or a repository file,
+  the link outside the Workspace.
+
 | Route | Shows |
 |---|---|
-| `/` | every shown project as a card: design-system drift, links, packages in use, pages, last sync |
-| `/projects/<id>/` | the project page of 11.14: know-before-you-touch notes, getting started, commands, stack, environments, env var names, docs, pages, drift |
+| `/` | totals by design-system state, then every shown project as a tile (or a dense table with the Tiles / List switch) |
+| `/projects/<id>/` | the project page of 11.14, with an "On this page" menu that lists only the sections the project has |
 
 - Data: `registry:sync` writes `apps/workspace/data/projects.generated.json` (committed), so the site builds offline and a
   failing project never breaks the build. `generateStaticParams` builds one page per shown project; any other id is a 404.

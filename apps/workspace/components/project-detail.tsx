@@ -1,12 +1,16 @@
 import type { ReactNode } from 'react';
 import { Alert, Badge } from '@pongpakbn/ui';
-import { ExternalLinkIcon, icons, type IconName } from '@pongpakbn/icons';
+import { ExternalLinkIcon } from '@pongpakbn/icons';
 import { DriftTable, LinkList, day, driftLabel, driftTone } from './parts';
+import { ProjectMark } from './project-mark';
+import { SECTION, sectionId } from '../lib/sections';
 import type { ProjectEntry } from '../lib/types';
+
+export { sectionId };
 
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-stack-sm">
+    <section id={sectionId(title)} aria-label={title} className="flex scroll-mt-24 flex-col gap-stack-sm">
       <h3 className="m-0 text-heading-sm text-text-primary">{title}</h3>
       {note && <p className="m-0 text-caption text-text-secondary">{note}</p>}
       {children}
@@ -20,24 +24,41 @@ const th = 'py-inset-xs text-start font-normal text-text-secondary';
 export function ProjectDetail({ project }: { project: ProjectEntry | undefined }) {
   if (!project) return <Alert tone="warning" title="Project not found in the registry data">Run npm run registry:sync to regenerate this page.</Alert>;
   const info = project.project;
-  const Icon = icons[project.icon as IconName] ?? icons.grid;
   const { overall } = project.designSystem;
+
+  // Which sections exist decides the "On this page" menu, so it never links to a section that is not there.
+  const sections = [
+    info?.notes?.length ? SECTION.notes : null,
+    info?.gettingStarted?.length ? SECTION.gettingStarted : null,
+    info?.commands?.length ? SECTION.commands : null,
+    info?.stack?.length ? SECTION.stack : null,
+    info?.environments?.length ? SECTION.environments : null,
+    info?.envVars?.length ? SECTION.envVars : null,
+    info?.docs?.length ? SECTION.docs : null,
+    project.pages.length ? SECTION.pages : null,
+    SECTION.designSystem,
+  ].filter((s): s is string => s !== null);
 
   return (
     <div className="flex flex-col gap-stack-lg" data-testid={`project-detail-${project.id}`}>
       <header className="flex flex-col gap-stack-sm">
-        <div className="flex flex-wrap items-center gap-inline-sm">
-          <Icon size="lg" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-inline-md">
+          <ProjectMark id={project.id} icon={project.icon} size="lg" />
           <h2 className="m-0 text-heading-md text-text-primary">{project.name}</h2>
           {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
           <Badge tone={driftTone[overall]}>Design system: {driftLabel[overall]}</Badge>
         </div>
-        <p className="m-0 text-body-md text-text-primary">{info?.summary ?? project.description}</p>
+        <p className="m-0 max-w-3xl text-body-md text-text-primary">{info?.summary ?? project.description}</p>
         <LinkList links={project.links} />
         <p className="m-0 text-caption text-text-secondary">
           Built {day(project.builtAt)}{project.commit ? ` (${project.commit.slice(0, 7)})` : ''}. Last sync {day(project.lastSuccessAt)}.
         </p>
         {project.lastError && <p role="status" className="m-0 text-caption text-feedback-warning-foreground">Latest sync failed, showing the last good copy: {project.lastError}</p>}
+        <nav aria-label="On this page" className="mt-stack-xs">
+          <ul className="m-0 flex list-none flex-wrap gap-x-inline-md gap-y-stack-xs p-0 text-body-sm">
+            {sections.map((s) => <li key={s}><a className="text-text-link underline" href={`#${sectionId(s)}`}>{s}</a></li>)}
+          </ul>
+        </nav>
       </header>
 
       {!info && (
@@ -47,7 +68,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
       )}
 
       {info?.notes && info.notes.length > 0 && (
-        <Section title="Know before you touch it">
+        <Section title={SECTION.notes}>
           <div className="flex flex-col gap-stack-sm">
             {info.notes.map((n) => <Alert key={n.title} tone="warning" title={n.title}>{n.text}</Alert>)}
           </div>
@@ -55,7 +76,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
       )}
 
       {info?.gettingStarted && info.gettingStarted.length > 0 && (
-        <Section title="Getting started">
+        <Section title={SECTION.gettingStarted}>
           <ol className="m-0 flex list-decimal flex-col gap-stack-xs ps-inset-lg text-body-md">
             {info.gettingStarted.map((step, i) => <li key={i}>{step}</li>)}
           </ol>
@@ -63,7 +84,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
       )}
 
       {info?.commands && info.commands.length > 0 && (
-        <Section title="Commands" note="From the scripts in package.json, read at build time.">
+        <Section title={SECTION.commands} note="From the scripts in package.json, read at build time.">
           <table className="w-full text-body-sm">
             <caption className="sr-only">{project.name}: commands</caption>
             <thead><tr><th scope="col" className={th}>Script</th><th scope="col" className={th}>Runs</th></tr></thead>
@@ -80,7 +101,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
       )}
 
       {info?.stack && info.stack.length > 0 && (
-        <Section title="Stack" note="Declared versions from package.json, read at build time.">
+        <Section title={SECTION.stack} note="Declared versions from package.json, read at build time.">
           <ul className="m-0 flex list-none flex-wrap gap-inline-xs p-0">
             {info.stack.map((s) => <li key={s.name}><Badge tone="neutral">{s.name} {s.version}</Badge></li>)}
           </ul>
@@ -88,7 +109,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
       )}
 
       {info?.environments && info.environments.length > 0 && (
-        <Section title="Environments">
+        <Section title={SECTION.environments}>
           <ul className="m-0 flex list-none flex-col gap-stack-xs p-0 text-body-md">
             {info.environments.map((e) => (
               <li key={e.name} className="flex flex-wrap items-baseline gap-x-inline-sm">
@@ -103,7 +124,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
       )}
 
       {info?.envVars && info.envVars.length > 0 && (
-        <Section title="Environment variables" note="Names only, from .env.example. Values are never published here.">
+        <Section title={SECTION.envVars} note="Names only, from .env.example. Values are never published here.">
           <table className="w-full text-body-sm">
             <caption className="sr-only">{project.name}: environment variable names</caption>
             <thead><tr><th scope="col" className={th}>Name</th><th scope="col" className={th}>Note</th></tr></thead>
@@ -120,7 +141,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
       )}
 
       {info?.docs && info.docs.length > 0 && (
-        <Section title="Docs in the repository" note="Links open the repository, which may be private.">
+        <Section title={SECTION.docs} note="Links open the repository, which may be private.">
           <ul className="m-0 flex list-none flex-col gap-stack-xs p-0 text-body-md">
             {info.docs.map((d) => (
               <li key={d.path} className="flex flex-wrap items-baseline gap-x-inline-sm">
@@ -135,7 +156,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
       )}
 
       {project.pages.length > 0 && (
-        <Section title="Pages">
+        <Section title={SECTION.pages}>
           <ul className="m-0 flex list-none flex-wrap gap-x-inline-lg gap-y-stack-xs p-0 text-body-sm">
             {project.pages.map((page) => (
               <li key={page.id}>
@@ -147,7 +168,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
         </Section>
       )}
 
-      <Section title="Design system">
+      <Section title={SECTION.designSystem}>
         <DriftTable project={project} />
       </Section>
     </div>

@@ -50,6 +50,7 @@ export { Chart, MAX_CHART_SERIES, type ChartProps, type ChartSeries, type ChartD
 export { DataTable, type DataTableProps } from './components/data-table.js';
 export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, type TableProps } from './components/table.js';
 export { Pagination, type PaginationProps } from './components/pagination.js';
+export { CommandPalette, CommandPaletteTrigger, filterCommands, type CommandPaletteProps, type CommandPaletteItem } from './components/command-palette.js';
 export { DatePicker, DateRangePicker, Calendar, type DatePickerProps, type DateRangePickerProps, type DateRange, type CalendarProps } from './components/date-picker.js';
 export { Stepper, type StepperProps, type StepperStep } from './components/stepper.js';
 export { SectionCard, SectionCardLink, type SectionCardProps, type SectionCardLinkProps } from './components/section-card.js';

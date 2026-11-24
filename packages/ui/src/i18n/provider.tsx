@@ -69,6 +69,10 @@ const defaults = {
     amountMinus: 'ลบ {amount}',
     pagination: 'เลขหน้า',
     rowsPerPage: 'ต่อหน้า',
+    search: 'ค้นหา',
+    results: 'ผลลัพธ์',
+    commandPaletteHint: 'พิมพ์เพื่อค้นหา ใช้ลูกศรเลื่อนดูผลลัพธ์ และกด Enter เพื่อเปิด',
+    noResultsFor: 'ไม่พบผลลัพธ์สำหรับ "{query}"',
   },
   en: {
     loading: 'Loading…',
@@ -133,6 +137,10 @@ const defaults = {
     amountMinus: 'minus {amount}',
     pagination: 'Pagination',
     rowsPerPage: 'Rows per page',
+    search: 'Search',
+    results: 'Results',
+    commandPaletteHint: 'Type to search, use the arrow keys to move through the results and Enter to open one.',
+    noResultsFor: 'No results for "{query}"',
   },
 } satisfies Record<WdsLang, Record<string, string>>;
 

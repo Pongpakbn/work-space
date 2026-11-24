@@ -1,38 +1,13 @@
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pongpakbn/ui';
-import { ExternalLinkIcon, icons, type IconName } from '@pongpakbn/icons';
+import { icons, type IconName } from '@pongpakbn/icons';
+import { DriftTable, LinkList, day, detailHref, driftLabel, driftTone } from './parts';
+import type { ProjectEntry, ProjectsData } from './types';
 
-type Drift = 'current' | 'behind' | 'outdated' | 'unknown';
-
-export interface ProjectEntry {
-  id: string;
-  status: 'active' | 'deprecated';
-  name: string;
-  description: string;
-  icon: string;
-  brand: string;
-  links: { app: string; storybook?: string; docs?: string; repo?: string };
-  pages: { id: string; title: string; path: string }[];
-  designSystem: { overall: Drift; packages: Record<string, { installed: string; current: string | null; state: Drift }> };
-  builtAt: string;
-  commit: string | null;
-  lastSuccessAt: string;
-  lastError: string | null;
-}
-
-export interface ProjectsData {
-  current: Record<string, string>;
-  projects: ProjectEntry[];
-}
-
-const driftLabel: Record<Drift, string> = { current: 'Current', behind: 'Behind', outdated: 'Outdated', unknown: 'Unknown' };
-const driftTone = { current: 'success', behind: 'warning', outdated: 'danger', unknown: 'neutral' } as const;
-
-const linkLabels: [keyof ProjectEntry['links'], string][] = [['app', 'App'], ['storybook', 'Storybook'], ['docs', 'Docs'], ['repo', 'Repository']];
-const day = (iso: string) => iso.slice(0, 10);
+export type { ProjectEntry, ProjectsData } from './types';
 
 function ProjectCard({ project }: { project: ProjectEntry }) {
   const Icon = icons[project.icon as IconName] ?? icons.grid;
-  const { overall, packages } = project.designSystem;
+  const { overall } = project.designSystem;
   return (
     <Card variant="outlined" data-testid={`project-${project.id}`}>
       <CardHeader>
@@ -49,38 +24,14 @@ function ProjectCard({ project }: { project: ProjectEntry }) {
         {project.description && <CardDescription>{project.description}</CardDescription>}
       </CardHeader>
       <CardContent>
-        <ul className="m-0 flex list-none flex-wrap gap-x-inline-lg gap-y-stack-xs p-0 text-body-sm">
-          {linkLabels.filter(([key]) => project.links[key]).map(([key, label]) => (
-            <li key={key}>
-              <a className="inline-flex items-center gap-inline-xs text-text-link underline" href={project.links[key]} target="_blank" rel="noreferrer">
-                {label}
-                <ExternalLinkIcon size="sm" aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-wrap items-center justify-between gap-inline-md">
+          <LinkList links={project.links} />
+          {project.project && (
+            <a className="text-body-sm text-text-link underline" href={detailHref(project.name)} target="_top">Project details</a>
+          )}
+        </div>
 
-        <table className="w-full text-body-sm">
-          <caption className="sr-only">{project.name}: @pongpakbn packages in use</caption>
-          <thead>
-            <tr className="text-start text-text-secondary">
-              <th scope="col" className="py-inset-xs text-start font-normal">Package</th>
-              <th scope="col" className="py-inset-xs text-start font-normal">In use</th>
-              <th scope="col" className="py-inset-xs text-start font-normal">Here</th>
-              <th scope="col" className="py-inset-xs text-start font-normal">State</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Object.entries(packages).map(([name, p]) => (
-              <tr key={name} className="border-t border-border-subtle">
-                <th scope="row" className="py-inset-xs text-start font-normal">{name}</th>
-                <td className="py-inset-xs tabular-nums">{p.installed}</td>
-                <td className="py-inset-xs tabular-nums">{p.current ?? 'none'}</td>
-                <td className="py-inset-xs"><Badge tone={driftTone[p.state]}>{driftLabel[p.state]}</Badge></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <DriftTable project={project} />
 
         {project.pages.length > 0 && (
           <details className="text-body-sm">

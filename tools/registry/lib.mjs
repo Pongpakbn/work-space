@@ -81,6 +81,56 @@ export function checkManifest(manifest, registration, facts, { dev = false } = {
     if (ids.has(page.id)) problems.push(`duplicate page id "${page.id}"`);
     ids.add(page.id);
   }
+  if (manifest.project) problems.push(...checkProject(manifest.project));
+  return problems;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The project block is public: names and prose only. Reject anything that looks like a secret or a value.
+// ---------------------------------------------------------------------------------------------
+const SECRET_PATTERNS = [
+  [/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\./, 'a JWT'],
+  [/\bsk-[A-Za-z0-9_-]{16,}/, 'an sk- API key'],
+  [/\bAIza[0-9A-Za-z_-]{20,}/, 'a Google API key'],
+  [/\bsb_(?:secret|publishable)_[A-Za-z0-9_-]{10,}/, 'a Supabase key'],
+  [/\bgh[pousr]_[A-Za-z0-9]{20,}/, 'a GitHub token'],
+  [/\bxox[baprs]-[A-Za-z0-9-]{10,}/, 'a Slack token'],
+  [/:\/\/[^\s/:@]+:[^\s/@]+@/, 'a URL with credentials'],
+  [/\bpostgres(?:ql)?:\/\//i, 'a database connection string'],
+  [/\b[0-9a-f]{32,}\b/i, 'a long hex string'],
+  [/\b[a-z0-9]{20}\.supabase\.co\b/, 'a Supabase project host'],
+];
+
+/** @returns {string[]} what the text looks like, empty when it looks fine. */
+export function looksSecret(text) {
+  return SECRET_PATTERNS.filter(([re]) => re.test(text)).map(([, what]) => what);
+}
+
+/** A doc path is a plain relative path inside the repository: no scheme, no leading slash, no "..", no backslash. */
+export const isRepoPath = (p) =>
+  !/^[a-z][a-z0-9+.-]*:/i.test(p) && !p.startsWith('/') && !p.includes('\\') && !p.split('/').includes('..') && /^[\w .()@+-]+(\/[\w .()@+-]+)*$/u.test(p);
+
+function projectStrings(project) {
+  const out = [];
+  const visit = (value, where) => {
+    if (typeof value === 'string') out.push([where, value]);
+    else if (Array.isArray(value)) value.forEach((v, i) => visit(v, `${where}[${i}]`));
+    else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) visit(v, `${where}.${k}`);
+  };
+  visit(project, 'project');
+  return out;
+}
+
+export function checkProject(project) {
+  const problems = [];
+  for (const [where, text] of projectStrings(project)) {
+    const found = looksSecret(text);
+    if (found.length) problems.push(`${where} looks like ${found.join(' and ')}: the project block is public, never put values or secrets in it`);
+  }
+  (project.docs ?? []).forEach((doc, i) => { if (!isRepoPath(doc.path)) problems.push(`project.docs[${i}].path must be a relative path inside the repository`); });
+  (project.environments ?? []).forEach((env, i) => { if (env.url && !env.url.startsWith('https://')) problems.push(`project.environments[${i}].url must use https`); });
+  const names = new Set();
+  (project.envVars ?? []).forEach((v) => { if (names.has(v.name)) problems.push(`duplicate env var name "${v.name}"`); names.add(v.name); });
   return problems;
 }
 
@@ -120,6 +170,13 @@ export function projectDrift(designSystem, current) {
 /** Active and deprecated projects are shown; proposed is validated but hidden; retired is gone. */
 export const isShown = (status) => status === 'active' || status === 'deprecated';
 
+/** Docs become links to the repository's default branch; without a repo they have no URL. */
+export function withDocUrls(project, repo) {
+  if (!project.docs) return project;
+  const base = repo?.replace(/\/$/, '');
+  return { ...project, docs: project.docs.map((d) => ({ ...d, url: base ? `${base}/blob/HEAD/${d.path.split('/').map(encodeURIComponent).join('/')}` : null })) };
+}
+
 export function buildProjectsFile(entries, current) {
   const projects = entries
     .filter(({ registration, snapshot }) => isShown(registration.status) && snapshot?.manifest)
@@ -134,6 +191,7 @@ export function buildProjectsFile(entries, current) {
         brand: m.brand ?? 'default',
         links: { ...m.links, ...(registration.repo ? { repo: registration.repo } : {}) },
         pages: m.pages ?? [],
+        project: m.project ? withDocUrls(m.project, registration.repo) : null,
         designSystem: projectDrift(m.designSystem, current),
         builtAt: m.builtAt,
         commit: m.commit ?? null,
@@ -143,4 +201,24 @@ export function buildProjectsFile(entries, current) {
     })
     .sort((a, b) => a.name.localeCompare(b.name));
   return { current, projects };
+}
+
+// ---------------------------------------------------------------------------------------------
+// One generated Storybook page per shown project
+// ---------------------------------------------------------------------------------------------
+/** Storybook sidebar titles use "/" as a separator, so it cannot appear in a name. */
+const sidebarName = (name) => name.replace(/[/\\]/g, ' ').trim();
+
+export function projectMdx(project) {
+  return `import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import { ProjectDetail } from '../ProjectDetail';
+import data from '../projects.generated.json';
+
+{/* Generated by tools/registry/sync.mjs from the manifest snapshot. Do not edit by hand. */}
+<Meta title="Workspace/Projects/${sidebarName(project.name)}" />
+
+<Unstyled>
+  <ProjectDetail project={data.projects.find((p) => p.id === ${JSON.stringify(project.id)})} />
+</Unstyled>
+`;
 }

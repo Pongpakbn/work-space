@@ -13,6 +13,7 @@ const sample: ProjectsData = {
       id: 'sample-ledger', status: 'active', name: 'Sample Ledger', description: 'A personal budgeting app.', icon: 'database', brand: 'mono',
       links: { app: 'https://ledger.example.dev/', storybook: 'https://ledger.example.dev/storybook/', repo: 'https://github.com/example/ledger' },
       pages: [{ id: 'overview', title: 'Overview', path: '/' }, { id: 'reports', title: 'Reports', path: '/reports' }],
+      project: { summary: 'A personal budgeting app.' },
       designSystem: {
         overall: 'current',
         packages: { '@pongpakbn/ui': { installed: '0.5.0', current: '0.5.0', state: 'current' }, '@pongpakbn/tokens': { installed: '0.5.0', current: '0.5.0', state: 'current' } },
@@ -23,6 +24,7 @@ const sample: ProjectsData = {
       id: 'sample-reader', status: 'deprecated', name: 'Sample Reader', description: 'A language reading app that is being retired.', icon: 'languages', brand: 'default',
       links: { app: 'https://reader.example.dev/' },
       pages: [],
+      project: null,
       designSystem: {
         overall: 'outdated',
         packages: { '@pongpakbn/ui': { installed: '0.1.0', current: '0.5.0', state: 'behind' }, '@pongpakbn/tokens': { installed: '0.0.9', current: '1.0.0', state: 'outdated' }, '@pongpakbn/forms': { installed: '2.0.0', current: null, state: 'unknown' } },

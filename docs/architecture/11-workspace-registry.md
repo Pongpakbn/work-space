@@ -263,3 +263,31 @@ Decisions taken
   a Storybook yet (11.12 items 1 and 2).
 - A `proposed` registration is validated but hidden; a failed fetch only warns in a normal sync, and fails
   `registry:check` only for an active or deprecated registration, or one added or changed in the branch.
+
+## 11.14 Project information (the `project` block)
+
+Each project page in the Workspace (Storybook: Workspace / Projects / &lt;name&gt;) shows what a maintainer needs to start on a
+project and keep it running. It is read-only; nothing is edited or stored in the hub. The data is the optional `project`
+block of the manifest (manifestVersion stays 1, the block is additive; a manifest without it still validates and the page
+says so).
+
+| Field | Source | Notes |
+|---|---|---|
+| `summary` | hand-written in `wds-workspace.config.json` | what the project does and who uses it, at most 400 characters |
+| `gettingStarted[]` | hand-written | the first steps on a new machine, at most 12 |
+| `environments[]` | hand-written | name, host, optional https URL, note: where it runs, never an identifier of a private resource |
+| `notes[]` | hand-written | "know before you touch it": traps and rules that are not obvious from the code |
+| `stack[]` | build script | declared versions of next, react, tailwindcss, typescript and the node engine, read from `package.json` |
+| `commands[]` | build script | an allowlist of `package.json` scripts (name and command) |
+| `envVars[]` | build script | **names** parsed from `.env.example`; an optional note per name comes from the config's `envNotes` |
+| `docs[]` | build script plus config | README, AGENTS, CLAUDE, DEPLOY, DESIGN, ARCHITECTURE_RULES, handoff and `docs/*.md` and `docs/deployments/*.md` that exist, plus extra paths from the config; the hub links them to the repository's default branch |
+
+The manifest is a public file, so the block carries names and prose only. `sync.mjs` rejects the whole manifest (and keeps the
+last good snapshot) when a string in the block looks like a JWT, an `sk-` or Google or Supabase or GitHub or Slack key, a URL
+with credentials, a database connection string, a long hex string or a Supabase project host; when an env var name is not
+`UPPER_SNAKE_CASE`; when a doc path is not a plain relative path inside the repository; or when an environment URL is not
+https. These checks are a safety net, not a substitute for judgement: do not write values, ids of private resources or
+personal data into the config.
+
+Pages are generated: `sync.mjs` writes `apps/storybook/src/workspace/projects/<id>.mdx` for every shown project and removes
+the page of one that is retired or no longer shown. The overview (Workspace / Projects / Overview) links to each page.

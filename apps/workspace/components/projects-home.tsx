@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Badge, EmptyState, SegmentedControl, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@pongpakbn/ui';
+import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, SegmentedControl, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@pongpakbn/ui';
 import type { Drift, ProjectEntry, ProjectsData } from '@/lib/types';
 import { healthOf, reachableCount } from '@/lib/health';
 import { LinkList, day, driftLabel, driftTone, projectHref } from './parts';
@@ -21,10 +21,10 @@ function Summary({ projects }: { projects: ProjectEntry[] }) {
   return (
     <dl className="m-0 grid grid-cols-2 gap-stack-sm sm:grid-cols-3 lg:grid-cols-5">
       {tiles.map(([label, n, tone]) => (
-        <div key={label} className="rounded-container-sm border border-border-subtle bg-surface-card p-inset-md">
+        <Card key={label} variant="outlined" padding="sm">
           <dt className="text-label-md text-text-secondary">{label}</dt>
           <dd className={`m-0 text-heading-lg tabular-nums ${tone}`}>{n}</dd>
-        </div>
+        </Card>
       ))}
     </dl>
   );
@@ -35,35 +35,41 @@ function Tile({ project }: { project: ProjectEntry }) {
   const health = healthOf(project);
   const next = project.project?.stack?.find((s) => s.name === 'next');
   return (
-    <li className="relative flex flex-col gap-stack-sm rounded-container-md border border-border-subtle bg-surface-card p-inset-lg transition-shadow hover:shadow-(--wds-card-elevation)" data-testid={`project-${project.id}`}>
-      <div className="flex items-start gap-inline-md">
-        <ProjectMark id={project.id} icon={project.icon} accent={project.accent} size="lg" />
-        <div className="flex min-w-0 flex-1 flex-col gap-stack-xs">
-          <h2 className="m-0 text-heading-sm text-text-primary">
-            {/* The title link covers the whole tile; the links below sit above it. */}
-            <Link href={projectHref(project.id)} className="wds-focus-ring text-text-primary no-underline after:absolute after:inset-0 after:content-['']">{project.name}</Link>
-          </h2>
-          {project.description && <p className="m-0 text-body-sm text-text-secondary">{project.description}</p>}
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-inline-xs">
-        {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
-        <Badge tone={health.tone}>{health.label}</Badge>
-        <Badge tone={driftTone[overall]}>Design system: {driftLabel[overall]}</Badge>
-        {next && <Badge tone="neutral">next {next.version}</Badge>}
-      </div>
-      <div className="relative z-10 w-fit"><LinkList links={project.links} /></div>
-      <p className="m-0 text-caption text-text-secondary">
-        Last deploy {day(project.builtAt)}. {project.project ? `${project.pages.length} pages` : 'No project information yet'}.
-      </p>
-      {project.lastError && <p role="status" className="m-0 text-caption text-feedback-warning-foreground">Latest sync failed, showing the last good copy: {project.lastError}</p>}
+    <li className="flex">
+      <Card variant="outlined" className="relative w-full transition-shadow hover:shadow-(--wds-card-elevation)" data-testid={`project-${project.id}`}>
+        <CardHeader>
+          <div className="flex items-start gap-inline-md">
+            <ProjectMark id={project.id} icon={project.icon} accent={project.accent} size="lg" />
+            <div className="flex min-w-0 flex-1 flex-col gap-stack-xs">
+              <CardTitle as="h2">
+                {/* The title link covers the whole card; the links below sit above it. */}
+                <Link href={projectHref(project.id)} className="wds-focus-ring text-text-primary no-underline after:absolute after:inset-0 after:content-['']">{project.name}</Link>
+              </CardTitle>
+              {project.description && <CardDescription>{project.description}</CardDescription>}
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-inline-xs">
+            {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
+            <Badge tone={health.tone}>{health.label}</Badge>
+            <Badge tone={driftTone[overall]}>Design system: {driftLabel[overall]}</Badge>
+            {next && <Badge tone="neutral">next {next.version}</Badge>}
+          </div>
+          <div className="relative z-10 w-fit"><LinkList links={project.links} /></div>
+          <CardDescription>
+            Last deploy {day(project.builtAt)}. {project.project ? `${project.pages.length} pages` : 'No project information yet'}.
+          </CardDescription>
+          {project.lastError && <p role="status" className="m-0 text-caption text-feedback-warning-foreground">Latest sync failed, showing the last good copy: {project.lastError}</p>}
+        </CardContent>
+      </Card>
     </li>
   );
 }
 
 function List({ projects }: { projects: ProjectEntry[] }) {
   return (
-    <div className="overflow-hidden rounded-container-sm border border-border-subtle bg-surface-card">
+    <Card variant="outlined" padding="none" className="overflow-hidden">
       <Table caption="Projects in the Workspace">
         <TableHeader>
           <TableRow>
@@ -94,7 +100,7 @@ function List({ projects }: { projects: ProjectEntry[] }) {
           ))}
         </TableBody>
       </Table>
-    </div>
+    </Card>
   );
 }
 

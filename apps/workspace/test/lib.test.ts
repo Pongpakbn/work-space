@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { accentClass, accentIndex } from '@/lib/accent';
-import { buildIndex, search } from '@/lib/search';
+import { filterCommands } from '@pongpakbn/ui';
+import { GROUP_ORDER, buildIndex, toItems } from '@/lib/search';
 import { sample } from './fixtures';
 
 describe('accent', () => {
@@ -24,6 +25,9 @@ describe('accent', () => {
 
 describe('search', () => {
   const index = buildIndex(sample);
+  // The matching is the design system's: the Workspace only supplies the index and the group order.
+  const search = (_index: typeof index, query: string, limit?: number) => filterCommands(toItems(index), query, { groupOrder: GROUP_ORDER, limit });
+  const titleOf = (e: { label: string }) => e.label;
 
   it('indexes projects, pages, commands, env vars, notes and docs, with the right destinations', () => {
     const byGroup = (g: string) => index.filter((e) => e.group === g);
@@ -41,10 +45,10 @@ describe('search', () => {
   });
 
   it('matches every word, ignoring case, in the title, the context or the hidden keywords', () => {
-    expect(search(index, 'ledger').map((e) => e.title)).toContain('Sample Ledger');
-    expect(search(index, 'DATABASE').map((e) => e.title)).toContain('DATABASE_URL');
-    expect(search(index, 'connection string').map((e) => e.title)).toEqual(['DATABASE_URL']);
-    expect(search(index, 'ledger reports').map((e) => e.title)).toEqual(['Reports']);
+    expect(search(index, 'ledger').map(titleOf)).toContain('Sample Ledger');
+    expect(search(index, 'DATABASE').map(titleOf)).toContain('DATABASE_URL');
+    expect(search(index, 'connection string').map(titleOf)).toEqual(['DATABASE_URL']);
+    expect(search(index, 'ledger reports').map(titleOf)).toEqual(['Reports']);
     expect(search(index, 'zzz')).toEqual([]);
     expect(search(index, '   ')).toEqual([]);
   });
@@ -56,7 +60,7 @@ describe('search', () => {
     expect(groups.filter((g, i) => i === 0 || g !== groups[i - 1])).toEqual([...new Set(groups)]);
     expect(groups[0]).toBe('Projects');
     const notes = search(index, 'migrations');
-    expect(notes[0]).toMatchObject({ group: 'Notes', title: 'Migrations' });
+    expect(notes[0]).toMatchObject({ group: 'Notes', label: 'Migrations' });
     expect(search(index, 'a', 3)).toHaveLength(3);
   });
 });

@@ -1,5 +1,6 @@
-// Search over the registry data: projects, their pages, commands, env var names, docs and notes. Pure and
-// client-side: the data is already in the site, so there is nothing to call.
+// What the Workspace search finds: projects, their pages, commands, env var names, notes and docs. The index is built from the
+// registry data already in the site; the matching and the dialog are the design system's CommandPalette.
+import type { CommandPaletteItem } from '@pongpakbn/ui';
 import { SECTION, sectionId } from './sections';
 import type { ProjectsData } from './types';
 
@@ -21,7 +22,8 @@ export interface SearchEntry {
   lang?: string;
 }
 
-const GROUP_ORDER: SearchGroup[] = ['Projects', 'Pages', 'Commands', 'Environment variables', 'Notes', 'Docs'];
+/** The order of the group headings in the results. */
+export const GROUP_ORDER: SearchGroup[] = ['Projects', 'Pages', 'Commands', 'Environment variables', 'Notes', 'Docs'];
 
 export function buildIndex(data: ProjectsData): SearchEntry[] {
   const out: SearchEntry[] = [];
@@ -47,23 +49,6 @@ export function buildIndex(data: ProjectsData): SearchEntry[] {
   return out;
 }
 
-const norm = (s: string) => s.normalize('NFC').toLocaleLowerCase();
-
-/**
- * Every word of the query must appear in the title, context or keywords. Results come grouped in a fixed order, and within
- * a group a title match comes before a match only in the context or keywords.
- */
-export function search(index: SearchEntry[], query: string, limit = 24): SearchEntry[] {
-  const words = norm(query).split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [];
-  const scored: { entry: SearchEntry; score: number }[] = [];
-  for (const entry of index) {
-    const title = norm(entry.title);
-    const rest = norm(`${entry.context} ${entry.keywords}`);
-    if (!words.every((w) => title.includes(w) || rest.includes(w))) continue;
-    const quality = words.every((w) => title.startsWith(w) || title.includes(` ${w}`)) ? 0 : words.every((w) => title.includes(w)) ? 1 : 2;
-    const score = GROUP_ORDER.indexOf(entry.group) * 10 + quality;
-    scored.push({ entry, score });
-  }
-  return scored.sort((a, b) => a.score - b.score || a.entry.title.localeCompare(b.entry.title)).slice(0, limit).map((s) => s.entry);
-}
+/** The index as palette items. The caller adds what only React can: the "opens outside" icon. */
+export const toItems = (index: SearchEntry[]): CommandPaletteItem[] =>
+  index.map((e) => ({ id: e.id, group: e.group, label: e.title, description: e.context, keywords: e.keywords, lang: e.lang }));

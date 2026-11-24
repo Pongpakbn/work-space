@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Alert, Badge } from '@pongpakbn/ui';
+import { Alert, Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pongpakbn/ui';
 import { ExternalLinkIcon } from '@pongpakbn/icons';
 import { DriftTable, LinkList, day, driftLabel, driftTone } from './parts';
 import { ProjectMark } from './project-mark';
@@ -34,11 +34,13 @@ const th = 'py-inset-xs text-start font-normal text-text-secondary';
 
 function StatusCard({ title, note, children }: { title: string; note: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-stack-xs rounded-container-sm border border-border-subtle bg-surface-card p-inset-md">
-      <h4 className="m-0 text-label-md text-text-secondary">{title}</h4>
-      {children}
-      <p className="m-0 text-caption text-text-secondary">{note}</p>
-    </div>
+    <Card variant="outlined" padding="sm">
+      <CardHeader>
+        <CardTitle as="h4" className="text-label-md text-text-secondary">{title}</CardTitle>
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+      <CardDescription className="text-caption">{note}</CardDescription>
+    </Card>
   );
 }
 

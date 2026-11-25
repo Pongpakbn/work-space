@@ -484,6 +484,18 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Component tokens | none |
 | Product may / may not | May use it where Field does not fit. May not use it instead of Field for a plain text control that needs hint or error text. |
 
+### CommandPalette
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Search a list the product already holds (pages, projects, commands, settings) and jump to one result from the keyboard. For server-side search use Combobox with `onSearch`. |
+| API | `open`, `onOpenChange`, `items: { id, label, group?, description?, keywords?, lang?, trailing? }[]`, `onSelect(item)`, `label?`, `placeholder?`, `groupOrder?`, `limit?`, `filter?`, `shortcut?` (default true). `CommandPaletteTrigger` is a search-field-shaped button that opens it and shows the shortcut. `filterCommands(items, query, options)` is the built-in matching, exported for products that rank their own. |
+| Accessibility | A Modal (focus trap, Esc closes, focus returns to the trigger) holding an ARIA 1.2 combobox: focus stays in the input, `aria-activedescendant` follows the arrow keys, Enter chooses (ignored during IME composition), results are `role="option"` in a named listbox, an empty result list is announced with `role="status"`. Ctrl or Cmd + K toggles it. `lang` on an item marks text in another language. |
+| Matching | Every word of the query must appear in the label, description, keywords or group (NFC, case-insensitive, so Thai works as typed). Results are grouped in `groupOrder`, then by first appearance, with label matches first inside a group. An empty query shows nothing: the palette starts empty. |
+| Semantic tokens | as Modal, Input and Kbd; `interactive.selected` and its foreground for the highlighted result, `text.secondary` for descriptions and group headings |
+| Component tokens | reuses `dialog` |
+| Product may / may not | May supply any items and decide what choosing one does (navigate, run, open outside: put an icon in `trailing`). May not use it for a form control (use Select or Combobox) or hide an action that exists nowhere else. |
+
 ### Pagination
 
 | Aspect | Contract |

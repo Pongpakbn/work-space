@@ -1,8 +1,8 @@
 # 11 — Workspace registry
 
 Status: **first slice implemented** (23 Nov 2026): registrations, manifests, `registry:sync` / `registry:check`, and the
-Projects page with design-system drift. Storybook composition refs and the shared `workspace-kit` are still design only
-(see 11.13).
+Projects page with design-system drift. Since 11.15 the Workspace UI is the standalone static site `apps/workspace`, not a
+Storybook page. Storybook composition refs and the shared `workspace-kit` are still design only (see 11.13).
 
 ## 11.1 The idea in one paragraph
 
@@ -25,7 +25,7 @@ Goals
 Non-goals (for now)
 - No SSO, user accounts, roles or audit log. One maintainer, public or personal deployments.
 - No database or admin UI. Files in git are the registry; PR review is the approval step.
-- No runtime launcher app. The Storybook hub is the Workspace UI until there is a reason for more (11.10).
+- No runtime backend. The Workspace UI is the static site `apps/workspace` (11.15); Storybook is a link from it.
 
 ## 11.3 Shape
 
@@ -41,13 +41,11 @@ Non-goals (for now)
                    /wds-workspace.json ◄────┤ tools/registry/sync.mjs                    │
                    /storybook/index.json    │   fetch → validate → snapshot → generate   │
                                             │          │                                 │
-                                            │          ├► apps/storybook/.storybook/     │
-                                            │          │    refs.generated.json          │
-                                            │          └► apps/storybook/src/workspace/  │
-                                            │               projects.generated.json      │
-                                            │ apps/storybook (hub)                       │
-                                            │   main.ts refs  ← refs.generated.json      │
-                                            │   Workspace/Projects.mdx ← projects…json   │
+                                            │          ├► apps/workspace/data/           │
+                                            │          │    projects.generated.json      │
+                                            │          └► (later) storybook refs         │
+                                            │ apps/workspace (the Workspace site)        │
+                                            │   Projects + project pages ← the json      │
                                             └───────────────────────────────────────────┘
 ```
 
@@ -158,7 +156,7 @@ A project with no valid snapshot yet is skipped with a warning; it never fails t
 
    The sidebar then shows: this repo's Foundations, Components, Patterns, then one section per project.
 
-2. **Projects page** (`apps/storybook/src/workspace/projects.mdx`, under a new "Workspace" sidebar group). One card per
+2. **Projects page** (the home page of `apps/workspace`, 11.15). One card per
    project built with `@pongpakbn/ui` (`Card`, `Badge`, icon from `@pongpakbn/icons`): name, description, links to app,
    Storybook and repo, status, last sync time, and **design-system drift** per package:
 
@@ -197,7 +195,8 @@ Join
 4. Merge, then flip to `active` (or merge as `active` directly once the checks are trusted).
 
 Keep fresh
-- `npm run registry:sync` runs before `storybook:build` and on a nightly CI schedule; a changed snapshot is committed by CI.
+- `npm run registry:sync` runs before `storybook:build` and nightly in `.github/workflows/registry-sync.yml`, which commits
+  to `main` only when something real changed (11.16).
 - Nothing is pushed from projects to the hub; the hub pulls. (A deploy webhook can trigger the sync later.)
 
 Leave
@@ -211,8 +210,8 @@ Leave
 | `registry/projects/` | one registration per project |
 | `registry/snapshot/` | last valid manifest per project (committed) |
 | `tools/registry/sync.mjs` | fetch, validate, snapshot, generate (`--check` for PRs, `--offline` uses snapshots only) |
-| `apps/storybook/src/workspace/projects.mdx` | Projects page |
-| root `package.json` | `registry:check`, `registry:sync`; `storybook` and `storybook:build` run `registry:sync --offline` first |
+| `apps/workspace/` | the Workspace site: Projects page and one page per project (11.15) |
+| root `package.json` | `registry:check`, `registry:sync`, `registry:test`, `workspace:dev`, `workspace:build` |
 
 Validation needs a JSON Schema validator; add `ajv` (+ `ajv-formats`) as a root devDependency, the only new dependency.
 
@@ -221,7 +220,7 @@ Validation needs a JSON Schema validator; add `ajv` (+ `ajv-formats`) as a root 
 | Trigger | Step |
 |---|---|
 | A third or fourth project, copying preview setup | publish `@pongpakbn/storybook-preset` and `@pongpakbn/workspace-kit` (manifest bin) |
-| Want a real launcher, not a Storybook page | small `apps/workspace` site rendering the same generated JSON |
+| Want launcher features (sign-in, per-user views) | extend `apps/workspace`; it already renders the same generated JSON |
 | Other people register projects | move registrations to a database with an admin page; PR review becomes an approval step there |
 | Shared login across projects | an OIDC provider; the registration gains `clientId` and redirect URIs |
 | Manifest updates must show instantly | project deploy calls a hub webhook that runs the sync |
@@ -243,16 +242,16 @@ Built
 - `tools/registry/sync.mjs` and `lib.mjs`: fetch (10 s, 64 KB, no redirects), JSON Schema (Ajv 8, draft 2020-12), the
   11.6 cross-checks, snapshot per project, and `projects.generated.json`. Modes: default, `--offline`, `--check`, `--dev`.
   Tests: `npm run registry:test` (part of `packages:test`).
-- `apps/storybook/src/workspace/`: the Projects page (`projects.mdx` + `ProjectsPage.tsx`) and a sample-data story
-  that exercises every drift state, so axe and the play tests cover the page.
+- `apps/workspace/` (11.15): the Projects page and one page per project, with tests (jsdom and axe) on sample data that
+  exercises every drift state.
 - Each project generates its own manifest at build from a hand-written `wds-workspace.config.json` plus the installed
   `@pongpakbn/*` versions (a copied script, as 11.5 allows until a `workspace-kit` exists).
 
 Not built yet
 - Storybook composition refs and the `links.storybook` `index.json` check beyond a plain fetch: neither project has a
   Storybook, so `refs.generated.json` is not generated.
-- The nightly sync job and CI `registry:check`: `registry:check` fails for a new registration until its manifest is
-  deployed, so it is added to CI after the first projects are live.
+- CI `registry:check`: it fetches live sites, so a project that is down would fail an unrelated hub PR. Still open.
+  (The nightly sync job is built, see 11.16.)
 - Search entries beyond the page list on each card.
 
 Decisions taken
@@ -263,3 +262,164 @@ Decisions taken
   a Storybook yet (11.12 items 1 and 2).
 - A `proposed` registration is validated but hidden; a failed fetch only warns in a normal sync, and fails
   `registry:check` only for an active or deprecated registration, or one added or changed in the branch.
+
+## 11.14 Project information (the `project` block)
+
+Each project page in the Workspace (`/projects/<id>/` in `apps/workspace`) shows what a maintainer needs to start on a
+project and keep it running. It is read-only; nothing is edited or stored in the hub. The data is the optional `project`
+block of the manifest (manifestVersion stays 1, the block is additive; a manifest without it still validates and the page
+says so).
+
+| Field | Source | Notes |
+|---|---|---|
+| `lang` | hand-written | language of the prose in the block (BCP 47, e.g. `th`); the Workspace marks that text with it so screen readers and browsers treat it correctly; default `en` |
+| `summary` | hand-written in `wds-workspace.config.json` | what the project does and who uses it, at most 400 characters |
+| `gettingStarted[]` | hand-written | the first steps on a new machine, at most 12 |
+| `environments[]` | hand-written | name, host, optional https URL, note: where it runs, never an identifier of a private resource |
+| `notes[]` | hand-written | "know before you touch it": traps and rules that are not obvious from the code. Each has an optional `level`: `warning` (can lose data or break production if ignored; shown as an alert) or `info` (the default; shown as a calm list). Keep warnings for what is really dangerous |
+| `stack[]` | build script | declared versions of next, react, tailwindcss, typescript and the node engine, read from `package.json` |
+| `commands[]` | build script | an allowlist of `package.json` scripts (name and command) |
+| `envVars[]` | build script | **names** parsed from `.env.example`; an optional note per name comes from the config's `envNotes` |
+| `docs[]` | build script plus config | README, AGENTS, CLAUDE, DEPLOY, DESIGN, ARCHITECTURE_RULES, handoff and `docs/*.md` and `docs/deployments/*.md` that exist, plus extra paths from the config; the hub links them to the repository's default branch |
+
+Outside the block, the manifest may carry `accent` (1 to 6): the project's tile colour, one of the six categorical chart tokens. Without it the Workspace derives one from the id. On the page, Getting started comes before the notes, because someone new needs the steps first.
+
+The manifest is a public file, so the block carries names and prose only. `sync.mjs` rejects the whole manifest (and keeps the
+last good snapshot) when a string in the block looks like a JWT, an `sk-` or Google or Supabase or GitHub or Slack key, a URL
+with credentials, a database connection string, a long hex string or a Supabase project host; when an env var name is not
+`UPPER_SNAKE_CASE`; when a doc path is not a plain relative path inside the repository; or when an environment URL is not
+https. These checks are a safety net, not a substitute for judgement: do not write values, ids of private resources or
+personal data into the config.
+
+Pages are built from the data: `sync.mjs` writes `apps/workspace/data/projects.generated.json`, and the site builds one page per
+shown project (a retired or hidden project has no page). The home page links to each one.
+
+## 11.15 The Workspace is a standalone site (revision of 11.2, 11.7 and 11.10)
+
+The Workspace UI is not a Storybook page. It is its own small web app, `apps/workspace` (package `@pongpakbn/workspace`),
+built with Next.js as a **static export** (`output: 'export'`): no server, no database, no sign-in. Storybook stays what it is,
+the design system's component and pattern documentation, and is one link in the Workspace header (set
+`NEXT_PUBLIC_STORYBOOK_URL` at build time; without it the link is omitted).
+
+The frame follows the shape of a product workspace, in our own style (design-system components and tokens only):
+
+- **Left rail** (a drawer on phones, collapsible to icons on desktop): Home, a **Design system** group (Tokens, and Storybook when
+  `NEXT_PUBLIC_STORYBOOK_URL` is set) and every project, each with its icon on a tile in an
+  accent colour. The accent is one of the six categorical chart tokens: the slot the project chose, or one derived from its id
+  (never stored), so it follows the brand and the light or dark mode.
+- **Header**: search (Ctrl or Cmd + K), the Storybook link when configured, a brand switcher (all four brands are loaded, the default is the coloured `default` brand so the accents show) and the light/dark toggle.
+- **Search**: client-side over the registry data: projects, their pages, commands, env var names, notes and docs, grouped in a
+  fixed order. It opens a project section (`#commands`, `#environment-variables`, ...) or, for an app page or a repository file,
+  the link outside the Workspace.
+
+| Route | Shows |
+|---|---|
+| `/` | totals by design-system state, then every shown project as a tile (or a dense table with the Tiles / List switch) |
+| `/projects/<id>/` | the project page: a header, then two tabs, **Status** (default) and **Maintain** (see below) |
+| `/tokens/` | every design token for the chosen brand and mode (see below) |
+
+**Project page tabs.** *Status* answers "is it OK?": a Reachability card, a Last deploy card (the time and commit in the
+manifest the project built on that deploy) and a Design system card, then the version table and the pages. *Maintain* is the
+project block of 11.14: getting started, know-before-you-touch notes, commands, stack, environments, env var names and docs.
+Each tab has its own "On this page" menu that lists only the sections it has. A link to a section (`#commands` from the search, a
+menu link, a pasted URL) opens the tab that holds it and scrolls there.
+
+*Reachability* is recorded by `registry:sync` when it fetches the manifest: the HTTP status and how long the answer took. Any
+answer below 500 counts as reachable (the site is up even if the manifest is missing); a timeout, a network error or a 5xx does
+not. It is stored in the snapshot as `lastCheck` and shown as "reachable at the last check" with the date, never as "up now":
+the Workspace is not a live monitor until the sync runs on a schedule. The home page shows the same state on every tile and a
+"Reachable 2/2" total.
+
+**Tokens page.** Read-only, built from what the token package already produces: `scripts/build-data.mjs` (run by `predev` and
+`prebuild`) reads `packages/tokens/dist/json/<brand>.<mode>.json` (every resolved token per theme) and
+`tools/token-lint/out/contrast-matrix.md` (the linter's contrast results) into the git-ignored `data/tokens.generated.json`.
+Nothing is typed by hand, so the page cannot disagree with the tokens. It shows colour swatches grouped by role, every typography
+style at its real size (with Thai), space and size bars at their real width, radius and elevation specimens, motion values, a
+contrast table for the chosen theme (failing pairs first, then the tightest margins) and a table of the remaining component
+tokens. Brand, mode and a name filter apply to all sections; every token lands in exactly one section. Without the contrast
+report (`npm run tokens:lint` not run) the page says so. `workspace:dev` and `workspace:build` run `tokens:lint` first.
+To change a token, change its source in `packages/tokens`; nothing here edits it.
+
+- Data: `registry:sync` writes `apps/workspace/data/projects.generated.json` (committed), so the site builds offline and a
+  failing project never breaks the build. `generateStaticParams` builds one page per shown project; any other id is a 404.
+- Scripts: `npm run workspace:dev` (port 4320) and `npm run workspace:build` (output in `apps/workspace/out/`, git-ignored).
+- Tests: `apps/workspace/test` (vitest, jsdom, axe) run in `packages:test`. Contrast is enforced at the token level and in
+  Storybook, as for the other packages.
+- Not here: editing, creating or approving anything. Changing a project means changing its repository (the manifest follows
+  from the next deploy) or its registration file in this repository.
+- Where it is deployed, and whether it is public or password-protected, is still open (11.12 item 1).
+
+## 11.16 Keeping the data and the projects current
+
+Two jobs close the loop the Projects page only shows: one keeps the Workspace data fresh, the other moves a project that is
+behind back to current.
+
+**Nightly sync** (`.github/workflows/registry-sync.yml`, 02:00 Asia/Bangkok, or by hand from the Actions tab). It runs
+`registry:sync` on `main`, then `registry:changed` (`tools/registry/changed.mjs`) to list the files that changed in a way worth
+keeping, and commits those to `main` as `chore(registry): sync project manifests`.
+
+| Counts as a change | Does not |
+|---|---|
+| a new or different manifest (the project deployed: `builtAt`, `commit`, versions, the project block) | `lastAttemptAt`, `lastSuccessAt` |
+| `lastError` appears, changes or clears | `lastCheck.at` and `lastCheck.ms` (and `health.at`, `health.ms` in the Projects file) |
+| `lastCheck.reachable` or `lastCheck.status` changes | |
+
+So the committed check time is the time of the last recorded change, not of the last run; the Actions history shows every run.
+A failing project never fails the job. The push uses `GITHUB_TOKEN`, which does not start CI or Release.
+
+**Renovate presets** (`renovate/`). Every project shares one setup, kept here so a change applies to all of them:
+
+| Preset | What it does |
+|---|---|
+| `renovate/project.json` | the one a project extends: `config:recommended` plus the design-system preset and the rules below |
+| `renovate/design-system.json` | every `@pongpakbn/*` package in one PR labelled `design-system`, at once (no weekly wait, no release-age wait); patches merge themselves once CI passes, minor and major wait for review (in 0.x a minor can break) |
+
+Rules in `project.json`, chosen because a push to a project's default branch deploys to production (Vercel):
+
+| Update | PR | Merges |
+|---|---|---|
+| runtime `dependencies`, stable (1.0 and up), minor or patch | one grouped PR a week | by a person, after a look at the Vercel preview |
+| `devDependencies`, stable, minor or patch | one grouped PR a week | by itself once CI passes |
+| GitHub Actions, minor, patch or digest | one grouped PR a week | by itself once CI passes |
+| any major, and any 0.x package | one PR per package | by a person |
+| security fix (needs Dependabot alerts on in the repository settings) | outside the weekly schedule | by a person |
+
+Common settings: schedule Monday before 09:00 Asia/Bangkok; a release must be 3 days old (`minimumReleaseAge`, with
+`internalChecksFilter: strict` so no PR opens before then), which skips releases that are pulled soon after publishing;
+`platformAutomerge: false`, because the projects are private repositories without branch protection, where GitHub's own
+auto-merge would not wait for CI; Renovate merges only after it sees the checks pass. The Dependency Dashboard issue lists
+everything waiting.
+
+To set it up in a project:
+
+1. Install the Renovate GitHub app (developer.mend.io) on the project repository **and on `work-space`**, so it can read the
+   presets (all three repositories are private; a `local>` preset needs the app on the preset's repository).
+2. Merge the onboarding PR with this `renovate.json`:
+
+   ```json
+   {
+     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+     "extends": ["local>Pongpakbn/work-space//renovate/project"]
+   }
+   ```
+
+3. Expect a first wave of major PRs. Merge them one at a time, or approve them later from the Dashboard.
+
+**Vendored design system (current state of vaultessed and riphsa).** Both projects install `@pongpakbn/*` from
+`file:vendor/*.tgz`, so CI and Vercel need no registry token. Renovate skips `file:` dependencies, so the design-system preset
+does nothing for them yet; the rest of `project.json` works. For Renovate to move them, a project switches to the registry:
+
+1. Depend on versions (`"@pongpakbn/ui": "0.5.0"`), delete `vendor/`, keep the committed `.npmrc` that maps `@pongpakbn` to
+   GitHub Packages.
+2. CI: add the project repository under Manage Actions access (Read) on every `@pongpakbn/*` package it installs, so the
+   workflow's `GITHUB_TOKEN` can read them. Vercel: an `NPM_RC` environment variable (Production and Preview) holding a whole
+   `.npmrc` with a `read:packages` token; Vercel ignores `NODE_AUTH_TOKEN`. Both are in the README, steps 4 and 5.
+3. Renovate: the Mend app adds a token for `*.pkg.github.com` by itself; if it still reports a 401 on `@pongpakbn/*`, store the
+   same kind of token as a secret in the Mend web UI (Credentials) and add to the project's `renovate.json`:
+
+   ```json
+   "hostRules": [{ "matchHost": "npm.pkg.github.com", "hostType": "npm", "token": "{{ secrets.GH_PACKAGES_TOKEN }}" }]
+   ```
+
+Never put a token value in a repository file. The presets hold no secrets, so they stay in this repository. Pin a project to a
+reviewed version of a preset with `#<tag>` on the `extends` entry if a preset ever changes in a way a project should opt into.

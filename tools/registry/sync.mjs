@@ -26,17 +26,23 @@ const TIMEOUT_MS = 10_000;
 const MAX_BYTES = 64 * 1024;
 const PROJECTS_DIR = path.join(REGISTRY, 'projects');
 const SNAPSHOT_DIR = path.join(REGISTRY, 'snapshot');
-const GENERATED = path.join(ROOT, 'apps/storybook/src/workspace/projects.generated.json');
+const GENERATED = path.join(ROOT, 'apps/workspace/data/projects.generated.json');
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const writeJson = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 
-/** GET a URL with a timeout and a size cap; returns the parsed JSON. */
-async function fetchJson(url) {
+/**
+ * GET a URL with a timeout and a size cap; returns the parsed JSON. When a `probe` is given it records what the request
+ * showed about the site: the HTTP status and how long the answer took. Any answer below 500 counts as reachable (the site
+ * is up even if the manifest is missing); a timeout, a network error or a 5xx does not.
+ */
+async function fetchJson(url, probe) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const started = performance.now();
   try {
     const res = await fetch(url, { signal: controller.signal, headers: { accept: 'application/json' }, redirect: 'manual' });
+    if (probe) { probe.status = res.status; probe.ms = Math.round(performance.now() - started); probe.reachable = res.status < 500; }
     if (res.status >= 300 && res.status < 400) throw new Error(`redirected (${res.status}); the manifest must be served at the registered URL`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const buf = Buffer.from(await res.arrayBuffer());
@@ -91,18 +97,19 @@ for (const file of files) {
 
   if (!offline) {
     let error = null;
+    const probe = { reachable: false, status: null, ms: null };
     try {
-      const manifest = await fetchJson(registration.manifestUrl);
+      const manifest = await fetchJson(registration.manifestUrl, probe);
       const schemaProblems = validators.manifest(manifest);
       const found = schemaProblems.length ? schemaProblems : checkManifest(manifest, registration, facts, { dev });
       if (found.length) throw new Error(found.join('; '));
       const storybook = manifest.links?.storybook;
       if (storybook) await fetchJson(new URL('index.json', storybook.endsWith('/') ? storybook : `${storybook}/`).href).catch((e) => { throw new Error(`links.storybook: index.json not reachable (${e.message})`); });
-      snapshot = { manifest, lastSuccessAt: now, lastAttemptAt: now, lastError: null };
+      snapshot = { manifest, lastSuccessAt: now, lastAttemptAt: now, lastError: null, lastCheck: { at: now, ...probe } };
     } catch (e) {
       error = e.message;
       report(`manifest rejected: ${error}`);
-      if (snapshot) snapshot = { ...snapshot, lastAttemptAt: now, lastError: error };
+      if (snapshot) snapshot = { ...snapshot, lastAttemptAt: now, lastError: error, lastCheck: { at: now, ...probe } };
       else warnings.push(`${id}: no valid snapshot yet, skipped`);
     }
     if (!check && snapshot) writeJson(snapshotFile, snapshot);

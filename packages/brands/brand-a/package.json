@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/brand-a",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Brand slot values and theme mappings for 'brand-a'.",
   "type": "module",
   "files": [
@@ -10,7 +10,7 @@
     "./tokens/*": "./tokens/*"
   },
   "peerDependencies": {
-    "@pongpakbn/tokens": "^0.5.0"
+    "@pongpakbn/tokens": "^0.6.0"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",

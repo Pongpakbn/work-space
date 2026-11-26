@@ -229,7 +229,8 @@ Each step reuses the same two artifacts; only where the registration is stored a
 
 ## 11.12 Open decisions
 
-1. Where the hub and project Storybooks are deployed (GitHub Pages, Vercel, other). It sets the origins in 11.6.
+1. Where the hub and project Storybooks are deployed (GitHub Pages, Vercel, other). It sets the origins in 11.6. The Workspace site
+   itself is decided: https://wds-workspace.vercel.app (11.15).
 2. Which two projects register first, and whether each already has a Storybook.
 3. Whether the hub stays inside this repo (recommended now: no new repo, it reuses the existing Storybook) or moves to its
    own `wds-workspace` repo when the growth path calls for a launcher app.
@@ -347,7 +348,10 @@ To change a token, change its source in `packages/tokens`; nothing here edits it
   Storybook, as for the other packages.
 - Not here: editing, creating or approving anything. Changing a project means changing its repository (the manifest follows
   from the next deploy) or its registration file in this repository.
-- Where it is deployed, and whether it is public or password-protected, is still open (11.12 item 1).
+- Deployed at **https://wds-workspace.vercel.app** (Vercel project `wds-workspace`, Root Directory `apps/workspace`, settings in
+  `apps/workspace/vercel.json`). Every push to `main` redeploys it, including the nightly `chore(registry): sync project manifests`
+  commit, so the site follows the registry without a manual step. On the Hobby plan the production URL is public; it shows only what
+  the projects already publish in their public `wds-workspace.json`.
 
 ## 11.16 Keeping the data and the projects current
 

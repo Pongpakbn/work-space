@@ -9,8 +9,8 @@ export default function IllustrationsPage() {
       <div className="flex flex-col gap-stack-xs">
         <h1 className="m-0 text-heading-lg text-text-primary">Illustrations</h1>
         <p className="m-0 max-w-prose text-body-md text-text-secondary">
-          Prototype. Hand-drawn illustrations every project can use, in the Notionaly style: one brush-pen ink in the text colour, so
-          they follow the brand and light or dark mode. Drawn as images in <code>packages/illustrations/art</code>, then traced to SVG.
+          Hand-drawn illustrations every project can use (@pongpakbn/illustrations), in the Notionaly style: one brush-pen ink in the text colour, so
+          they follow the brand and light or dark mode. Use them on page-level empty, error and done states; see docs 12.
         </p>
       </div>
       <IllustrationsGallery />

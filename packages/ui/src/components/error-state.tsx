@@ -26,6 +26,9 @@ export interface ErrorStateProps {
   onRetry?: () => void;
   retryLabel?: string;
   secondaryAction?: ReactNode;
+  /** A page-level illustration from @pongpakbn/illustrations, shown instead of the kind's icon (error pages,
+   *  offline pages). Decorative: the title says what happened. */
+  illustration?: ReactNode;
   /** Support reference, shown as selectable text (never an image). */
   errorId?: string;
   size?: StatusSize;
@@ -37,7 +40,7 @@ export interface ErrorStateProps {
   className?: string;
 }
 
-export function ErrorState({ kind = 'generic', title, description, onRetry, retryLabel, secondaryAction, errorId, size, headingLevel, live = false, autoFocus = false, className }: ErrorStateProps) {
+export function ErrorState({ kind = 'generic', title, description, onRetry, retryLabel, secondaryAction, illustration, errorId, size, headingLevel, live = false, autoFocus = false, className }: ErrorStateProps) {
   const { t } = useWdsI18n();
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -50,6 +53,7 @@ export function ErrorState({ kind = 'generic', title, description, onRetry, retr
       slot="error-state"
       role={live ? 'alert' : undefined}
       media={k.icon}
+      illustration={illustration}
       iconTone={kind === 'forbidden' || kind === 'not-found' ? 'text-text-secondary' : 'text-feedback-danger-icon'}
       title={title ?? t[k.title]}
       description={description ?? t[k.description]}

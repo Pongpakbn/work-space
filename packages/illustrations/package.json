@@ -1,0 +1,49 @@
+{
+  "name": "@pongpakbn/illustrations",
+  "version": "0.6.0",
+  "description": "Hand-drawn illustrations for the Workspace Design System, in the Notionaly style: one brush-pen ink in currentColor, so they follow the brand and light or dark mode. For page-level empty, error and done states.",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "svg"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./svg/*": "./svg/*"
+  },
+  "scripts": {
+    "trace": "node scripts/trace.mjs",
+    "generate": "node scripts/generate.mjs",
+    "build": "node scripts/generate.mjs --check && node ../../tools/build-package.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "jsdom": "^31.0.1",
+    "potrace": "^2.1.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pongpakbn/work-space.git",
+    "directory": "packages/illustrations"
+  }
+}

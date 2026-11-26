@@ -1,7 +1,14 @@
-# 12 — Illustrations (draft, prototype)
+# 12 — Illustrations
 
-Status: **prototype** on branch `proto/illustrations`. Six sample illustrations in the Notionaly style, a trace step and a gallery page in the
-Workspace (`/illustrations/`). Not a published package yet.
+Status: **`@pongpakbn/illustrations`**, 11 illustrations in the Notionaly style, React components like `@pongpakbn/icons`, shown
+through the `illustration` slot of `EmptyState` and `ErrorState` (`@pongpakbn/ui`). Gallery: the Workspace at `/illustrations/`.
+
+```tsx
+import { EmptyState } from '@pongpakbn/ui';
+import { EmptyBoxIllustration } from '@pongpakbn/illustrations';
+
+<EmptyState illustration={<EmptyBoxIllustration />} title="ยังไม่มีรายจ่าย" description="บันทึกรายการแรกได้เลย" primaryAction={…} />
+```
 
 ## 12.1 What they are for
 
@@ -37,7 +44,7 @@ for monochrome hand-drawn illustration in the Notion style. Every illustration m
 Dark mode: a single ink inverts, so the ink becomes light on the dark surface (as Notion does) rather than a bright "paper"
 card that glares on a dark page. To keep the solid masses (hair, trousers) from becoming the brightest thing on the page, the ink
 uses the muted text colour in dark mode (`--wds-color-text-muted`, about 7.6:1 on a card in mono) and the primary text colour in
-light mode. In the prototype this is the `.wds-illustration` class in the Workspace CSS; in a package it ships with the component.
+light mode. The rule is the `.wds-illustration` class in `@pongpakbn/ui` styles.css, which every app already imports; each illustration carries the class.
 
 ## 12.3 How an illustration is made
 
@@ -45,9 +52,11 @@ light mode. In the prototype this is the `.wds-illustration` class in the Worksp
    spec adapted to this set, plus one subject line). The prototype set was generated with Codex (`codex exec`, built-in image
    generation) from that brief.
 2. Save it as `art/<n>-<name>.png` and add it to `art/catalog.json` with a title and when to use it.
-3. Run `node packages/illustrations/scripts/build.mjs`. It traces the ink into one SVG fill path in `currentColor` (potrace),
-   drops the white, and writes `svg/<name>.svg` and the gallery data.
-4. Check it in the Workspace at `/illustrations/`, in light and dark.
+3. `npm run trace --workspace @pongpakbn/illustrations`: traces the ink into one SVG fill path (potrace) and drops the white,
+   writing `svg/<name>.svg`.
+4. `npm run generate --workspace @pongpakbn/illustrations`: lints the SVGs against the catalog and writes the React components
+   (`<Name>Illustration`, `illustrationCatalog`). CI fails if the generated file is stale.
+5. Check it in the Workspace at `/illustrations/`, in light and dark, then add a changeset (the package versions with the core group).
 
 ## 12.4 Accessibility
 
@@ -55,10 +64,7 @@ light mode. In the prototype this is the `.wds-illustration` class in the Worksp
 - If an illustration is the only content that explains something, give it a text alternative instead (`role="img"` and a label).
 - Never place doodles behind text; keep text contrast on the plain surface.
 
-## 12.5 Open questions before a package
-
-- Publish as `@pongpakbn/illustrations` (React components like `@pongpakbn/icons`) and add an `illustration` slot to
-  `EmptyState` (its `icon` slot puts media in a small round icon box, too small for an illustration).
+## 12.5 Open questions
 - Avatars: a few default avatars (hair and build), not one person for everyone.
 - Project-specific characters (a mascot per app) live in the same package under the app's name, so every character is drawn to
   the same rules and seen together.

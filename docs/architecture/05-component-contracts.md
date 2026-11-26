@@ -512,11 +512,11 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | Explain why there's no content and what to do next. |
-| API | `variant: 'first-use' \| 'no-results' \| 'cleared'`, `illustration?` (brand-provided slot) or `icon`, `title`, `description?`, `primaryAction?`, `secondaryAction?`, `size: 'sm' (inline/table) \| 'md' \| 'lg' (page)` |
-| Accessibility | Title is a heading at the contextual level. The illustration is decorative (`alt=""`). Actions are real Buttons. For filtered no-results, focus stays on the filter and the result count is announced. |
+| API | `variant: 'first-use' \| 'no-results' \| 'cleared'`, `illustration?` (from `@pongpakbn/illustrations`, page-level states) or `icon`, `title`, `description?`, `primaryAction?`, `secondaryAction?`, `size: 'sm' (inline/table) \| 'md' \| 'lg' (page)` |
+| Accessibility | Title is a heading at the contextual level. The illustration is decorative (`aria-hidden`); the title says what it shows. Actions are real Buttons. For filtered no-results, focus stays on the filter and the result count is announced. |
 | Semantic tokens | `text.primary/secondary`, `typography.heading.sm/md`, `space.stack.*` |
 | Component tokens | none |
-| Product may / may not | May supply copy, illustrations (from the brand package) and actions. May not show an empty state while loading. |
+| Product may / may not | May supply copy, an illustration from `@pongpakbn/illustrations` (default or lg size; small in-card states keep the icon) and actions. May not show an empty state while loading. |
 
 ### LoadingState
 
@@ -534,7 +534,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | Region- or page-level failure with recovery. |
-| API | `kind: 'generic' \| 'offline' \| 'not-found' \| 'forbidden' \| 'server'`, `title?`/`description?` (defaults per kind from i18n), `onRetry?`, `retryLabel?`, `secondaryAction?`, `errorId?` (shown small, copyable, for support), `size` |
+| API | `kind: 'generic' \| 'offline' \| 'not-found' \| 'forbidden' \| 'server'`, `title?`/`description?` (defaults per kind from i18n), `onRetry?`, `retryLabel?`, `secondaryAction?`, `illustration?` (from `@pongpakbn/illustrations`, replaces the kind icon on error and offline pages), `errorId?` (shown small, copyable, for support), `size` |
 | Accessibility | Injected errors use `role="alert"`. Focus moves to the title on page-level errors. The retry button is labelled. `errorId` is selectable text, never an image. |
 | Semantic tokens | `feedback.danger.icon`, `text.primary/secondary`, `typography.heading.*`, `text.muted` (errorId) |
 | Component tokens | none |

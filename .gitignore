@@ -9,6 +9,7 @@ packages/ui/dist/
 storybook-static/
 __screenshots__/
 packages/icons/dist/
+packages/illustrations/dist/
 packages/themes/dist/
 .turbo/
 tools/visual/out/

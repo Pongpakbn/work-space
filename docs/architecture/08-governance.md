@@ -120,7 +120,7 @@ PR merged to main ──► Changesets bot updates "Version Packages" PR (accumu
          → Slack #design-system announcement with highlights + migration notes
                                 ▼
  Product apps in the monorepo upgrade automatically (workspace:*); external
- consumers get Renovate PRs grouped as "@pongpakbn/* core".
+ consumers get Dependabot PRs grouped as `design-system` (see 11.16).
 ```
 
 ## 8.9 Handling one-off style requests

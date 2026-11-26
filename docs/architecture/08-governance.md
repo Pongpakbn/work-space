@@ -182,3 +182,24 @@ Lint rules start as **warnings** for one minor release, then become errors.
 3. Announce in the changelog and Slack, and show usage counts per product.
 4. Product teams migrate (DS offers pairing for the largest consumer).
 5. At the next major: remove, leaving the codemod in place, and keep a "removed tokens" map in docs for one more major so search finds the replacement.
+
+## 8.14 Brand policy: one house brand
+
+Decided 2026-11-26. Every project uses the same brand, `mono` (black and white), unless it meets a condition below.
+
+| Shared by every project | Per project |
+|---|---|
+| brand (`data-brand="mono"`): colours, type, shape, density | `accent` (1 to 6) in the manifest: the project's tile colour in the Workspace |
+| components, patterns, icons from `@pongpakbn/icons` | its own app icon and name |
+
+Why: the projects are personal tools built and maintained by one person, not products sold or branded apart. One brand means one
+set of colours to keep contrast-safe in light and dark, and a change lands in every app at once. Suites that share one look
+(an office suite, a cloud console) tell their apps apart by an accent and an icon, not by a brand each.
+
+Add a separate brand (`packages/brands/<name>`) only when a project:
+- ships to other people as a product with its own name and identity, or
+- is built for a client or organisation that has its own brand, or
+- serves an audience clearly different from the rest.
+
+Growing the house brand is a change to `mono` itself (for example one signature colour for primary actions and links), reviewed
+like any brand primitive change (8.2), so every project follows it with no code change in the apps.

@@ -25,3 +25,11 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/* Illustrations (prototype, docs/architecture/12-illustrations.md 12.2). The ink is currentColor: the primary text colour in
+   light mode; in dark mode the muted text colour, so the solid black masses (hair, trousers) do not become the brightest thing
+   on the page once the single ink inverts. */
+@layer components {
+  .wds-illustration { color: var(--wds-color-text-primary); }
+  [data-theme="dark"] .wds-illustration { color: var(--wds-color-text-muted); }
+}

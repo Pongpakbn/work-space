@@ -34,8 +34,10 @@ for monochrome hand-drawn illustration in the Notion style. Every illustration m
 - **4:3 landscape**, shown at 200 px wide or more; smaller than that, use an icon.
 - **Original drawings only.** Match the style, never another illustration's composition.
 
-Dark mode: a single ink inverts, so in dark mode the black masses turn light (a "negative"). It stays readable; if it should look
-like ink on paper instead, the illustration needs a paper layer in the background colour (open question, 12.5).
+Dark mode: a single ink inverts, so the ink becomes light on the dark surface (as Notion does) rather than a bright "paper"
+card that glares on a dark page. To keep the solid masses (hair, trousers) from becoming the brightest thing on the page, the ink
+uses the muted text colour in dark mode (`--wds-color-text-muted`, about 7.6:1 on a card in mono) and the primary text colour in
+light mode. In the prototype this is the `.wds-illustration` class in the Workspace CSS; in a package it ships with the component.
 
 ## 12.3 How an illustration is made
 
@@ -57,7 +59,6 @@ like ink on paper instead, the illustration needs a paper layer in the backgroun
 
 - Publish as `@pongpakbn/illustrations` (React components like `@pongpakbn/icons`) and add an `illustration` slot to
   `EmptyState` (its `icon` slot puts media in a small round icon box, too small for an illustration).
-- Dark mode: keep the negative, or add a paper layer behind the ink so it reads as ink on paper.
 - Avatars: a few default avatars (hair and build), not one person for everyone.
 - Project-specific characters (a mascot per app) live in the same package under the app's name, so every character is drawn to
   the same rules and seen together.

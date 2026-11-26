@@ -7,7 +7,7 @@ const byName = Object.fromEntries(illustrations.map((i) => [i.name, i])) as Reco
 
 /** Decorative by default (aria-hidden): the heading and text next to it carry the meaning. */
 function Art({ name, className = '' }: { name: string; className?: string }) {
-  return <span aria-hidden="true" className={`block text-text-primary [&>svg]:block [&>svg]:h-auto [&>svg]:w-full ${className}`} dangerouslySetInnerHTML={{ __html: byName[name]!.svg }} />;
+  return <span aria-hidden="true" className={`wds-illustration block [&>svg]:block [&>svg]:h-auto [&>svg]:w-full ${className}`} dangerouslySetInnerHTML={{ __html: byName[name]!.svg }} />;
 }
 
 function EmptyDemo({ name, title, text, action }: { name: string; title: string; text: string; action: string }) {

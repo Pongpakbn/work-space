@@ -9,8 +9,11 @@ export interface EmptyStateProps {
   variant?: 'first-use' | 'no-results' | 'cleared';
   title: ReactNode;
   description?: ReactNode;
-  /** Replaces the default icon (brand illustrations go here; they're decorative). */
+  /** Replaces the default icon. */
   icon?: ReactNode;
+  /** A page-level illustration from @pongpakbn/illustrations, shown instead of the icon. Use at the default
+   *  or lg size; a small state inside a card keeps the icon. Decorative: the title says what it shows. */
+  illustration?: ReactNode;
   primaryAction?: ReactNode;
   secondaryAction?: ReactNode;
   size?: StatusSize;
@@ -24,11 +27,12 @@ const defaults = {
   cleared: <CheckCircleIcon />,
 };
 
-export function EmptyState({ variant = 'first-use', title, description, icon, primaryAction, secondaryAction, size, headingLevel, className }: EmptyStateProps) {
+export function EmptyState({ variant = 'first-use', title, description, icon, illustration, primaryAction, secondaryAction, size, headingLevel, className }: EmptyStateProps) {
   return (
     <StatusPanel
       slot="empty-state"
       media={icon ?? defaults[variant]}
+      illustration={illustration}
       title={title}
       description={description}
       actions={primaryAction || secondaryAction ? <>{secondaryAction}{primaryAction}</> : undefined}

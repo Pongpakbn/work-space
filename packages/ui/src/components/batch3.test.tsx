@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { Progress } from './progress.js';
@@ -89,6 +89,26 @@ describe('LoadingState', () => {
   it('has no axe violations', async () => {
     const { container } = render(<LoadingState delayMs={0} />);
     await expectNoAxeViolations(container);
+  });
+});
+
+describe('StatusPanel illustration slot', () => {
+  const Art = () => <svg data-testid="art" viewBox="0 0 4 3"><path d="M0 0h4v3H0z" /></svg>;
+  it('EmptyState shows the illustration instead of the icon, hidden from assistive tech', () => {
+    const { container } = render(<EmptyState title="ยังไม่มีรายการ" illustration={<Art />} />);
+    const slot = container.querySelector('[data-slot="status-illustration"]')!;
+    expect(slot).toHaveAttribute('aria-hidden', 'true');
+    expect(slot).toContainElement(screen.getByTestId('art'));
+    expect(container.querySelector('.rounded-pill')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'ยังไม่มีรายการ' })).toBeInTheDocument();
+  });
+  it('ErrorState shows the illustration instead of the kind icon and keeps retry', () => {
+    const onRetry = vi.fn();
+    const { container } = render(<ErrorState kind="offline" illustration={<Art />} onRetry={onRetry} />);
+    expect(container.querySelector('[data-slot="status-illustration"]')).toContainElement(screen.getByTestId('art'));
+    expect(container.querySelector('.rounded-pill')).toBeNull();
+    fireEvent.click(screen.getByRole('button'));
+    expect(onRetry).toHaveBeenCalledOnce();
   });
 });
 

@@ -1,11 +1,28 @@
 {
   "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
-  "changelog": ["@changesets/cli/changelog", { "repo": "Pongpakbn/work-space" }],
+  "changelog": [
+    "@changesets/cli/changelog",
+    {
+      "repo": "Pongpakbn/work-space"
+    }
+  ],
   "commit": false,
-  "fixed": [["@pongpakbn/tokens", "@pongpakbn/ui", "@pongpakbn/icons", "@pongpakbn/themes", "@pongpakbn/fonts"]],
+  "fixed": [
+    [
+      "@pongpakbn/tokens",
+      "@pongpakbn/ui",
+      "@pongpakbn/icons",
+      "@pongpakbn/illustrations",
+      "@pongpakbn/themes",
+      "@pongpakbn/fonts"
+    ]
+  ],
   "linked": [],
   "access": "restricted",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@pongpakbn/example", "@pongpakbn/storybook"]
+  "ignore": [
+    "@pongpakbn/example",
+    "@pongpakbn/storybook"
+  ]
 }

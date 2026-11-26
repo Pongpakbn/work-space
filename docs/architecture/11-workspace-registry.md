@@ -367,59 +367,88 @@ keeping, and commits those to `main` as `chore(registry): sync project manifests
 So the committed check time is the time of the last recorded change, not of the last run; the Actions history shows every run.
 A failing project never fails the job. The push uses `GITHUB_TOKEN`, which does not start CI or Release.
 
-**Renovate presets** (`renovate/`). Every project shares one setup, kept here so a change applies to all of them:
+**Dependency updates: Dependabot.** Each project keeps itself current with GitHub's own Dependabot, chosen over the
+Mend-hosted Renovate app so no third party gets access to the repositories. A project adds `.github/dependabot.yml`:
 
-| Preset | What it does |
+```yaml
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Bangkok
+    cooldown:
+      default-days: 3
+      exclude:
+        - "@pongpakbn/*"
+    groups:
+      design-system:
+        patterns:
+          - "@pongpakbn/*"
+      production-non-major:
+        dependency-type: production
+        update-types: [minor, patch]
+        exclude-patterns:
+          - "@pongpakbn/*"
+      development-non-major:
+        dependency-type: development
+        update-types: [minor, patch]
+        exclude-patterns:
+          - "@pongpakbn/*"
+    open-pull-requests-limit: 10
+    labels: [dependencies]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Bangkok
+    groups:
+      github-actions:
+        patterns: ["*"]
+    labels: [dependencies]
+```
+
+| Update | PR |
 |---|---|
-| `renovate/project.json` | the one a project extends: `config:recommended` plus the design-system preset and the rules below |
-| `renovate/design-system.json` | every `@pongpakbn/*` package in one PR labelled `design-system`, at once (no weekly wait, no release-age wait); patches merge themselves once CI passes, minor and major wait for review (in 0.x a minor can break) |
+| any `@pongpakbn/*` package | one grouped `design-system` PR on Monday, no release-age wait (our own releases) |
+| production dependencies, minor or patch | one grouped PR on Monday, once a release is 3 days old |
+| development dependencies, minor or patch | one grouped PR on Monday, once a release is 3 days old |
+| any major | one PR per package |
+| GitHub Actions | one grouped PR on Monday |
+| security fix (needs Dependabot alerts on) | at once, outside the schedule |
 
-Rules in `project.json`, chosen because a push to a project's default branch deploys to production (Vercel):
+Nothing merges itself: a push to a project's default branch deploys to production, so a person merges after checking the
+Vercel preview. (Dependabot has no automerge, and GitHub's auto-merge needs branch protection, which private repositories on
+the free plan do not have.)
 
-| Update | PR | Merges |
-|---|---|---|
-| runtime `dependencies`, stable (1.0 and up), minor or patch | one grouped PR a week | by a person, after a look at the Vercel preview |
-| `devDependencies`, stable, minor or patch | one grouped PR a week | by itself once CI passes |
-| GitHub Actions, minor, patch or digest | one grouped PR a week | by itself once CI passes |
-| any major, and any 0.x package | one PR per package | by a person |
-| security fix (needs Dependabot alerts on in the repository settings) | outside the weekly schedule | by a person |
+Access to `@pongpakbn/*`: Dependabot reads GitHub Packages with its own `GITHUB_TOKEN` when the package grants the repository
+Manage Actions access (Read), the same grant CI uses, so no personal token is stored. If Dependabot ever reports it cannot
+reach `npm.pkg.github.com`, store a classic token with only `read:packages` as a **Dependabot** secret
+(Settings, Secrets and variables, Dependabot) named `GH_PACKAGES_TOKEN`, and add to `dependabot.yml`:
 
-Common settings: schedule Monday before 09:00 Asia/Bangkok; a release must be 3 days old (`minimumReleaseAge`, with
-`internalChecksFilter: strict` so no PR opens before then), which skips releases that are pulled soon after publishing;
-`platformAutomerge: false`, because the projects are private repositories without branch protection, where GitHub's own
-auto-merge would not wait for CI; Renovate merges only after it sees the checks pass. The Dependency Dashboard issue lists
-everything waiting.
+```yaml
+registries:
+  npm-github:
+    type: npm-registry
+    url: https://npm.pkg.github.com
+    token: ${{secrets.GH_PACKAGES_TOKEN}}
+```
 
-To set it up in a project:
+with `registries: [npm-github]` on the npm entry. Never put a token value in a repository file.
 
-1. Install the Renovate GitHub app (developer.mend.io) on the project repository **and on `work-space`**, so it can read the
-   presets (all three repositories are private; a `local>` preset needs the app on the preset's repository).
-2. Merge the onboarding PR with this `renovate.json`:
+`renovate/` holds Renovate presets from an earlier plan (shared config through `local>Pongpakbn/work-space//renovate/project`).
+They are not in use; they stay as a starting point if the projects ever move to Renovate.
 
-   ```json
-   {
-     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-     "extends": ["local>Pongpakbn/work-space//renovate/project"]
-   }
-   ```
+**Moving a project off vendored tarballs** (done for vaultessed and riphsa). A project that installs `@pongpakbn/*` from
+`file:vendor/*.tgz` gets no update PRs, because update tools skip `file:` dependencies. To switch to the registry:
 
-3. Expect a first wave of major PRs. Merge them one at a time, or approve them later from the Dashboard.
-
-**Vendored design system (current state of vaultessed and riphsa).** Both projects install `@pongpakbn/*` from
-`file:vendor/*.tgz`, so CI and Vercel need no registry token. Renovate skips `file:` dependencies, so the design-system preset
-does nothing for them yet; the rest of `project.json` works. For Renovate to move them, a project switches to the registry:
-
-1. Depend on versions (`"@pongpakbn/ui": "0.5.0"`), delete `vendor/`, keep the committed `.npmrc` that maps `@pongpakbn` to
+1. Depend on versions (`"@pongpakbn/ui": "0.6.0"`), delete `vendor/`, keep the committed `.npmrc` that maps `@pongpakbn` to
    GitHub Packages.
-2. CI: add the project repository under Manage Actions access (Read) on every `@pongpakbn/*` package it installs, so the
-   workflow's `GITHUB_TOKEN` can read them. Vercel: an `NPM_RC` environment variable (Production and Preview) holding a whole
-   `.npmrc` with a `read:packages` token; Vercel ignores `NODE_AUTH_TOKEN`. Both are in the README, steps 4 and 5.
-3. Renovate: the Mend app adds a token for `*.pkg.github.com` by itself; if it still reports a 401 on `@pongpakbn/*`, store the
-   same kind of token as a secret in the Mend web UI (Credentials) and add to the project's `renovate.json`:
-
-   ```json
-   "hostRules": [{ "matchHost": "npm.pkg.github.com", "hostType": "npm", "token": "{{ secrets.GH_PACKAGES_TOKEN }}" }]
-   ```
-
-Never put a token value in a repository file. The presets hold no secrets, so they stay in this repository. Pin a project to a
-reviewed version of a preset with `#<tag>` on the `extends` entry if a preset ever changes in a way a project should opt into.
+2. CI and Dependabot: add the project repository under Manage Actions access (Read) on every `@pongpakbn/*` package it
+   installs. Vercel: an `NPM_RC` environment variable holding a whole `.npmrc` with a `read:packages` token, one for
+   Production and one for Preview; Vercel ignores `NODE_AUTH_TOKEN`. Both are in the README, steps 4 and 5.

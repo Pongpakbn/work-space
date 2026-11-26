@@ -231,7 +231,7 @@ for (const story of await listStories({ tag: 'visual:matrix' })) {
 | Build | `tsup` → ESM only, `sideEffects: ["*.css"]`, `exports` map per entry, `"use client"` banners preserved for RSC. |
 | Provenance | `npm publish --provenance` from GitHub Actions OIDC |
 | Pre-release | `changeset pre enter next` → `@next` dist-tag |
-| Consumers | In-monorepo apps use `workspace:*`. External repos get Renovate grouped updates. |
+| Consumers | In-monorepo apps use `workspace:*`. External repos get grouped Dependabot updates (11.16). |
 
 ```yaml
 # .github/workflows/ci.yml (abridged; the file in the repo is authoritative)

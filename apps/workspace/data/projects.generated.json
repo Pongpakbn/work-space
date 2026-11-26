@@ -1,12 +1,12 @@
 {
   "current": {
     "@pongpakbn/eslint-plugin": "0.2.0",
-    "@pongpakbn/fonts": "0.5.0",
-    "@pongpakbn/icons": "0.5.0",
+    "@pongpakbn/fonts": "0.6.0",
+    "@pongpakbn/icons": "0.6.0",
     "@pongpakbn/stylelint-config": "0.2.0",
-    "@pongpakbn/themes": "0.5.0",
-    "@pongpakbn/tokens": "0.5.0",
-    "@pongpakbn/ui": "0.5.0"
+    "@pongpakbn/themes": "0.6.0",
+    "@pongpakbn/tokens": "0.6.0",
+    "@pongpakbn/ui": "0.6.0"
   },
   "projects": [
     {
@@ -48,36 +48,36 @@
         "packages": {
           "@pongpakbn/fonts": {
             "installed": "0.5.0",
-            "current": "0.5.0",
-            "state": "current"
+            "current": "0.6.0",
+            "state": "behind"
           },
           "@pongpakbn/icons": {
             "installed": "0.5.0",
-            "current": "0.5.0",
-            "state": "current"
+            "current": "0.6.0",
+            "state": "behind"
           },
           "@pongpakbn/tokens": {
             "installed": "0.5.0",
-            "current": "0.5.0",
-            "state": "current"
+            "current": "0.6.0",
+            "state": "behind"
           },
           "@pongpakbn/ui": {
             "installed": "0.5.0",
-            "current": "0.5.0",
-            "state": "current"
+            "current": "0.6.0",
+            "state": "behind"
           }
         },
-        "overall": "current"
+        "overall": "behind"
       },
       "builtAt": "2026-11-25T13:46:14.929Z",
       "commit": "4d3b0f43e077",
-      "lastSuccessAt": "2026-11-25T14:07:52.602Z",
+      "lastSuccessAt": "2026-11-26T01:58:58.495Z",
       "lastError": null,
       "health": {
-        "at": "2026-11-25T14:07:52.602Z",
+        "at": "2026-11-26T01:58:58.495Z",
         "reachable": true,
         "status": 200,
-        "ms": 306
+        "ms": 412
       }
     },
     {
@@ -134,36 +134,36 @@
         "packages": {
           "@pongpakbn/fonts": {
             "installed": "0.5.0",
-            "current": "0.5.0",
-            "state": "current"
+            "current": "0.6.0",
+            "state": "behind"
           },
           "@pongpakbn/icons": {
             "installed": "0.5.0",
-            "current": "0.5.0",
-            "state": "current"
+            "current": "0.6.0",
+            "state": "behind"
           },
           "@pongpakbn/tokens": {
             "installed": "0.5.0",
-            "current": "0.5.0",
-            "state": "current"
+            "current": "0.6.0",
+            "state": "behind"
           },
           "@pongpakbn/ui": {
             "installed": "0.5.0",
-            "current": "0.5.0",
-            "state": "current"
+            "current": "0.6.0",
+            "state": "behind"
           }
         },
-        "overall": "current"
+        "overall": "behind"
       },
       "builtAt": "2026-11-25T13:45:47.922Z",
       "commit": "2afc040546d4",
-      "lastSuccessAt": "2026-11-25T14:07:52.602Z",
+      "lastSuccessAt": "2026-11-26T01:58:58.495Z",
       "lastError": null,
       "health": {
-        "at": "2026-11-25T14:07:52.602Z",
+        "at": "2026-11-26T01:58:58.495Z",
         "reachable": true,
         "status": 200,
-        "ms": 1036
+        "ms": 1084
       }
     }
   ]

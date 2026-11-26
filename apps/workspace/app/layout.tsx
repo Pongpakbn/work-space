@@ -3,7 +3,6 @@ import { WdsProvider } from '@pongpakbn/ui';
 import { readTheme, ThemeProvider, ThemeScript } from '@pongpakbn/themes';
 import { AppShell } from '@/components/app-shell';
 import { projectsData } from '@/lib/projects';
-import { buildIndex } from '@/lib/search';
 import { THEME_OPTIONS } from '@/lib/theme';
 import '@pongpakbn/fonts/styles.css';
 import './globals.css';
@@ -31,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ThemeProvider brand={theme.brand} mode={theme.mode} density={theme.density} contrast={theme.contrast}>
           <WdsProvider lang="en">
-            <AppShell projects={projects} searchIndex={buildIndex(projectsData)} storybookUrl={STORYBOOK_URL}>{children}</AppShell>
+            <AppShell projects={projects} storybookUrl={STORYBOOK_URL}>{children}</AppShell>
           </WdsProvider>
         </ThemeProvider>
       </body>

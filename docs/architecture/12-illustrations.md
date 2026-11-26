@@ -1,6 +1,6 @@
 # 12 — Illustrations (draft, prototype)
 
-Status: **prototype** on branch `proto/illustrations`. Six sample illustrations, a build step and a gallery page in the
+Status: **prototype** on branch `proto/illustrations`. Six sample illustrations in the Notionaly style, a trace step and a gallery page in the
 Workspace (`/illustrations/`). Not a published package yet.
 
 ## 12.1 What they are for
@@ -17,34 +17,35 @@ page some character:
 
 They are decorative: the heading and text next to them carry the meaning (12.4).
 
-## 12.2 Style
+## 12.2 Style: Notionaly
 
-One look for every project, in the spirit of the house brand (08, 8.14):
+The set follows **Niyam's Notionaly** (github.com/niyamvora/niyam-notionaly, MIT, Copyright (c) 2026 Niyam Vora), a measured spec
+for monochrome hand-drawn illustration in the Notion style. Every illustration matches it so the set reads as one family:
 
-- **One ink, the text colour.** Every line and fill is `currentColor`, so an illustration takes the text colour it sits in,
-  follows the brand and turns light in dark mode with no second set. No grey shades, no colour fills.
-- **Hand-drawn line.** A single ink line with a gentle wobble, not a sketchy double line. Filled shapes (eyes, hair, a nose)
-  are solid ink.
-- **Artboard 240 x 180**, transparent background, the subject centred with air around it; a ground line where the subject stands.
-- **Line weight 2.4 units** on that artboard. Do not scale an illustration below about 96 px wide; under that, use an icon.
-- **Simple and friendly.** Few elements, rounded joins, dot eyes. Readable at a glance at 160 to 240 px.
-- **Original drawings only.** No traced or copied artwork from other products or libraries.
+- **One ink.** Warm near-black brush-pen ink and white paper, no colour, no grey values (a mid-tone is the same ink, faded).
+  In the product the ink becomes `currentColor`, so it follows the brand and the mode.
+- **Tapered line.** Strokes swell in the middle and thin to a point at each end, with a slight confident wobble and small gaps.
+  Not an even monoline (that is what icons use).
+- **One or two solid black masses** anchor the picture, normally hair and trousers. Garments stay white with an outline.
+- **Faces almost empty.** Closed eyes as two short downward arcs, a tiny hook nose, a small curved mouth.
+- **Sparse.** Ink covers about 10% of the frame, the subject about 60%, with margins all round; a scatter of tiny dots, dashes
+  and tick lines; no scenery, no ground line, no frame.
+- **People doing one ordinary thing.** Adults about 6.5 heads tall, tube limbs, mitten hands. Not chibi, not kawaii.
+- **4:3 landscape**, shown at 200 px wide or more; smaller than that, use an icon.
+- **Original drawings only.** Match the style, never another illustration's composition.
+
+Dark mode: a single ink inverts, so in dark mode the black masses turn light (a "negative"). It stays readable; if it should look
+like ink on paper instead, the illustration needs a paper layer in the background colour (open question, 12.5).
 
 ## 12.3 How an illustration is made
 
-1. Draw it clean in `packages/illustrations/src/<name>.svg` on the 240 x 180 artboard: straight paths, curves and circles,
-   `stroke` only, `fill="currentColor"` for solid parts, optional `stroke-dasharray` for dashed trails.
-2. Add it to `src/catalog.json` with a title and when to use it.
-3. Run `node packages/illustrations/scripts/sketch.mjs`. It redraws every shape with rough.js as a hand-drawn line (fixed seeds,
-   so a rebuild draws the same lines) into `svg/<name>.svg` and the gallery data.
-
-A drawing can also start by hand or in an image tool; it then needs to be traced to clean paths for step 1, so it can take the
-text colour and the shared line.
-
-**Prompt for an image tool** (to sketch ideas before tracing):
-> Minimal hand-drawn illustration, single black ink line on a transparent background, slightly wobbly pen line of even weight,
-> rounded line ends, solid black only for small details like eyes or hair, no shading, no grey, no colour, no text, simple
-> friendly shapes, lots of empty space, 4:3 artboard. Subject: <subject>.
+1. Generate or draw it as a 4:3 PNG, ink on white, from the brief in `packages/illustrations/art/BRIEF.md` (the Notionaly raster
+   spec adapted to this set, plus one subject line). The prototype set was generated with Codex (`codex exec`, built-in image
+   generation) from that brief.
+2. Save it as `art/<n>-<name>.png` and add it to `art/catalog.json` with a title and when to use it.
+3. Run `node packages/illustrations/scripts/build.mjs`. It traces the ink into one SVG fill path in `currentColor` (potrace),
+   drops the white, and writes `svg/<name>.svg` and the gallery data.
+4. Check it in the Workspace at `/illustrations/`, in light and dark.
 
 ## 12.4 Accessibility
 
@@ -56,5 +57,7 @@ text colour and the shared line.
 
 - Publish as `@pongpakbn/illustrations` (React components like `@pongpakbn/icons`) and add an `illustration` slot to
   `EmptyState` (its `icon` slot puts media in a small round icon box, too small for an illustration).
+- Dark mode: keep the negative, or add a paper layer behind the ink so it reads as ink on paper.
+- Avatars: a few default avatars (hair and build), not one person for everyone.
 - Project-specific characters (a mascot per app) live in the same package under the app's name, so every character is drawn to
   the same rules and seen together.

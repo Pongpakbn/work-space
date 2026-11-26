@@ -14,7 +14,7 @@ function EmptyDemo({ name, title, text, action }: { name: string; title: string;
   return (
     <Card>
       <CardContent className="flex flex-col items-center gap-stack-sm py-stack-lg text-center">
-        <Art name={name} className="w-full max-w-[12rem]" />
+        <Art name={name} className="w-full max-w-[16rem]" />
         <h3 className="m-0 text-heading-sm text-text-primary">{title}</h3>
         <p className="m-0 max-w-prose text-body-md text-text-secondary">{text}</p>
         <Button>{action}</Button>
@@ -36,7 +36,7 @@ export function IllustrationsGallery() {
         <Card className="relative overflow-hidden">
           <Art name="doodles" className="pointer-events-none absolute -right-stack-sm -top-stack-sm hidden w-[10rem] opacity-30 md:block" />
           <CardContent className="relative flex flex-col items-start gap-stack-sm py-stack-lg sm:flex-row sm:items-center md:pr-[11rem]">
-            <Art name="cat" className="w-[9rem] shrink-0" />
+            <Art name="cat" className="w-[12rem] shrink-0" />
             <div className="flex flex-col gap-stack-xs">
               <h3 className="m-0 text-heading-sm text-text-primary">ยินดีต้อนรับกลับมา</h3>
               <p className="m-0 max-w-prose text-body-md text-text-secondary">วันนี้มีคำศัพท์รอทบทวน 12 คำ (welcome card: a mascot, with doodles faded into the corner and kept away from the text)</p>
@@ -45,7 +45,7 @@ export function IllustrationsGallery() {
         </Card>
         <div className="flex flex-wrap items-center gap-stack-md">
           {['w-[3rem]', 'w-[4.5rem]', 'w-[6rem]'].map((w) => (
-            <span key={w} className={`overflow-hidden rounded-pill border border-border-subtle bg-surface-sunken ${w}`}><Art name="avatar" /></span>
+            <span key={w} className={`aspect-square overflow-hidden rounded-pill border border-border-subtle bg-surface-sunken ${w}`}><Art name="avatar" className="translate-y-[6%] scale-[1.45]" /></span>
           ))}
           <span className="text-body-sm text-text-secondary">Default avatar at three sizes</span>
         </div>

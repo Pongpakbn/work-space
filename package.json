@@ -55,7 +55,7 @@
     "ajv": "^8.20.0",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
-    "roughjs": "^4.6.6",
+    "potrace": "^2.1.8",
     "turbo": "^2.11.11"
   },
   "packageManager": "npm@11.6.2"

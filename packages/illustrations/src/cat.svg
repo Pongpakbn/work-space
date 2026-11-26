@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180"><path d="M28 150 Q120 145 212 150"/>
+<path d="M84 148 Q74 108 104 100 L136 100 Q166 108 156 148"/><path d="M104 148 L104 138"/><path d="M136 148 L136 138"/>
+<path d="M156 140 Q196 144 190 112 Q187 98 175 102"/>
+<circle cx="120" cy="78" r="31"/><path d="M96 60 L92 36 L113 50"/><path d="M127 50 L148 36 L144 60"/>
+<circle cx="109" cy="78" r="3" fill="currentColor"/><circle cx="131" cy="78" r="3" fill="currentColor"/><path d="M116 88 L124 88 L120 93 Z" fill="currentColor"/>
+<path d="M100 88 L78 84 M100 93 L78 95 M140 88 L162 84 M140 93 L162 95"/></svg>

@@ -1,0 +1,8 @@
+[
+  { "name": "empty-box", "title": "Nothing here yet", "use": "First use: a list or page with nothing created yet." },
+  { "name": "no-results", "title": "No results", "use": "A search or filter matched nothing." },
+  { "name": "not-found", "title": "Page not found", "use": "404 and dead links." },
+  { "name": "avatar", "title": "Person", "use": "Default avatar or a persona in onboarding." },
+  { "name": "cat", "title": "Mascot", "use": "A friendly character for welcome screens and small moments." },
+  { "name": "doodles", "title": "Doodles", "use": "Decoration in corners and empty backgrounds; never behind text." }
+]

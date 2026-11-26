@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpenIcon, ExternalLinkIcon, GridIcon, HomeIcon, MenuIcon, MoonIcon, SlidersHorizontalIcon, SunIcon } from '@pongpakbn/icons';
+import { BookOpenIcon, ExternalLinkIcon, GridIcon, HomeIcon, ImageIcon, MenuIcon, MoonIcon, SlidersHorizontalIcon, SunIcon } from '@pongpakbn/icons';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger, IconButton, Select, Sidebar, SidebarGroup, SidebarItem, type LinkComponent } from '@pongpakbn/ui';
 import { useTheme } from '@pongpakbn/themes';
 import { brands } from '@pongpakbn/tokens';
@@ -31,6 +31,7 @@ function Nav({ projects, pathname, collapsible, storybookUrl }: { projects: Shel
       </SidebarGroup>
       <SidebarGroup label="Design system">
         <SidebarItem label="Tokens" href="/tokens/" icon={<SlidersHorizontalIcon />} current={pathname.startsWith('/tokens')} />
+        <SidebarItem label="Illustrations" href="/illustrations/" icon={<ImageIcon />} current={pathname.startsWith('/illustrations')} />
         {storybookUrl && <SidebarItem label="Storybook" href={storybookUrl} icon={<BookOpenIcon />} />}
       </SidebarGroup>
       {projects.length > 0 && (

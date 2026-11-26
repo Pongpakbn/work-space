@@ -47,21 +47,21 @@
       "app": "https://vaultessed.vercel.app/"
     },
     "designSystem": {
-      "@pongpakbn/fonts": "0.5.0",
-      "@pongpakbn/icons": "0.5.0",
-      "@pongpakbn/tokens": "0.5.0",
-      "@pongpakbn/ui": "0.5.0"
+      "@pongpakbn/fonts": "0.6.0",
+      "@pongpakbn/icons": "0.6.0",
+      "@pongpakbn/tokens": "0.6.0",
+      "@pongpakbn/ui": "0.6.0"
     },
-    "builtAt": "2026-11-25T13:45:47.922Z",
-    "commit": "2afc040546d4"
+    "builtAt": "2026-11-26T04:20:00.356Z",
+    "commit": "e7e9d2e5d847"
   },
-  "lastSuccessAt": "2026-11-26T01:58:58.495Z",
-  "lastAttemptAt": "2026-11-26T01:58:58.495Z",
+  "lastSuccessAt": "2026-11-26T05:58:52.606Z",
+  "lastAttemptAt": "2026-11-26T05:58:52.606Z",
   "lastError": null,
   "lastCheck": {
-    "at": "2026-11-26T01:58:58.495Z",
+    "at": "2026-11-26T05:58:52.606Z",
     "reachable": true,
     "status": 200,
-    "ms": 1084
+    "ms": 886
   }
 }

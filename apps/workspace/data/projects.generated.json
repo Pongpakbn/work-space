@@ -47,37 +47,37 @@
       "designSystem": {
         "packages": {
           "@pongpakbn/fonts": {
-            "installed": "0.5.0",
+            "installed": "0.6.0",
             "current": "0.6.0",
-            "state": "behind"
+            "state": "current"
           },
           "@pongpakbn/icons": {
-            "installed": "0.5.0",
+            "installed": "0.6.0",
             "current": "0.6.0",
-            "state": "behind"
+            "state": "current"
           },
           "@pongpakbn/tokens": {
-            "installed": "0.5.0",
+            "installed": "0.6.0",
             "current": "0.6.0",
-            "state": "behind"
+            "state": "current"
           },
           "@pongpakbn/ui": {
-            "installed": "0.5.0",
+            "installed": "0.6.0",
             "current": "0.6.0",
-            "state": "behind"
+            "state": "current"
           }
         },
-        "overall": "behind"
+        "overall": "current"
       },
-      "builtAt": "2026-11-25T13:46:14.929Z",
-      "commit": "4d3b0f43e077",
-      "lastSuccessAt": "2026-11-26T01:58:58.495Z",
+      "builtAt": "2026-11-26T04:19:12.324Z",
+      "commit": "030059eeedf5",
+      "lastSuccessAt": "2026-11-26T05:58:52.606Z",
       "lastError": null,
       "health": {
-        "at": "2026-11-26T01:58:58.495Z",
+        "at": "2026-11-26T05:58:52.606Z",
         "reachable": true,
         "status": 200,
-        "ms": 412
+        "ms": 329
       }
     },
     {
@@ -133,37 +133,37 @@
       "designSystem": {
         "packages": {
           "@pongpakbn/fonts": {
-            "installed": "0.5.0",
+            "installed": "0.6.0",
             "current": "0.6.0",
-            "state": "behind"
+            "state": "current"
           },
           "@pongpakbn/icons": {
-            "installed": "0.5.0",
+            "installed": "0.6.0",
             "current": "0.6.0",
-            "state": "behind"
+            "state": "current"
           },
           "@pongpakbn/tokens": {
-            "installed": "0.5.0",
+            "installed": "0.6.0",
             "current": "0.6.0",
-            "state": "behind"
+            "state": "current"
           },
           "@pongpakbn/ui": {
-            "installed": "0.5.0",
+            "installed": "0.6.0",
             "current": "0.6.0",
-            "state": "behind"
+            "state": "current"
           }
         },
-        "overall": "behind"
+        "overall": "current"
       },
-      "builtAt": "2026-11-25T13:45:47.922Z",
-      "commit": "2afc040546d4",
-      "lastSuccessAt": "2026-11-26T01:58:58.495Z",
+      "builtAt": "2026-11-26T04:20:00.356Z",
+      "commit": "e7e9d2e5d847",
+      "lastSuccessAt": "2026-11-26T05:58:52.606Z",
       "lastError": null,
       "health": {
-        "at": "2026-11-26T01:58:58.495Z",
+        "at": "2026-11-26T05:58:52.606Z",
         "reachable": true,
         "status": 200,
-        "ms": 1084
+        "ms": 886
       }
     }
   ]

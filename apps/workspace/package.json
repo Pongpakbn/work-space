@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev --port 4320",
     "predev": "node scripts/build-data.mjs",
-    "build": "next build",
+    "build": "next build && node scripts/flatten-segments.mjs",
     "prebuild": "node scripts/build-data.mjs",
     "start": "npx serve out -l 4320",
     "typecheck": "tsc --noEmit",

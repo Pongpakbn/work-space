@@ -7,7 +7,6 @@ import { BookOpenIcon, ExternalLinkIcon, GridIcon, HomeIcon, ImageIcon, MenuIcon
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger, IconButton, Select, Sidebar, SidebarGroup, SidebarItem, type LinkComponent } from '@pongpakbn/ui';
 import { useTheme } from '@pongpakbn/themes';
 import { brands } from '@pongpakbn/tokens';
-import type { SearchEntry } from '@/lib/search';
 import { BRAND_LABELS } from '@/lib/theme';
 import { ProjectMark } from './project-mark';
 import { SearchDialog } from './search-dialog';
@@ -76,7 +75,7 @@ function BrandSwitcher() {
  * The Workspace frame: a navigation rail on the left (a drawer on phones), a header with search, the theme and the
  * Storybook link, and the page. The rail lists Home and every project as a tile in its accent colour.
  */
-export function AppShell({ projects, searchIndex, storybookUrl, children }: { projects: ShellProject[]; searchIndex: SearchEntry[]; storybookUrl?: string; children: ReactNode }) {
+export function AppShell({ projects, storybookUrl, children }: { projects: ShellProject[]; storybookUrl?: string; children: ReactNode }) {
   const pathname = usePathname() ?? '/';
   return (
     <div className="flex min-h-screen">
@@ -99,7 +98,7 @@ export function AppShell({ projects, searchIndex, storybookUrl, children }: { pr
               </DrawerContent>
             </Drawer>
           </div>
-          <div className="flex min-w-0 flex-1 justify-center md:justify-start"><SearchDialog index={searchIndex} /></div>
+          <div className="flex min-w-0 flex-1 justify-center md:justify-start"><SearchDialog /></div>
           <div className="flex items-center gap-inline-xs">
             {storybookUrl && (
               <a href={storybookUrl} target="_blank" rel="noreferrer" className="wds-focus-ring inline-flex h-control-md items-center gap-inline-xs rounded-control-md px-inline-md text-label-md text-text-primary hover:bg-interactive-hover">

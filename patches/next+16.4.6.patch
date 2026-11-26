@@ -1,0 +1,26 @@
+diff --git a/node_modules/next/dist/esm/export/index.js b/node_modules/next/dist/esm/export/index.js
+index 9412f9c..a57fe2f 100644
+--- a/node_modules/next/dist/esm/export/index.js
++++ b/node_modules/next/dist/esm/export/index.js
+@@ -686,7 +686,7 @@ async function exportAppImpl(dir, options, span, staticWorker) {
+                 const segmentsDirDest = join(outDir, unnormalizedRoute);
+                 const segmentPaths = await collectSegmentPaths(segmentsDir);
+                 await Promise.all(segmentPaths.map(async (segmentFileSrc)=>{
+-                    const segmentPath = '/' + segmentFileSrc.slice(0, -RSC_SEGMENT_SUFFIX.length);
++                    const segmentPath = '/' + segmentFileSrc.slice(0, -RSC_SEGMENT_SUFFIX.length).replace(/\\/g, '/'); // patched: Windows path.relative gives backslashes (vercel/next.js#85374)
+                     const segmentFilename = convertSegmentPathToStaticExportFilename(segmentPath);
+                     const segmentFileDest = join(segmentsDirDest, segmentFilename);
+                     await fs.mkdir(dirname(segmentFileDest), {
+diff --git a/node_modules/next/dist/export/index.js b/node_modules/next/dist/export/index.js
+index 5fb6399..5c8ce80 100644
+--- a/node_modules/next/dist/export/index.js
++++ b/node_modules/next/dist/export/index.js
+@@ -754,7 +754,7 @@ async function exportAppImpl(dir, options, span, staticWorker) {
+                 const segmentsDirDest = (0, _path.join)(outDir, unnormalizedRoute);
+                 const segmentPaths = await collectSegmentPaths(segmentsDir);
+                 await Promise.all(segmentPaths.map(async (segmentFileSrc)=>{
+-                    const segmentPath = '/' + segmentFileSrc.slice(0, -_constants.RSC_SEGMENT_SUFFIX.length);
++                    const segmentPath = '/' + segmentFileSrc.slice(0, -_constants.RSC_SEGMENT_SUFFIX.length).replace(/\\/g, '/'); // patched: Windows path.relative gives backslashes (vercel/next.js#85374)
+                     const segmentFilename = (0, _segmentvalueencoding.convertSegmentPathToStaticExportFilename)(segmentPath);
+                     const segmentFileDest = (0, _path.join)(segmentsDirDest, segmentFilename);
+                     await _fs.promises.mkdir((0, _path.dirname)(segmentFileDest), {

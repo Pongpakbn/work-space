@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/brand-mono",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Brand slot values and theme mappings for 'mono' (black-and-white).",
   "type": "module",
   "files": [
@@ -10,7 +10,7 @@
     "./tokens/*": "./tokens/*"
   },
   "peerDependencies": {
-    "@pongpakbn/tokens": "^0.6.0"
+    "@pongpakbn/tokens": "^0.7.0"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",

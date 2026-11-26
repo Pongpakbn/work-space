@@ -8,7 +8,9 @@ import { healthOf, reachableCount } from '@/lib/health';
 import { LinkList, day, driftLabel, driftTone, projectHref } from './parts';
 import { ProjectMark } from './project-mark';
 
-const DRIFTS: Drift[] = ['current', 'behind', 'outdated', 'unknown'];
+const DRIFTS: Drift[] = ['current', 'behind', 'outdated', 'unknown', 'none'];
+/** Shown only when a project is in that state: they are the exceptions, not the scale. */
+const ONLY_WHEN_PRESENT: Drift[] = ['unknown', 'none'];
 
 function Summary({ projects }: { projects: ProjectEntry[] }) {
   const count = (d: Drift) => projects.filter((p) => p.designSystem.overall === d).length;
@@ -16,10 +18,10 @@ function Summary({ projects }: { projects: ProjectEntry[] }) {
   const tiles: [string, string | number, string][] = [
     ['Projects', projects.length, 'text-text-primary'],
     ['Reachable', checked ? `${reachable}/${checked}` : '-', reachable === checked ? 'text-text-primary' : 'text-feedback-danger-foreground'],
-    ...DRIFTS.filter((d) => d !== 'unknown' || count(d) > 0).map((d): [string, string | number, string] => [driftLabel[d], count(d), 'text-text-primary']),
+    ...DRIFTS.filter((d) => !ONLY_WHEN_PRESENT.includes(d) || count(d) > 0).map((d): [string, string | number, string] => [driftLabel[d], count(d), 'text-text-primary']),
   ];
   return (
-    <dl className="m-0 grid grid-cols-2 gap-stack-sm sm:grid-cols-3 lg:grid-cols-5">
+    <dl className={`m-0 grid grid-cols-2 gap-stack-sm sm:grid-cols-3 ${tiles.length > 5 ? 'lg:grid-cols-6' : 'lg:grid-cols-5'}`}>
       {tiles.map(([label, n, tone]) => (
         <Card key={label} variant="outlined" padding="sm">
           <dt className="text-label-md text-text-secondary">{label}</dt>

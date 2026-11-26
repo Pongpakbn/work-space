@@ -45,4 +45,11 @@ export const bare: ProjectEntry = {
   health: { at: '2026-11-23T10:05:00Z', reachable: false, status: 503, ms: 90 },
 };
 
+/** A project that joined before adopting the design system: no @pongpakbn/* package at all. */
+export const notAdopted: ProjectEntry = {
+  ...full,
+  id: 'sample-timer', name: 'Sample Timer', description: 'A focus timer not on the design system yet.', icon: 'clock',
+  designSystem: { overall: 'none', packages: {} },
+};
+
 export const sample: ProjectsData = { current, projects: [full, bare] };

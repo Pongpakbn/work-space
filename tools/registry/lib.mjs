@@ -143,6 +143,7 @@ const compare = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 /**
  * current: same version. behind: same major, lower minor or patch. outdated: lower major.
  * unknown: ahead of this repo, unparsable, or a package this repo does not publish.
+ * A project with no @pongpakbn/* package at all is 'none' (not adopted yet), see projectDrift.
  */
 export function driftState(installed, current) {
   const a = parse(installed), b = parse(current);
@@ -161,7 +162,9 @@ export function projectDrift(designSystem, current) {
   const packages = Object.fromEntries(
     Object.entries(designSystem).map(([name, installed]) => [name, { installed, current: current[name] ?? null, state: driftState(installed, current[name]) }]),
   );
-  return { packages, overall: overallDrift(Object.values(packages).map((p) => p.state)) };
+  const states = Object.values(packages).map((p) => p.state);
+  // No package installed: the project joined before adopting the design system. Not a drift, so not 'current'.
+  return { packages, overall: states.length ? overallDrift(states) : 'none' };
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -70,9 +70,9 @@
       }
     },
     "designSystem": {
-      "description": "Installed versions (read from node_modules at build time, never typed by hand).",
+      "description": "Installed versions (read from node_modules at build time, never typed by hand). Empty for a project that has not adopted the design system yet; the Workspace shows it as Not adopted.",
       "type": "object",
-      "minProperties": 1,
+      "minProperties": 0,
       "propertyNames": {
         "pattern": "^@pongpakbn/[a-z0-9-]+$"
       },

@@ -2,8 +2,8 @@ import { Badge } from '@pongpakbn/ui';
 import { ExternalLinkIcon } from '@pongpakbn/icons';
 import type { ProjectEntry } from '../lib/types';
 
-export const driftLabel = { current: 'Current', behind: 'Behind', outdated: 'Outdated', unknown: 'Unknown' } as const;
-export const driftTone = { current: 'success', behind: 'warning', outdated: 'danger', unknown: 'neutral' } as const;
+export const driftLabel = { current: 'Current', behind: 'Behind', outdated: 'Outdated', unknown: 'Unknown', none: 'Not adopted' } as const;
+export const driftTone = { current: 'success', behind: 'warning', outdated: 'danger', unknown: 'neutral', none: 'neutral' } as const;
 
 const linkLabels: [keyof ProjectEntry['links'], string][] = [['app', 'App'], ['storybook', 'Storybook'], ['docs', 'Docs'], ['repo', 'Repository']];
 export const day = (iso: string) => iso.slice(0, 10);
@@ -27,6 +27,9 @@ export function LinkList({ links }: { links: ProjectEntry['links'] }) {
 }
 
 export function DriftTable({ project }: { project: ProjectEntry }) {
+  if (Object.keys(project.designSystem.packages).length === 0) {
+    return <p className="m-0 text-body-sm text-text-secondary">No <code>@pongpakbn/*</code> package is installed yet: this project has not adopted the design system.</p>;
+  }
   return (
     <table className="w-full text-body-sm">
       <caption className="sr-only">{project.name}: @pongpakbn packages in use</caption>

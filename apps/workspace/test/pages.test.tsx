@@ -6,7 +6,7 @@ import { ProjectDetail, sectionId } from '@/components/project-detail';
 import { ProjectsHome } from '@/components/projects-home';
 import { projectHref } from '@/components/parts';
 import { findProject, projectsData } from '@/lib/projects';
-import { bare, current, full, sample } from './fixtures';
+import { bare, current, full, notAdopted, sample } from './fixtures';
 
 // color-contrast needs real layout and colors: it is enforced at the token level (tools/token-lint) and in the browser.
 async function expectNoAxeViolations(container: Element) {
@@ -24,6 +24,13 @@ describe('ProjectsHome', () => {
     render(<ProjectsHome data={sample} />);
     const totals = screen.getAllByRole('term').map((t) => [t.textContent, t.nextElementSibling?.textContent]);
     expect(totals).toEqual([['Projects', '2'], ['Reachable', '1/2'], ['Current', '0'], ['Behind', '1'], ['Outdated', '1']]);
+  });
+
+  it('counts a project without any @pongpakbn/* package as Not adopted, and only shows that tile when one exists', () => {
+    render(<ProjectsHome data={{ current, projects: [full, notAdopted] }} />);
+    const totals = screen.getAllByRole('term').map((t) => [t.textContent, t.nextElementSibling?.textContent]);
+    expect(totals).toEqual([['Projects', '2'], ['Reachable', '2/2'], ['Current', '0'], ['Behind', '1'], ['Outdated', '0'], ['Not adopted', '1']]);
+    expect(within(screen.getByTestId('project-sample-timer')).getByText('Design system: Not adopted')).toBeInTheDocument();
   });
 
   it('shows a tile per project with its status badges, the last deploy, the sync error and a link to its page', async () => {
@@ -85,6 +92,15 @@ describe('ProjectDetail: Status tab', () => {
     expect(screen.getAllByText('Unreachable').length).toBeGreaterThan(0);
     expect(screen.getAllByText('HTTP 503').length).toBeGreaterThan(0);
     expect(screen.getByText(/Latest sync failed, showing the last good copy: HTTP 503/)).toBeInTheDocument();
+  });
+
+  it('says a project has not adopted the design system instead of showing an empty version table', async () => {
+    const { container } = render(<ProjectDetail project={notAdopted} />);
+    expect(screen.getAllByText(/Not adopted/).length).toBeGreaterThan(0);
+    expect(screen.getByText('No @pongpakbn/* package installed yet')).toBeInTheDocument();
+    expect(screen.getByText(/has not adopted the design system/)).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: /packages in use/ })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
   });
 
   it('has an "On this page" menu that only links to sections on the tab', () => {

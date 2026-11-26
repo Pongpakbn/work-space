@@ -9,7 +9,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Workspace',
-  description: 'Every project built on @pongpakbn/*, with the information needed to start on and maintain it.',
+  description: 'Every registered project, with its design-system versions and the information needed to start on and maintain it.',
 };
 
 // Optional: where the design system Storybook is deployed. Without it the header shows no Storybook link.

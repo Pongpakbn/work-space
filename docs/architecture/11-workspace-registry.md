@@ -115,7 +115,8 @@ How the project produces it
 - A build step (`npx wds-manifest`, a tiny bin shipped later in a `@pongpakbn/workspace-kit` package, or a copied
   20-line script until then) merges that config with facts it reads itself: the **installed** `@pongpakbn/*`
   versions from `node_modules/*/package.json` (not the ranges in package.json), the commit, and the build time.
-  Versions are therefore never typed by hand and cannot go stale.
+  Versions are therefore never typed by hand and cannot go stale. A project that has not adopted the design system yet
+  publishes an empty `designSystem` (`{}`); the Workspace lists it as **Not adopted** (11.7, 11.8).
 - The file is served at the site root with `Access-Control-Allow-Origin` set to the hub origin (or `*`, it holds no secrets).
 
 ## 11.6 Validation (fail closed, keep last good)
@@ -166,6 +167,7 @@ A project with no valid snapshot yet is skipped with a warning; it never fails t
    | behind by minor or patch | Behind (warning) |
    | behind by major | Outdated (danger) |
    | ahead / unknown | Unknown (neutral) |
+   | no `@pongpakbn/*` package installed | Not adopted (neutral) |
 
    "Current" means the version of that package in this monorepo's `packages/*/package.json`.
 
@@ -183,6 +185,10 @@ A project may register when it:
    needs it, instead of copying `.storybook/preview.tsx`.
 4. Publishes `wds-workspace.json` on every deploy (11.5).
 5. Uses icons from `@pongpakbn/icons`, never emoji.
+
+A project may join before it meets 1, 2 and 5, so the hub can track it while it moves over: its manifest publishes an
+empty `designSystem` and the Workspace shows **Not adopted** instead of a version badge. Point 4 (the manifest) is always
+required.
 
 This list becomes `docs/guides/joining-the-workspace.md` and the PR template for registrations.
 

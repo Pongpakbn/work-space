@@ -45,7 +45,8 @@ test('registration schema: rejects a bad id, an http URL and an unknown field', 
 test('manifest schema: accepts a valid manifest and rejects missing, malformed or unknown data', () => {
   assert.deepEqual(validators.manifest(manifest()), []);
   assert.notDeepEqual(validators.manifest(manifest({ manifestVersion: 2 })), []);
-  assert.notDeepEqual(validators.manifest(manifest({ designSystem: {} })), []);
+  // A project may join before adopting the design system: an empty map is valid, a non-@pongpakbn name is not.
+  assert.deepEqual(validators.manifest(manifest({ designSystem: {} })), []);
   assert.notDeepEqual(validators.manifest(manifest({ designSystem: { react: '19.0.0' } })), []);
   assert.notDeepEqual(validators.manifest(manifest({ builtAt: 'yesterday' })), []);
   assert.notDeepEqual(validators.manifest(manifest({ icon: 'Not An Icon' })), []);
@@ -97,6 +98,12 @@ test('projectDrift: the badge is the worst package', () => {
   assert.equal(projectDrift({ '@pongpakbn/ui': '0.5.0', '@pongpakbn/tokens': '0.4.0' }, current).overall, 'behind');
   assert.equal(overallDrift(['current', 'unknown', 'outdated', 'behind']), 'outdated');
   assert.equal(overallDrift([]), 'current');
+});
+
+test('projectDrift: a project with no @pongpakbn/* package is not adopted, not current', () => {
+  const drift = projectDrift({}, { '@pongpakbn/ui': '0.5.0' });
+  assert.deepEqual(drift.packages, {});
+  assert.equal(drift.overall, 'none');
 });
 
 test('buildProjectsFile: shows active and deprecated with a snapshot, hides proposed, retired and snapshot-less', () => {

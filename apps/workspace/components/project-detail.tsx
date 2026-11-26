@@ -68,7 +68,7 @@ function StatusSections({ project, titles }: { project: ProjectEntry; titles: st
           </StatusCard>
           <StatusCard title="Design system" note="Installed versions against the versions in the design system repository.">
             <div><Badge tone={driftTone[overall]}>{driftLabel[overall]}</Badge></div>
-            <p className="m-0 text-body-sm text-text-primary tabular-nums">{currentCount} of {entries.length} packages current</p>
+            <p className="m-0 text-body-sm text-text-primary tabular-nums">{entries.length ? `${currentCount} of ${entries.length} packages current` : 'No @pongpakbn/* package installed yet'}</p>
           </StatusCard>
         </div>
         <p className="m-0 text-caption text-text-secondary">Last sync {day(project.lastSuccessAt)}.</p>

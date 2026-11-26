@@ -1,4 +1,5 @@
-export type Drift = 'current' | 'behind' | 'outdated' | 'unknown';
+/** none: the project has no @pongpakbn/* package yet (joined before adopting the design system). */
+export type Drift = 'current' | 'behind' | 'outdated' | 'unknown' | 'none';
 
 /** What a project publishes about itself for maintainers (manifest `project` block). Names and prose only. */
 export interface ProjectInfo {

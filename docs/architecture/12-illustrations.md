@@ -62,3 +62,31 @@ light mode. In the prototype this is the `.wds-illustration` class in the Worksp
 - Avatars: a few default avatars (hair and build), not one person for everyone.
 - Project-specific characters (a mascot per app) live in the same package under the app's name, so every character is drawn to
   the same rules and seen together.
+
+## 12.6 Where illustrations go (survey of vaultessed and riphsa, 2026-11-26)
+
+Read from both apps' `master`. Rule: illustrations go on **page-level** empty, error and done states (`EmptyState` /
+`ErrorState` at the default size, error and 404 pages). Small states inside a card or a dialog (`size="sm"`) keep the icon.
+
+| Situation | Where today | Illustration |
+|---|---|---|
+| Nothing created yet | vaultessed: expenses, incomes, bills, budgets of the month, savings goals, upcoming bills · riphsa: empty vault | `empty-box` (have) |
+| A search or filter matched nothing | vaultessed: expenses, incomes (filters) · riphsa: vault search "ไม่พบ…ที่ตรงกับ" | `no-results` (have) |
+| Page not found | vaultessed `not-found.tsx` · riphsa has none (Next.js default) | `not-found` (have) |
+| Something went wrong / could not load | both `error.tsx` "เกิดข้อผิดพลาด", riphsa vault load failed, vaultessed finance settings | **`error`** (new) |
+| Offline | riphsa offline page "ไม่มีอินเทอร์เน็ต" | **`offline`** (new) |
+| All done | riphsa review complete "ทบทวนครบแล้ว!" | **`done`** (new) |
+| Start a conversation | riphsa chat "ฝึกสนทนา" before the first message | **`conversation`** (new, riphsa) |
+| No savings goal yet | vaultessed goals "ยังไม่มีเป้าหมายออม" | **`savings`** (new, vaultessed) |
+| No chart data yet | vaultessed cash flow and report charts | `empty-box`, or a later `chart-empty` if the reports page wants its own |
+| Welcome / sign in | both login pages | `cat` as a mascot is optional; not needed for the first release |
+
+Not needed now: **avatars**. Neither app shows a user avatar, so no avatar variants until one does. `avatar` stays in the set
+as a sample.
+
+Next order (same `art/BRIEF.md`, one subject line each):
+1. `error`: a person calmly untangling a knotted string or picking up spilled papers, unbothered.
+2. `offline`: a person holding a phone up, looking at a small dashed cloud with a gap in it, patient.
+3. `done`: a person stretching both arms up, relaxed and pleased, a few tick lines around.
+4. `conversation` (riphsa): two empty speech-bubble outlines, one from a person speaking, no letters inside.
+5. `savings` (vaultessed): a person dropping a coin into a jar, a few coins inside.

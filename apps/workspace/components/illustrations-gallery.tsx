@@ -32,6 +32,9 @@ export function IllustrationsGallery() {
           <EmptyDemo name="empty-box" title="ยังไม่มีรายการ" text="เพิ่มรายการแรกแล้วจะเห็นสรุปที่นี่" action="เพิ่มรายการ" />
           <EmptyDemo name="no-results" title="ไม่พบคำที่ค้นหา" text="ลองสะกดใหม่ หรือค้นด้วยคำที่สั้นลง" action="ล้างการค้นหา" />
           <EmptyDemo name="not-found" title="ไม่พบหน้านี้" text="ลิงก์อาจเก่า หรือหน้าถูกย้ายไปแล้ว" action="กลับหน้าแรก" />
+          <EmptyDemo name="error" title="เกิดข้อผิดพลาด" text="มีบางอย่างผิดพลาดในหน้านี้ ลองอีกครั้งได้เลย" action="ลองอีกครั้ง" />
+          <EmptyDemo name="offline" title="ไม่มีอินเทอร์เน็ต" text="ลองเปิดใหม่อีกครั้งเมื่อกลับมาออนไลน์" action="ลองอีกครั้ง" />
+          <EmptyDemo name="done" title="ทบทวนครบแล้ว!" text="ทบทวนไป 12 รายการ บันทึกความคืบหน้าแล้ว" action="กลับหน้าแรก" />
         </div>
         <Card className="relative overflow-hidden">
           <Art name="doodles" className="pointer-events-none absolute -right-stack-sm -top-stack-sm hidden w-[10rem] opacity-30 md:block" />

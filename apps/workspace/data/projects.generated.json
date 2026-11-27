@@ -154,15 +154,15 @@
         "packages": {},
         "overall": "none"
       },
-      "builtAt": "2026-11-26T16:11:21.846Z",
-      "commit": "b02915f576c1",
-      "lastSuccessAt": "2026-11-26T16:12:08.571Z",
+      "builtAt": "2026-11-26T17:25:17.356Z",
+      "commit": "35ea66b9e606",
+      "lastSuccessAt": "2026-11-27T01:58:45.181Z",
       "lastError": null,
       "health": {
-        "at": "2026-11-26T16:12:08.571Z",
+        "at": "2026-11-27T01:58:45.181Z",
         "reachable": true,
         "status": 200,
-        "ms": 440
+        "ms": 390
       }
     },
     {
@@ -435,13 +435,13 @@
       },
       "builtAt": "2026-11-26T15:22:06.210Z",
       "commit": "c0239c9e3281",
-      "lastSuccessAt": "2026-11-26T16:12:08.571Z",
+      "lastSuccessAt": "2026-11-27T01:58:45.181Z",
       "lastError": null,
       "health": {
-        "at": "2026-11-26T16:12:08.571Z",
+        "at": "2026-11-27T01:58:45.181Z",
         "reachable": true,
         "status": 200,
-        "ms": 479
+        "ms": 269
       }
     },
     {
@@ -770,13 +770,13 @@
       },
       "builtAt": "2026-11-26T10:25:28.338Z",
       "commit": "e755a8528ab6",
-      "lastSuccessAt": "2026-11-26T16:12:08.571Z",
+      "lastSuccessAt": "2026-11-27T01:58:45.181Z",
       "lastError": null,
       "health": {
-        "at": "2026-11-26T16:12:08.571Z",
+        "at": "2026-11-27T01:58:45.181Z",
         "reachable": true,
         "status": 200,
-        "ms": 833
+        "ms": 1080
       }
     }
   ]

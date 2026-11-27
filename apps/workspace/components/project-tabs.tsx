@@ -14,6 +14,7 @@ export function ProjectTabs({ status, maintain, statusIds, maintainIds }: { stat
   const [tab, setTab] = useState<TabId>('status');
 
   useEffect(() => {
+    let scrollTimer: number | undefined;
     const follow = () => {
       const id = window.location.hash.slice(1);
       if (!id) return;
@@ -21,11 +22,17 @@ export function ProjectTabs({ status, maintain, statusIds, maintainIds }: { stat
       if (!target) return;
       setTab(target);
       // The tab's content mounts on the next render; scroll once it is there.
-      window.setTimeout(() => document.getElementById(id)?.scrollIntoView?.(), 60);
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => document.getElementById(id)?.scrollIntoView?.(), 60);
     };
     follow();
     window.addEventListener('hashchange', follow);
-    return () => window.removeEventListener('hashchange', follow);
+    return () => {
+      window.removeEventListener('hashchange', follow);
+      // A pending scroll must not outlive the page: it used to fire after a test file's jsdom was torn
+      // down ("document is not defined", an occasional CI failure).
+      window.clearTimeout(scrollTimer);
+    };
   }, [statusIds, maintainIds]);
 
   return (

@@ -149,7 +149,10 @@ function write(rel, content) {
   written.push(rel);
 }
 const written = [];
-fs.rmSync(DIST, { recursive: true, force: true });
+// dist/ is overwritten in place, never deleted up front: a dev server watching the package (the
+// Workspace's `next dev` imports dist/css/*.css) would otherwise see the files vanish mid-build,
+// and Turbopack caches that miss on disk until its cache is removed. Files this build no longer
+// writes are removed at the end (see removeStale). A failed build leaves the last good dist/.
 
 // base.css: full default fallback on :root (static + default light colors) so a page without
 // data-* attributes still renders the default light theme.
@@ -358,6 +361,20 @@ for (const [key, cell] of Object.entries(cells)) {
 }
 
 // ---------------------------------------------------------------------------
+removeStale();
+function removeStale() {
+  const keep = new Set(written.map((f) => path.normalize(f)));
+  const entries = fs.readdirSync(DIST, { recursive: true }).map(String);
+  for (const f of entries) {
+    const file = path.join(DIST, f);
+    if (fs.statSync(file).isFile() && !keep.has(path.normalize(f))) fs.rmSync(file);
+  }
+  for (const d of entries.sort((a, b) => b.length - a.length)) {
+    const dir = path.join(DIST, d);
+    if (fs.existsSync(dir) && fs.statSync(dir).isDirectory() && fs.readdirSync(dir).length === 0) fs.rmdirSync(dir);
+  }
+}
+
 const kb = (rel) => (fs.statSync(path.join(DIST, rel)).size / 1024).toFixed(1);
 console.log(`@pongpakbn/tokens: built ${brands.length} brands × ${MODES.length} modes from ${publicTokens.length} public tokens`);
 console.log(`  brand-variable tokens: ${brandVariable.size}   locale-th overrides: ${localeDiff.size}`);

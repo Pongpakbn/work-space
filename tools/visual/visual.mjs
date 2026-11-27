@@ -64,35 +64,68 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: mode === 'dark' ? 'dark' : 'light' });
-const results = { ok: 0, updated: 0, missing: [], changed: [] };
+const results = { ok: 0, updated: 0, missing: [], changed: [], flaky: [] };
 
-for (const id of stories) {
+// Screenshot once the page has stopped changing: shoot until two consecutive shots are identical
+// (what Playwright's toHaveScreenshot does). Late layout (a font subset landing, a ResizeObserver
+// pass) otherwise gets caught mid-way.
+async function stableShot(page) {
+  const take = () => page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
+  let prev = await take();
+  for (let i = 0; i < 5; i++) {
+    await page.waitForTimeout(150);
+    const next = await take();
+    if (next.equals(prev)) return next;
+    prev = next;
+  }
+  return prev;
+}
+
+async function shoot(id) {
   const page = await context.newPage();
   const url = `${base}/iframe.html?id=${id}&viewMode=story&globals=brand:${brand};mode:${mode};locale:${locale};layout:single`;
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForSelector('.sb-show-main', { timeout: 30_000 });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(400); // let play functions and transitions settle (motion is reduced)
-  const shot = await page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
+  const shot = await stableShot(page);
   await page.close();
+  return shot;
+}
+
+// null when the shot matches; otherwise what differs, plus the diff image when sizes agree.
+function compare(expectedPng, shot) {
+  const actual = PNG.sync.read(shot);
+  if (expectedPng.width !== actual.width || expectedPng.height !== actual.height) {
+    return { label: `size ${expectedPng.width}x${expectedPng.height} → ${actual.width}x${actual.height}`, diff: null };
+  }
+  const diff = new PNG({ width: actual.width, height: actual.height });
+  const n = pixelmatch(expectedPng.data, actual.data, diff.data, actual.width, actual.height, { threshold });
+  return n > maxDiffPixels ? { label: `${n} px`, diff } : null;
+}
+
+for (const id of stories) {
+  let shot = await shoot(id);
 
   const file = path.join(BASELINE, `${id}.png`);
   if (update) { fs.writeFileSync(file, shot); results.updated++; continue; }
   if (!fs.existsSync(file)) { results.missing.push(id); fs.writeFileSync(path.join(OUT, `${id}.actual.png`), shot); continue; }
 
   const expected = PNG.sync.read(fs.readFileSync(file));
-  const actual = PNG.sync.read(shot);
-  if (expected.width !== actual.width || expected.height !== actual.height) {
-    results.changed.push(`${id} (size ${expected.width}x${expected.height} → ${actual.width}x${actual.height})`);
-    fs.writeFileSync(path.join(OUT, `${id}.actual.png`), shot);
-    continue;
+  let problem = compare(expected, shot);
+  if (problem) {
+    // One retry in a fresh page before calling it a change. A real change differs both times; a
+    // run-to-run wobble (seen on CI: the last axis label of Chart Line 1px off, then fine on re-run)
+    // does not, and is reported as flaky instead of failing the build.
+    const first = problem.label;
+    shot = await shoot(id);
+    problem = compare(expected, shot);
+    if (!problem) { results.flaky.push(`${id} (first try ${first})`); results.ok++; continue; }
   }
-  const diff = new PNG({ width: actual.width, height: actual.height });
-  const n = pixelmatch(expected.data, actual.data, diff.data, actual.width, actual.height, { threshold });
-  if (n > maxDiffPixels) {
-    results.changed.push(`${id} (${n} px)`);
+  if (problem) {
+    results.changed.push(`${id} (${problem.label})`);
     fs.writeFileSync(path.join(OUT, `${id}.actual.png`), shot);
-    fs.writeFileSync(path.join(OUT, `${id}.diff.png`), PNG.sync.write(diff));
+    if (problem.diff) fs.writeFileSync(path.join(OUT, `${id}.diff.png`), PNG.sync.write(problem.diff));
   } else results.ok++;
 }
 
@@ -101,6 +134,7 @@ server.close();
 
 if (update) { console.log(`✔ visual: wrote ${results.updated} baseline image(s) to tools/visual/baseline (${brand}/${mode}/${locale})`); process.exit(0); }
 console.log(`visual: ${stories.length} stories — ${results.ok} match, ${results.changed.length} changed, ${results.missing.length} without baseline`);
+for (const f of results.flaky) console.warn(`  flaky    ${f}: matched on retry`);
 for (const c of results.changed) console.error(`  changed  ${c}`);
 for (const m of results.missing) console.error(`  missing  ${m}`);
 if (results.changed.length || results.missing.length) {

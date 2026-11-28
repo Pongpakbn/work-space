@@ -3,13 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { EmptyBoxIllustration, illustrationCatalog, illustrationNames, illustrations } from './index.js';
+import { EmptyBoxIllustration, illustrationCatalog, illustrationCategories, illustrationNames, illustrations } from './index.js';
 
 describe('@pongpakbn/illustrations', () => {
   it('ships every illustration and the generated file is in sync with svg/ and the catalog', () => {
     expect(illustrationNames.length).toBeGreaterThanOrEqual(6);
     expect(illustrationCatalog.map((c) => c.name)).toEqual([...illustrationNames]);
     expect(() => execFileSync(process.execPath, ['scripts/generate.mjs', '--check'], { stdio: 'pipe' })).not.toThrow();
+  });
+
+  it('sorts every illustration into a known category, and no category is empty', () => {
+    const ids = illustrationCategories.map((c) => c.id);
+    for (const entry of illustrationCatalog) expect(ids).toContain(entry.category);
+    for (const id of ids) expect(illustrationCatalog.some((c) => c.category === id)).toBe(true);
   });
 
   it('every illustration is one currentColor ink with no hard-coded colour', () => {

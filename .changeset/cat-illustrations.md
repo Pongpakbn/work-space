@@ -1,0 +1,19 @@
+---
+"@pongpakbn/illustrations": minor
+---
+
+The set now stars our own white cat instead of people, and grows to 33 illustrations that cover every page-level state (see
+docs 12.7 for which one to use where and 12.8 for display rules).
+
+- Same names, new drawings, so apps pick them up with no code change: `empty-box`, `no-results`, `not-found`, `error`,
+  `offline`, `done`, `conversation`, `savings`, `avatar` and the `cat` mascot.
+- Error codes: `unauthorized` (401), `forbidden` (403), `too-many-requests` (429), `maintenance` (503), `timeout` (504).
+- Empty and system states: `no-notifications`, `empty-trash`, `no-chart-data`, `upload`, `coming-soon`, `loading`,
+  `welcome`, `synced`, `update-available`, `cat-sit`, `cat-waking`.
+- App moments: `cat-reading`, `review-due` and `listening` (riphsa); `bills-due`, `statement-import` and `over-budget`
+  (vaultessed).
+- Every generated component is marked `/* @__PURE__ */`, so a bundler keeps only the illustrations an app imports (one
+  illustration is about 30 KB minified instead of the whole set).
+- Every catalog entry now has a `category` (`empty`, `errors`, `system`, `riphsa`, `vaultessed`, `character`, `decoration`),
+  exported as `illustrationCategories` and `IllustrationCategory`, so galleries and docs can group the set. The Workspace
+  gallery's "All illustrations" section is grouped this way.

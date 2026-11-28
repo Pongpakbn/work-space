@@ -2,7 +2,8 @@
 
 Adapted from the raster prompt in Niyam's Notionaly (https://github.com/niyamvora/niyam-notionaly),
 MIT License, Copyright (c) 2026 Niyam Vora. Paste the text below into an image tool, replacing the
-SUBJECTS block with the new subject, then follow docs/architecture/12-illustrations.md 12.3.
+SUBJECTS block with the new subject, then follow docs/architecture/12-illustrations.md 12.3. Since 2026-11-28 the set
+stars the cat only (CHARACTER below); the SUBJECTS list is the original first-set brief, kept for reference.
 
 ---
 
@@ -14,11 +15,11 @@ LINE: Hand-drawn with a tapered brush pen: strokes swell in the middle and thin 
 
 DENSITY: Very sparse. Ink covers only about 10% of the canvas. The subject is centred and fills roughly 60% of the frame, with a generous empty margin on all four sides. Nothing touches the edge.
 
-VALUE: Anchor each composition with one or two solid black masses, normally the hair and the trousers or skirt. Everything else is white with a black outline. Never fill garments with grey.
+VALUE: Anchor each composition with one solid ink mass: the cat's collar. Everything else is white with an ink outline.
 
-FIGURE (when a person appears): Adult proportions, about 6.5 heads tall. Narrow shoulders, simple tube limbs, mitten hands with one or two finger separations, small solid-black wedge shoes. Generous, specific hair drawn as a confident filled silhouette with a few white curls cut into it. Not chibi, not a mascot, no oversized head.
+CHARACTER: Every illustration stars the same cat and no people. A fluffy white long-haired cat with big pointed ears with fur tufts, a broad round face, a tiny nose, a few whiskers, and a solid ink collar with a small round white tag. Long fur only as light strokes and tufts on the outline, never texture. Attach two or three of the existing cat illustrations (art/5-cat.png, art/12-cat-sit.png) as references so the character stays the same. Not chibi, not kawaii.
 
-FACE: Almost empty. Eyes are two short downward arcs, closed and content. A tiny hook nose. A small curved mouth. No pupils, no blush, no eyelashes, no teeth.
+FACE: Almost empty. Small open eyes, each a tapered outline with a solid ink pupil and a tiny highlight, under a slightly heavy upper lid: awake, calm, a little unimpressed. No blush, no sparkles, no big shiny eyes.
 
 ACCENTS: Eight to ten tiny filled dots and short dashes scattered asymmetrically around the subject, plus two or three small tick lines near the head.
 

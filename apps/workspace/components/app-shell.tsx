@@ -3,8 +3,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpenIcon, ExternalLinkIcon, GridIcon, HomeIcon, ImageIcon, MoonIcon, SlidersHorizontalIcon, SunIcon } from '@pongpakbn/icons';
-import { IconButton, Select, Sidebar, SidebarBrand, SidebarFrame, SidebarGroup, SidebarInset, SidebarInsetHeader, SidebarItem, type LinkComponent } from '@pongpakbn/ui';
+import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon, GridIcon, HomeIcon, ImageIcon, MoonIcon, SlidersHorizontalIcon, SunIcon } from '@pongpakbn/icons';
+import { IconButton, Select, Sidebar, SidebarBrand, SidebarFrame, SidebarGroup, SidebarInset, SidebarInsetHeader, SidebarItem, useSidebarFrame, useWdsI18n, type LinkComponent } from '@pongpakbn/ui';
 import { useTheme } from '@pongpakbn/themes';
 import { brands } from '@pongpakbn/tokens';
 import { BRAND_LABELS } from '@/lib/theme';
@@ -13,10 +13,38 @@ import { SearchDialog } from './search-dialog';
 
 export interface ShellProject { id: string; name: string; icon: string; accent: number | null }
 
+// Collapse or expand the sidebar from inside it (md and up). Hidden in the phone drawer, where the panel header's menu
+// button opens and closes the menu instead.
+function CollapseButton() {
+  const { collapsed, inDrawer, toggle } = useSidebarFrame();
+  const { t } = useWdsI18n();
+  if (inDrawer) return null;
+  return (
+    <IconButton
+      label={collapsed ? t.expandSidebar : t.collapseSidebar}
+      icon={collapsed ? <ChevronRightIcon /> : <ChevronLeftIcon />}
+      variant="ghost"
+      aria-expanded={!collapsed}
+      onClick={toggle}
+    />
+  );
+}
+
+// The brand, then the collapse button at the end; stacked under the brand in the icon rail.
+function BrandHeader() {
+  const { collapsed } = useSidebarFrame();
+  return (
+    <div className={collapsed ? 'flex w-full flex-col items-center gap-inline-xs' : 'flex w-full items-center justify-between gap-inline-xs'}>
+      <SidebarBrand icon={<GridIcon />} name="Workspace" />
+      <CollapseButton />
+    </div>
+  );
+}
+
 // Placed by SidebarFrame (desktop column and phone drawer): the frame owns collapse, the drawer and the drawer layout.
 function Nav({ projects, pathname, storybookUrl }: { projects: ShellProject[]; pathname: string; storybookUrl?: string }) {
   return (
-    <Sidebar label="Workspace" header={<SidebarBrand icon={<GridIcon />} name="Workspace" />} linkAs={Link as unknown as LinkComponent}>
+    <Sidebar label="Workspace" header={<BrandHeader />} linkAs={Link as unknown as LinkComponent}>
       <SidebarGroup>
         <SidebarItem label="Home" href="/" icon={<HomeIcon />} current={pathname === '/'} />
       </SidebarGroup>
@@ -66,7 +94,8 @@ function BrandSwitcher() {
 /**
  * The Workspace frame, the same Inset Content layout as every workspace product (SidebarFrame): the navigation rail on
  * the subtle background (a drawer on phones) and the page as a rounded panel beside it from md up. The panel's header
- * holds the menu button, search, the Storybook link, the brand switcher and the theme; there is no full-width top bar.
+ * holds the menu button (phones only: from md the collapse button sits in the sidebar beside the brand), search, the
+ * Storybook link, the brand switcher and the theme; there is no full-width top bar.
  * The rail lists Home and every project as a tile in its accent colour.
  */
 export function AppShell({ projects, storybookUrl, children }: { projects: ShellProject[]; storybookUrl?: string; children: ReactNode }) {
@@ -82,7 +111,7 @@ export function AppShell({ projects, storybookUrl, children }: { projects: Shell
     >
       <a href="#content" className="sr-only focus:not-sr-only">Skip to content</a>
       <SidebarInset>
-        <SidebarInsetHeader className="gap-inline-md">
+        <SidebarInsetHeader className="gap-inline-md md:[&>[data-slot=sidebar-trigger]]:hidden">
           <div className="flex min-w-0 flex-1 justify-center md:justify-start"><SearchDialog /></div>
           <div className="flex items-center gap-inline-xs">
             {storybookUrl && (

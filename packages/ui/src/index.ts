@@ -38,7 +38,7 @@ export { LoadingState, type LoadingStateProps } from './components/loading-state
 export { ErrorState, type ErrorStateProps, type ErrorKind } from './components/error-state.js';
 export { List, ListItem, type ListProps, type ListItemProps } from './components/list.js';
 export { Navigation, type NavigationProps } from './components/navigation.js';
-export { Sidebar, SidebarGroup, SidebarItem, type SidebarProps, type SidebarItemProps } from './components/sidebar.js';
+export { Sidebar, SidebarBrand, SidebarGroup, SidebarItem, SidebarFrame, SidebarInset, SidebarInsetHeader, SidebarTrigger, useSidebarFrame, type SidebarProps, type SidebarBrandProps, type SidebarGroupProps, type SidebarItemProps, type SidebarBreakpoint, type SidebarFrameProps, type SidebarInsetProps, type SidebarInsetHeaderProps, type SidebarTriggerProps, type SidebarVariant, type SidebarInsetScroll } from './components/sidebar.js';
 export { BottomNavigation, type BottomNavigationProps } from './components/bottom-navigation.js';
 export type { NavItem, LinkComponent } from './components/nav-shared.js';
 export { Spinner } from './components/spinner.js';

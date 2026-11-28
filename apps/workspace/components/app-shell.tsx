@@ -3,8 +3,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpenIcon, ExternalLinkIcon, GridIcon, HomeIcon, ImageIcon, MenuIcon, MoonIcon, SlidersHorizontalIcon, SunIcon } from '@pongpakbn/icons';
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger, IconButton, Select, Sidebar, SidebarGroup, SidebarItem, type LinkComponent } from '@pongpakbn/ui';
+import { BookOpenIcon, ExternalLinkIcon, GridIcon, HomeIcon, ImageIcon, MoonIcon, SlidersHorizontalIcon, SunIcon } from '@pongpakbn/icons';
+import { IconButton, Select, Sidebar, SidebarBrand, SidebarFrame, SidebarGroup, SidebarInset, SidebarInsetHeader, SidebarItem, type LinkComponent } from '@pongpakbn/ui';
 import { useTheme } from '@pongpakbn/themes';
 import { brands } from '@pongpakbn/tokens';
 import { BRAND_LABELS } from '@/lib/theme';
@@ -13,18 +13,10 @@ import { SearchDialog } from './search-dialog';
 
 export interface ShellProject { id: string; name: string; icon: string; accent: number | null }
 
-function Brand() {
+// Placed by SidebarFrame (desktop column and phone drawer): the frame owns collapse, the drawer and the drawer layout.
+function Nav({ projects, pathname, storybookUrl }: { projects: ShellProject[]; pathname: string; storybookUrl?: string }) {
   return (
-    <span className="inline-flex items-center gap-inline-sm">
-      <span aria-hidden="true" className="inline-flex size-[1.75rem] items-center justify-center rounded-control-sm bg-action-primary-default text-action-primary-foreground"><GridIcon size="sm" /></span>
-      <span>Workspace</span>
-    </span>
-  );
-}
-
-function Nav({ projects, pathname, collapsible, storybookUrl }: { projects: ShellProject[]; pathname: string; collapsible: boolean; storybookUrl?: string }) {
-  return (
-    <Sidebar label="Workspace" header={<Brand />} collapsible={collapsible} linkAs={Link as unknown as LinkComponent} className={collapsible ? undefined : 'w-full border-0'}>
+    <Sidebar label="Workspace" header={<SidebarBrand icon={<GridIcon />} name="Workspace" />} linkAs={Link as unknown as LinkComponent}>
       <SidebarGroup>
         <SidebarItem label="Home" href="/" icon={<HomeIcon />} current={pathname === '/'} />
       </SidebarGroup>
@@ -72,32 +64,25 @@ function BrandSwitcher() {
 }
 
 /**
- * The Workspace frame: a navigation rail on the left (a drawer on phones), a header with search, the theme and the
- * Storybook link, and the page. The rail lists Home and every project as a tile in its accent colour.
+ * The Workspace frame, the same Inset Content layout as every workspace product (SidebarFrame): the navigation rail on
+ * the subtle background (a drawer on phones) and the page as a rounded panel beside it from md up. The panel's header
+ * holds the menu button, search, the Storybook link, the brand switcher and the theme; there is no full-width top bar.
+ * The rail lists Home and every project as a tile in its accent colour.
  */
 export function AppShell({ projects, storybookUrl, children }: { projects: ShellProject[]; storybookUrl?: string; children: ReactNode }) {
   const pathname = usePathname() ?? '/';
   return (
-    <div className="flex min-h-screen">
+    <SidebarFrame
+      variant="inset"
+      breakpoint="md"
+      storageKey="workspace:sidebar-collapsed"
+      drawerTitle="Workspace menu"
+      drawerDescription="Home and the list of projects"
+      sidebar={<Nav projects={projects} pathname={pathname} storybookUrl={storybookUrl} />}
+    >
       <a href="#content" className="sr-only focus:not-sr-only">Skip to content</a>
-      <div className="sticky top-0 hidden h-screen md:block">
-        <Nav projects={projects} pathname={pathname} collapsible storybookUrl={storybookUrl} />
-      </div>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-sticky flex items-center gap-inline-md border-b border-border-subtle bg-surface-card px-inset-lg py-inset-sm">
-          <div className="md:hidden">
-            <Drawer>
-              <DrawerTrigger asChild>
-                <IconButton label="Open the menu" icon={<MenuIcon />} variant="ghost" />
-              </DrawerTrigger>
-              <DrawerContent side="left" className="p-0">
-                <DrawerTitle className="sr-only">Workspace menu</DrawerTitle>
-                <DrawerDescription className="sr-only">Home and the list of projects</DrawerDescription>
-                <Nav projects={projects} pathname={pathname} collapsible={false} storybookUrl={storybookUrl} />
-              </DrawerContent>
-            </Drawer>
-          </div>
+      <SidebarInset>
+        <SidebarInsetHeader className="gap-inline-md">
           <div className="flex min-w-0 flex-1 justify-center md:justify-start"><SearchDialog /></div>
           <div className="flex items-center gap-inline-xs">
             {storybookUrl && (
@@ -109,9 +94,9 @@ export function AppShell({ projects, storybookUrl, children }: { projects: Shell
             <BrandSwitcher />
             <ThemeToggle />
           </div>
-        </header>
+        </SidebarInsetHeader>
         <main id="content" className="mx-auto w-full max-w-[72rem] px-inset-lg py-inset-xl">{children}</main>
-      </div>
-    </div>
+      </SidebarInset>
+    </SidebarFrame>
   );
 }

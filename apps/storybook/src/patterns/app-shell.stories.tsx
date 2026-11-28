@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
-import { BellIcon, CalendarIcon, HomeIcon, ImageIcon, PlusIcon, SettingsIcon, UserIcon } from '@pongpakbn/icons';
-import { Badge, BottomNavigation, Button, Card, IconButton, Navigation, Sidebar, SidebarGroup, SidebarItem } from '@pongpakbn/ui';
+import { BellIcon, CalendarIcon, GridIcon, HomeIcon, ImageIcon, PlusIcon, SettingsIcon, UserIcon } from '@pongpakbn/icons';
+import { Badge, BottomNavigation, Button, Card, IconButton, Navigation, Sidebar, SidebarBrand, SidebarFrame, SidebarGroup, SidebarInset, SidebarInsetHeader, SidebarItem } from '@pongpakbn/ui';
 import { pick, useProjects, useT } from './_shared.js';
 
 function useNav() {
@@ -42,25 +42,31 @@ function PageContent() {
   );
 }
 
+// Inset Content: the sidebar on the frame background and the page as a rounded panel; the panel's own header holds
+// the menu button, the title and the utilities. No full-width top bar, so the sidebar runs unbroken top to bottom.
 function DesktopShell() {
   const t = useT();
   const nav = useNav();
   return (
-    <div className="flex h-[40rem] overflow-hidden rounded-container-md border border-border-subtle bg-background-canvas">
-      <Sidebar header={<span className="font-display">Atlas</span>}>
-        <SidebarGroup>
-          {nav.map((i) => <SidebarItem key={i.href} label={i.label} href={i.href} icon={i.icon} current={i.current} />)}
-        </SidebarGroup>
-      </Sidebar>
-      <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-        {/* Top bar on desktop holds only utilities; navigation lives in the sidebar */}
-        <div className="flex h-(--wds-size-control-lg) items-center justify-end gap-inline-xs border-b border-nav-border bg-nav-background px-layout-gutter box-content py-inset-xs">
-          <IconButton label={t('การแจ้งเตือน', 'Notifications')} icon={<BellIcon />} />
+    <SidebarFrame
+      variant="inset"
+      autoCollapseBelow={false}
+      sidebar={
+        <Sidebar header={<SidebarBrand icon={<GridIcon />} name="Atlas" />}>
+          <SidebarGroup>
+            {nav.map((i) => <SidebarItem key={i.href} label={i.label} href={i.href} icon={i.icon} current={i.current} />)}
+          </SidebarGroup>
+        </Sidebar>
+      }
+    >
+      <SidebarInset>
+        <SidebarInsetHeader title={t('ภาพรวม', 'Overview')} titleAs="p">
+          <IconButton label={t('การแจ้งเตือน', 'Notifications')} icon={<BellIcon />} variant="ghost" />
           <IconButton label={t('บัญชีของฉัน', 'My account')} icon={<UserIcon />} variant="secondary" />
-        </div>
+        </SidebarInsetHeader>
         <PageContent />
-      </div>
-    </div>
+      </SidebarInset>
+    </SidebarFrame>
   );
 }
 
@@ -86,12 +92,13 @@ const meta = {
 
 | | Desktop / tablet (lg+) | Mobile |
 |---|---|---|
-| Primary navigation | **Sidebar** (collapsible to an icon rail) | **BottomNavigation** with 3–5 top destinations |
-| Top bar | Utilities only: notifications, account | **Navigation** header: brand + utilities (more destinations in its menu drawer) |
+| Frame | **SidebarFrame variant="inset"** (Inset Content): the Sidebar on the frame background, the page a rounded panel (**SidebarInset**) that scrolls itself | Flush, full width |
+| Primary navigation | **Sidebar** passed as the frame's \`sidebar\` (collapsible to an icon rail by **SidebarTrigger**) | The same Sidebar in a drawer from **SidebarTrigger**, or **BottomNavigation** with 3–5 top destinations |
+| Top of the content | **SidebarInsetHeader** inside the panel: SidebarTrigger, title, then search and utilities at the end. **No full-width top bar**, which would cut the sidebar off from the panel | Same header, full width |
 | Page header | Title + description on the left, **one primary action** on the right | Same, wrapping under the title |
 | Content | \`<main id="main-content">\`, the skip-link target, padded with \`space.layout.gutter\` | Same, scrolls between the bars |
 
-**Rules:** the same destinations in the same order on every breakpoint. Exactly one "current" item. Never show a Sidebar and BottomNavigation at the same breakpoint. The page title matches the current nav label.`,
+**Rules:** no top bar across the whole page; put the trigger, breadcrumb, search and actions in SidebarInsetHeader. The same destinations in the same order on every breakpoint. Exactly one "current" item. Never show a Sidebar and BottomNavigation at the same breakpoint. The page title matches the current nav label.`,
       },
     },
   },
@@ -100,11 +107,15 @@ export default meta;
 
 export const Desktop: StoryObj = {
   render: () => <DesktopShell />,
-  play: async ({ canvas, globals }) => {
+  play: async ({ canvas, canvasElement, globals }) => {
     const t = pick(globals);
     await expect(canvas.getByRole('link', { name: t('ภาพรวม', 'Overview') })).toHaveAttribute('aria-current', 'page');
     await expect(canvas.getByRole('main')).toBeInTheDocument();
     await expect(canvas.getByRole('heading', { name: t('ภาพรวม', 'Overview') })).toBeInTheDocument();
+    // The header is the top of the content panel, not a bar across the page.
+    const header = canvasElement.querySelector('[data-slot="sidebar-inset-header"]');
+    await expect(header?.closest('[data-slot="sidebar-inset"]')).not.toBeNull();
+    await expect(within(header as HTMLElement).getByRole('button', { name: t('ย่อแถบเมนู', 'Collapse sidebar') })).toHaveAttribute('aria-expanded', 'true');
   },
 };
 

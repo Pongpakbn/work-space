@@ -27,6 +27,9 @@
 
 | | งาน | ขนาด | หมายเหตุ |
 |---|---|---|---|
+| [ ] | **ออก 0.8.0 (app frame Inset Content)** | S | `@pongpakbn/ui` 0.8.0 ยังไม่เคย release (commit ล่าสุดเป็น 0.7.0) — มี `SidebarFrame`/`SidebarInset`/`SidebarInsetHeader`/`SidebarTrigger`/`useSidebarFrame` + สกอร์บาร์บาง ใช้ใน Workspace, riphsa, vaultessed แล้ว |
+| [ ] | **อัปเดต visual baseline ของ App shell + Sidebar** | S | หน้าตา `patterns-app-shell--desktop` เปลี่ยนเป็น Inset Content และมี story ใหม่ `components-navigation-sidebar--inset-content` — baseline ต้องสร้างบน Linux: รัน workflow `visual.yml` แบบ update |
+| [ ] | **riphsa / vaultessed กลับไปติดตั้งจาก registry** | S | ตอนนี้ทั้งคู่ติดตั้ง 0.8.0 จาก `vendor/*.tgz` (ไม่ได้ PR อัปเดตอัตโนมัติ) — หลัง publish 0.8.0 ให้เปลี่ยนเป็นเวอร์ชัน แล้วลบ `vendor/` ตามขั้นตอนใน docs/architecture/11 |
 | [x] | **ติดตั้ง dependencies หลังย้ายโฟลเดอร์** | S | `node_modules` ไม่ได้ถูก copy มา ให้รัน `npm install` ใน repo และ `npx playwright install chromium` สำหรับเทสต์ Storybook |
 | [x] | **สร้าง remote และ push ขึ้น GitHub** | S | เสร็จ: `Pongpakbn/work-space` (CI, Visual regression และ Release รันผ่านบน GitHub แล้ว) |
 | [ ] | **ดูโค้ดของ 3 โปรเจกต์จริง** | S | หาว่าใช้คอมโพเนนต์อะไรที่ยังไม่มี, เวอร์ชัน Tailwind/React, หน้าจอที่ควรทำเป็น pattern |

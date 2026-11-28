@@ -1,10 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useState } from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { List, ListItem } from './list.js';
 import { Navigation } from './navigation.js';
-import { Sidebar, SidebarGroup, SidebarItem } from './sidebar.js';
+import { Sidebar, SidebarBrand, SidebarFrame, SidebarGroup, SidebarInset, SidebarInsetHeader, SidebarItem } from './sidebar.js';
 import { BottomNavigation } from './bottom-navigation.js';
 import { Switch } from './switch.js';
 import { WdsProvider } from '../i18n/provider.js';
@@ -92,6 +93,155 @@ describe('Sidebar', () => {
 
   it('has no axe violations (expanded and collapsed)', async () => {
     const { container } = render(<div>{sidebar()}{sidebar({ defaultCollapsed: true, label: 'เมนูรอง' })}</div>);
+    await expectNoAxeViolations(container);
+  });
+
+  it('item without href is a button; disabled items stay named but cannot be activated', async () => {
+    const onReview = vi.fn();
+    const onLink = vi.fn();
+    render(
+      <Sidebar collapsible={false} action={<button type="button">เพิ่ม</button>}>
+        <SidebarGroup>
+          <SidebarItem label="ทบทวน" icon={<svg />} onClick={onReview} badge="3" />
+          <SidebarItem label="บทความ" href="/article" icon={<svg />} disabled onClick={onLink} title="ต้องต่อเน็ต" />
+          <SidebarItem label="ตั้งค่า" icon={<svg />} disabled />
+        </SidebarGroup>
+      </Sidebar>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /ทบทวน/ }));
+    expect(onReview).toHaveBeenCalledTimes(1);
+    const link = screen.getByRole('link', { name: 'บทความ' });
+    expect(link).toHaveAttribute('aria-disabled', 'true');
+    expect(link).toHaveAttribute('tabindex', '-1');
+    await userEvent.click(link);
+    expect(onLink).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'ตั้งค่า' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'เพิ่ม' })).toBeInTheDocument(); // action slot
+  });
+
+  it('SidebarBrand: tile + name; the name is visually hidden but still read in the rail', () => {
+    render(<Sidebar defaultCollapsed header={<SidebarBrand icon={<svg />} name="Atlas" />}><SidebarGroup><SidebarItem label="ภาพรวม" href="/" icon={<svg />} /></SidebarGroup></Sidebar>);
+    expect(screen.getByText('Atlas')).toHaveClass('sr-only');
+  });
+
+  it('collapseBelow hides the collapse toggle in the rail', () => {
+    render(<Sidebar collapseBelow="xl"><SidebarGroup><SidebarItem label="ภาพรวม" href="/" icon={<svg />} /></SidebarGroup></Sidebar>);
+    expect(screen.getByRole('button', { name: 'ย่อแถบเมนู' })).toHaveClass('max-xl:hidden');
+  });
+
+  it('SidebarFrame inset: the sidebar loses its border, the content becomes a rounded panel from the breakpoint up', async () => {
+    const { container } = render(
+      <SidebarFrame variant="inset">
+        <Sidebar collapsible={false}><SidebarGroup><SidebarItem label="ภาพรวม" href="/" icon={<svg />} current /></SidebarGroup></Sidebar>
+        <SidebarInset><main>เนื้อหา</main></SidebarInset>
+      </SidebarFrame>,
+    );
+    const frame = container.querySelector('[data-slot="sidebar-frame"]');
+    expect(frame).toHaveAttribute('data-variant', 'inset');
+    expect(frame).toHaveClass('lg:bg-background-subtle');
+    expect(container.querySelector('[data-slot="sidebar"]')).toHaveClass('border-e-0', 'bg-transparent');
+    expect(container.querySelector('[data-slot="sidebar-inset"]')).toHaveClass('lg:rounded-container-lg', 'lg:my-(--wds-sidebar-inset-gap)', 'lg:overflow-y-auto');
+    expect(frame).toHaveAttribute('data-scroll', 'panel');
+    await expectNoAxeViolations(container);
+  });
+
+  it('SidebarFrame inset with scroll="document": the panel clips instead of scrolling', () => {
+    const { container } = render(<SidebarFrame variant="inset" scroll="document"><SidebarInset>เนื้อหา</SidebarInset></SidebarFrame>);
+    const panel = container.querySelector('[data-slot="sidebar-inset"]');
+    expect(panel).toHaveClass('lg:overflow-clip');
+    expect(panel).not.toHaveClass('lg:overflow-y-auto');
+  });
+
+  it('SidebarFrame default (or no frame): flush content, sidebar keeps its border', () => {
+    const { container } = render(
+      <SidebarFrame breakpoint="xl">
+        <Sidebar collapsible={false}><SidebarGroup><SidebarItem label="ภาพรวม" href="/" icon={<svg />} /></SidebarGroup></Sidebar>
+        <SidebarInset>เนื้อหา</SidebarInset>
+      </SidebarFrame>,
+    );
+    expect(container.querySelector('[data-slot="sidebar"]')).toHaveClass('border-e');
+    expect(container.querySelector('[data-slot="sidebar-inset"]')?.className).not.toMatch(/rounded/);
+  });
+
+  describe('frame-managed sidebar (SidebarFrame sidebar + SidebarInsetHeader)', () => {
+    const realMatchMedia = window.matchMedia;
+    const setViewport = (desktop: boolean) => {
+      window.matchMedia = ((query: string) => ({
+        // min-width queries match on desktop; max-width ones (the auto-collapse check) never do here.
+        matches: desktop && query.includes('min-width'), media: query, onchange: null,
+        addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false,
+      })) as unknown as typeof window.matchMedia;
+    };
+    afterEach(() => { window.matchMedia = realMatchMedia; window.localStorage.clear(); });
+    const App = () => (
+      <SidebarFrame variant="inset" storageKey="test:collapsed" sidebar={<Sidebar><SidebarGroup><SidebarItem label="ภาพรวม" href="#home" icon={<svg />} current /><SidebarItem label="ตั้งค่า" icon={<svg />} onClick={() => {}} /></SidebarGroup></Sidebar>}>
+        <SidebarInset><SidebarInsetHeader title="ภาพรวม"><button type="button">ค้นหา</button></SidebarInsetHeader><main>เนื้อหา</main></SidebarInset>
+      </SidebarFrame>
+    );
+
+    it('desktop: the header trigger collapses the sidebar, remembers it, and the sidebar has no own toggle', async () => {
+      setViewport(true);
+      const { container } = render(<App />);
+      expect(screen.getByRole('heading', { level: 1, name: 'ภาพรวม' })).toBeInTheDocument();
+      const header = container.querySelector('[data-slot="sidebar-inset-header"]')!;
+      expect(header.closest('[data-slot="sidebar-inset"]')).not.toBeNull(); // the header lives in the panel, not across the page
+      expect(container.querySelectorAll('[data-slot="sidebar"]')).toHaveLength(1);
+      expect(screen.queryByRole('button', { name: 'ย่อแถบเมนู', expanded: true })).toBe(within(header as HTMLElement).getByRole('button', { name: 'ย่อแถบเมนู' }));
+      await userEvent.click(within(header as HTMLElement).getByRole('button', { name: 'ย่อแถบเมนู' }));
+      expect(container.querySelector('[data-slot="sidebar"]')).toHaveAttribute('data-collapsed', 'true');
+      expect(window.localStorage.getItem('test:collapsed')).toBe('true');
+      expect(within(header as HTMLElement).getByRole('button', { name: 'ขยายแถบเมนู' })).toHaveAttribute('aria-expanded', 'false');
+      await expectNoAxeViolations(container);
+    });
+
+    it('below the breakpoint: the trigger opens the sidebar in a drawer, and choosing an item closes it', async () => {
+      setViewport(false);
+      render(<App />);
+      await userEvent.click(screen.getByRole('button', { name: 'เปิดเมนู' }));
+      const drawer = await screen.findByRole('dialog', { name: 'เมนูหลัก' });
+      const settings = within(drawer).getByRole('button', { name: 'ตั้งค่า' });
+      expect(drawer.querySelector('[data-slot="sidebar"]')).toHaveAttribute('data-collapsed', 'false');
+      await userEvent.click(settings);
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'เมนูหลัก' })).not.toBeInTheDocument());
+    });
+  });
+
+  it('one decorative indicator per sidebar follows the current item', async () => {
+    const Demo = () => {
+      const [page, setPage] = useState('/');
+      return (
+        <Sidebar collapsible={false}>
+          <SidebarGroup>
+            <SidebarItem label="ภาพรวม" icon={<svg />} onClick={() => setPage('/')} current={page === '/'} />
+            <SidebarItem label="โปรเจกต์" icon={<svg />} onClick={() => setPage('/projects')} current={page === '/projects'} />
+          </SidebarGroup>
+        </Sidebar>
+      );
+    };
+    const { container } = render(<Demo />);
+    const bars = container.querySelectorAll('[data-slot="sidebar-indicator"]');
+    expect(bars).toHaveLength(1);
+    expect(bars[0]).toHaveAttribute('aria-hidden', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'โปรเจกต์' }));
+    expect(screen.getByRole('button', { name: 'โปรเจกต์' })).toHaveAttribute('aria-current', 'page');
+    expect(container.querySelectorAll('[data-slot="sidebar-indicator"]')).toHaveLength(1); // same bar, moved
+  });
+
+  it('collapseBelow: rail below the breakpoint by CSS only, labels stay accessible', async () => {
+    const { container } = render(
+      <Sidebar collapsible={false} collapseBelow="xl" action={<button type="button">เพิ่ม</button>}>
+        <SidebarGroup label="งาน">
+          <SidebarItem label="ภาพรวม" href="/" icon={<svg />} current badge="2" />
+        </SidebarGroup>
+      </Sidebar>,
+    );
+    const root = container.querySelector('[data-slot="sidebar"]');
+    expect(root).toHaveAttribute('data-collapse-below', 'xl');
+    expect(root).toHaveClass('w-(--wds-nav-sidebar-rail-width)', 'xl:w-(--wds-nav-sidebar-width)');
+    expect(screen.getByText('ภาพรวม')).toHaveClass('max-xl:sr-only');
+    expect(screen.getByText('งาน')).toHaveClass('max-xl:sr-only');
+    expect(screen.getByRole('button', { name: 'เพิ่ม' }).parentElement).toHaveClass('max-xl:hidden');
+    expect(screen.getByRole('link', { name: /ภาพรวม/ })).toHaveAttribute('aria-current', 'page');
     await expectNoAxeViolations(container);
   });
 });

@@ -62,6 +62,43 @@
   &[data-state="closed"] { animation: wds-slide-out-top var(--wds-motion-duration-moderate) var(--wds-motion-easing-exit); }
 }
 
+/* Sidebar (docs 05 §Sidebar). The rail width is shared so a page can offset its content next to a
+   fixed sidebar: padding-inline-start: var(--wds-nav-sidebar-rail-width) / var(--wds-nav-sidebar-width).
+   One indicator bar per sidebar slides to the current item (Sidebar measures it and sets transform and
+   height); the item's background fades in and its icon pops once. All on motion tokens, so
+   prefers-reduced-motion makes them instant. */
+:root { --wds-nav-sidebar-rail-width: calc(var(--wds-size-control-lg) + 2 * var(--wds-space-inset-sm)); }
+@keyframes wds-nav-fill-in { from { background-color: transparent; } }
+@keyframes wds-nav-icon-in { 0% { transform: scale(0.85); } 60% { transform: scale(1.1); } }
+@utility wds-nav-indicator {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+  width: var(--wds-border-width-strong);
+  border-radius: var(--wds-radius-pill);
+  background-color: var(--wds-color-nav-indicator);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition:
+    transform var(--wds-motion-duration-moderate) var(--wds-motion-easing-standard),
+    height var(--wds-motion-duration-moderate) var(--wds-motion-easing-standard),
+    opacity var(--wds-motion-duration-fast) var(--wds-motion-easing-standard);
+}
+@utility wds-nav-dot {
+  position: absolute;
+  inset-block-start: calc(var(--wds-border-width-strong) * -1);
+  inset-inline-end: calc(var(--wds-border-width-strong) * -1);
+  width: calc(var(--wds-size-icon-sm) / 2);
+  height: calc(var(--wds-size-icon-sm) / 2);
+  border-radius: var(--wds-radius-pill);
+  background-color: var(--wds-color-nav-indicator);
+  box-shadow: 0 0 0 var(--wds-border-width-strong) var(--wds-color-nav-background);
+}
+@utility wds-anim-nav-fill { animation: wds-nav-fill-in var(--wds-motion-duration-moderate) var(--wds-motion-easing-enter); }
+@utility wds-anim-nav-icon { animation: wds-nav-icon-in var(--wds-motion-duration-moderate) var(--wds-motion-easing-enter); }
+
 /* Looping animations. Tailwind's animate-* utilities are gone with the theme reset, so they live here.
    Components apply them only under motion-safe:, so prefers-reduced-motion keeps them static. */
 @keyframes wds-spin { to { transform: rotate(360deg); } }
@@ -94,5 +131,78 @@
   }
   [data-slot="control"] {
     border-color: ButtonText;
+  }
+}
+
+/* Thin scrollbars for the app frame and overlays: the sidebar and inset panel of a SidebarFrame, sheets, drawers and
+   dialogs (role=dialog / alertdialog, which open outside the frame), and every scroll area inside them. Just a faded
+   thumb on a transparent track, no arrow buttons; it is still there to grab and still shows how far you are, and
+   scrolling itself is unchanged. The thumb darkens while the pointer is over that area.
+   Chromium and Safari use ::-webkit-scrollbar (the standard scrollbar-* properties would switch them back to the
+   system scrollbar, which keeps its arrows on Windows); Firefox, which has no arrows on thin scrollbars, uses the
+   standard properties. In @layer base, so a product utility such as [scrollbar-width:none] still wins. */
+@layer base {
+  @supports not selector(::-webkit-scrollbar) {
+    [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"]),
+    [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"]) *,
+    :where([role="dialog"], [role="alertdialog"]),
+    :where([role="dialog"], [role="alertdialog"]) * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--wds-color-border-default) transparent;
+    }
+    [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"]):hover,
+    [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"]) *:hover,
+    :where([role="dialog"], [role="alertdialog"]):hover,
+    :where([role="dialog"], [role="alertdialog"]) *:hover {
+      scrollbar-color: color-mix(in srgb, var(--wds-color-border-strong) 60%, transparent) transparent;
+    }
+  }
+  /* scrollbar-color and scrollbar-width are inherited: a value set on html or body would put Chromium back on the
+     system scrollbar (with arrows), so reset them here wherever ::-webkit-scrollbar is supported. */
+  @supports selector(::-webkit-scrollbar) {
+    [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"]),
+    [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"]) *,
+    :where([role="dialog"], [role="alertdialog"]),
+    :where([role="dialog"], [role="alertdialog"]) * {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+  }
+  [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"])::-webkit-scrollbar,
+  [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"]) *::-webkit-scrollbar,
+  :where([role="dialog"], [role="alertdialog"])::-webkit-scrollbar,
+  :where([role="dialog"], [role="alertdialog"]) *::-webkit-scrollbar {
+    width: 0.375rem;
+    height: 0.375rem;
+    background: transparent;
+  }
+  [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"])::-webkit-scrollbar-button,
+  [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"]) *::-webkit-scrollbar-button,
+  :where([role="dialog"], [role="alertdialog"])::-webkit-scrollbar-button,
+  :where([role="dialog"], [role="alertdialog"]) *::-webkit-scrollbar-button {
+    display: none;
+  }
+  [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"])::-webkit-scrollbar-track,
+  [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"]) *::-webkit-scrollbar-track,
+  :where([role="dialog"], [role="alertdialog"])::-webkit-scrollbar-track,
+  :where([role="dialog"], [role="alertdialog"]) *::-webkit-scrollbar-track,
+  [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"])::-webkit-scrollbar-corner,
+  [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"]) *::-webkit-scrollbar-corner,
+  :where([role="dialog"], [role="alertdialog"])::-webkit-scrollbar-corner,
+  :where([role="dialog"], [role="alertdialog"]) *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"])::-webkit-scrollbar-thumb,
+  [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"]) *::-webkit-scrollbar-thumb,
+  :where([role="dialog"], [role="alertdialog"])::-webkit-scrollbar-thumb,
+  :where([role="dialog"], [role="alertdialog"]) *::-webkit-scrollbar-thumb {
+    background: var(--wds-color-border-default);
+    border-radius: var(--wds-radius-pill);
+  }
+  [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"]):hover::-webkit-scrollbar-thumb,
+  [data-slot="sidebar-frame"] :where([data-slot="sidebar"], [data-slot="sidebar-inset"]) *:hover::-webkit-scrollbar-thumb,
+  :where([role="dialog"], [role="alertdialog"]):hover::-webkit-scrollbar-thumb,
+  :where([role="dialog"], [role="alertdialog"]) *:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--wds-color-border-strong) 60%, transparent);
   }
 }

@@ -1,56 +1,199 @@
 [
   {
     "name": "empty-box",
+    "category": "empty",
     "title": "Nothing here yet",
     "use": "First use: a list or page with nothing created yet."
   },
   {
     "name": "no-results",
+    "category": "empty",
     "title": "No results",
     "use": "A search or filter matched nothing."
   },
   {
+    "name": "no-notifications",
+    "category": "empty",
+    "title": "No notifications",
+    "use": "An empty notification or message list."
+  },
+  {
+    "name": "empty-trash",
+    "category": "empty",
+    "title": "Trash is empty",
+    "use": "An empty bin or archive."
+  },
+  {
+    "name": "no-chart-data",
+    "category": "empty",
+    "title": "No chart data",
+    "use": "A chart or report with not enough data yet."
+  },
+  {
+    "name": "upload",
+    "category": "empty",
+    "title": "Drop a file",
+    "use": "A file drop zone or import step waiting for a file."
+  },
+  {
+    "name": "coming-soon",
+    "category": "empty",
+    "title": "Coming soon",
+    "use": "A feature or page that is not built yet."
+  },
+  {
+    "name": "cat-waking",
+    "category": "empty",
+    "title": "Cat waking up",
+    "use": "Nothing to do yet: a queue or list that is empty for now and will fill later."
+  },
+  {
+    "name": "done",
+    "category": "empty",
+    "title": "All done",
+    "use": "A finished task or a cleared list, such as a completed review."
+  },
+  {
     "name": "not-found",
+    "category": "errors",
     "title": "Page not found",
     "use": "404 and dead links."
   },
   {
     "name": "error",
+    "category": "errors",
     "title": "Something went wrong",
     "use": "Error pages and failed loads: calm, not alarming."
   },
   {
     "name": "offline",
+    "category": "errors",
     "title": "Offline",
     "use": "No connection, or an offline page."
   },
   {
-    "name": "done",
-    "title": "All done",
-    "use": "A finished task or a cleared list, such as a completed review."
+    "name": "unauthorized",
+    "category": "errors",
+    "title": "Signed out",
+    "use": "401 or an expired session: ask to sign in again."
+  },
+  {
+    "name": "forbidden",
+    "category": "errors",
+    "title": "No access",
+    "use": "403: the account has no permission for this page."
+  },
+  {
+    "name": "too-many-requests",
+    "category": "errors",
+    "title": "Slow down",
+    "use": "429: too many requests, wait a moment and retry."
+  },
+  {
+    "name": "maintenance",
+    "category": "errors",
+    "title": "Maintenance",
+    "use": "503: the service is down for maintenance."
+  },
+  {
+    "name": "timeout",
+    "category": "errors",
+    "title": "Taking too long",
+    "use": "504 or a client timeout: the request took too long."
+  },
+  {
+    "name": "welcome",
+    "category": "system",
+    "title": "Welcome",
+    "use": "First sign-in, onboarding and login pages."
+  },
+  {
+    "name": "loading",
+    "category": "system",
+    "title": "Loading",
+    "use": "A page-level wait longer than about 2 seconds; short waits keep the skeleton."
+  },
+  {
+    "name": "synced",
+    "category": "system",
+    "title": "Saved and synced",
+    "use": "A confirmation page after saving or syncing; toasts keep the icon."
+  },
+  {
+    "name": "update-available",
+    "category": "system",
+    "title": "Something new",
+    "use": "A what's-new card or an app update prompt."
   },
   {
     "name": "conversation",
+    "category": "riphsa",
     "title": "Conversation",
     "use": "riphsa: the chat before the first message."
   },
   {
+    "name": "cat-reading",
+    "category": "riphsa",
+    "title": "Cat reading",
+    "use": "riphsa: a reading view or article list with nothing to read yet."
+  },
+  {
+    "name": "review-due",
+    "category": "riphsa",
+    "title": "Cards to review",
+    "use": "riphsa: flashcards waiting for review."
+  },
+  {
+    "name": "listening",
+    "category": "riphsa",
+    "title": "Listen and repeat",
+    "use": "riphsa: hearing a phrase or a pronunciation or microphone prompt."
+  },
+  {
     "name": "savings",
+    "category": "vaultessed",
     "title": "Savings",
     "use": "vaultessed: no savings goal yet."
   },
   {
-    "name": "avatar",
-    "title": "Person",
-    "use": "Default avatar or a persona in onboarding."
+    "name": "bills-due",
+    "category": "vaultessed",
+    "title": "Bills coming up",
+    "use": "vaultessed: upcoming bills or instalments."
+  },
+  {
+    "name": "statement-import",
+    "category": "vaultessed",
+    "title": "Import a statement",
+    "use": "vaultessed: importing a bank statement."
+  },
+  {
+    "name": "over-budget",
+    "category": "vaultessed",
+    "title": "Over budget",
+    "use": "vaultessed: spent more than the budget; keep the copy calm."
   },
   {
     "name": "cat",
+    "category": "character",
     "title": "Mascot",
-    "use": "A friendly character for welcome screens and small moments."
+    "use": "The shared mascot, our white cat with its collar: welcome screens and small moments."
+  },
+  {
+    "name": "cat-sit",
+    "category": "character",
+    "title": "Cat sitting",
+    "use": "A calm pause: a welcome back or a quiet page with little on it."
+  },
+  {
+    "name": "avatar",
+    "category": "character",
+    "title": "Avatar",
+    "use": "Default avatar: a portrait of the cat with its collar."
   },
   {
     "name": "doodles",
+    "category": "decoration",
     "title": "Doodles",
     "use": "Decoration in corners and empty backgrounds; never behind text."
   }

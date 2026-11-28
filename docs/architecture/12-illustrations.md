@@ -1,6 +1,6 @@
 # 12 — Illustrations
 
-Status: **`@pongpakbn/illustrations`**, 11 illustrations in the Notionaly style, React components like `@pongpakbn/icons`, shown
+Status: **`@pongpakbn/illustrations`**, 33 illustrations in the Notionaly style, React components like `@pongpakbn/icons`, shown
 through the `illustration` slot of `EmptyState` and `ErrorState` (`@pongpakbn/ui`). Gallery: the Workspace at `/illustrations/`.
 
 ```tsx
@@ -33,16 +33,19 @@ for monochrome hand-drawn illustration in the Notion style. Every illustration m
   In the product the ink becomes `currentColor`, so it follows the brand and the mode.
 - **Tapered line.** Strokes swell in the middle and thin to a point at each end, with a slight confident wobble and small gaps.
   Not an even monoline (that is what icons use).
-- **One or two solid black masses** anchor the picture, normally hair and trousers. Garments stay white with an outline.
-- **Faces almost empty.** Closed eyes as two short downward arcs, a tiny hook nose, a small curved mouth.
+- **One or two solid black masses** anchor the picture: the cat's collar. Everything else stays white with an outline.
+- **Faces almost empty.** Small open eyes with a solid pupil under a slightly heavy lid (awake, calm, a little unimpressed),
+  a tiny nose, a few whiskers.
 - **Sparse.** Ink covers about 10% of the frame, the subject about 60%, with margins all round; a scatter of tiny dots, dashes
   and tick lines; no scenery, no ground line, no frame.
-- **People doing one ordinary thing.** Adults about 6.5 heads tall, tube limbs, mitten hands. Not chibi, not kawaii.
+- **Our cat doing one ordinary thing.** Every illustration stars the same character, a fluffy white long-haired cat with
+  tufted ears and a collar with a round tag, drawn from the owner's photos. No people (since 2026-11-28; the first set used
+  adults). Long fur only as light strokes on the outline, never texture. Not chibi, not kawaii.
 - **4:3 landscape**, shown at 200 px wide or more; smaller than that, use an icon.
 - **Original drawings only.** Match the style, never another illustration's composition.
 
 Dark mode: a single ink inverts, so the ink becomes light on the dark surface (as Notion does) rather than a bright "paper"
-card that glares on a dark page. To keep the solid masses (hair, trousers) from becoming the brightest thing on the page, the ink
+card that glares on a dark page. To keep the solid masses (the collar) from becoming the brightest thing on the page, the ink
 uses the muted text colour in dark mode (`--wds-color-text-muted`, about 7.6:1 on a card in mono) and the primary text colour in
 light mode. The rule is the `.wds-illustration` class in `@pongpakbn/ui` styles.css, which every app already imports; each illustration carries the class.
 
@@ -51,7 +54,7 @@ light mode. The rule is the `.wds-illustration` class in `@pongpakbn/ui` styles.
 1. Generate or draw it as a 4:3 PNG, ink on white, from the brief in `packages/illustrations/art/BRIEF.md` (the Notionaly raster
    spec adapted to this set, plus one subject line). The prototype set was generated with Codex (`codex exec`, built-in image
    generation) from that brief.
-2. Save it as `art/<n>-<name>.png` and add it to `art/catalog.json` with a title and when to use it.
+2. Save it as `art/<n>-<name>.png` and add it to `art/catalog.json` with a category, a title and when to use it.
 3. `npm run trace --workspace @pongpakbn/illustrations`: traces the ink into one SVG fill path (potrace) and drops the white,
    writing `svg/<name>.svg`.
 4. `npm run generate --workspace @pongpakbn/illustrations`: lints the SVGs against the catalog and writes the React components
@@ -65,7 +68,7 @@ light mode. The rule is the `.wds-illustration` class in `@pongpakbn/ui` styles.
 - Never place doodles behind text; keep text contrast on the plain surface.
 
 ## 12.5 Open questions
-- Avatars: a few default avatars (hair and build), not one person for everyone.
+- Avatars: `avatar` is the cat's portrait; if an app ever shows user avatars, it may want a few variants.
 - Project-specific characters (a mascot per app) live in the same package under the app's name, so every character is drawn to
   the same rules and seen together.
 
@@ -96,3 +99,75 @@ Next order (same `art/BRIEF.md`, one subject line each):
 3. `done`: a person stretching both arms up, relaxed and pleased, a few tick lines around.
 4. `conversation` (riphsa): two empty speech-bubble outlines, one from a person speaking, no letters inside.
 5. `savings` (vaultessed): a person dropping a coin into a jar, a few coins inside.
+
+## 12.7 The full set: which illustration for which state (2026-11-28)
+
+The cat covers every page-level state both apps meet. Pick the row, use its component and illustration, and write the copy in
+the app's voice (the Thai lines are starting points: say what happened and what to do next, never blame the user).
+
+### Error codes and failures (`ErrorState`)
+
+| Situation | Code | `ErrorState kind` | Illustration | Title / description (TH) | Action |
+|---|---|---|---|---|---|
+| Page or record not found | 404 | `not-found` | `not-found` | ไม่พบหน้านี้ / ลิงก์อาจเก่า หรือหน้าถูกย้ายไปแล้ว | กลับหน้าแรก |
+| Signed out, session expired | 401 | `forbidden` | `unauthorized` | เซสชันหมดอายุ / เข้าสู่ระบบอีกครั้งเพื่อทำต่อ | เข้าสู่ระบบ |
+| No permission | 403 | `forbidden` | `forbidden` | ไม่มีสิทธิ์เข้าถึง / ขอสิทธิ์จากเจ้าของ หรือกลับไปหน้าก่อน | กลับหน้าก่อน |
+| Too many requests | 429 | `generic` | `too-many-requests` | ช้าลงหน่อยนะ / รอสักครู่แล้วลองใหม่ | ลองอีกครั้ง |
+| Something broke | 500 | `server` | `error` | เกิดข้อผิดพลาด / ลองอีกครั้ง ถ้ายังไม่ได้ ส่งรหัสด้านล่างให้เรา | ลองอีกครั้ง + `errorId` |
+| Down for maintenance | 503 | `server` | `maintenance` | กำลังปรับปรุงระบบ / กลับมาใหม่ในอีกสักครู่ | ลองอีกครั้ง |
+| Took too long | 504, client timeout | `generic` | `timeout` | ใช้เวลานานเกินไป / การเชื่อมต่ออาจช้า ลองอีกครั้งได้เลย | ลองอีกครั้ง |
+| No connection | offline | `offline` | `offline` | ไม่มีอินเทอร์เน็ต / ลองใหม่เมื่อกลับมาออนไลน์ | ลองอีกครั้ง |
+
+### Empty states (`EmptyState`)
+
+| Situation | `variant` | Illustration | Title / description (TH) |
+|---|---|---|---|
+| Nothing created yet | `first-use` | `empty-box` | ยังไม่มีรายการ / เพิ่มรายการแรกแล้วจะเห็นสรุปที่นี่ |
+| Search or filter matched nothing | `no-results` | `no-results` | ไม่พบสิ่งที่ค้นหา / ลองคำที่สั้นลง หรือล้างตัวกรอง |
+| Queue empty for now | `cleared` | `cat-waking` | ยังไม่มีอะไรให้ทำ / เดี๋ยวมีงานใหม่จะขึ้นที่นี่ |
+| All done | `cleared` | `done` | เสร็จครบแล้ว / พักได้เลย |
+| No notifications | `cleared` | `no-notifications` | ไม่มีการแจ้งเตือนใหม่ |
+| Trash is empty | `cleared` | `empty-trash` | ถังขยะว่าง |
+| No chart data yet | `first-use` | `no-chart-data` | ยังไม่มีข้อมูลพอสำหรับกราฟ / บันทึกรายการเพิ่มแล้วกราฟจะขึ้นเอง |
+| Drop a file to import | `first-use` | `upload` | ลากไฟล์มาวางที่นี่ / หรือเลือกไฟล์จากเครื่อง |
+| Feature not built yet | `first-use` | `coming-soon` | เร็ว ๆ นี้ / กำลังทำอยู่ |
+
+### System moments (a `Card` or a page section, not an error)
+
+| Moment | Illustration | Where |
+|---|---|---|
+| Welcome, first sign-in | `welcome` (or `cat` as a smaller mascot) | login, onboarding |
+| A long wait (more than about 2 s) | `loading` | page-level loading only; short waits keep the skeleton or spinner |
+| Saved and synced | `synced` | a confirmation page or sheet; a toast keeps the icon |
+| Something new | `update-available` | "what's new" card, service-worker update prompt |
+| A calm pause | `cat-sit` | welcome back, quiet pages |
+| Default avatar | `avatar` | in a round crop (see the gallery) |
+| Decoration | `doodles` | corners only, never behind text |
+
+### App moments
+
+| App | Situation | Illustration |
+|---|---|---|
+| riphsa | Chat before the first message | `conversation` |
+| riphsa | Nothing to read yet (articles) | `cat-reading` |
+| riphsa | Cards waiting for review | `review-due` |
+| riphsa | Listen and repeat, microphone or audio prompt | `listening` |
+| vaultessed | No savings goal yet | `savings` |
+| vaultessed | Bills coming up | `bills-due` |
+| vaultessed | Import a bank statement | `statement-import` |
+| vaultessed | Spent more than the budget | `over-budget` (calm: say how much is over and what to do) |
+
+## 12.8 Display rules
+
+- **Page level only.** An illustration goes on full pages and page-level states at the default (`md`) or `lg` size of
+  `EmptyState`/`ErrorState`. A state inside a card, a dialog, a table row or a toast (`size="sm"`) keeps the icon.
+- **Size.** At least 200 px wide; about 240 px in a page state, up to 320 px on a full error page (404, 500, offline,
+  maintenance). Never below 200 px: use the icon instead. Keep the 4:3 box; do not crop, except `avatar` in a round frame.
+- **One per screen.** Never two illustrations in view at once; `doodles` count as one.
+- **Order.** Illustration, then the heading, then one or two lines of description, then at most one primary and one secondary
+  action. The heading says what happened; the illustration never carries meaning on its own (decorative, `aria-hidden`).
+- **Errors show a code only when support needs it:** pass `errorId` to `ErrorState` for 500-class failures; 401, 403 and 404
+  need no code on screen.
+- **Tone.** Calm, never alarming: no red, no warning icons next to the cat. The kind's danger tone stays on the icon variant only.
+- **Light and dark.** Nothing to do: the ink is `currentColor` through `.wds-illustration` and follows the mode.
+- **Motion.** None by default. If a page animates the `loading` cat, respect `prefers-reduced-motion`.

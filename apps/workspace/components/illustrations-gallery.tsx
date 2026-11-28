@@ -13,6 +13,7 @@ import {
   NotFoundIllustration,
   OfflineIllustration,
   illustrationCatalog,
+  illustrationCategories,
   illustrations,
 } from '@pongpakbn/illustrations';
 
@@ -53,20 +54,30 @@ export function IllustrationsGallery() {
 
       <section aria-labelledby="all" className="flex flex-col gap-stack-md">
         <h2 id="all" className="m-0 text-heading-md text-text-primary">All illustrations</h2>
-        <div className="grid gap-stack-md sm:grid-cols-2 lg:grid-cols-3">
-          {illustrationCatalog.map((i) => {
-            const Art = illustrations[i.name];
-            return (
-              <Card key={i.name}>
-                <CardContent className="pt-stack-md"><div className="mx-auto w-full max-w-[15rem]"><Art /></div></CardContent>
-                <CardHeader>
-                  <CardTitle>{i.title}</CardTitle>
-                  <CardDescription><code>{i.name}</code> · {i.use}</CardDescription>
-                </CardHeader>
-              </Card>
-            );
-          })}
-        </div>
+        {illustrationCategories.map((category) => {
+          const items = illustrationCatalog.filter((i) => i.category === category.id);
+          return (
+            <section key={category.id} aria-labelledby={`category-${category.id}`} className="flex flex-col gap-stack-sm">
+              <h3 id={`category-${category.id}`} className="m-0 text-heading-sm text-text-primary">
+                {category.title} <span className="text-body-md font-normal text-text-secondary">({items.length})</span>
+              </h3>
+              <div className="grid gap-stack-md sm:grid-cols-2 lg:grid-cols-3">
+                {items.map((i) => {
+                  const Art = illustrations[i.name];
+                  return (
+                    <Card key={i.name}>
+                      <CardContent className="pt-stack-md"><div className="mx-auto w-full max-w-[15rem]"><Art /></div></CardContent>
+                      <CardHeader>
+                        <CardTitle as="h4">{i.title}</CardTitle>
+                        <CardDescription><code>{i.name}</code> · {i.use}</CardDescription>
+                      </CardHeader>
+                    </Card>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
       </section>
     </div>
   );

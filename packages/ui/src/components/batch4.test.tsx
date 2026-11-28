@@ -124,6 +124,16 @@ describe('Sidebar', () => {
     expect(screen.getByText('Atlas')).toHaveClass('sr-only');
   });
 
+  it('SidebarBrand logo: the product artwork without the tile, decorative, the name still labels it', async () => {
+    const { container } = render(<Sidebar defaultCollapsed header={<SidebarBrand logo={<img src="/logo.png" alt="" width={34} height={28} />} name="riphsa" />}><SidebarGroup><SidebarItem label="คลัง" href="/" icon={<svg />} /></SidebarGroup></Sidebar>);
+    const box = container.querySelector('[data-slot="sidebar-brand-logo"]');
+    expect(box).toHaveAttribute('aria-hidden', 'true');
+    expect(box).not.toHaveClass('bg-action-primary-default');
+    expect(box?.querySelector('img')).toHaveAttribute('src', '/logo.png');
+    expect(screen.getByText('riphsa')).toHaveClass('sr-only');
+    await expectNoAxeViolations(container);
+  });
+
   it('collapseBelow hides the collapse toggle in the rail', () => {
     render(<Sidebar collapseBelow="xl"><SidebarGroup><SidebarItem label="ภาพรวม" href="/" icon={<svg />} /></SidebarGroup></Sidebar>);
     expect(screen.getByRole('button', { name: 'ย่อแถบเมนู' })).toHaveClass('max-xl:hidden');

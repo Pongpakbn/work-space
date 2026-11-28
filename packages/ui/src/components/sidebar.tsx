@@ -409,20 +409,37 @@ export function Sidebar({ label, header, action, footer, collapsible, collapsed:
   );
 }
 
-export interface SidebarBrandProps {
-  /** The product's icon (from @pongpakbn/icons), drawn on a primary tile. */
-  icon: ReactNode;
+export type SidebarBrandProps = {
   /** Product name. Visually hidden in the rail, still read by screen readers. */
   name: string;
-}
+} & (
+  | {
+      /** The product's icon (from @pongpakbn/icons), drawn on a primary tile. */
+      icon: ReactNode;
+      logo?: never;
+    }
+  | {
+      /**
+       * The product's own logo artwork (an `<img>`, or a light and a dark `<img>` toggled with `dark:`), shown
+       * as is, without the tile, in the same square and fitted inside it. Decorative: `name` is the label.
+       */
+      logo: ReactNode;
+      icon?: never;
+    }
+);
 
-/** The product mark for `header`: the same tile and name in every workspace product (Workspace, apps). */
-export function SidebarBrand({ icon, name }: SidebarBrandProps) {
+/** The product mark for `header`: the product's logo (or its icon on a tile) and name, in the same place and size in
+ *  every workspace product (Workspace, apps). */
+export function SidebarBrand({ icon, logo, name }: SidebarBrandProps) {
   const { collapsed, collapseBelow } = use(SidebarContext);
   const r = collapseBelow ? RESPONSIVE[collapseBelow] : undefined;
   return (
     <span data-slot="sidebar-brand" className="inline-flex min-w-0 items-center gap-inline-sm">
-      <span aria-hidden="true" className="inline-flex size-control-sm shrink-0 items-center justify-center rounded-control-sm bg-action-primary-default text-action-primary-foreground [&>svg]:size-icon-sm!">{icon}</span>
+      {logo != null ? (
+        <span aria-hidden="true" data-slot="sidebar-brand-logo" className="inline-flex size-control-sm shrink-0 items-center justify-center [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain [&_svg]:max-h-full [&_svg]:max-w-full">{logo}</span>
+      ) : (
+        <span aria-hidden="true" className="inline-flex size-control-sm shrink-0 items-center justify-center rounded-control-sm bg-action-primary-default text-action-primary-foreground [&>svg]:size-icon-sm!">{icon}</span>
+      )}
       <span className={cn('min-w-0 truncate', collapsed && 'sr-only', r?.srOnlyRail)}>{name}</span>
     </span>
   );

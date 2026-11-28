@@ -10,11 +10,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@pongpakbn/fonts": "0.8.0",
-    "@pongpakbn/icons": "0.8.0",
-    "@pongpakbn/themes": "0.8.0",
-    "@pongpakbn/tokens": "0.8.0",
-    "@pongpakbn/ui": "0.8.0",
+    "@pongpakbn/fonts": "0.9.0",
+    "@pongpakbn/icons": "0.9.0",
+    "@pongpakbn/themes": "0.9.0",
+    "@pongpakbn/tokens": "0.9.0",
+    "@pongpakbn/ui": "0.9.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

@@ -239,13 +239,13 @@
     "builtAt": "2026-11-26T15:22:06.210Z",
     "commit": "c0239c9e3281"
   },
-  "lastSuccessAt": "2026-11-27T01:58:45.181Z",
-  "lastAttemptAt": "2026-11-27T01:58:45.181Z",
+  "lastSuccessAt": "2026-11-28T01:42:41.307Z",
+  "lastAttemptAt": "2026-11-28T01:42:41.307Z",
   "lastError": null,
   "lastCheck": {
-    "at": "2026-11-27T01:58:45.181Z",
+    "at": "2026-11-28T01:42:41.307Z",
     "reachable": true,
     "status": 200,
-    "ms": 269
+    "ms": 271
   }
 }

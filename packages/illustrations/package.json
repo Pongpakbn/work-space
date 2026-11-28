@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/illustrations",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Hand-drawn illustrations for the Workspace Design System, in the Notionaly style: one brush-pen ink in currentColor, so they follow the brand and light or dark mode. For page-level empty, error and done states.",
   "type": "module",
   "sideEffects": false,

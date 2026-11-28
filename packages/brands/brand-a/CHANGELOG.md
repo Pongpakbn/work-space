@@ -1,11 +1,5 @@
 # @pongpakbn/brand-a
 
-## 0.1.7
-
-### Patch Changes
-
-- @pongpakbn/tokens@0.8.0
-
 ## 0.1.6
 
 ### Patch Changes

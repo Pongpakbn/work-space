@@ -12,6 +12,22 @@ import { EmptyBoxIllustration } from '@pongpakbn/illustrations';
 
 ## 12.1 What they are for
 
+The Workspace gallery includes a separate **Logo** category for the four selected identity marks:
+Workspace C (“แมวเฝ้าหน้า Workspace”), Clovork's latest F half-body cat pressing a C stopwatch,
+and the published RiPhSa and Vaultessed cat logos. Files live in `apps/workspace/public/logos/`:
+`workspace.webp` (15,912 bytes), `clovork-f.webp` (17,696 bytes), `riphsa.png`, and `vaultessed.png`.
+The published sources are `https://riphsa.vercel.app/logo.png` and
+`https://vaultessed.vercel.app/brand/logo.png`, verified on 2026-11-29.
+
+`lib/project-logos.ts` supplies the selected marks to the sidebar, home tiles/list, project detail
+headings, and Logo gallery. Workspace uses `SidebarBrand`'s logo slot; its `app/favicon.ico`,
+`app/icon.png`, and `app/apple-icon.png` provide browser metadata. White logo tiles stay readable in
+both themes, including the collapsed sidebar. Logo assets stay separate from the shared illustration
+catalog. Only selected assets ship; draft option galleries and unused candidates are excluded.
+Source masters and prompts remain under `icon-drafts/gpt-cat/logos/` in the parent workspace.
+The approved Clovork mark is also deployed to its app and app icons through
+[Clovork PR #6](https://github.com/Pongpakbn/clovork/pull/6).
+
 Icons stay as they are (`@pongpakbn/icons`, clean line icons). Illustrations are the friendlier, hand-drawn layer that gives a
 page some character:
 

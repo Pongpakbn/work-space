@@ -1,17 +1,28 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon, GridIcon, HomeIcon, ImageIcon, MoonIcon, SlidersHorizontalIcon, SunIcon } from '@pongpakbn/icons';
+import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon, HomeIcon, ImageIcon, MoonIcon, SlidersHorizontalIcon, SunIcon } from '@pongpakbn/icons';
 import { IconButton, Select, Sidebar, SidebarBrand, SidebarFrame, SidebarGroup, SidebarInset, SidebarInsetHeader, SidebarItem, useSidebarFrame, useWdsI18n, type LinkComponent } from '@pongpakbn/ui';
 import { useTheme } from '@pongpakbn/themes';
 import { brands } from '@pongpakbn/tokens';
 import { BRAND_LABELS } from '@/lib/theme';
+import { PROJECT_LOGOS, WORKSPACE_LOGO_SRC } from '@/lib/project-logos';
 import { ProjectMark } from './project-mark';
 import { SearchDialog } from './search-dialog';
 
 export interface ShellProject { id: string; name: string; icon: string; accent: number | null }
+
+function SidebarProjectMark({ project }: { project: ShellProject }) {
+  const src = PROJECT_LOGOS[project.id];
+  return src ? (
+    <span aria-hidden="true" data-sidebar-project-logo={project.id} className="inline-flex size-[1.75rem] shrink-0 items-center justify-center rounded-control-sm bg-surface-card p-[2px] dark:bg-surface-inverse">
+      <Image src={src} alt="" width={28} height={28} loading="eager" className="size-full object-contain" />
+    </span>
+  ) : <ProjectMark id={project.id} icon={project.icon} accent={project.accent} size="sm" />;
+}
 
 // Collapse or expand the sidebar from inside it (md and up). Hidden in the phone drawer, where the panel header's menu
 // button opens and closes the menu instead.
@@ -35,7 +46,10 @@ function BrandHeader() {
   const { collapsed } = useSidebarFrame();
   return (
     <div className={collapsed ? 'flex w-full flex-col items-center gap-inline-xs' : 'flex w-full items-center justify-between gap-inline-xs'}>
-      <SidebarBrand icon={<GridIcon />} name="Workspace" />
+      <SidebarBrand
+        logo={<Image src={WORKSPACE_LOGO_SRC} alt="" width={32} height={32} loading="eager" className="size-full rounded-control-sm bg-white object-contain" />}
+        name="Workspace"
+      />
       <CollapseButton />
     </div>
   );
@@ -56,7 +70,7 @@ function Nav({ projects, pathname, storybookUrl }: { projects: ShellProject[]; p
       {projects.length > 0 && (
         <SidebarGroup label="Projects">
           {projects.map((p) => (
-            <SidebarItem key={p.id} label={p.name} href={`/projects/${p.id}/`} icon={<ProjectMark id={p.id} icon={p.icon} accent={p.accent} size="sm" />} current={pathname.startsWith(`/projects/${p.id}`)} />
+            <SidebarItem key={p.id} label={p.name} href={`/projects/${p.id}/`} icon={<SidebarProjectMark project={p} />} current={pathname.startsWith(`/projects/${p.id}`)} />
           ))}
         </SidebarGroup>
       )}
@@ -96,7 +110,7 @@ function BrandSwitcher() {
  * the subtle background (a drawer on phones) and the page as a rounded panel beside it from md up. The panel's header
  * holds the menu button (phones only: from md the collapse button sits in the sidebar beside the brand), search, the
  * Storybook link, the brand switcher and the theme; there is no full-width top bar.
- * The rail lists Home and every project as a tile in its accent colour.
+ * The rail lists Home and every project with its published logo, or an accent tile when no logo is available.
  */
 export function AppShell({ projects, storybookUrl, children }: { projects: ShellProject[]; storybookUrl?: string; children: ReactNode }) {
   const pathname = usePathname() ?? '/';

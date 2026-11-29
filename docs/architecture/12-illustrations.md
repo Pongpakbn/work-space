@@ -12,6 +12,15 @@ import { EmptyBoxIllustration } from '@pongpakbn/illustrations';
 
 ## 12.1 What they are for
 
+The selected **Cat waking up** loading companion is available as
+`@pongpakbn/illustrations/waking-cat`. It uses the existing cat drawing, two gentle head/tail transforms,
+and a crisp two-pose eyelid blink; there is no animation runtime or frame-by-frame JavaScript.
+`motion="auto"` respects reduced motion, with explicit `play` and `pause` for previews.
+Pass it to `<LoadingState indicator={<WakingCatIllustration />} />` to replace the spinner while keeping
+the loading delay, localized live announcement, slow-loading message, and skeleton precedence.
+The Workspace shows the selected animation at `/illustrations/#cat-loading` with a play/pause control.
+No alternative loading poses are included.
+
 The Workspace gallery includes a separate **Logo** category for the four selected identity marks:
 Workspace C (“แมวเฝ้าหน้า Workspace”), Clovork's latest F half-body cat pressing a C stopwatch,
 and the published RiPhSa and Vaultessed cat logos. Files live in `apps/workspace/public/logos/`:

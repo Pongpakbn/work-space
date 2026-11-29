@@ -17,12 +17,14 @@ export interface LoadingStateProps {
   /** Skeleton layout to show instead of the spinner (the label stays, visually hidden). */
   children?: ReactNode;
   size?: 'sm' | 'md' | 'lg';
+  /** Custom decorative loading visual. The status label remains the accessible announcement. */
+  indicator?: ReactNode;
   /** Center in the viewport (page-level). */
   fullPage?: boolean;
   className?: string;
 }
 
-export function LoadingState({ label, delayMs = 300, stillLoadingMs = 10000, children, size = 'md', fullPage = false, className }: LoadingStateProps) {
+export function LoadingState({ label, delayMs = 300, stillLoadingMs = 10000, children, size = 'md', indicator, fullPage = false, className }: LoadingStateProps) {
   const { t } = useWdsI18n();
   const [visible, setVisible] = useState(delayMs <= 0);
   const [slow, setSlow] = useState(false);
@@ -35,6 +37,7 @@ export function LoadingState({ label, delayMs = 300, stillLoadingMs = 10000, chi
 
   const text = slow ? t.stillLoading : (label ?? t.loading);
   const spinner = { sm: 'size-icon-md', md: 'size-icon-lg', lg: 'size-control-md' }[size];
+  const indicatorWidth = { sm: 'w-[6rem]', md: 'w-[8rem]', lg: 'w-[10rem]' }[size];
 
   return (
     <div
@@ -46,7 +49,9 @@ export function LoadingState({ label, delayMs = 300, stillLoadingMs = 10000, chi
       <div role="status" aria-live="polite" className={cn(children ? 'sr-only' : 'mx-auto flex flex-col items-center gap-stack-sm py-inset-lg text-center', !visible && 'sr-only')}>
         {visible && (
           <>
-            {!children && <Spinner className={cn('text-action-primary-default', spinner)} />}
+            {!children && (indicator
+              ? <div data-slot="loading-indicator" aria-hidden="true" className={cn('shrink-0', indicatorWidth)}>{indicator}</div>
+              : <Spinner className={cn('text-action-primary-default', spinner)} />)}
             <span className={cn('text-body-sm text-text-secondary', children ? 'sr-only' : undefined)}>{text}</span>
           </>
         )}

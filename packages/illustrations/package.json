@@ -13,12 +13,16 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./waking-cat": {
+      "types": "./dist/waking-cat.d.ts",
+      "default": "./dist/waking-cat.js"
+    },
     "./svg/*": "./svg/*"
   },
   "scripts": {
     "trace": "node scripts/trace.mjs",
     "generate": "node scripts/generate.mjs",
-    "build": "node scripts/generate.mjs --check && node ../../tools/build-package.mjs",
+    "build": "node scripts/generate.mjs --check && node scripts/rig-waking-cat.mjs --check && node ../../tools/build-package.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },

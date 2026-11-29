@@ -87,8 +87,31 @@ describe('LoadingState', () => {
   });
 
   it('has no axe violations', async () => {
-    const { container } = render(<LoadingState delayMs={0} />);
+    const { container } = render(<LoadingState delayMs={0} indicator={<svg viewBox="0 0 1 1"><path d="M0 0h1v1H0z" /></svg>} />);
     await expectNoAxeViolations(container);
+  });
+});
+
+describe('LoadingState custom indicator', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('delays the decorative visual and keeps the slow-loading announcement', () => {
+    vi.useFakeTimers();
+    const { container } = render(<WdsProvider lang="en"><LoadingState indicator={<svg data-testid="loading-art" />} /></WdsProvider>);
+    expect(screen.queryByTestId('loading-art')).not.toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(300));
+    expect(container.querySelector('[data-slot="loading-indicator"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading…');
+    act(() => vi.advanceTimersByTime(9700));
+    expect(screen.getByRole('status')).toHaveTextContent('Still loading. This may take a moment…');
+    expect(screen.getByTestId('loading-art')).toBeInTheDocument();
+  });
+
+  it('keeps skeleton children as the visual when both are provided', () => {
+    render(<LoadingState delayMs={0} indicator={<svg data-testid="unused-art" />}><Skeleton lines={2} /></LoadingState>);
+    expect(screen.queryByTestId('unused-art')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+    expect(screen.getByRole('status')).toHaveClass('sr-only');
   });
 });
 

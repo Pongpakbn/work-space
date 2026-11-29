@@ -3,6 +3,7 @@
 // and light or dark mode with no extra work.
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ErrorState } from '@pongpakbn/ui';
 import { ProjectLogosGallery } from './project-logos-gallery';
+import { CatLoadingDemo } from './cat-loading-demo';
 import {
   AvatarIllustration,
   CatIllustration,
@@ -22,6 +23,7 @@ export function IllustrationsGallery() {
   return (
     <div className="flex flex-col gap-stack-xl">
       <ProjectLogosGallery />
+      <CatLoadingDemo />
       <section aria-labelledby="in-use" className="flex flex-col gap-stack-md">
         <h2 id="in-use" className="m-0 text-heading-md text-text-primary">In use</h2>
         <p className="m-0 max-w-prose text-body-md text-text-secondary">

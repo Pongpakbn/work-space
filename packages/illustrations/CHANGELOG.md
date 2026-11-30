@@ -1,5 +1,11 @@
 # @pongpakbn/illustrations
 
+## 0.11.0
+
+### Minor Changes
+
+- 4a8d5e6: Add the selected Cat waking up loading illustration with gentle head and tail motion, crisp eyelid poses, play/pause controls, and reduced-motion support. Provide a direct waking-cat import and an optional decorative indicator slot in LoadingState while preserving its delay, skeleton behavior, and live announcements.
+
 ## 0.10.0
 
 ### Minor Changes

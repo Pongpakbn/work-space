@@ -1,5 +1,12 @@
 # @pongpakbn/brand-b
 
+## 0.1.10
+
+### Patch Changes
+
+- Updated dependencies [c3af9cf]
+  - @pongpakbn/tokens@0.11.0
+
 ## 0.1.9
 
 ### Patch Changes

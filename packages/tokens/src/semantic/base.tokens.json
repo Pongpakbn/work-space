@@ -252,11 +252,11 @@
   "layer": {
     "$type": "number",
     "base": { "$value": "{zindex.0}" },
-    "dropdown": { "$value": "{zindex.100}" },
     "sticky": { "$value": "{zindex.200}" },
     "overlay": { "$value": "{zindex.300}" },
     "modal": { "$value": "{zindex.400}" },
     "popover": { "$value": "{zindex.500}" },
+    "dropdown": { "$value": "{zindex.500}", "$description": "Select, Combobox and DropdownMenu lists. Same layer as popover: they portal to <body> and must open above the modal that holds them." },
     "toast": { "$value": "{zindex.600}" },
     "tooltip": { "$value": "{zindex.700}" }
   },

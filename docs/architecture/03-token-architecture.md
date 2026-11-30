@@ -68,7 +68,7 @@ Files: [color](../../packages/tokens/src/primitives/color.tokens.json) · [typog
 | **Radius** | `radius.control.{sm,md,lg}`, `radius.container.{sm,md,lg}`, `radius.pill` | 6 / 8 / 8 px; 8 / 12 / 16 px | **yes**: Brand A 4px, Brand B 12px |
 | **Border** | `border.width.{default, strong, focus}`, `focus.offset` | 1 / 2 / 2 px; 2px | no |
 | **Motion** | `motion.duration.{instant, fast, moderate, slow, deliberate}`, `motion.easing.{standard, enter, exit}` | 0 / 100 / 200 / 300 / 500 ms | no (reduced-motion overlay) |
-| **Layering** | `layer.{base, dropdown, sticky, overlay, modal, popover, toast, tooltip}` | 0, 100 … 700 | no |
+| **Layering** | `layer.{base, sticky, overlay, modal, popover, dropdown, toast, tooltip}` | 0, 200, 300, 400, 500, 500, 600, 700 (dropdown shares the popover layer so lists open above modals) | no |
 | Opacity | `opacity.disabled` | 0.4 (imagery only) | no |
 
 Files: [base](../../packages/tokens/src/semantic/base.tokens.json) · [light](../../packages/tokens/src/semantic/light.tokens.json) · [dark](../../packages/tokens/src/semantic/dark.tokens.json) · [locale-th](../../packages/tokens/src/semantic/locale-th.tokens.json)

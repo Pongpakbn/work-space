@@ -1,7 +1,8 @@
+import type { AnchorHTMLAttributes } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { SegmentedControl } from './segmented-control.js';
+import { SegmentedControl, SegmentedNav } from './segmented-control.js';
 import { expectNoAxeViolations } from '../test/axe.js';
 
 const options = [
@@ -55,6 +56,40 @@ describe('SegmentedControl', () => {
         <SegmentedControl aria-label="B" options={options} defaultValue="year" variant="solid" pill fullWidth size="sm" />
       </div>,
     );
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('SegmentedNav', () => {
+  const items = [
+    { href: '/expenses', label: 'รายจ่าย', current: true },
+    { href: '/incomes', label: 'รายรับ', count: 2 },
+  ];
+
+  it('is a named navigation of links with the current page marked', () => {
+    render(<SegmentedNav aria-label="หมวดรายการ" items={items} />);
+    expect(screen.getByRole('navigation', { name: 'หมวดรายการ' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'รายจ่าย' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: /รายรับ/ })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: /รายรับ/ })).toHaveAttribute('href', '/incomes');
+  });
+
+  it('looks like the SegmentedControl: the current link gets the selected style of the variant', () => {
+    render(<SegmentedNav aria-label="หมวดรายการ" items={items} variant="solid" />);
+    const current = screen.getByRole('link', { name: 'รายจ่าย' });
+    expect(current).toHaveAttribute('data-state', 'on');
+    expect(current.className).toContain('data-[state=on]:bg-action-primary-default');
+    expect(screen.getByRole('link', { name: /รายรับ/ })).toHaveAttribute('data-state', 'off');
+  });
+
+  it('renders through the router link passed as linkAs', () => {
+    const Link = ({ href, children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => <a data-router="yes" href={href} {...props}>{children}</a>;
+    render(<SegmentedNav aria-label="หมวดรายการ" items={items} linkAs={Link} />);
+    expect(screen.getByRole('link', { name: 'รายจ่าย' })).toHaveAttribute('data-router', 'yes');
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = render(<SegmentedNav aria-label="หมวดรายการ" items={items} />);
     await expectNoAxeViolations(container);
   });
 });

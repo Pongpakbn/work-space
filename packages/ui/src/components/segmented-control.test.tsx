@@ -42,6 +42,12 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radio', { name: /สัปดาห์/ })).toHaveTextContent('สัปดาห์3');
   });
 
+  it('marks the selected subtle segment with a strong border, reserving the width on every segment', () => {
+    render(<SegmentedControl aria-label="ช่วงเวลา" options={options} defaultValue="day" />);
+    for (const radio of screen.getAllByRole('radio')) expect(radio.className).toContain('border-transparent');
+    expect(screen.getByRole('radio', { name: 'วัน' }).className).toContain('data-[state=on]:border-border-strong');
+  });
+
   it('has no axe violations in either variant', async () => {
     const { container } = render(
       <div>

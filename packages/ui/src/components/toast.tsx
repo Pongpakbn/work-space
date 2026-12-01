@@ -54,6 +54,15 @@ export function dismissToast(id?: number) {
   setTimeout(() => { items = items.filter((i) => i.open); notify(); }, 200);
 }
 
+/** The start edge in the tone's icon colour, so a result is noticed at a glance (paired with the icon, not alone). */
+const toneStripe: Record<ToastTone, string> = {
+  neutral: 'border-s-border-default',
+  success: 'border-s-feedback-success-icon',
+  info: 'border-s-feedback-info-icon',
+  warning: 'border-s-feedback-warning-icon',
+  danger: 'border-s-feedback-danger-icon',
+};
+
 const icon: Record<ToastTone, ReactNode> = {
   neutral: null,
   success: <CheckCircleIcon className="text-feedback-success-icon" />,
@@ -62,13 +71,27 @@ const icon: Record<ToastTone, ReactNode> = {
   danger: <AlertCircleIcon className="text-feedback-danger-icon" />,
 };
 
-export function Toaster({ max = 3 }: { max?: number }) {
+export type ToasterPosition = 'top-end' | 'bottom-end' | 'top-center' | 'bottom-center';
+
+const viewportPosition: Record<ToasterPosition, string> = {
+  'top-end': 'top-0 end-0',
+  'bottom-end': 'bottom-0 end-0',
+  'top-center': 'top-0 start-1/2 -translate-x-1/2 rtl:translate-x-1/2',
+  'bottom-center': 'bottom-0 start-1/2 -translate-x-1/2 rtl:translate-x-1/2',
+};
+
+/**
+ * `position` defaults to bottom-end. Products with a bottom navigation on phones usually want top-end (top-center
+ * reads better on narrow screens): the viewport is full width below its max width either way.
+ */
+export function Toaster({ max = 3, position = 'bottom-end' }: { max?: number; position?: ToasterPosition }) {
   const all = useSyncExternalStore(subscribe, () => items, () => EMPTY);
   const { t } = useWdsI18n();
+  const swipe = position.endsWith('center') ? (position.startsWith('top') ? 'up' : 'down') : 'right';
   return (
-    <T.Provider label={t.notifications} swipeDirection="right">
+    <T.Provider label={t.notifications} swipeDirection={swipe}>
       {all.slice(0, max).map((item) => <ToastView key={item.id} item={item} dismissLabel={t.dismiss} />)}
-      <T.Viewport label={`${t.notifications} ({hotkey})`} className="fixed bottom-0 end-0 z-toast m-0 flex w-full max-w-(--wds-size-dialog-sm) list-none flex-col gap-stack-sm p-layout-gutter outline-none" />
+      <T.Viewport data-position={position} label={`${t.notifications} ({hotkey})`} className={cn("fixed z-toast m-0 flex w-full max-w-(--wds-size-dialog-sm) list-none flex-col gap-stack-sm p-layout-gutter outline-none", viewportPosition[position])} />
     </T.Provider>
   );
 }
@@ -84,14 +107,15 @@ function ToastView({ item, dismissLabel }: { item: ToastItem; dismissLabel: stri
       type={tone === 'danger' ? 'foreground' : 'background'}
       data-tone={tone}
       className={cn(
-        'wds-anim-pop relative flex items-start gap-inline-sm rounded-container-sm border border-border-subtle bg-surface-overlay p-inset-sm pe-inset-xl text-text-primary shadow-overlay',
+        'wds-anim-pop relative flex items-start gap-inline-sm rounded-container-sm border border-s-4 border-border-subtle bg-surface-overlay p-inset-md pe-inset-xl text-text-primary shadow-overlay [&>svg]:mt-0.5 [&>svg]:size-5 [&>svg]:shrink-0',
+        toneStripe[tone],
         'data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x)',
       )}
     >
       {icon[tone]}
       <div className="flex min-w-0 flex-1 flex-col gap-stack-xs">
-        <T.Title className="text-label-md">{item.title}</T.Title>
-        {item.description && <T.Description className="text-body-sm text-text-secondary">{item.description}</T.Description>}
+        <T.Title className="text-label-lg">{item.title}</T.Title>
+        {item.description && <T.Description className="text-body-md text-text-secondary">{item.description}</T.Description>}
         {item.action && (
           <div className="pt-inset-xs">
             <T.Action altText={item.action.altText ?? item.action.label} asChild>

@@ -30,7 +30,7 @@ export {
   DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator,
   type DropdownMenuItemProps,
 } from './components/dropdown-menu.js';
-export { Toaster, toast, dismissToast, type ToastOptions, type ToastTone } from './components/toast.js';
+export { Toaster, toast, dismissToast, type ToastOptions, type ToastTone, type ToasterPosition } from './components/toast.js';
 export { Progress, type ProgressProps, type ProgressTone } from './components/progress.js';
 export { Skeleton, type SkeletonProps } from './components/skeleton.js';
 export { EmptyState, type EmptyStateProps } from './components/empty-state.js';

@@ -25,6 +25,7 @@
     { "each": ["success", "warning", "danger", "info"], "fg": "color.label.$.solid", "bg": ["color.surface.card", "color.background.canvas"], "min": 3, "note": "bar/dot marks (1.4.11)" },
     { "fg": "color.control.placeholder", "bg": ["color.control.background"], "min": 4.5 },
     { "fg": "color.control.border",       "bg": ["color.control.background", "color.surface.card", "color.background.canvas"], "min": 3 },
+    { "fg": "color.border.strong",        "bg": ["color.background.subtle", "color.surface.overlay"], "min": 3, "note": "selected SegmentedControl segment (subtle) against its track" },
     { "fg": "color.control.border-invalid", "bg": ["color.control.background"], "min": 3 },
     { "fg": "color.control.checked",      "bg": ["color.control.background", "color.surface.card"], "min": 3 },
     { "fg": "color.control.checked-foreground", "bg": ["color.control.checked"], "min": 3 },

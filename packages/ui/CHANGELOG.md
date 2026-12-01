@@ -1,5 +1,18 @@
 # @pongpakbn/ui
 
+## 0.13.0
+
+### Minor Changes
+
+- 69e087b: `SegmentedNav`: the SegmentedControl look for links between sibling pages (`items` with `href` and `current`,
+  `linkAs` for the router link, the same `variant`, `size`, `pill`, `fullWidth` and `scrollable`). The current link
+  carries `aria-current="page"`. Products no longer need to copy SegmentedControl's classes onto their own links.
+
+### Patch Changes
+
+- @pongpakbn/icons@0.13.0
+  - @pongpakbn/tokens@0.13.0
+
 ## 0.12.0
 
 ### Minor Changes

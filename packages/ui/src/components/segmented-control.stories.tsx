@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
-import { SegmentedControl } from './segmented-control.js';
+import { SegmentedControl, SegmentedNav } from './segmented-control.js';
 import { useT } from '../test/story-i18n.js';
 
 function Demo({ variant, pill, size, fullWidth }: { variant: 'subtle' | 'solid'; pill: boolean; size: 'sm' | 'md'; fullWidth: boolean }) {
@@ -79,4 +79,24 @@ export const ManyShortOptions: Story = {
     );
   },
   parameters: { docs: { description: { story: '`scrollable`: the track gets `max-w-full overflow-x-auto` and the segments stop shrinking.' } } },
+};
+
+export const AsPageNavigation: Story = {
+  render: () => (
+    <SegmentedNav
+      aria-label="Records"
+      variant="solid"
+      items={[
+        { href: '#expenses', label: 'Expenses', current: true },
+        { href: '#incomes', label: 'Incomes' },
+      ]}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story: '`SegmentedNav`: the same look for links between sibling pages. The current link has `aria-current="page"`; Tab moves through the links (no arrow-key radio behaviour, because it navigates).',
+      },
+    },
+  },
 };

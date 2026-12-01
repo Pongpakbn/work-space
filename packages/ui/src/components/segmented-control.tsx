@@ -7,6 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { ToggleGroup } from 'radix-ui';
 import { cva } from 'class-variance-authority';
 import { cn } from '../lib/cn.js';
+import { NavLink, type LinkComponent } from './nav-shared.js';
 
 export interface SegmentedControlOption<T extends string = string> {
   value: T;
@@ -115,5 +116,55 @@ export function SegmentedControl<T extends string = string>({
         </ToggleGroup.Item>
       ))}
     </ToggleGroup.Root>
+  );
+}
+
+export interface SegmentedNavItem {
+  href: string;
+  label: ReactNode;
+  icon?: ReactNode;
+  count?: number;
+  /** The current page: sets aria-current="page" and the selected look. */
+  current?: boolean;
+}
+
+export interface SegmentedNavProps {
+  items: SegmentedNavItem[];
+  /** Accessible name of the navigation landmark. */
+  'aria-label': string;
+  /** Your router's link (e.g. next/link) so navigation is client-side. Defaults to <a>. */
+  linkAs?: LinkComponent;
+  size?: 'sm' | 'md';
+  variant?: 'subtle' | 'solid';
+  pill?: boolean;
+  fullWidth?: boolean;
+  scrollable?: boolean;
+  className?: string;
+}
+
+/**
+ * SegmentedNav: the SegmentedControl look for a switch between sibling pages (e.g. /expenses and /incomes).
+ * Each option is a link, the current one carries aria-current="page", and Tab moves through the links:
+ * it navigates, so it is not a radio group. Use SegmentedControl when the choice changes a view in place.
+ */
+export function SegmentedNav({ items, linkAs, size = 'md', variant = 'subtle', pill = false, fullWidth = false, scrollable = false, className, ...aria }: SegmentedNavProps) {
+  return (
+    <nav data-slot="segmented-nav" aria-label={aria['aria-label']} className={cn(track({ variant, pill, fullWidth, scrollable }), className)}>
+      {items.map((item) => (
+        <NavLink
+          key={item.href}
+          as={linkAs}
+          href={item.href}
+          aria-current={item.current ? 'page' : undefined}
+          // Same selected styling as SegmentedControl, which keys off Radix's data-state.
+          data-state={item.current ? 'on' : 'off'}
+          className={segment({ size, pill, variant, fullWidth, scrollable })}
+        >
+          {item.icon}
+          {item.label}
+          {item.count !== undefined && <span className="tabular-nums opacity-70">{item.count}</span>}
+        </NavLink>
+      ))}
+    </nav>
   );
 }

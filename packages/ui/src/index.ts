@@ -15,7 +15,7 @@ export { Switch, type SwitchProps } from './components/switch.js';
 export { Slider, type SliderProps } from './components/slider.js';
 export { Kbd } from './components/kbd.js';
 export { Tabs, TabsList, TabsTrigger, TabsContent, type TabsProps } from './components/tabs.js';
-export { SegmentedControl, type SegmentedControlProps, type SegmentedControlOption } from './components/segmented-control.js';
+export { SegmentedControl, SegmentedNav, type SegmentedControlProps, type SegmentedControlOption, type SegmentedNavProps, type SegmentedNavItem } from './components/segmented-control.js';
 export { Select, SelectItem, SelectGroup, SelectSeparator, type SelectProps, type SelectOption, type SelectOptionGroup } from './components/select.js';
 export { RadioGroup, Radio, type RadioGroupProps, type RadioProps } from './components/radio-group.js';
 export { Tag, type TagProps } from './components/tag.js';

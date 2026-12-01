@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/brand-default",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "Brand slot values and theme mappings for 'default'.",
   "type": "module",
   "files": [
@@ -10,7 +10,7 @@
     "./tokens/*": "./tokens/*"
   },
   "peerDependencies": {
-    "@pongpakbn/tokens": "^0.11.0"
+    "@pongpakbn/tokens": "^0.12.0"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",

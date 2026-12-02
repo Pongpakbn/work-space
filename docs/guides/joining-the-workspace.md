@@ -34,19 +34,25 @@ On each machine, put a GitHub token with `read:packages` in `~/.npmrc`, never in
 ```
 
 - **GitHub Actions:** use the workflow's own `GITHUB_TOKEN` (`permissions: packages: read`, passed as
-  `NODE_AUTH_TOKEN` to `actions/setup-node`). For that to work, give the new repo **Actions access (Read)** in each
-  `@pongpakbn/*` package's settings on GitHub.
+  `NODE_AUTH_TOKEN` to `actions/setup-node`). For that to work, give the new repo **Read** access in each
+  `@pongpakbn/*` package's settings on GitHub, under **Manage Actions access**. The page also has a **Manage Codespaces
+  access** section that looks the same; access added there does not reach CI. Do it again for every `@pongpakbn/*`
+  package the project adds later (the lint packages too): access is per package, not per scope. A missing one shows up
+  in CI as `403 Forbidden ... permission_denied: read_package` on that package, while your own machine installs fine.
 - **Vercel:** set the env var `NPM_RC` (Production and Preview) to the whole `.npmrc` content, registry line and token
   line. Vercel does not read `NODE_AUTH_TOKEN`. See vaultessed's `DEPLOY.md`.
 
 Pin exact versions, all `@pongpakbn/*` packages on the **same** version (they release as one group):
 
 ```json
-"@pongpakbn/tokens": "0.13.0",
-"@pongpakbn/ui": "0.13.0",
-"@pongpakbn/icons": "0.13.0",
-"@pongpakbn/fonts": "0.13.0"
+"@pongpakbn/tokens": "0.14.0",
+"@pongpakbn/ui": "0.14.0",
+"@pongpakbn/icons": "0.14.0",
+"@pongpakbn/fonts": "0.14.0"
 ```
+
+The lint packages (`@pongpakbn/eslint-plugin`, `@pongpakbn/stylelint-config`) have their own versions and are dev
+dependencies.
 
 ## 2. CSS
 
@@ -76,7 +82,7 @@ import { WdsProvider } from "@pongpakbn/ui";
 
 <html lang="th" data-brand="mono" data-theme="light" suppressHydrationWarning>
   <body>
-    <WdsProvider lang="th">{children}</WdsProvider>
+    <WdsProvider lang="th" currency="THB">{children}</WdsProvider>
   </body>
 </html>
 ```
@@ -85,6 +91,8 @@ import { WdsProvider } from "@pongpakbn/ui";
 - `data-theme` is `light` or `dark`. Set it before first paint (server cookie or inline script) so dark mode never flashes;
   `@pongpakbn/themes` ships both.
 - `WdsProvider lang` sets the language of the components' built-in text (close buttons, pagination, empty states).
+- `WdsProvider currency` (ISO 4217) is the app's money currency for components that show amounts (`SignedAmount`).
+  There is no built-in default: leave it out and amounts are plain numbers.
 
 ## 4. Build pages
 
@@ -153,17 +161,36 @@ Add `.github/dependabot.yml` with the `design-system` group from
 [11.16](../architecture/11-workspace-registry.md#1116-keeping-the-data-and-the-projects-current), so every `@pongpakbn/*`
 release arrives as one PR. The Workspace home page marks a project **Behind** (minor or patch) or **Outdated** (major).
 
+## Known problems
+
+**`npm ci` fails on CI after an `npm install` on Windows.** CI stops with `npm ci can only install packages when your
+package.json and package-lock.json are in sync` and `Missing: @emnapi/runtime ... from lock file`. npm on Windows drops
+the top-level `node_modules/@emnapi/core` and `node_modules/@emnapi/runtime` entries (optional dependencies of the
+wasm32 builds of Tailwind and others), and npm on Linux then refuses the lockfile. After installing on Windows:
+
+1. Check the lockfile still has both entries: `grep -c '"node_modules/@emnapi/\(core\|runtime\)"' package-lock.json`
+   should print `2`.
+2. If not, copy the two entries back from the lockfile on the default branch (`git show origin/HEAD:package-lock.json`), keeping
+   the keys sorted, and confirm with `npm ci --dry-run`.
+
+The same `npm install` also removes anything installed with `--no-save` (for example `playwright-core` for a project's
+verify script); install it again afterwards.
+
+**CI gets `403` on one `@pongpakbn/*` package.** The repo has no Actions access to that package yet: see step 1.
+
 ## Checklist
 
 ```text
 [ ] .npmrc points @pongpakbn at GitHub Packages; token only in ~/.npmrc and CI secrets
+[ ] the repo has Read under Manage Actions access (not Codespaces) on every @pongpakbn/* package it installs
 [ ] all @pongpakbn/* packages pinned to the same exact version
 [ ] CSS imports in order, exactly one brand bundle
-[ ] <html lang data-brand data-theme> set before first paint; WdsProvider at the root
+[ ] <html lang data-brand data-theme> set before first paint; WdsProvider (lang, currency) at the root
 [ ] pages built from @pongpakbn/ui; no hard-coded colours, no emoji
 [ ] @pongpakbn/eslint-plugin and @pongpakbn/stylelint-config enabled as errors
 [ ] wds-workspace.config.json + prebuild manifest script; .env.example holds names only
 [ ] project deployed, /wds-workspace.json reachable
 [ ] registry/projects/<id>.json PR merged
 [ ] dependabot.yml with the design-system group
+[ ] after any npm install on Windows: the @emnapi lock entries are still there (Known problems)
 ```

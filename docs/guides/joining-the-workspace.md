@@ -1,0 +1,169 @@
+# Joining the Workspace
+
+How a new project starts on the Workspace Design System and shows up on the Workspace site
+(https://wds-workspace.vercel.app). Follow the steps in order. A working reference for every step is
+[vaultessed](https://github.com/Pongpakbn/vaultessed); the reasoning behind the rules is in
+[11 Workspace registry](../architecture/11-workspace-registry.md).
+
+## What you get
+
+| Package | What it gives the project |
+|---|---|
+| `@pongpakbn/tokens` | every colour, type style, radius, shadow and motion value as CSS variables and Tailwind utilities, per brand and light/dark |
+| `@pongpakbn/ui` | 60+ React components (Button, Field, Dialog, DataTable, Sidebar, Toast, charts ...) styled only with tokens, keyboard and screen-reader tested |
+| `@pongpakbn/icons` | the only icon set; never use emoji |
+| `@pongpakbn/illustrations` | drawings for empty and error states |
+| `@pongpakbn/fonts` | self-hosted Inter + Noto Sans Thai |
+| `@pongpakbn/themes` | optional: ThemeProvider, no-flash script, cookie reader |
+
+Browse the components in Storybook before building anything yourself.
+
+## 1. Install from GitHub Packages
+
+The packages are private on GitHub Packages. In the project:
+
+```ini
+# .npmrc (committed)
+@pongpakbn:registry=https://npm.pkg.github.com
+```
+
+On each machine, put a GitHub token with `read:packages` in `~/.npmrc`, never in the project:
+
+```ini
+//npm.pkg.github.com/:_authToken=<token>
+```
+
+- **GitHub Actions:** use the workflow's own `GITHUB_TOKEN` (`permissions: packages: read`, passed as
+  `NODE_AUTH_TOKEN` to `actions/setup-node`). For that to work, give the new repo **Actions access (Read)** in each
+  `@pongpakbn/*` package's settings on GitHub.
+- **Vercel:** set the env var `NPM_RC` (Production and Preview) to the whole `.npmrc` content, registry line and token
+  line. Vercel does not read `NODE_AUTH_TOKEN`. See vaultessed's `DEPLOY.md`.
+
+Pin exact versions, all `@pongpakbn/*` packages on the **same** version (they release as one group):
+
+```json
+"@pongpakbn/tokens": "0.13.0",
+"@pongpakbn/ui": "0.13.0",
+"@pongpakbn/icons": "0.13.0",
+"@pongpakbn/fonts": "0.13.0"
+```
+
+## 2. CSS
+
+One CSS entry, in this order. Pick **exactly one** brand bundle (`default`, `brand-a`, `brand-b`, `mono`).
+
+```css
+@import "tailwindcss";
+@import "@pongpakbn/tokens/css/base.css";
+@import "@pongpakbn/tokens/css/mono.css";          /* your one brand */
+@import "@pongpakbn/tokens/css/locale-th.css";     /* Thai line heights; skip for English-only */
+@import "@pongpakbn/tokens/tailwind/theme.css";    /* new project: token utilities only */
+@import "@pongpakbn/ui/styles.css";
+@import "@pongpakbn/fonts/styles.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+```
+
+- New project: use `theme.css`. It removes Tailwind's default palette, so `bg-blue-500` fails to compile and only
+  token utilities (`bg-background-canvas`, `text-text-secondary`, `p-inset-md`) work.
+- Moving an existing project over: use `theme-compat.css` instead. It keeps Tailwind's standard spacing (`p-4`, `gap-2`)
+  so pages keep working while colours, type, radius and shadows move to tokens.
+
+## 3. Root layout
+
+```tsx
+import { WdsProvider } from "@pongpakbn/ui";
+
+<html lang="th" data-brand="mono" data-theme="light" suppressHydrationWarning>
+  <body>
+    <WdsProvider lang="th">{children}</WdsProvider>
+  </body>
+</html>
+```
+
+- `data-brand` must match the brand bundle imported in step 2.
+- `data-theme` is `light` or `dark`. Set it before first paint (server cookie or inline script) so dark mode never flashes;
+  `@pongpakbn/themes` ships both.
+- `WdsProvider lang` sets the language of the components' built-in text (close buttons, pagination, empty states).
+
+## 4. Build pages
+
+Rules, in order of preference:
+
+1. **Use a `@pongpakbn/ui` component** when one fits. Check Storybook first.
+2. **Compose components** for a project-specific piece (a summary card, a review row). Keep it in the project,
+   styled with token utilities only.
+3. **Missing in the system and needed by two projects?** Propose it here (issue or PR to `packages/ui`) instead of
+   building it twice.
+
+Never:
+
+- hard-code a colour (`#fff`, `rgb()`, `text-gray-500`), a numeric `z-index` or `!important`;
+- copy a component's source into the project or override its internals with deep selectors;
+- use emoji; take icons from `@pongpakbn/icons`, illustrations from `@pongpakbn/illustrations`.
+
+Enable `@pongpakbn/eslint-plugin` and `@pongpakbn/stylelint-config` as errors; they catch most of the list above.
+
+## 5. Publish the manifest
+
+The Workspace reads one public file from each project: `/wds-workspace.json`. The project writes it on every build.
+
+1. Add a hand-written `wds-workspace.config.json` at the repo root: `id` (kebab-case, never reused), `name`,
+   `description`, `icon` (a name from `@pongpakbn/icons`), `brand`, optional `accent` (1 to 6), `appUrl`, `pages`, and
+   the optional `project` block (summary, getting started, notes, environments). See
+   [11.5](../architecture/11-workspace-registry.md#115-manifest-published-by-the-project) and
+   [11.14](../architecture/11-workspace-registry.md#1114-project-information-the-project-block).
+2. Copy `scripts/wds-manifest.mjs` from vaultessed and run it as `prebuild`:
+
+   ```json
+   "prebuild": "node scripts/wds-manifest.mjs"
+   ```
+
+   It reads the **installed** `@pongpakbn/*` versions, the commit and the build time, so versions are never typed by
+   hand. It never fails the build.
+3. Add `.env.example` with variable **names** only. The script publishes the names, never values.
+
+The file is public. Do not put secrets, private resource ids or personal data in the config. The hub rejects a manifest
+that looks like it holds one, but that is a safety net, not permission.
+
+## 6. Register in this repository
+
+Open a PR here that adds `registry/projects/<id>.json`:
+
+```json
+{
+  "$schema": "../schema/registration.schema.json",
+  "id": "<id>",
+  "status": "active",
+  "manifestUrl": "https://<project>.vercel.app/wds-workspace.json",
+  "repo": "https://github.com/Pongpakbn/<repo>",
+  "registeredAt": "YYYY-MM-DD"
+}
+```
+
+Deploy the project first: `npm run registry:check` (the PR gate) fetches the manifest and fails if it is missing or
+invalid. After the merge, the nightly sync keeps the project's page current; nothing else to do.
+
+A project may register before it uses the design system. Its manifest then has an empty `designSystem` and the
+Workspace shows it as **Not adopted** until it moves over.
+
+## 7. Stay current
+
+Add `.github/dependabot.yml` with the `design-system` group from
+[11.16](../architecture/11-workspace-registry.md#1116-keeping-the-data-and-the-projects-current), so every `@pongpakbn/*`
+release arrives as one PR. The Workspace home page marks a project **Behind** (minor or patch) or **Outdated** (major).
+
+## Checklist
+
+```text
+[ ] .npmrc points @pongpakbn at GitHub Packages; token only in ~/.npmrc and CI secrets
+[ ] all @pongpakbn/* packages pinned to the same exact version
+[ ] CSS imports in order, exactly one brand bundle
+[ ] <html lang data-brand data-theme> set before first paint; WdsProvider at the root
+[ ] pages built from @pongpakbn/ui; no hard-coded colours, no emoji
+[ ] @pongpakbn/eslint-plugin and @pongpakbn/stylelint-config enabled as errors
+[ ] wds-workspace.config.json + prebuild manifest script; .env.example holds names only
+[ ] project deployed, /wds-workspace.json reachable
+[ ] registry/projects/<id>.json PR merged
+[ ] dependabot.yml with the design-system group
+```

@@ -1,5 +1,5 @@
 'use client';
-// SignedAmount — a money amount with an explicit direction: "+฿1,200.00" / "−฿120.00" on screen,
+// SignedAmount — an amount with an explicit direction: "+฿1,200.00" / "−฿120.00" on screen,
 // "plus 1,200 Thai baht" / "minus 120 Thai baht" (localized) to a screen reader, because readers skip
 // or mispronounce "−฿". Uses the true minus sign (U+2212). An amount that rounds to zero is never
 // shown as negative. Server-component safe apart from reading the locale.
@@ -15,7 +15,7 @@ export interface SignedAmountProps {
    * 'auto' (default) takes the sign from the number. 'none' shows no sign.
    */
   sign?: AmountSign;
-  /** ISO 4217 code. Default THB. */
+  /** ISO 4217 code. Defaults to WdsProvider's `currency`; with neither, the amount is a plain number ("+1,200.00"). */
   currency?: string;
   /** Default 2. */
   fractionDigits?: number;
@@ -26,12 +26,15 @@ export interface SignedAmountProps {
 
 const MINUS = '−';
 
-export function SignedAmount({ amount, sign = 'auto', currency = 'THB', fractionDigits = 2, colored = false, className }: SignedAmountProps) {
-  const { t, locale } = useWdsI18n();
+export function SignedAmount({ amount, sign = 'auto', currency: currencyProp, fractionDigits = 2, colored = false, className }: SignedAmountProps) {
+  const { t, locale, currency: appCurrency } = useWdsI18n();
+  // No product-specific default: the app sets its currency once on WdsProvider, or passes it here.
+  const currency = currencyProp ?? appCurrency;
+  const money = currency ? ({ style: 'currency', currency } as const) : ({ style: 'decimal' } as const);
   const rounded = Math.round(Math.abs(amount) * 10 ** fractionDigits) / 10 ** fractionDigits;
   const direction = rounded === 0 ? 'none' : sign === 'auto' ? (amount < 0 ? '-' : 'none') : sign;
-  const visible = new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(rounded);
-  const spokenValue = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'name', minimumFractionDigits: 0, maximumFractionDigits: fractionDigits }).format(rounded);
+  const visible = new Intl.NumberFormat(locale, { ...money, minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(rounded);
+  const spokenValue = new Intl.NumberFormat(locale, { ...money, ...(currency ? { currencyDisplay: 'name' as const } : {}), minimumFractionDigits: 0, maximumFractionDigits: fractionDigits }).format(rounded);
   const spoken = direction === '+' ? format(t.amountPlus, { amount: spokenValue }) : direction === '-' ? format(t.amountMinus, { amount: spokenValue }) : spokenValue;
   return (
     <span

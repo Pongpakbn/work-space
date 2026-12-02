@@ -256,4 +256,11 @@ describe('Stepper', () => {
     expect(screen.getByRole('list', { name: 'ขั้นตอน' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
+
+  it('takes the status words from WdsProvider when statusText is not given', () => {
+    render(<WdsProvider lang="en"><Stepper label="Steps" current={1} steps={[{ id: 'a', label: 'Details' }, { id: 'b', label: 'Review' }]} /></WdsProvider>);
+    const items = screen.getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent('(Completed)');
+    expect(items[1]).toHaveTextContent('(Current step)');
+  });
 });

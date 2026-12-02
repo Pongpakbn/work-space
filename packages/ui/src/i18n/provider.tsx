@@ -153,12 +153,14 @@ interface WdsI18n {
   /** BCP 47 locale for Intl (th → th-TH, en → en-GB). */
   locale: string;
   t: WdsMessages;
+  /** The app's default ISO 4217 currency (e.g. "THB"), used by money components that are not given one. None by default. */
+  currency?: string;
 }
 
 const Ctx = createContext<WdsI18n>({ lang: 'th', locale: LOCALE.th, t: defaults.th });
 
-export function WdsProvider({ lang = 'th', messages, children }: { lang?: WdsLang; messages?: Partial<WdsMessages>; children: ReactNode }) {
-  const value = useMemo(() => ({ lang, locale: LOCALE[lang], t: { ...defaults[lang], ...messages } }), [lang, messages]);
+export function WdsProvider({ lang = 'th', messages, currency, children }: { lang?: WdsLang; messages?: Partial<WdsMessages>; currency?: string; children: ReactNode }) {
+  const value = useMemo(() => ({ lang, locale: LOCALE[lang], t: { ...defaults[lang], ...messages }, currency }), [lang, messages, currency]);
   return <Ctx value={value}>{children}</Ctx>;
 }
 

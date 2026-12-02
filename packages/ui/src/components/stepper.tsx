@@ -1,10 +1,13 @@
+'use client';
 // Stepper — contract: docs/architecture/05 §Stepper. Progress through a multi-step flow (wizard).
 // An ordered list; the current step has aria-current="step"; completed/upcoming are announced in
 // text, never by color alone. Display only: the page owns navigation (Back / Next buttons).
-// Server-component safe (takes the already-translated strings as props).
+// The screen-reader status words come from WdsProvider (stepComplete / stepCurrent) like every other component's
+// built-in text; pass statusText only to override them.
 import type { ReactNode } from 'react';
 import { CheckIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
+import { useWdsI18n } from '../i18n/provider.js';
 
 export interface StepperStep {
   id: string;
@@ -18,12 +21,14 @@ export interface StepperProps {
   current: number;
   /** Accessible name for the list ("Steps"). */
   label: string;
-  /** Screen-reader suffixes, e.g. { complete: 'Completed', current: 'Current step' }. */
+  /** Overrides the screen-reader suffixes; by default they come from WdsProvider ("เสร็จแล้ว" / "Completed"). */
   statusText?: { complete: string; current: string };
   className?: string;
 }
 
-export function Stepper({ steps, current, label, statusText = { complete: 'Completed', current: 'Current step' }, className }: StepperProps) {
+export function Stepper({ steps, current, label, statusText: statusOverride, className }: StepperProps) {
+  const { t } = useWdsI18n();
+  const statusText = statusOverride ?? { complete: t.stepComplete, current: t.stepCurrent };
   return (
     <ol data-slot="stepper" aria-label={label} className={cn('m-0 flex list-none flex-col gap-stack-sm p-0 sm:flex-row sm:gap-inline-md', className)}>
       {steps.map((s, i) => {

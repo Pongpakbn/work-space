@@ -1,0 +1,74 @@
+[
+  {
+    "file": "cat-british.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 22268,
+    "sourceBytes": 313974,
+    "transparentBackground": true,
+    "pixelsOutsideCircle": 0
+  },
+  {
+    "file": "cat-calico.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 23286,
+    "sourceBytes": 273676,
+    "transparentBackground": true,
+    "pixelsOutsideCircle": 0
+  },
+  {
+    "file": "cat-ginger.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 26734,
+    "sourceBytes": 307710,
+    "transparentBackground": true,
+    "pixelsOutsideCircle": 0
+  },
+  {
+    "file": "cat-persian.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 32720,
+    "sourceBytes": 401508,
+    "transparentBackground": true,
+    "pixelsOutsideCircle": 0
+  },
+  {
+    "file": "cat-ragdoll.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 24528,
+    "sourceBytes": 252596,
+    "transparentBackground": true,
+    "pixelsOutsideCircle": 0
+  },
+  {
+    "file": "cat-siamese.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 20652,
+    "sourceBytes": 214072,
+    "transparentBackground": true,
+    "pixelsOutsideCircle": 0
+  },
+  {
+    "file": "cat-tabby.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 25036,
+    "sourceBytes": 261794,
+    "transparentBackground": true,
+    "pixelsOutsideCircle": 0
+  },
+  {
+    "file": "cat-tuxedo.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 20332,
+    "sourceBytes": 267026,
+    "transparentBackground": true,
+    "pixelsOutsideCircle": 0
+  }
+]

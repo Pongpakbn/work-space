@@ -10,6 +10,9 @@ storybook-static/
 __screenshots__/
 packages/icons/dist/
 packages/illustrations/dist/
+packages/cat-avatars/dist/
+packages/cat-avatars/.tmp/
+apps/workspace/public/cat-avatars/
 packages/themes/dist/
 .turbo/
 tools/visual/out/

@@ -33,6 +33,7 @@ packages/tokens/build/check-dist.mjs              verifies dist incl. real tsc +
 packages/brands/{default,brand-a,brand-b,mono}/tokens  brand slot files + theme mappings (mono = black-and-white)
 packages/icons                                    @pongpakbn/icons: 89 original line icons, linted SVG source → React components (6 tests)
 packages/illustrations                            @pongpakbn/illustrations: 11 hand-drawn illustrations (Notionaly style), traced to currentColor SVG → React components, for EmptyState/ErrorState's illustration slot (4 tests)
+packages/cat-avatars                              @pongpakbn/cat-avatars: eight color cat profile avatars, shared React 19 component, optimized transparent WebP assets and asset-copy CLI
 packages/themes                                   @pongpakbn/themes: ThemeProvider, useTheme, ThemeScope, no-flash ThemeScript, server cookie reader (10 tests)
 packages/ui                                       @pongpakbn/ui v0.1: all 32 contract components (+ Stepper, layout primitives) on Radix/TanStack/Recharts, token-only styling, 101 tests (keyboard, ARIA, timing, axe)
 packages/fonts                                    @pongpakbn/fonts: self-hosted fonts split by script with unicode-range
@@ -116,6 +117,10 @@ The packages are published **privately** to GitHub Packages under the `@pongpakb
 ```
 
 Then `npm install @pongpakbn/tokens @pongpakbn/ui @pongpakbn/icons @pongpakbn/themes @pongpakbn/fonts` (and `@pongpakbn/illustrations` for illustrated empty and error states) (the packages are versioned together). Peer requirements: React 19 and Tailwind CSS v4.
+
+For the eight shared cat profiles, add `@pongpakbn/cat-avatars` and run
+`npx cat-avatars-copy --to public/cat-avatars` before building the app. The component itself needs React 19 and no
+Tailwind or Workspace runtime. Usage and stable cat IDs: [Cat avatars](packages/cat-avatars/README.md).
 
 **4. CI (GitHub Actions):** no personal token needed. On each package's settings page (`https://github.com/users/Pongpakbn/packages/npm/<name>/settings`, for tokens, ui, icons, fonts and themes if used), add the product repository under **Manage Actions access** with the Read role. Then the workflow's own `GITHUB_TOKEN` can install them:
 

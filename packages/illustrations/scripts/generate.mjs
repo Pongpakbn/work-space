@@ -26,6 +26,8 @@ const CATEGORIES = [
   { id: 'riphsa', title: 'riphsa' },
   { id: 'vaultessed', title: 'vaultessed' },
   { id: 'character', title: 'Character' },
+  { id: 'avatars', title: 'Profile avatars' },
+  { id: 'backgrounds', title: 'Backgrounds' },
   { id: 'decoration', title: 'Decoration' },
 ];
 

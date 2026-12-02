@@ -56,7 +56,7 @@ Goal: products move fast, and the system stays coherent. Governance is mostly **
 
 ## 8.4 Semantic versioning strategy
 
-Core packages (`@pongpakbn/tokens`, `themes`, `ui`, `icons`, `hooks`, `utils`, `i18n`) are versioned **together** (Changesets `fixed` group). Brand packages version independently.
+Core packages (`@pongpakbn/tokens`, `themes`, `ui`, `icons`, `illustrations`, `cat-avatars`, `fonts`) are versioned **together** (Changesets `fixed` group). Brand packages version independently.
 
 | Bump | Triggers |
 |---|---|

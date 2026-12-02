@@ -5,14 +5,16 @@
   "description": "The Workspace: a read-only monitoring site listing every project built on @pongpakbn/*, with the information needed to start on and maintain each one. Static export; data comes from registry/ (see docs/architecture/11-workspace-registry.md).",
   "scripts": {
     "dev": "next dev --port 4320",
-    "predev": "node scripts/build-data.mjs",
+    "avatars:copy": "node ../../packages/cat-avatars/scripts/copy-assets.mjs --to public/cat-avatars --force",
+    "predev": "npm run avatars:copy && node scripts/build-data.mjs",
     "build": "next build",
-    "prebuild": "node scripts/build-data.mjs",
+    "prebuild": "npm run avatars:copy && node scripts/build-data.mjs",
     "start": "npx serve out -l 4320",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@pongpakbn/cat-avatars": "0.14.0",
     "@pongpakbn/fonts": "0.14.0",
     "@pongpakbn/icons": "0.14.0",
     "@pongpakbn/illustrations": "0.14.0",

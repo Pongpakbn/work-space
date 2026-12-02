@@ -196,5 +196,83 @@
     "category": "decoration",
     "title": "Doodles",
     "use": "Decoration in corners and empty backgrounds; never behind text."
+  },
+  {
+    "name": "spot-spark",
+    "category": "decoration",
+    "title": "A small bright moment",
+    "use": "A small decorative mark beside a welcome or completion heading."
+  },
+  {
+    "name": "spot-leaf",
+    "category": "decoration",
+    "title": "Room to grow",
+    "use": "Quiet decoration beside a new project or personal goal."
+  },
+  {
+    "name": "spot-orbit",
+    "category": "decoration",
+    "title": "Ideas in motion",
+    "use": "A small decorative motif for a workspace or project cover."
+  },
+  {
+    "name": "spot-notes",
+    "category": "decoration",
+    "title": "A fresh page",
+    "use": "Decorate a notebook cover, profile detail or a new collection."
+  },
+  {
+    "name": "background-corners",
+    "category": "backgrounds",
+    "title": "Quiet corners",
+    "use": "Wide profile cover; decorative corners keep the central 60% clear."
+  },
+  {
+    "name": "background-orbits",
+    "category": "backgrounds",
+    "title": "Open orbit",
+    "use": "Wide hero or profile cover; open arcs sit at the edges, outside the text area."
+  },
+  {
+    "name": "background-confetti",
+    "category": "backgrounds",
+    "title": "A little momentum",
+    "use": "A wide workspace header with a sparse asymmetric field at the outer edges."
+  },
+  {
+    "name": "avatar-calm",
+    "category": "avatars",
+    "title": "Calm",
+    "use": "A calm default profile portrait."
+  },
+  {
+    "name": "avatar-curious",
+    "category": "avatars",
+    "title": "Curious",
+    "use": "A thoughtful three-quarter profile."
+  },
+  {
+    "name": "avatar-glasses",
+    "category": "avatars",
+    "title": "In focus",
+    "use": "Round glasses for a studious profile."
+  },
+  {
+    "name": "avatar-listening",
+    "category": "avatars",
+    "title": "Tuned in",
+    "use": "Headphones for a music or audio profile."
+  },
+  {
+    "name": "avatar-cozy",
+    "category": "avatars",
+    "title": "At ease",
+    "use": "Closed eyes for a quiet personal profile."
+  },
+  {
+    "name": "avatar-wave",
+    "category": "avatars",
+    "title": "Hello there",
+    "use": "A raised paw for a welcoming profile."
   }
 ]

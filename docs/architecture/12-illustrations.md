@@ -1,6 +1,6 @@
 # 12 — Illustrations
 
-Status: **`@pongpakbn/illustrations`**, 33 illustrations in the Notionaly style, React components like `@pongpakbn/icons`, shown
+Status: **`@pongpakbn/illustrations`**, 46 illustrations in the Notionaly style, React components like `@pongpakbn/icons`, shown
 through the `illustration` slot of `EmptyState` and `ErrorState` (`@pongpakbn/ui`). Gallery: the Workspace at `/illustrations/`.
 
 ```tsx
@@ -93,7 +93,7 @@ light mode. The rule is the `.wds-illustration` class in `@pongpakbn/ui` styles.
 - Never place doodles behind text; keep text contrast on the plain surface.
 
 ## 12.5 Open questions
-- Avatars: `avatar` is the cat's portrait; if an app ever shows user avatars, it may want a few variants.
+- Avatars: `avatar` is the original sample. The six square `avatar-*` assets form the new profile collection (12.9).
 - Project-specific characters (a mascot per app) live in the same package under the app's name, so every character is drawn to
   the same rules and seen together.
 
@@ -115,8 +115,8 @@ Read from both apps' `master`. Rule: illustrations go on **page-level** empty, e
 | No chart data yet | vaultessed cash flow and report charts | `empty-box`, or a later `chart-empty` if the reports page wants its own |
 | Welcome / sign in | both login pages | `cat` as a mascot is optional; not needed for the first release |
 
-Not needed now: **avatars**. Neither app shows a user avatar, so no avatar variants until one does. `avatar` stays in the set
-as a sample.
+The original survey did not require avatar variants. A profile collection was subsequently requested on 2026-12-02;
+it is available in the gallery for profile use without changing either app's account interface (12.9).
 
 Next order (same `art/BRIEF.md`, one subject line each):
 1. `error`: a person calmly untangling a knotted string or picking up spilled papers, unbothered.
@@ -196,3 +196,58 @@ the app's voice (the Thai lines are starting points: say what happened and what 
 - **Tone.** Calm, never alarming: no red, no warning icons next to the cat. The kind's danger tone stays on the icon variant only.
 - **Light and dark.** Nothing to do: the ink is `currentColor` through `.wds-illustration` and follows the mode.
 - **Motion.** None by default. If a page animates the `loading` cat, respect `prefers-reduced-motion`.
+
+## 12.9 Profile collection (2026-12-02)
+
+Six original 1:1 cat portraits: `avatar-calm`, `avatar-curious`, `avatar-glasses`, `avatar-listening`,
+`avatar-cozy`, `avatar-wave`. Unlike page illustrations, these are designed for profile sizes of 32–128 px and circular crops;
+use the square viewBox as supplied, without the original landscape avatar's scale/translate workaround.
+Use a plain surface behind the single ink so the white face stays readable. In dark mode the React SVG ink follows
+`currentColor` with the existing muted-ink treatment. Give an avatar a `label` when it identifies a person; omit it when
+an adjacent name already provides that information. Do not use these illustrations as status indicators.
+
+Three 1600×640 background compositions (`background-corners`, `background-orbits`, `background-confetti`) leave the
+central content area clear. Render with 10–15% opacity and keep text within the central 60%; side-aligned text needs a
+separate solid surface. Decorative backgrounds must remain `aria-hidden` and must not capture pointer input.
+They are wide compositions, not seamless repeating tiles. Mobile layouts may crop out the decoration.
+
+Four 512×512 native SVG spots (`spot-spark`, `spot-leaf`, `spot-orbit`, `spot-notes`) decorate covers and headings.
+They use tapered filled shapes adapted from the upstream MIT `taper.py` method. Existing UI icons stay unchanged.
+
+The source portraits were generated separately with the built-in image tool, then traced with potrace into the package's
+single-path SVG format. Original masters are `art/34-avatar-calm.png` through `art/39-avatar-wave.png`.
+The parent workspace's `icon-drafts/avatar-suite/` contains the reproducible export tool, prompts, preview and SVG/PNG/WebP
+downloads. All assets are original; no upstream reference-library or excluded showcase artwork is redistributed.
+The initial avatar/background pairing prototype remains in the parent workspace's `icon-drafts/avatar-suite/`.
+Production profile selection uses the approved eight-color-cat component described below.
+
+## 12.10 Color cat profiles (2026-12-02)
+
+The requested color exploration adds eight distinct cat portraits: ginger, Siamese, calico, tuxedo, British shorthair,
+cream Persian, bicolor Ragdoll, and brown tabby. Natural flat fur colors and tapered warm ink keep them related to the
+original drawing family while face shapes, ears, coat lengths and markings distinguish each cat.
+
+These are full-color raster portraits with real alpha; they preserve fur colors in both themes. The shared maintained
+source is now `packages/cat-avatars`, exported as `@pongpakbn/cat-avatars`. It includes `CatAvatar`, the catalog and stable
+cat IDs, sizes, background presets and a copy-assets command. It stays separate from the single-path, currentColor
+illustration catalog. The Workspace gallery at `/illustrations/#profile-colors` imports the shared component directly;
+its predev/prebuild steps copy the package's eight optimized 512 px WebP files into `public/cat-avatars/` automatically.
+Storybook also maps the same package assets. The package joins the fixed release group and the root build/test pipeline.
+
+Image files are original, generated individually with the built-in image tool. Approved 1024 px masters are preserved in
+`packages/cat-avatars/design/masters/`; optimized assets total about 196 KB. The parent workspace's
+`icon-drafts/avatar-suite/color/brief.json` preserves the prompt set and its `exports/` directory holds the earlier PNG
+and WebP downloads. Previous app-local catalogs and duplicate image copies were archived outside the repository;
+the production gallery depends only on the shared package.
+
+## 12.11 Marmalade expressions (2026-12-02)
+
+The selected ginger cat, Marmalade, now has a dedicated six-pose collection: the original front-facing portrait,
+curious three-quarter head tilt, round glasses, over-ear headphones, gently closed eyes, and a raised greeting paw.
+All retain the original orange-tabby palette, cream muzzle and chest, amber eyes, charcoal collar and golden tag.
+The five new portraits are individual image edits using the original Marmalade master as reference; the calm portrait
+reuses that original. PNG/WebP assets retain real transparency and their original colors in both themes.
+
+This expression exploration stays outside the production avatar collection. The parent workspace's
+`icon-drafts/avatar-suite/marmalade/` holds the complete prompts, raw edits, transparent and white-background 1024 px
+exports, a six-up sheet, and the local pairing preview. Production uses the eight distinct cats selected by the user.

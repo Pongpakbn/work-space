@@ -13,6 +13,7 @@
       "@pongpakbn/ui",
       "@pongpakbn/icons",
       "@pongpakbn/illustrations",
+      "@pongpakbn/cat-avatars",
       "@pongpakbn/themes",
       "@pongpakbn/fonts"
     ]

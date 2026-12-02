@@ -18,6 +18,8 @@ const config: StorybookConfig = {
     '@storybook/addon-vitest',
   ],
   framework: { name: '@storybook/react-vite', options: {} },
+  // The Workspace logo for the sidebar brand (manager.ts), served from the Workspace site's public folder.
+  staticDirs: [{ from: '../../workspace/public/logos', to: '/logos' }],
   core: { disableTelemetry: true, disableWhatsNewNotifications: true },
   // Hide Storybook's own onboarding checklist in the sidebar; our Introduction page replaces it.
   features: { sidebarOnboardingChecklist: false },

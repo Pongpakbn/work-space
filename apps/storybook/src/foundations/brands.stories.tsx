@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { brands, modes, vars } from '@pongpakbn/tokens';
 import { Badge, Button } from '@pongpakbn/ui';
 
-const meta = { title: 'Foundations/Brands', parameters: { docs: { disable: true } }, tags: ['!autodocs'] } satisfies Meta;
+const meta = { title: 'Foundations/Brands', parameters: { docs: { disable: true }, controls: { disable: true }, actions: { disable: true } }, tags: ['!autodocs'] } satisfies Meta;
 export default meta;
 
 const LABEL: Record<string, string> = { mono: 'Mono', default: 'Default', 'brand-a': 'Brand A', 'brand-b': 'Brand B' };

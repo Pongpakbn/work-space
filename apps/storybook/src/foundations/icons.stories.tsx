@@ -5,7 +5,7 @@ import { expect } from 'storybook/test';
 import { iconNames, icons, type IconSize } from '@pongpakbn/icons';
 import { useT } from '../../../../packages/ui/src/test/story-i18n.js';
 
-const meta = { title: 'Foundations/Icons', parameters: { docs: { disable: true } }, tags: ['!autodocs'] } satisfies Meta;
+const meta = { title: 'Foundations/Icons', parameters: { docs: { disable: true }, controls: { disable: true }, actions: { disable: true } }, tags: ['!autodocs'] } satisfies Meta;
 export default meta;
 
 const pascal = (s: string) => s.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase());

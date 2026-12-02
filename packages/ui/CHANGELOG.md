@@ -1,5 +1,19 @@
 # @pongpakbn/ui
 
+## 0.14.0
+
+### Minor Changes
+
+- 90b0ed7: Components no longer assume one product's defaults.
+
+  - `SignedAmount` has no built-in currency. It takes `currency` from the new `WdsProvider` `currency` prop (`<WdsProvider lang="th" currency="THB">`), or from its own `currency` prop; with neither it shows a plain signed number. **Breaking:** apps that relied on the old THB default must set `currency` on `WdsProvider` (one line) or the `฿` disappears.
+  - `Stepper` reads its screen-reader status words ("เสร็จแล้ว" / "Completed", "ขั้นตอนปัจจุบัน" / "Current step") from `WdsProvider` like every other component, instead of defaulting to English. `statusText` still overrides them. It is now a client component.
+
+### Patch Changes
+
+- @pongpakbn/icons@0.14.0
+  - @pongpakbn/tokens@0.14.0
+
 ## 0.13.0
 
 ### Minor Changes

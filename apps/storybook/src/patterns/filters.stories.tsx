@@ -118,6 +118,9 @@ function FilterPage({ layout }: { layout: 'desktop' | 'mobile' }) {
 const meta = {
   title: 'Patterns/Filters',
   parameters: {
+    // Patterns are whole flows with their own data: no controls, so the panel opens on Accessibility.
+    controls: { disable: true },
+    actions: { disable: true },
     layout: 'fullscreen',
     docs: {
       description: {

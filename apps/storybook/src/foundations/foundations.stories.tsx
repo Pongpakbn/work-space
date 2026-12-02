@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { cssVar, tokens, vars } from '@pongpakbn/tokens';
 
-const meta = { title: 'Foundations', parameters: { docs: { disable: true } }, tags: ['!autodocs'] } satisfies Meta;
+const meta = { title: 'Foundations', parameters: { docs: { disable: true }, controls: { disable: true }, actions: { disable: true } }, tags: ['!autodocs'] } satisfies Meta;
 export default meta;
 type Story = StoryObj;
 
@@ -36,15 +36,31 @@ function Section({ title, description, children }: { title: string; description?
   );
 }
 
+/** The utility class people type for a colour token: text-* for text and foregrounds, border-* for borders, bg-* otherwise. */
+function utilityFor(token: string) {
+  const name = token.replace(/^color\./, '').replaceAll('.', '-');
+  if (token.startsWith('color.text.') || /foreground$/.test(token)) return `text-${name}`;
+  if (token.startsWith('color.border.') || /\.border$/.test(token)) return `border-${name}`;
+  return `bg-${name}`;
+}
+
 function Swatch({ token }: { token: string }) {
   const [ref, value] = useComputed(toVar(token));
+  const [copied, setCopied] = useState(false);
+  const utility = utilityFor(token);
+  const copy = () => {
+    void navigator.clipboard?.writeText(utility).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+  };
   return (
     <div ref={ref} className="flex items-center gap-inline-sm rounded-control-md border border-border-subtle bg-surface-card p-inset-xs">
       <span aria-hidden="true" className="size-control-md shrink-0 rounded-control-sm border border-border-subtle" style={{ background: cssVar(token as never) }} />
-      <span className="flex min-w-0 flex-col">
-        <code className="truncate font-mono text-caption text-text-primary">{token.replace(/^color\./, '')}</code>
-        <code className="font-mono text-caption text-text-secondary">{value}</code>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <code className="truncate font-mono text-caption text-text-primary">{utility}</code>
+        <code className="truncate font-mono text-caption text-text-secondary">{token} · {value}</code>
       </span>
+      <button type="button" onClick={copy} className="wds-focus-ring shrink-0 rounded-control-sm px-inline-xs text-caption text-text-secondary hover:bg-interactive-hover" aria-label={`Copy ${utility}`}>
+        {copied ? 'Copied' : 'Copy'}
+      </button>
     </div>
   );
 }
@@ -55,7 +71,7 @@ export const Colors: Story = {
   render: () => (
     <div className="flex flex-col gap-stack-xl">
       <p className="max-w-prose text-body-md text-text-secondary">
-        Semantic color tokens for the current brand and mode (switch them in the toolbar). Primitives are never exposed. Every text and boundary pair here passes WCAG AA in all themes (tools/token-lint).
+        Semantic colour tokens for the current brand and mode (switch them in the toolbar). The first line of each swatch is the utility class to use in code; Copy puts it on the clipboard. Primitives are never exposed. Every text and boundary pair here passes WCAG AA in all themes (tools/token-lint).
       </p>
       {colorGroups.map((group) => (
         <Section key={group} title={group}>
@@ -150,6 +166,71 @@ export const SpacingShapeElevation: Story = {
       </Section>
       <Section title="Elevation" description="Dark mode uses stronger shadows; surfaces also lighten as they rise.">
         <div className="flex flex-wrap gap-inline-lg">{tokens.filter((t) => t.startsWith('elevation.')).map((t) => <ShapeTile key={t} token={t} kind="elevation" />)}</div>
+      </Section>
+    </div>
+  ),
+};
+
+function TokenTable({ rows, unit }: { rows: { token: string; utility: string; note: string }[]; unit: string }) {
+  return (
+    <table className="w-full max-w-content border-collapse text-body-sm">
+      <thead>
+        <tr className="border-b border-border-subtle text-start text-label-md text-text-secondary">
+          <th scope="col" className="py-inset-xs text-start">Token</th>
+          <th scope="col" className="py-inset-xs text-start">Utility</th>
+          <th scope="col" className="py-inset-xs text-start">{unit}</th>
+          <th scope="col" className="py-inset-xs text-start">Use for</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.token} className="border-b border-border-subtle">
+            <td className="py-inset-xs"><code className="font-mono text-caption">{r.token}</code></td>
+            <td className="py-inset-xs"><code className="font-mono text-caption">{r.utility}</code></td>
+            <td className="py-inset-xs"><TokenValue token={r.token} /></td>
+            <td className="py-inset-xs text-text-secondary">{r.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function TokenValue({ token }: { token: string }) {
+  const [ref, value] = useComputed(toVar(token));
+  return <code ref={ref as never} className="font-mono text-caption text-text-secondary">{value}</code>;
+}
+
+const layerNotes: Record<string, string> = {
+  base: 'Page content',
+  sticky: 'Sticky headers, bottom navigation',
+  overlay: 'Scrims behind dialogs and drawers',
+  modal: 'Modal and Drawer panels',
+  dropdown: 'Select lists, dropdown menus',
+  popover: 'Popovers, combobox lists',
+  toast: 'Toasts, above dialogs',
+  tooltip: 'Tooltips and the skip link: always on top',
+};
+const motionNotes: Record<string, string> = {
+  instant: 'No animation (state swaps, reduced motion)',
+  fast: 'Hover and press feedback (the default transition)',
+  moderate: 'Small surfaces opening: menus, tooltips',
+  slow: 'Larger surfaces: dialogs, drawers',
+  deliberate: 'Rare, emphasised changes',
+  standard: 'Elements that move or resize on screen',
+  enter: 'Elements appearing',
+  exit: 'Elements leaving',
+};
+
+export const LayersAndMotion: Story = {
+  name: 'Layers & motion',
+  render: () => (
+    <div className="flex flex-col gap-stack-xl">
+      <Section title="Layers" description="Stacking order. Use the z-* utility; numeric z-index is blocked by lint, so a new layer means a new token, not a bigger number.">
+        <TokenTable unit="z-index" rows={tokens.filter((t) => t.startsWith('layer.')).map((t) => { const n = t.split('.')[1]!; return { token: t, utility: `z-${n}`, note: layerNotes[n] ?? '' }; })} />
+      </Section>
+      <Section title="Motion" description="Durations and easings. Animations run only when the user allows motion (motion-safe); with reduced motion they become instant.">
+        <TokenTable unit="Value" rows={tokens.filter((t) => t.startsWith('motion.')).map((t) => { const n = t.split('.')[2]!; const kind = t.split('.')[1]; return { token: t, utility: kind === 'duration' ? `duration-${n}` : `ease-${n}`, note: motionNotes[n] ?? '' }; })} />
       </Section>
     </div>
   ),

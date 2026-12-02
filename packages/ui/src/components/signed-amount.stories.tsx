@@ -12,7 +12,7 @@ const meta = {
       description: {
         component: `An amount of money with an explicit direction: "+฿1,200.00" or "−฿120.00" on screen, "plus 1,200 Thai baht" to a screen reader. Uses the true minus sign (U+2212); an amount that rounds to zero is never shown as negative.
 
-**Use** it wherever money moves in or out (payments and refunds, credits and charges). For an amount with no direction use \`sign="none"\`. Pass \`currency\` (ISO 4217); it is formatted with the active locale.
+**Use** it wherever money moves in or out (payments and refunds, credits and charges). For an amount with no direction use \`sign="none"\`. Set the app's currency once with \`<WdsProvider currency="THB">\`, or pass \`currency\` (ISO 4217) per amount. There is no built-in currency: with neither, it shows a plain signed number.
 
 **Accessibility:** screen readers skip or mispronounce "−฿", so the spoken text says "plus" or "minus" and the currency name. \`colored\` adds success or danger colour, but the sign is always shown too, so colour is never the only cue.
 

@@ -467,8 +467,8 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 
 | Aspect | Contract |
 |---|---|
-| Purpose | Show a money amount with its direction (income, expense, change). |
-| API | `amount`, `sign: '+' \| '-' \| 'none' \| 'auto'` (default auto), `currency` (ISO 4217, default THB), `fractionDigits` (default 2), `colored?` |
+| Purpose | Show an amount with its direction (payment and refund, credit and charge, change). |
+| API | `amount`, `sign: '+' \| '-' \| 'none' \| 'auto'` (default auto), `currency?` (ISO 4217; defaults to `WdsProvider`'s `currency`, and with neither the amount is a plain signed number: there is no built-in currency), `fractionDigits` (default 2), `colored?` |
 | Accessibility | Visible text (true minus U+2212, symbol) is `aria-hidden`; a visually hidden "plus/minus {amount in words}" (localized, currency name) is read instead. Never shows "−0". Colour is optional and never the only signal (the sign is always shown). |
 | Semantic tokens | `feedback.success.foreground` / `feedback.danger.foreground` when `colored` |
 | Component tokens | none |
@@ -507,6 +507,17 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Semantic tokens | `text.secondary`, as Button (secondary) and Select |
 | Component tokens | none |
 | Product may / may not | May compute the summary text and the page-size choices. May not replace it with bare numbered links that do not mark the current page. |
+
+### Stepper
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Show where someone is in a multi-step flow (a wizard of 3–5 ordered steps). Display only: the page owns Back and Next. |
+| API | `steps` (`{ id, label, description? }[]`), `current` (zero-based), `label` (names the list), `statusText?` (overrides the screen-reader words, which come from `WdsProvider`: `stepComplete`, `stepCurrent`) |
+| Accessibility | An ordered list named by `label`; the current step has `aria-current="step"`; complete and current are announced in text after the label, never by colour alone. Steps are not links. |
+| Semantic tokens | `interactive.selected`, `interactive.selected-foreground`, `border.default`, `text.primary`, `text.secondary` |
+| Component tokens | none |
+| Product may / may not | May label steps and add descriptions. May not make steps clickable, or show more than one current step. |
 
 ### EmptyState
 

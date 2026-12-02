@@ -103,7 +103,7 @@ describe('FileDropzone', () => {
 
 describe('SignedAmount', () => {
   it('shows a true minus and the currency, and reads the direction in words', () => {
-    render(<SignedAmount amount={120} sign="-" />);
+    render(<SignedAmount amount={120} sign="-" currency="THB" />);
     const el = document.querySelector('[data-slot="signed-amount"]')!;
     expect(el.querySelector('[aria-hidden="true"]')?.textContent).toBe('−฿120.00');
     expect(el.querySelector('.sr-only')?.textContent).toMatch(/^ลบ 120 /);
@@ -111,18 +111,30 @@ describe('SignedAmount', () => {
   });
 
   it('takes the sign from the number in auto mode and never shows minus zero', () => {
-    const { rerender } = render(<SignedAmount amount={-31.17} />);
+    const { rerender } = render(<SignedAmount amount={-31.17} currency="THB" />);
     expect(document.querySelector('[aria-hidden="true"]')?.textContent).toBe('−฿31.17');
-    rerender(<SignedAmount amount={-0.001} />);
+    rerender(<SignedAmount amount={-0.001} currency="THB" />);
     expect(document.querySelector('[aria-hidden="true"]')?.textContent).toBe('฿0.00');
     expect(document.querySelector('[data-slot="signed-amount"]')).toHaveAttribute('data-direction', 'none');
   });
 
   it('localizes and colours by direction when asked', () => {
-    render(<WdsProvider lang="en"><SignedAmount amount={1200} sign="+" colored /></WdsProvider>);
+    render(<WdsProvider lang="en"><SignedAmount amount={1200} sign="+" currency="THB" colored /></WdsProvider>);
     const el = document.querySelector('[data-slot="signed-amount"]')!;
     expect(el.querySelector('.sr-only')?.textContent).toMatch(/^plus 1,200 /);
     expect(el.className).toContain('text-feedback-success-foreground');
+  });
+
+  it('takes the currency from WdsProvider when it is not given one', () => {
+    render(<WdsProvider lang="en" currency="USD"><SignedAmount amount={49} sign="-" /></WdsProvider>);
+    expect(document.querySelector('[aria-hidden="true"]')?.textContent).toBe('−US$49.00');
+  });
+
+  it('has no built-in currency: without one it is a plain signed number', () => {
+    render(<SignedAmount amount={1200} sign="+" />);
+    const el = document.querySelector('[data-slot="signed-amount"]')!;
+    expect(el.querySelector('[aria-hidden="true"]')?.textContent).toBe('+1,200.00');
+    expect(el.querySelector('.sr-only')?.textContent).toBe('บวก 1,200');
   });
 });
 

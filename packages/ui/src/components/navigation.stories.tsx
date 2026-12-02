@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { BellIcon, SearchIcon, UserIcon } from '@pongpakbn/icons';
 import { Navigation } from './navigation.js';
-import { BottomNavigation } from './bottom-navigation.js';
 import { IconButton } from './icon-button.js';
 import { Badge } from './badge.js';
 import { HomeIcon, CalendarIcon, ImageIcon, SettingsIcon } from '@pongpakbn/icons';
@@ -33,16 +32,6 @@ function NavDemo({ collapse }: { collapse: 'never' | 'always' }) {
   return <Navigation brand={<span className="font-display">Atlas</span>} items={useItems().map(({ icon: _icon, ...i }) => i)} actions={<Actions />} collapse={collapse} />;
 }
 
-function BottomDemo() {
-  const t = useT();
-  return (
-    <div className="mx-auto max-w-[24rem] overflow-hidden rounded-container-md border border-border-subtle">
-      <div className="flex h-[12rem] items-center justify-center bg-background-canvas text-body-sm text-text-secondary">{t('เนื้อหาของหน้า', 'Page content')}</div>
-      <BottomNavigation label={t('เมนูหลัก', 'Main navigation')} items={useItems()} hideAbove="never" position="static" />
-    </div>
-  );
-}
-
 const meta = {
   title: 'Components/Navigation/Navigation',
   component: Navigation,
@@ -51,11 +40,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `**Navigation** is the app header. The first focusable element is a **skip link** ("ข้ามไปยังเนื้อหาหลัก"), then the brand, the primary links, and utility actions. Below \`collapse\` (default \`lg\`) the links move into a **menu Drawer**. The landmark is \`<nav aria-label>\` and the current page has \`aria-current="page"\` plus an indicator bar.
+        component: `The app header: a **skip link** first, then the brand, the primary links and utility actions. Below \`collapse\` (default \`lg\`) the links move into a **menu Drawer**.
 
-**BottomNavigation** is primary navigation on **mobile** for **3–5** destinations, with visible labels (never icon-only). It hides from \`md\` up by default and respects the iOS home-indicator safe area. Give it a \`label\`, because products often have several nav landmarks.
+**Use** it for apps with a few top-level sections and no sidebar. Apps with many sections use **Sidebar**. On phones, pair it with **BottomNavigation** for the main destinations, or rely on the menu Drawer.
 
-Pass \`linkAs={Link}\` (next/link) for client-side routing. Tokens: \`color.nav.*\`, \`layer.sticky\`.`,
+**Accessibility:** the first focusable element is the skip link ("ข้ามไปยังเนื้อหาหลัก"). The landmark is \`<nav aria-label>\`, and the current page has \`aria-current="page"\` plus an indicator bar.
+
+**Tokens:** \`color.nav.*\`, \`layer.sticky\`.
+
+**Products may** set the brand, links and actions, and pass their router link (\`linkAs={Link}\`, e.g. next/link). **Products may not** remove the skip link.
+
+**References:** WAI-ARIA [navigation landmark](https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/) · WebAIM [Skip navigation links](https://webaim.org/techniques/skipnav/) · Contract: \`docs/architecture/05 §Navigation\``,
       },
     },
   },
@@ -83,15 +78,5 @@ export const Collapsed: Story = {
     await expect(within(drawer).getByRole('link', { name: t('ภาพรวม', 'Overview') })).toHaveAttribute('aria-current', 'page');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(document.querySelector('[data-aria-hidden]')).toBeNull());
-  },
-};
-
-export const Bottom: Story = {
-  name: 'BottomNavigation (mobile)',
-  render: () => <BottomDemo />,
-  play: async ({ canvas, globals }) => {
-    const t = pick(globals);
-    const nav = canvas.getByRole('navigation', { name: t('เมนูหลัก', 'Main navigation') });
-    await expect(within(nav).getByRole('link', { name: t('ภาพรวม', 'Overview') })).toHaveAttribute('aria-current', 'page');
   },
 };

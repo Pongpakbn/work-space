@@ -13,11 +13,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Pick a number, or a range of two, on a scale where **direction matters more than the exact value** (volume, brightness, duration). Built on Radix Slider: one \`role="slider"\` per thumb, arrow keys, Home/End, PageUp/PageDown.
+        component: `Pick a number, or a range of two, on a scale where **direction matters more than the exact value** (volume, brightness, duration).
 
-Use \`onValueCommit\` to **save** (it fires once when the thumb is released); \`onValueChange\` fires continuously while dragging. When the exact value matters, use Input or AmountInput instead.
+**Use** \`onValueCommit\` to **save** (it fires once when the thumb is released); \`onValueChange\` fires continuously while dragging. When the exact value matters, use **Input** or **AmountInput** instead.
 
-**Tokens:** the same as Switch — \`color.control.track\`, \`color.control.checked\`, \`color.control.thumb\` — so contrast is already gated in every brand and mode.`,
+**Accessibility:** one \`role="slider"\` per thumb; arrow keys, Home/End and PageUp/PageDown move it. Give it a label and, for ranges, a label per thumb.
+
+**Tokens:** the same as Switch (\`color.control.track\`, \`color.control.checked\`, \`color.control.thumb\`), so contrast is already gated in every brand and mode.
+
+**Products may** set the range, step and key hints. **Products may not** save on every \`onValueChange\`.
+
+**References:** WAI-ARIA APG [Slider pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) · Built on [Radix Slider](https://www.radix-ui.com/primitives/docs/components/slider)`,
       },
     },
   },

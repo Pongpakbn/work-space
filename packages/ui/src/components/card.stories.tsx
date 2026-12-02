@@ -8,11 +8,11 @@ function CardDemo(props: CardProps & { label?: string }) {
   return (
     <Card {...props} className="max-w-[24rem]">
       <CardHeader>
-        <CardTitle>{t('ยอดรวมเดือนนี้', 'This month')}</CardTitle>
+        <CardTitle>{t('งานที่เสร็จเดือนนี้', 'Tasks completed this month')}</CardTitle>
         <CardDescription>{props.label ?? t('รวมทุกโปรเจกต์ที่ใช้งาน', 'Across all active projects')}</CardDescription>
       </CardHeader>
       <CardContent>
-        <p className="text-heading-xl tabular-nums">฿48,250.75</p>
+        <p className="text-heading-xl tabular-nums">128</p>
         <p className="text-caption text-text-secondary">{t('อัปเดตล่าสุด 14 พ.ย. 2569', 'Last updated 14 Nov 2026')}</p>
       </CardContent>
       <CardFooter>
@@ -36,9 +36,15 @@ const meta = {
       description: {
         component: `A container grouping related content on a surface. Parts: \`CardHeader\`, \`CardTitle\` (heading level via \`as\`), \`CardDescription\`, \`CardContent\`, \`CardFooter\`.
 
-**Server-component safe:** no hooks, no client directive. Domain cards (e.g. \`ProjectCard\`) wrap Card. They never change its radius, shadow or background.
+**Use** it for a self-contained group of content. A titled dashboard region with a "View all" action is a **SectionCard**. Server-component safe: no hooks, no client directive.
 
-**Tokens:** \`color.surface.card\`, \`color.border.subtle\`, \`elevation.raised\`, \`radius.container.md\` (crisper in Brand A, rounder in Brand B).`,
+**Accessibility:** no role of its own; give the title a heading level (\`as\`) that fits the page outline.
+
+**Tokens:** \`color.surface.card\`, \`color.border.subtle\`, \`elevation.raised\`, \`radius.container.md\` (crisper in Brand A, rounder in Brand B).
+
+**Products may** wrap Card in domain cards (e.g. \`ProjectCard\`) and pick the variant and padding. **Products may not** change its radius, shadow or background.
+
+**References:** Contract: \`docs/architecture/05 §Card\``,
       },
     },
   },

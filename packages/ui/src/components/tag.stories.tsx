@@ -12,11 +12,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `An **interactive** label. There are two modes:
-- **Filter chip** (\`selected\` + \`onSelectedChange\`): a toggle button with \`aria-pressed\`, plus a check icon when selected.
-- **Removable** (\`onRemove\`): a remove button labelled "ลบ {label}" / "Remove {label}" from DS strings. Pass \`removeLabel\` when the children aren't plain text.
+        component: `An **interactive** label, in two modes: a **filter chip** (\`selected\` + \`onSelectedChange\`), or a **removable** tag (\`onRemove\`).
 
-For read-only status use **Badge**. Tag groups belong in a list or a labelled group.`,
+**Use** filter chips for quick filters and removable tags for chosen values. For read-only status use **Badge**. Tag groups belong in a list or a labelled group.
+
+**Accessibility:** a filter chip is a toggle button with \`aria-pressed\` plus a check icon when selected. A removable tag has a remove button labelled "ลบ {label}" / "Remove {label}" from the design-system strings; pass \`removeLabel\` when the children aren't plain text.
+
+**Tokens:** \`color.control.*\` (border), \`color.action.primary.subtle*\` (selected), \`radius.control.*\`.
+
+**Products may** choose the mode and size. **Products may not** use a Tag as a plain status label.
+
+**References:** Contract: \`docs/architecture/05 §Tag\``,
       },
     },
   },

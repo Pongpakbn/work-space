@@ -23,7 +23,7 @@ function SettingsDemo() {
 }
 
 const meta = {
-  title: 'Components/Data display/ListItem',
+  title: 'Components/Data display/List',
   component: ListItem,
   args: { title: 'บัญชี', description: 'ชื่อ อีเมล รูปโปรไฟล์', meta: '', href: '#account', current: false, disabled: false },
   argTypes: { leading: { control: false }, trailing: { control: false }, linkAs: { control: false } },
@@ -31,11 +31,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Rows for settings pages, menus and mobile lists, inside \`<List>\` (\`role="list"\`, dividers by default).
+        component: `**List** and **ListItem**: rows for settings pages, menus and phone lists. \`List\` is \`role="list"\` with dividers by default.
 
-**One interactive element per row:** the whole row is a **link** (\`href\`, chevron by default) or a **button** (\`onClick\`), **or** a **trailing control** (Switch, IconButton) is the interactive part. Never a clickable row with buttons inside it. \`current\` marks the current page (\`aria-current="page"\`) in navigation lists. Rows are ≥44px tall on touch.
+**Use** it for a vertical list of things people open or toggle. For data people scan and compare, use **Table** or **DataTable**.
 
-Pass \`linkAs={Link}\` (next/link) for client-side navigation.`,
+**Accessibility:** one interactive element per row. The whole row is a **link** (\`href\`, chevron by default) or a **button** (\`onClick\`), **or** a **trailing control** (Switch, IconButton) is the interactive part; never a clickable row with buttons inside it. \`current\` marks the current page (\`aria-current="page"\`) in navigation lists. Rows are ≥44px tall on touch.
+
+**Tokens:** \`color.border.subtle\` (dividers), \`color.interactive.hover\`, \`color.text.*\`.
+
+**Products may** add leading icons, meta text and a trailing control, and pass their router link (\`linkAs={Link}\`). **Products may not** put two interactive elements in one row.
+
+**References:** WAI-ARIA [list role](https://www.w3.org/TR/wai-aria-1.2/#list) · Contract: \`docs/architecture/05 §ListItem\``,
       },
     },
   },

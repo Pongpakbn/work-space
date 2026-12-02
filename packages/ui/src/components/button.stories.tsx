@@ -26,7 +26,9 @@ const meta = {
 
 **Tokens:** \`button.*\` component tokens (background/foreground per variant and state, radius, height, padding, label type). Brands restyle buttons there (Brand B: pill, Mono: black), never in code.
 
-**Products may** pick variant/size, add icons, set width. **Products may not** override colors, radius or font via \`className\`.`,
+**Products may** pick variant/size, add icons, set width. **Products may not** override colors, radius or font via \`className\`.
+
+**References:** WAI-ARIA APG [Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/) · Built on [Radix Slot](https://www.radix-ui.com/primitives/docs/components/slot) (\`asChild\`) · Contract: \`docs/architecture/05 §Button\``,
       },
     },
   },

@@ -12,11 +12,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `An inline, persistent message about a section or page.
+        component: `An inline, persistent message about a section or page: the title states the problem, the body what to do.
 
-**Live regions:** a static alert is plain content. Only when an alert is **injected after load** should you pass \`role="alert"\` (danger, warning) or \`role="status"\`. The icon is decorative, and the title states the problem. For brief, non-blocking confirmations use Toast (coming). For form errors, use an Alert as the error summary that receives focus.
+**Use** it for something people need to see while they work on the page. For a brief, non-blocking confirmation use **Toast**; for a whole region that failed use **ErrorState**. As a form's error summary, an Alert receives focus after a failed submit.
 
-**Tokens:** \`color.feedback.{tone}.*\`, \`radius.container.sm\`.`,
+**Accessibility:** a static alert is plain content. Only an alert **injected after load** gets \`role="alert"\` (danger, warning) or \`role="status"\`. The icon is decorative; the title carries the meaning.
+
+**Tokens:** \`color.feedback.{tone}.*\`, \`radius.container.sm\`.
+
+**Products may** choose the tone, title, body and an action. **Products may not** use an Alert for marketing or decoration, or invent tones.
+
+**References:** WAI-ARIA APG [Alert pattern](https://www.w3.org/WAI/ARIA/apg/patterns/alert/) · Contract: \`docs/architecture/05 §Alert\``,
       },
     },
   },

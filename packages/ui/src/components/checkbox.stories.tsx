@@ -11,13 +11,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Toggles an independent option, or selects items in a list. Built on Radix Checkbox.
+        component: `Toggles an independent option, or selects items in a list.
+
+**Use** it for options that take effect when a form is submitted, and for selecting rows. For a setting that applies immediately use **Switch**; for one choice out of several use **RadioGroup**.
 
 **Accessibility:** \`role="checkbox"\`, indeterminate → \`aria-checked="mixed"\`. Space toggles it, and the whole label row is clickable (≥44px tall on touch). Group related checkboxes in a \`<fieldset>\` with a \`<legend>\`.
 
-**Don't** use a checkbox for settings that apply immediately. Use **Switch**.
+**Tokens:** \`color.control.*\` (border 3:1, checked fill, checkmark colour), \`color.focus.ring\`.
 
-**Tokens:** \`color.control.*\` (border 3:1, checked fill, checkmark color), \`color.focus.ring\`.`,
+**Products may** add a description and the indeterminate state. **Products may not** use a checkbox as an instant on/off setting.
+
+**References:** WAI-ARIA APG [Checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/) · Built on [Radix Checkbox](https://www.radix-ui.com/primitives/docs/components/checkbox) · Contract: \`docs/architecture/05 §Checkbox\``,
       },
     },
   },

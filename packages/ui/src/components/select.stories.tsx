@@ -34,13 +34,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Pick **one** option from a short, known list (about 15 or fewer). For long or searchable lists use Combobox (Phase 3). Built on Radix Select. Always inside a **Field**, which links label, hint and error.
+        component: `Pick **one** option from a short, known list (about 15 or fewer). Always inside a **Field**, which links the label, hint and error.
 
-**Keyboard:** Enter, Space or Arrow opens it. Arrows move, typing jumps to a matching option, Enter selects, and Esc closes and returns focus. Disabled options are skipped.
+**Use** it for short lists. For long or searchable lists use **Combobox**; for 2–7 options people should see at once use **RadioGroup**. \`native\` renders a real \`<select>\` with the same Field wiring and styling, recommended for mobile-first forms (OS picker, Thai input, best screen-reader support).
 
-**\`native\`** renders a real \`<select>\` with the same Field wiring and styling. It's recommended for mobile-first forms (OS picker, Thai input, best screen-reader support).
+**Accessibility:** Enter, Space or Arrow opens it. Arrows move, typing jumps to a matching option, Enter selects, and Esc closes and returns focus. Disabled options are skipped.
 
-**Tokens:** \`color.control.*\` (trigger), \`color.surface.overlay\` + \`elevation.overlay\` (list), \`color.interactive.hover/selected\` (options), \`layer.dropdown\`.`,
+**Tokens:** \`color.control.*\` (trigger), \`color.surface.overlay\` + \`elevation.overlay\` (list), \`color.interactive.hover/selected\` (options), \`layer.dropdown\`.
+
+**Products may** group options and choose \`native\`. **Products may not** use Select to trigger actions (use DropdownMenu).
+
+**References:** WAI-ARIA APG [Select-only combobox example](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/) · Built on [Radix Select](https://www.radix-ui.com/primitives/docs/components/select) · Contract: \`docs/architecture/05 §Select\``,
       },
     },
   },

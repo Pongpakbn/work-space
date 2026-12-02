@@ -33,11 +33,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Persistent vertical navigation for app-style products on **tablet and desktop**. On mobile, use Navigation's menu or BottomNavigation (see the **App shell** pattern).
+        component: `Persistent vertical navigation for app-style products on **tablet and desktop**, collapsible to an icon rail. **SidebarFrame** lays out the sidebar and the page (and the phone drawer); see the **App shell** pattern.
 
-**Collapsible to an icon rail.** Labels stay in the accessible name (visually hidden) and show as tooltips on hover and focus. The toggle exposes \`aria-expanded\`. Group labels become visually hidden. The landmark is \`<nav aria-label>\`, and the current page has \`aria-current="page"\` with the active background.
+**Use** it for products with many sections. At most 2 levels (groups → items). Every item needs an icon, because the collapsed rail shows icons only. On phones use Navigation's menu or **BottomNavigation**.
 
-**Rules:** at most 2 levels (groups → items). Every item needs an icon, because the collapsed rail shows icons only. Pass \`linkAs={Link}\` for client-side routing.`,
+**Accessibility:** the landmark is \`<nav aria-label>\`, and the current page has \`aria-current="page"\` with the active background. When collapsed, labels stay in the accessible name (visually hidden) and show as tooltips on hover and focus; the toggle exposes \`aria-expanded\`; group labels become visually hidden.
+
+**Tokens:** \`color.nav.*\` (item, hover, active), \`layer.sticky\`.
+
+**Products may** group items, add badges, a brand and a footer, and pass their router link (\`linkAs={Link}\`). **Products may not** nest more than two levels or leave items without icons.
+
+**References:** WAI-ARIA [navigation landmark](https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/) · APG [Disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) (collapse) · Contract: \`docs/architecture/05 §Sidebar\``,
       },
     },
   },

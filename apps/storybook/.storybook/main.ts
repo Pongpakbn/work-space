@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { StorybookConfig } from '@storybook/react-vite';
 import tailwindcss from '@tailwindcss/vite';
+import remarkGfm from 'remark-gfm';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = (name: string) => path.resolve(dirname, `../../../packages/${name}/src/index.ts`);
@@ -10,7 +11,12 @@ const config: StorybookConfig = {
   // Component stories live next to the components (packages/ui/src/components/*.stories.tsx);
   // foundations and guides live in this app.
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)', '../../../packages/ui/src/**/*.stories.@(ts|tsx)'],
-  addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
+  addons: [
+    // GitHub-flavoured Markdown, so tables in the guides render as tables (MDX alone shows them as raw pipes).
+    { name: '@storybook/addon-docs', options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } } },
+    '@storybook/addon-a11y',
+    '@storybook/addon-vitest',
+  ],
   framework: { name: '@storybook/react-vite', options: {} },
   core: { disableTelemetry: true, disableWhatsNewNotifications: true },
   // Hide Storybook's own onboarding checklist in the sidebar; our Introduction page replaces it.

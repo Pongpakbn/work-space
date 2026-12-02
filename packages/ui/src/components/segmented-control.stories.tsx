@@ -45,13 +45,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Choose exactly **one** of 2-5 short options that change a setting or a view of the same content (list/grid, sort order, range). Built on Radix ToggleGroup.
+        component: `**SegmentedControl** chooses exactly **one** of 2–5 short options that change a setting or a view of the same content (list/grid, sort order, range). **SegmentedNav** has the same look for links between sibling pages.
 
-**Keyboard:** a single Tab stop. Arrow keys move between options, disabled options are skipped, and the selected option cannot be cleared by pressing it again.
+**Use** SegmentedControl for a view setting; use SegmentedNav when each option is its own URL. Don't use it to switch between panels of content (use **Tabs**), or for more than ~5 options (use **Select**). The one exception is a row of short codes such as languages (EN, JA, KO…): add \`scrollable\` so the track scrolls sideways, up to about 8 options.
 
-**Don't** use it to switch between panels of content (use Tabs), or for more than ~5 options (use Select). The one exception is a row of **short codes** such as languages (EN, JA, KO…): add \`scrollable\` so the track scrolls sideways instead of overflowing, up to about 8 options.
+**Accessibility:** SegmentedControl is a single Tab stop; arrow keys move between options, disabled options are skipped, and the selected option cannot be cleared by pressing it again. SegmentedNav is a list of links: Tab moves through them and the current one has \`aria-current="page"\`.
 
-**Tokens:** \`color.background.subtle\` track, \`color.surface.overlay\` selected segment, \`color.action.primary.*\` for the solid variant.`,
+**Tokens:** \`color.background.subtle\` track, \`color.surface.overlay\` selected segment, \`color.action.primary.*\` for the solid variant.
+
+**Products may** choose the variant, size and full width. **Products may not** mix links and settings in one control.
+
+**References:** WAI-ARIA APG [Radio group pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) (SegmentedControl) and [navigation landmark](https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/) (SegmentedNav) · Built on [Radix Toggle Group](https://www.radix-ui.com/primitives/docs/components/toggle-group)`,
       },
     },
   },
@@ -82,16 +86,19 @@ export const ManyShortOptions: Story = {
 };
 
 export const AsPageNavigation: Story = {
-  render: () => (
-    <SegmentedNav
-      aria-label="Records"
-      variant="solid"
-      items={[
-        { href: '#expenses', label: 'Expenses', current: true },
-        { href: '#incomes', label: 'Incomes' },
-      ]}
-    />
-  ),
+  render: function Render() {
+    const t = useT();
+    return (
+      <SegmentedNav
+        aria-label={t('มุมมองโปรเจกต์', 'Project views')}
+        variant="solid"
+        items={[
+          { href: '#overview', label: t('ภาพรวม', 'Overview'), current: true },
+          { href: '#activity', label: t('กิจกรรม', 'Activity') },
+        ]}
+      />
+    );
+  },
   parameters: {
     docs: {
       description: {

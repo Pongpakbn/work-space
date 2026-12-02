@@ -32,13 +32,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Choose **exactly one** of 2–7 visible options. Built on Radix RadioGroup inside a \`<fieldset>\` with a \`<legend>\`.
+        component: `Choose **exactly one** of 2–7 visible options, inside a \`<fieldset>\` with a \`<legend>\`.
 
-**Keyboard:** a single Tab stop. Arrow keys move **and** select, and disabled options are skipped. The accessible name is the label only. The description is linked separately (\`aria-describedby\`), so screen readers read "Express, radio, 2 of 3" and then the details.
+**Use** it when people should see all options at once. \`variant="card"\` turns each option into a bordered, fully clickable card for richer choices. For more than 7 options use **Select**. Give the group a default when one option is clearly safe.
 
-**\`variant="card"\`** turns each option into a bordered, fully clickable card for richer choices.
+**Accessibility:** a single Tab stop. Arrow keys move **and** select, and disabled options are skipped. The accessible name is the label only; the description is linked separately (\`aria-describedby\`), so screen readers read "Express, radio, 2 of 3" and then the details.
 
-**Don't** leave a group without a default when one option is clearly safe. Use **Select** for more than 7 options.`,
+**Tokens:** \`color.control.*\` (ring, checked dot), \`color.focus.ring\`, \`card.*\` (card variant).
+
+**Products may** add descriptions, a card layout and a horizontal layout for 2–3 short options. **Products may not** use radios for independent options (use Checkbox).
+
+**References:** WAI-ARIA APG [Radio group pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) · Built on [Radix Radio Group](https://www.radix-ui.com/primitives/docs/components/radio-group) · Contract: \`docs/architecture/05 §Radio\``,
       },
     },
   },

@@ -12,11 +12,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `A short, **plain-text** label for a control, shown on hover and focus. Built on Radix Tooltip.
+        component: `A short, **plain-text** label for a control, shown on hover and focus.
 
-**Rules (WCAG 1.4.13):** it opens on hover *and* keyboard focus, Esc closes it, and you can hover over it. It never holds links, rich content, or the only copy of essential information. Touch users don't see tooltips. IconButton uses it automatically for its \`label\`. Rendered in a portal, it takes the theme from \`<html data-brand data-theme>\`.
+**Use** it to name an icon-only control or add a brief hint. IconButton uses it automatically for its \`label\`. It never holds links, rich content or the only copy of essential information, and touch users don't see tooltips.
 
-**Tokens:** \`color.surface.inverse\`, \`color.text.inverse\`, \`typography.caption\`, \`layer.tooltip\`.`,
+**Accessibility:** opens on hover *and* keyboard focus, Esc closes it, and you can hover over it (WCAG 1.4.13). Rendered in a portal, it takes the theme from \`<html data-brand data-theme>\`.
+
+**Tokens:** \`color.surface.inverse\`, \`color.text.inverse\`, \`typography.caption\`, \`layer.tooltip\`.
+
+**Products may** set the text and side. **Products may not** put interactive content in a tooltip (use Popover).
+
+**References:** WAI-ARIA APG [Tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/) · Built on [Radix Tooltip](https://www.radix-ui.com/primitives/docs/components/tooltip) · Contract: \`docs/architecture/05 §Tooltip\``,
       },
     },
   },

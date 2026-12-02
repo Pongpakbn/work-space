@@ -38,11 +38,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `A side or bottom panel for secondary tasks: filters, details, mobile menus. Built on Radix Dialog with the same accessibility as **Modal** (focus trap, Esc, focus return).
+        component: `A side or bottom panel for secondary tasks: filters, details, mobile menus.
 
-**\`side="bottom"\`** is a mobile bottom sheet. The drag handle is visual only, and the close button is always there, because a gesture is never the only way to close. It respects \`env(safe-area-inset-bottom)\`.
+**Use** it when the task belongs beside the page and people may want to see the page behind it. For a decision that blocks everything use **Modal**. \`side="bottom"\` is a phone bottom sheet.
 
-**Tokens:** shares \`dialog.*\` with Modal. Side drawers use \`dialog.drawer-width\` (400px).`,
+**Accessibility:** the same as **Modal**: focus trap, Esc closes, focus returns to the trigger. On a bottom sheet the drag handle is visual only and the close button is always there, because a gesture is never the only way to close. It respects \`env(safe-area-inset-bottom)\`.
+
+**Tokens:** shares \`dialog.*\` with Modal. Side drawers use \`dialog.drawer-width\` (400px).
+
+**Products may** choose the side and put any content inside. **Products may not** remove the close button or open a drawer on page load.
+
+**References:** WAI-ARIA APG [Dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) · Built on [Radix Dialog](https://www.radix-ui.com/primitives/docs/components/dialog) · Contract: \`docs/architecture/05 §Drawer\``,
       },
     },
   },

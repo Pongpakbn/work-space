@@ -14,9 +14,9 @@ function AmountDemo({ currency, unit, decimalScale, allowNegative, max, initial 
   return (
     <div className="flex max-w-prose flex-col gap-stack-sm">
       <Field
-        label={t('งบประมาณรายเดือน', 'Monthly budget')}
+        label={t('มูลค่าสัญญาโปรเจกต์', 'Project contract value')}
         hint={t(`สูงสุด ${max.toLocaleString('th-TH')}`, `Up to ${max.toLocaleString('en-GB')}`)}
-        error={over ? t('เกินงบประมาณสูงสุด', 'Over the maximum budget') : undefined}
+        error={over ? t('เกินมูลค่าสูงสุดที่อนุมัติ', 'Above the approved maximum') : undefined}
       >
         <AmountInput currency={currency || undefined} unit={unit || undefined} decimalScale={decimalScale} allowNegative={allowNegative} value={value} onValueChange={(c) => setValue(c.value)} />
       </Field>
@@ -37,9 +37,15 @@ const meta = {
       description: {
         component: `Generic quantity entry with locale grouping and an optional currency or unit. It has no domain rules: fees and rates belong in product code.
 
-**Value is a decimal string** (\`"1234.50"\`), never a float, so it never rounds. It uses \`inputmode="decimal"\` (not \`type="number"\`, which breaks grouping and screen readers). Grouping shows on blur and is stripped on paste (\`"1,000.50"\` → \`"1000.50"\`). Extra decimals are rejected while typing.
+**Use** it for money and measured quantities. The value is a decimal string (\`"1234.50"\`), never a float, so it never rounds; store that string. Range errors go in the Field's \`error\`.
 
-**Accessibility:** the narrow currency symbol (฿) is decorative. The spoken currency name ("บาท" / "Thai Baht") joins the description. Range errors go in the Field's \`error\`.`,
+**Accessibility:** \`inputmode="decimal"\` (not \`type="number"\`, which breaks grouping and screen readers). Grouping shows on blur and is stripped on paste (\`"1,000.50"\` → \`"1000.50"\`); extra decimals are rejected while typing. The narrow currency symbol (฿) is decorative; the spoken currency name ("บาท" / "Thai Baht") joins the description.
+
+**Tokens:** \`control.*\` (shared with Input), \`text.secondary\` (symbol and unit).
+
+**Products may** set the currency or unit, decimals and whether negatives are allowed. **Products may not** parse the formatted text; use the decimal string from \`onValueChange\`.
+
+**References:** MDN [inputmode](https://developer.mozilla.org/docs/Web/HTML/Global_attributes/inputmode) and [Intl.NumberFormat](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat) · GOV.UK [why not type=number](https://technology.blog.gov.uk/2020/02/24/why-the-gov-uk-design-system-team-changed-the-input-type-for-numbers/) · Contract: \`docs/architecture/05 §AmountInput\``,
       },
     },
   },
@@ -50,7 +56,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   play: async ({ canvas, userEvent, globals }) => {
     const t = pick(globals);
-    const input = canvas.getByLabelText(t('งบประมาณรายเดือน', 'Monthly budget'));
+    const input = canvas.getByLabelText(t('มูลค่าสัญญาโปรเจกต์', 'Project contract value'));
     await expect(input).toHaveValue('42,000.00');
     await userEvent.clear(input);
     await userEvent.type(input, '1234.567');

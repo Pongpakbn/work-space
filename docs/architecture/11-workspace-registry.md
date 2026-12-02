@@ -358,6 +358,9 @@ To change a token, change its source in `packages/tokens`; nothing here edits it
   `apps/workspace/vercel.json`). Every push to `main` redeploys it, including the nightly `chore(registry): sync project manifests`
   commit, so the site follows the registry without a manual step. On the Hobby plan the production URL is public; it shows only what
   the projects already publish in their public `wds-workspace.json`.
+- Storybook deploys the same way as its own Vercel project (`wds-storybook`, Root Directory `apps/storybook`, settings in
+  `apps/storybook/vercel.json`, output `storybook-static/`). Its production URL goes into the `wds-workspace` project as
+  `NEXT_PUBLIC_STORYBOOK_URL`, which turns on the Storybook link in the rail and header.
 
 ## 11.16 Keeping the data and the projects current
 

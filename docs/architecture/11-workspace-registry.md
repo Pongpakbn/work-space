@@ -190,7 +190,7 @@ A project may join before it meets 1, 2 and 5, so the hub can track it while it 
 empty `designSystem` and the Workspace shows **Not adopted** instead of a version badge. Point 4 (the manifest) is always
 required.
 
-This list becomes `docs/guides/joining-the-workspace.md` and the PR template for registrations.
+The step-by-step version is [Joining the Workspace](../guides/joining-the-workspace.md).
 
 ## 11.9 Flows
 

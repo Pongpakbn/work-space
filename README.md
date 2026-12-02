@@ -4,6 +4,8 @@ Architecture for one shared, multi-brand design system serving many products. It
 
 What is left to do: see [BACKLOG.md](BACKLOG.md).
 
+Starting a new project on the design system: follow [Joining the Workspace](docs/guides/joining-the-workspace.md).
+
 ## Read in this order
 
 | # | Document | What's in it |

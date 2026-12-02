@@ -305,13 +305,15 @@ shown project (a retired or hidden project has no page). The home page links to 
 
 The Workspace UI is not a Storybook page. It is its own small web app, `apps/workspace` (package `@pongpakbn/workspace`),
 built with Next.js as a **static export** (`output: 'export'`): no server, no database, no sign-in. Storybook stays what it is,
-the design system's component and pattern documentation, and is one link in the Workspace header (set
-`NEXT_PUBLIC_STORYBOOK_URL` at build time; without it the link is omitted).
+the design system's component and pattern documentation, served by the same site at `/storybook/` and linked from the
+Workspace rail and header. `workspace:build` builds it into `out/storybook/` after the Next.js export; a production build
+links there by default (override with `NEXT_PUBLIC_STORYBOOK_URL`). In `workspace:dev` the link is hidden unless that
+variable is set.
 
 The frame follows the shape of a product workspace, in our own style (design-system components and tokens only):
 
 - **Left rail** (a drawer on phones, collapsible to icons on desktop): Home, a **Design system** group (Tokens, and Storybook when
-  `NEXT_PUBLIC_STORYBOOK_URL` is set) and every project, each with its icon on a tile in an
+  there is a Storybook to link to) and every project, each with its icon on a tile in an
   accent colour. The accent is one of the six categorical chart tokens: the slot the project chose, or one derived from its id
   (never stored), so it follows the brand and the light or dark mode.
 - **Header**: search (Ctrl or Cmd + K), the Storybook link when configured, a brand switcher (all four brands are loaded, the default is the coloured `default` brand so the accents show) and the light/dark toggle.
@@ -358,9 +360,9 @@ To change a token, change its source in `packages/tokens`; nothing here edits it
   `apps/workspace/vercel.json`). Every push to `main` redeploys it, including the nightly `chore(registry): sync project manifests`
   commit, so the site follows the registry without a manual step. On the Hobby plan the production URL is public; it shows only what
   the projects already publish in their public `wds-workspace.json`.
-- Storybook deploys the same way as its own Vercel project (`wds-storybook`, Root Directory `apps/storybook`, settings in
-  `apps/storybook/vercel.json`, output `storybook-static/`). Its production URL goes into the `wds-workspace` project as
-  `NEXT_PUBLIC_STORYBOOK_URL`, which turns on the Storybook link in the rail and header.
+- Storybook ships inside the same deploy at **https://wds-workspace.vercel.app/storybook/**: one Vercel project, no
+  extra settings. It adds about 14 MB of static files and a minute or two to the build; Workspace pages do not load any of
+  it until someone opens Storybook.
 
 ## 11.16 Keeping the data and the projects current
 

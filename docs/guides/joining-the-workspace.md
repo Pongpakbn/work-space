@@ -16,7 +16,7 @@ How a new project starts on the Workspace Design System and shows up on the Work
 | `@pongpakbn/fonts` | self-hosted Inter + Noto Sans Thai |
 | `@pongpakbn/themes` | optional: ThemeProvider, no-flash script, cookie reader |
 
-Browse the components in Storybook before building anything yourself.
+Browse the components in Storybook (https://wds-workspace.vercel.app/storybook/) before building anything yourself.
 
 ## 1. Install from GitHub Packages
 
@@ -90,7 +90,7 @@ import { WdsProvider } from "@pongpakbn/ui";
 
 Rules, in order of preference:
 
-1. **Use a `@pongpakbn/ui` component** when one fits. Check Storybook first.
+1. **Use a `@pongpakbn/ui` component** when one fits. Check [Storybook](https://wds-workspace.vercel.app/storybook/) first.
 2. **Compose components** for a project-specific piece (a summary card, a review row). Keep it in the project,
    styled with token utilities only.
 3. **Missing in the system and needed by two projects?** Propose it here (issue or PR to `packages/ui`) instead of

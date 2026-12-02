@@ -13,6 +13,11 @@ import { PROJECT_LOGOS, WORKSPACE_LOGO_SRC } from '@/lib/project-logos';
 import { ProjectMark } from './project-mark';
 import { SearchDialog } from './search-dialog';
 
+// Storybook is built into the same static site at /storybook/, outside the Next.js app, so a client-side Link
+// cannot route there: links under that path load the page with a plain anchor.
+const NavLink = (({ href, ...props }: { href: string } & Record<string, unknown>) =>
+  href.startsWith('/storybook/') ? <a href={href} {...props} /> : <Link href={href} {...props} />) as unknown as LinkComponent;
+
 export interface ShellProject { id: string; name: string; icon: string; accent: number | null }
 
 function SidebarProjectMark({ project }: { project: ShellProject }) {
@@ -58,7 +63,7 @@ function BrandHeader() {
 // Placed by SidebarFrame (desktop column and phone drawer): the frame owns collapse, the drawer and the drawer layout.
 function Nav({ projects, pathname, storybookUrl }: { projects: ShellProject[]; pathname: string; storybookUrl?: string }) {
   return (
-    <Sidebar label="Workspace" header={<BrandHeader />} linkAs={Link as unknown as LinkComponent}>
+    <Sidebar label="Workspace" header={<BrandHeader />} linkAs={NavLink}>
       <SidebarGroup>
         <SidebarItem label="Home" href="/" icon={<HomeIcon />} current={pathname === '/'} />
       </SidebarGroup>

@@ -38,15 +38,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `An interrupting task or decision that needs focus. Built on Radix Dialog.
+        component: `An interrupting task or decision that needs full attention. Parts: \`ModalContent\`, \`ModalHeader\`, \`ModalTitle\`, \`ModalDescription\`, \`ModalBody\`, \`ModalFooter\`.
 
-**Accessibility:** focus is trapped and returns to the trigger on close. Esc closes it, the background is inert, and scroll is locked. \`ModalTitle\` names the dialog and \`ModalDescription\` describes it. The close button is labelled "ปิด" / "Close" from DS strings.
+**Use** it for a short task or a confirmation that must be answered before going on. At most 2 footer buttons plus a tertiary link. Never stack more than 2 modals, and never open one on page load. \`dismissible={false}\` makes it an \`alertdialog\` that Esc and outside clicks don't close, with no × button: use it for destructive confirmations, so people must choose.
 
-**\`dismissible={false}\`** makes it an \`alertdialog\` that Esc and outside clicks don't close, with no × button. Use it for destructive confirmations, so the user must choose.
+**Accessibility:** focus is trapped and returns to the trigger on close. Esc closes it, the background is inert, and scroll is locked. \`ModalTitle\` names the dialog and \`ModalDescription\` describes it. The close button is labelled "ปิด" / "Close" from the design-system strings. On small screens the scrim scrolls, so tall forms stay reachable.
 
-**Rules:** at most 2 footer buttons plus a tertiary link. Never stack more than 2 modals, and never open one on page load. On small screens the scrim scrolls, so tall forms stay reachable.
+**Tokens:** \`dialog.*\` (radius, padding, gap, max-width sm 400 · md 560 · lg 768, scrim, surface, elevation), shared with **Drawer**.
 
-**Tokens:** \`dialog.*\` (radius, padding, gap, max-width sm 400 · md 560 · lg 768, scrim, surface, elevation), shared with **Drawer**.`,
+**Products may** choose the size and put a form inside. **Products may not** use a modal for content people need to compare with the page behind it (use Drawer).
+
+**References:** WAI-ARIA APG [Dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) and [Alert dialog](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/) · Built on [Radix Dialog](https://www.radix-ui.com/primitives/docs/components/dialog) · Contract: \`docs/architecture/05 §Modal (Dialog)\``,
       },
     },
   },

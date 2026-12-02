@@ -11,11 +11,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Turns a setting on or off **immediately**: no Save button. Built on Radix Switch (\`role="switch"\`).
+        component: `Turns a setting on or off **immediately**: no Save button.
 
-**Label the setting, not the action** ("Notifications", not "Turn on notifications"). State is shown by thumb position *and* track color. The thumb keeps ≥3:1 against the track in both states and every theme (checked by token-lint).
+**Use** it for settings that apply at once. For options submitted with a form use **Checkbox**. Label the setting, not the action ("Notifications", not "Turn on notifications").
 
-**Tokens:** \`color.control.track\` (off), \`color.control.checked\` (on), \`color.control.thumb\`.`,
+**Accessibility:** \`role="switch"\`. State is shown by thumb position *and* track colour. The thumb keeps ≥3:1 against the track in both states and every theme (checked by token-lint).
+
+**Tokens:** \`color.control.track\` (off), \`color.control.checked\` (on), \`color.control.thumb\`.
+
+**Products may** add a description and disable it. **Products may not** use a Switch inside a form that needs a Save button.
+
+**References:** WAI-ARIA APG [Switch pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) · Built on [Radix Switch](https://www.radix-ui.com/primitives/docs/components/switch) · Contract: \`docs/architecture/05 §Switch\``,
       },
     },
   },

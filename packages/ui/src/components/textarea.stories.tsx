@@ -19,9 +19,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Multi-line text entry inside a **Field**.
+        component: `Multi-line text entry, inside a **Field**.
 
-With \`maxLength\` + \`showCount\`, the visible counter is linked via \`aria-describedby\`, and a polite live region speaks only at 80%, 90% and 100% of the limit, never on every keystroke. Thai text gets the 1.75 line-height automatically.`,
+**Use** it for text longer than one line (descriptions, comments). Set \`maxLength\` with \`showCount\` when there is a limit.
+
+**Accessibility:** with \`maxLength\` + \`showCount\`, the visible counter is linked via \`aria-describedby\`, and a polite live region speaks only at 80%, 90% and 100% of the limit, never on every keystroke. Thai text gets the 1.75 line-height automatically.
+
+**Tokens:** \`color.control.*\` (the same box as Input), \`typography.body.md\`.
+
+**Products may** set rows, a limit and the counter. **Products may not** silently cut text at the limit without the counter.
+
+**References:** WAI [Forms tutorial](https://www.w3.org/WAI/tutorials/forms/) · Contract: \`docs/architecture/05 §Textarea\``,
       },
     },
   },

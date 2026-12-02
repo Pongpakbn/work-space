@@ -17,13 +17,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `A compact action shown as an icon only (close, more, favorite).
+        component: `A compact action shown as an icon only (close, more, favourite).
 
-**\`label\` is required** (TypeScript enforces it): it's the accessible name and the tooltip text. Toggle buttons use \`pressed\` (\`aria-pressed\`), and the label must not change when toggled.
+**Use** it where space is tight and the icon is well known. When the icon is not obvious, use a **Button** with text.
 
-**Touch:** on coarse pointers the hit area grows to 44px even when the visual button is 32px.
+**Accessibility:** \`label\` is required (TypeScript enforces it): it is the accessible name and the tooltip text. Toggle buttons use \`pressed\` (\`aria-pressed\`), and the label must not change when toggled. On coarse pointers the hit area grows to 44px even when the visual button is 32px.
 
-**Tokens:** same \`button.*\` tokens as Button; icon size from \`size.icon.*\`.`,
+**Tokens:** the same \`button.*\` tokens as Button; icon size from \`size.icon.*\`.
+
+**Products may** choose the variant, size and icon from \`@pongpakbn/icons\`. **Products may not** use emoji or images as the icon.
+
+**References:** WAI-ARIA APG [Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/) · Contract: \`docs/architecture/05 §IconButton\``,
       },
     },
   },

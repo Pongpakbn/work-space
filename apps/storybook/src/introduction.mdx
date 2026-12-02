@@ -14,7 +14,16 @@ switching brand or mode in the toolbar re-themes every story without code change
 - **Guides → Accessibility**: what components guarantee, product rules
 - **Foundations**: colors, typography, spacing, brands side by side (generated from tokens)
 - **Patterns**: app shell, delete with confirm & undo, form with error summary, list page states, filters (page-level flows every product should share)
-- **Components**: one Docs page each (usage rules, props, Playground with Controls)
+- **Components**: one Docs page per component, grouped by job (Actions, Forms, Navigation, Data display, Feedback,
+  Overlays, Layout). Every page answers the same questions in the same order: what it is, **Use** (when, and what to
+  use instead), **Accessibility**, **Tokens**, **Products may / may not**, and **References** (the WAI-ARIA pattern it
+  follows, the library it is built on, its contract), then the stories.
+
+## Sample data
+
+Every story and pattern uses the same fictional organisation (teams, projects Atlas to Lumen, tasks, orders, files),
+from `packages/ui/src/test/fixtures.ts`, in Thai and English. Never copy a real product's data into a story: a component
+shown with one product's records reads as if it were built only for that product.
 
 ## Toolbar
 
@@ -28,7 +37,7 @@ switching brand or mode in the toolbar re-themes every story without code change
 ## Testing
 
 Every story is also a test. `npm run storybook:test` renders each story in real Chromium **once per
-brand × mode × language** (1,344 tests), runs its play function (keyboard and ARIA checks), and runs axe, including
+brand × mode × language** (4 × 2 × 2 = 16 runs per story), runs its play function (keyboard and ARIA checks), and runs axe, including
 color contrast on real pixels. Failures in any theme fail the run. In this UI, use the
 **Accessibility** panel and the test widget in the sidebar.
 

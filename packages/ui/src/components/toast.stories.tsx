@@ -38,11 +38,15 @@ const meta = {
       description: {
         component: `Brief, non-blocking feedback about a background action. Call \`toast({ tone, title, description?, action? })\` from anywhere, and mount \`<Toaster />\` once inside \`WdsProvider\`.
 
+**Use** it to confirm or report an action that already happened (saved, deleted, failed to sync). At most 3 at once (the rest queue). Default 5 s, 10 s with an action, persistent for \`danger\` with an action. Never the only place a critical error appears, and never for form validation (use Field errors and an error summary). An action (e.g. Undo) must also exist elsewhere.
+
 **Accessibility:** a labelled region ("การแจ้งเตือน (F8)"), and F8 jumps to it. Toasts pause while hovered or focused. \`danger\` is announced assertively and everything else politely. Each one has a labelled dismiss button.
 
-**Rules:** at most 3 at once (the rest queue). Default 5s, 10s with an action, and persistent for \`danger\` with an action. Never the only place a critical error appears, and never for form validation (use Field errors and an error summary). An action (e.g. Undo) must also exist elsewhere.
+**Tokens:** \`color.surface.overlay\` (not an inverse surface, so tone icons keep token-lint-guaranteed contrast in every theme), \`color.feedback.*.icon\`, \`layer.toast\`.
 
-**Design note:** it uses \`color.surface.overlay\` rather than an inverse surface, so tone icons keep token-lint-guaranteed contrast in every theme.`,
+**Products may** choose the tone, title, description and one action, and the Toaster position. **Products may not** put links or forms in a toast.
+
+**References:** WAI-ARIA [status role](https://www.w3.org/TR/wai-aria-1.2/#status) and [alert role](https://www.w3.org/TR/wai-aria-1.2/#alert) · Built on [Radix Toast](https://www.radix-ui.com/primitives/docs/components/toast) · Contract: \`docs/architecture/05 §Toast\``,
       },
     },
   },

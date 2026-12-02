@@ -34,13 +34,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Single-line text entry. Always inside a **Field**, which renders the label and links the hint and error with \`aria-describedby\`. It also sets \`aria-invalid\` and a localized "(required)"/"(optional)" marker (pick one convention per product).
+        component: `Single-line text entry. Always inside a **Field**, which renders the label, links the hint and error and sets \`aria-invalid\`.
 
-**Rules:** the label is always rendered (\`labelHidden\` keeps it for screen readers). Never use the placeholder as the label. Errors are text + icon + border, never color alone. Validate on blur and on submit, not on every keystroke. Font is ≥16px, so iOS doesn't zoom.
+**Use** it for short free text. For long text use **Textarea**; for money or quantities use **AmountInput**; for dates use **DatePicker**. \`prefix\`/\`suffix\` adornments sit inside the box and the focus ring follows the whole box.
 
-**Adornments:** \`prefix\`/\`suffix\` sit inside the box. The focus ring follows the whole box.
+**Accessibility:** the label is always rendered (\`labelHidden\` keeps it for screen readers). Never use the placeholder as the label. Errors are text + icon + border, never colour alone. Validate on blur and on submit, not on every keystroke. The font is ≥16px, so iOS doesn't zoom.
 
-**Tokens:** \`color.control.*\` (border has 3:1 boundary contrast), \`size.control.*\`, \`radius.control.md\`, \`typography.body.md\`.`,
+**Tokens:** \`color.control.*\` (border has 3:1 boundary contrast), \`size.control.*\`, \`radius.control.md\`, \`typography.body.md\`.
+
+**Products may** choose the type, size and adornments, and one convention per product for "(required)" or "(optional)". **Products may not** place an Input outside a Field without an \`aria-label\`.
+
+**References:** WAI [Forms tutorial](https://www.w3.org/WAI/tutorials/forms/) · Contract: \`docs/architecture/05 §Input\``,
       },
     },
   },

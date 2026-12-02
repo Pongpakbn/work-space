@@ -19,9 +19,15 @@ const meta = {
       description: {
         component: `Shows how far along a process is. **Determinate** when you know the value, **indeterminate** (omit \`value\`) when you don't.
 
-**Accessibility:** \`role="progressbar"\` with \`aria-valuenow/min/max\` and a localized \`aria-valuetext\` ("45%"). \`label\` is required. Use \`labelHidden\` to keep it for screen readers only. With reduced motion, the indeterminate bar stops sliding and shows a static faded bar instead.
+**Use** it for a task that ends: an upload, a sync, a multi-part job. For a value against a limit (seats, storage) use **UsageMeter**. Don't use Progress as a decorative meter.
 
-**Tokens:** track \`color.background.subtle\`. Fills \`color.action.primary.default\` or \`color.feedback.*.icon\` (contrast-gated ≥3:1). Don't use Progress as a decorative meter.`,
+**Accessibility:** \`role="progressbar"\` with \`aria-valuenow/min/max\` and a localised \`aria-valuetext\` ("45%"). \`label\` is required; \`labelHidden\` keeps it for screen readers only. With reduced motion, the indeterminate bar stops sliding and shows a static faded bar instead.
+
+**Tokens:** track \`color.background.subtle\`. Fills \`color.action.primary.default\` or \`color.feedback.*.icon\` (contrast-gated ≥3:1).
+
+**Products may** choose the size and tone. **Products may not** show a percentage they cannot measure (use indeterminate).
+
+**References:** WAI-ARIA [progressbar role](https://www.w3.org/TR/wai-aria-1.2/#progressbar) · Built on [Radix Progress](https://www.radix-ui.com/primitives/docs/components/progress) · Contract: \`docs/architecture/05 §Progress\``,
       },
     },
   },

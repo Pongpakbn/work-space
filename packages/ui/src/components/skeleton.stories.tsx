@@ -18,9 +18,15 @@ const meta = {
       description: {
         component: `A placeholder that matches the shape of content being loaded, so the page doesn't jump when it arrives.
 
+**Use** it when the final layout is known: mirror the real layout. For anything that takes more than about 3 s, also show progress or a **LoadingState** message.
+
 **Accessibility:** always \`aria-hidden\`. The surrounding region announces loading (wrap it in **LoadingState**, or set \`aria-busy\` and use one status message). Text lines use the \`lh\` unit, so Thai (line-height 1.75) automatically gets taller lines than English. The shimmer runs only under \`motion-safe\`.
 
-**Rules:** mirror the real layout. For anything that takes more than about 3s, also show progress or a LoadingState message.`,
+**Tokens:** \`color.background.subtle\` (block), motion tokens (shimmer).
+
+**Products may** size blocks and lines to the real content. **Products may not** use a skeleton as the only loading signal for slow loads.
+
+**References:** NN/g [Skeleton screens](https://www.nngroup.com/articles/skeleton-screens/) · Contract: \`docs/architecture/05 §Skeleton\``,
       },
     },
   },

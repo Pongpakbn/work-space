@@ -17,11 +17,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `A non-interactive status or count. Tone always comes **with text**, never color alone. For interactive chips use Tag (coming).
+        component: `A non-interactive status or count. Tone always comes **with text**, never colour alone.
 
-Map domain statuses to tones in product code (\`statusToTone()\`). Don't invent new tones or colors. \`max\` caps counts ("99+"). Counts on icons need context in the parent's label ("Notifications, 3 unread").
+**Use** it to label a status ("In review") or a count. For interactive chips use **Tag**. Map domain statuses to tones in product code (\`statusToTone()\`). \`max\` caps counts ("99+").
 
-**Tokens:** \`color.feedback.{tone}.background/foreground/border\` (subtle), \`.solid/.on-solid\` (solid). Feedback hues stay the same across brands, except Mono, where success and info are neutral.`,
+**Accessibility:** plain text, not a control. A count on an icon needs context in the parent's label ("Notifications, 3 unread").
+
+**Tokens:** \`color.feedback.{tone}.background/foreground/border\` (subtle), \`.solid/.on-solid\` (solid). Feedback hues stay the same across brands, except Mono, where success and info are neutral.
+
+**Products may** choose the tone, emphasis and size. **Products may not** invent new tones or colours.
+
+**References:** Contract: \`docs/architecture/05 §Badge\``,
       },
     },
   },

@@ -29,13 +29,17 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Switches between views of the **same** context without navigating. Built on Radix Tabs.
+        component: `Switches between views of the **same** context without navigating.
 
-**Keyboard:** a single Tab stop. Arrow keys move between tabs and activate them, and disabled tabs are skipped. Lists that overflow scroll horizontally and never wrap.
+**Use** it for 2–6 panels of related content. Don't use Tabs for URL-addressable sections (use navigation links or **SegmentedNav**) or for steps in a flow (use **Stepper**). Lists that overflow scroll horizontally and never wrap.
 
-**Don't** use Tabs for URL-addressable sections (use navigation links) or for steps in a flow (use a stepper).
+**Accessibility:** a single Tab stop. Arrow keys move between tabs and activate them, and disabled tabs are skipped.
 
-**Tokens:** \`color.nav.*\` (item foreground, active foreground, indicator); pill uses \`color.action.primary.subtle*\`.`,
+**Tokens:** \`color.nav.*\` (item foreground, active foreground, indicator); pill uses \`color.action.primary.subtle*\`.
+
+**Products may** choose the underline or pill variant. **Products may not** load a new page when a tab is chosen.
+
+**References:** WAI-ARIA APG [Tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) · Built on [Radix Tabs](https://www.radix-ui.com/primitives/docs/components/tabs) · Contract: \`docs/architecture/05 §Tabs\``,
       },
     },
   },

@@ -48,11 +48,13 @@
       "app": "https://vaultessed.vercel.app/"
     },
     "designSystem": {
-      "@pongpakbn/fonts": "0.11.0",
-      "@pongpakbn/icons": "0.11.0",
-      "@pongpakbn/illustrations": "0.11.0",
-      "@pongpakbn/tokens": "0.11.0",
-      "@pongpakbn/ui": "0.11.0"
+      "@pongpakbn/eslint-plugin": "0.2.0",
+      "@pongpakbn/fonts": "0.13.0",
+      "@pongpakbn/icons": "0.13.0",
+      "@pongpakbn/illustrations": "0.13.0",
+      "@pongpakbn/stylelint-config": "0.2.0",
+      "@pongpakbn/tokens": "0.13.0",
+      "@pongpakbn/ui": "0.13.0"
     },
     "project": {
       "lang": "th",
@@ -98,7 +100,7 @@
         },
         {
           "name": "lint",
-          "command": "eslint"
+          "command": "eslint && stylelint \"src/**/*.css\""
         },
         {
           "name": "typecheck",
@@ -106,7 +108,7 @@
         },
         {
           "name": "test",
-          "command": "vitest run"
+          "command": "node scripts/vitest.mjs run"
         },
         {
           "name": "db",
@@ -213,10 +215,6 @@
           "path": "DESIGN.md"
         },
         {
-          "title": "HANDOFF.md",
-          "path": "docs/HANDOFF.md"
-        },
-        {
           "title": "audit-2026-10-06.md",
           "path": "docs/audit-2026-10-06.md"
         },
@@ -229,10 +227,6 @@
           "path": "docs/bulk-categories.md"
         },
         {
-          "title": "feedback.md",
-          "path": "docs/feedback.md"
-        },
-        {
           "title": "finance-workflows.md",
           "path": "docs/finance-workflows.md"
         },
@@ -241,16 +235,8 @@
           "path": "docs/goals-account-balances.md"
         },
         {
-          "title": "known-issues.md",
-          "path": "docs/known-issues.md"
-        },
-        {
           "title": "scb-statement-migration.md",
           "path": "docs/scb-statement-migration.md"
-        },
-        {
-          "title": "testing-checklist.md",
-          "path": "docs/testing-checklist.md"
         },
         {
           "title": "transaction-analysis.md",
@@ -275,19 +261,27 @@
         {
           "title": "2026-11-23-migration-038.md",
           "path": "docs/deployments/2026-11-23-migration-038.md"
+        },
+        {
+          "title": "2026-12-01-migration-041.md",
+          "path": "docs/deployments/2026-12-01-migration-041.md"
+        },
+        {
+          "title": "2026-12-01-migrations-039-040.md",
+          "path": "docs/deployments/2026-12-01-migrations-039-040.md"
         }
       ]
     },
-    "builtAt": "2026-11-30T15:37:00.590Z",
-    "commit": "edbb24aa323c"
+    "builtAt": "2026-12-02T14:05:07.923Z",
+    "commit": "3746f37c2398"
   },
-  "lastSuccessAt": "2026-12-01T08:46:30.733Z",
-  "lastAttemptAt": "2026-12-01T08:46:30.733Z",
+  "lastSuccessAt": "2026-12-02T15:21:45.410Z",
+  "lastAttemptAt": "2026-12-02T15:21:45.410Z",
   "lastError": null,
   "lastCheck": {
-    "at": "2026-12-01T08:46:30.733Z",
+    "at": "2026-12-02T15:21:45.410Z",
     "reachable": true,
     "status": 200,
-    "ms": 1134
+    "ms": 1034
   }
 }

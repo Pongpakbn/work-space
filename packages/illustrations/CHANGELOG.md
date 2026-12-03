@@ -1,5 +1,16 @@
 # @pongpakbn/illustrations
 
+## 0.15.0
+
+### Minor Changes
+
+- 551d88e: Add six cat profile avatars, three wide backgrounds with clear central content areas, and four tapered decorative spot illustrations. All assets use currentColor and work in light and dark themes.
+- b8ec4ab: The product categories `riphsa` and `vaultessed` are gone: their eight drawings are now one shared category,
+  `activities`, with neutral titles and "use when" text. Three were renamed to match: `BillsDueIllustration` is now
+  `DateAheadIllustration`, `StatementImportIllustration` is now `PaperworkIllustration`, and `OverBudgetIllustration` is
+  now `OverLimitIllustration` (same drawings; the `svg/` files are renamed the same way). `ConversationIllustration`,
+  `CatReadingIllustration`, `ReviewDueIllustration`, `ListeningIllustration` and `SavingsIllustration` keep their names.
+
 ## 0.14.0
 
 No changes in this release.

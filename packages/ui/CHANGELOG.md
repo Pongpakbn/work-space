@@ -1,5 +1,12 @@
 # @pongpakbn/ui
 
+## 0.15.0
+
+### Patch Changes
+
+- @pongpakbn/icons@0.15.0
+  - @pongpakbn/tokens@0.15.0
+
 ## 0.14.0
 
 ### Minor Changes

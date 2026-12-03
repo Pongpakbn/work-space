@@ -127,51 +127,51 @@
   },
   {
     "name": "conversation",
-    "category": "riphsa",
+    "category": "activities",
     "title": "Conversation",
-    "use": "riphsa: the chat before the first message."
+    "use": "A chat or thread before the first message."
   },
   {
     "name": "cat-reading",
-    "category": "riphsa",
+    "category": "activities",
     "title": "Cat reading",
-    "use": "riphsa: a reading view or article list with nothing to read yet."
+    "use": "A reading list, library or article view with nothing to read yet."
   },
   {
     "name": "review-due",
-    "category": "riphsa",
+    "category": "activities",
     "title": "Cards to review",
-    "use": "riphsa: flashcards waiting for review."
+    "use": "Items waiting for the person: cards to review, tasks to check, a queue to work through."
   },
   {
     "name": "listening",
-    "category": "riphsa",
-    "title": "Listen and repeat",
-    "use": "riphsa: hearing a phrase or a pronunciation or microphone prompt."
+    "category": "activities",
+    "title": "Listening",
+    "use": "Audio, voice or microphone prompts: listen, record, repeat."
   },
   {
     "name": "savings",
-    "category": "vaultessed",
-    "title": "Savings",
-    "use": "vaultessed: no savings goal yet."
+    "category": "activities",
+    "title": "Saving up",
+    "use": "A goal to save or build toward, before there is one."
   },
   {
-    "name": "bills-due",
-    "category": "vaultessed",
-    "title": "Bills coming up",
-    "use": "vaultessed: upcoming bills or instalments."
+    "name": "date-ahead",
+    "category": "activities",
+    "title": "A date ahead",
+    "use": "Something due soon: a deadline, a renewal, a payment, an event."
   },
   {
-    "name": "statement-import",
-    "category": "vaultessed",
-    "title": "Import a statement",
-    "use": "vaultessed: importing a bank statement."
+    "name": "paperwork",
+    "category": "activities",
+    "title": "Paperwork",
+    "use": "Importing or processing a long document, file or list; keep the copy light."
   },
   {
-    "name": "over-budget",
-    "category": "vaultessed",
-    "title": "Over budget",
-    "use": "vaultessed: spent more than the budget; keep the copy calm."
+    "name": "over-limit",
+    "category": "activities",
+    "title": "Over the limit",
+    "use": "A limit, quota or budget went over; keep the copy calm and say what to do next."
   },
   {
     "name": "cat",

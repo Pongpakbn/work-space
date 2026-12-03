@@ -12,9 +12,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Categories named after one product. They live in the shared package today, but are not shared drawings. */
-const PRODUCT_CATEGORIES = new Set(['riphsa', 'vaultessed']);
-
 const pascal = (name: string) => name.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase());
 
 function Tile({ name, title, use }: { name: IllustrationName; title: string; use: string }) {
@@ -48,8 +45,6 @@ function Category({ id, title }: { id: string; title: string }) {
 
 export const Gallery: Story = {
   render: () => {
-    const shared = illustrationCategories.filter((c) => !PRODUCT_CATEGORIES.has(c.id));
-    const product = illustrationCategories.filter((c) => PRODUCT_CATEGORIES.has(c.id));
     return (
       <div className="flex flex-col gap-stack-xl">
         <div className="flex max-w-prose flex-col gap-stack-xs">
@@ -61,20 +56,7 @@ export const Gallery: Story = {
             them says what they show (pass <code>label</code> only when nothing else does).
           </p>
         </div>
-        {shared.map((c) => <Category key={c.id} id={c.id} title={c.title} />)}
-        {product.length > 0 && (
-          <div className="flex flex-col gap-stack-lg border-t border-border-subtle pt-inset-lg">
-            <div className="flex max-w-prose flex-col gap-stack-xs">
-              <h2 className="text-heading-md text-text-primary">Product-specific</h2>
-              <p className="text-body-md text-text-secondary">
-                These were drawn for one product and are in the shared package only for now. Prefer a shared drawing
-                above; do not use these in another product. Whether they move into their product or become shared
-                drawings is an open decision.
-              </p>
-            </div>
-            {product.map((c) => <Category key={c.id} id={c.id} title={c.title} />)}
-          </div>
-        )}
+        {illustrationCategories.map((c) => <Category key={c.id} id={c.id} title={c.title} />)}
       </div>
     );
   },

@@ -32,7 +32,7 @@ const config: StorybookConfig = {
       plugins: [tailwindcss()],
       // Use @pongpakbn/* SOURCE (HMR, no build step). Stories import components relatively, so the
       // preview's WdsProvider and the components share one module instance.
-      resolve: { alias: { '@pongpakbn/ui': pkg('ui'), '@pongpakbn/icons': pkg('icons'), '@pongpakbn/themes': pkg('themes'), '@pongpakbn/cat-avatars': pkg('cat-avatars') } },
+      resolve: { alias: { '@pongpakbn/ui': pkg('ui'), '@pongpakbn/icons': pkg('icons'), '@pongpakbn/themes': pkg('themes'), '@pongpakbn/cat-avatars': pkg('cat-avatars'), '@pongpakbn/illustrations': pkg('illustrations') } },
     });
   },
 };

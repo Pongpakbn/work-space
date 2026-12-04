@@ -12,6 +12,7 @@ import { BRAND_LABELS } from '@/lib/theme';
 import { PROJECT_LOGOS, WORKSPACE_LOGO_SRC } from '@/lib/project-logos';
 import { ProjectMark } from './project-mark';
 import { SearchDialog } from './search-dialog';
+import { HeaderAuth } from './header-auth';
 
 // Storybook is built into the same static site at /storybook/, outside the Next.js app, so a client-side Link
 // cannot route there: links under that path load the page with a plain anchor.
@@ -141,6 +142,7 @@ export function AppShell({ projects, storybookUrl, children }: { projects: Shell
             )}
             <BrandSwitcher />
             <ThemeToggle />
+            <HeaderAuth />
           </div>
         </SidebarInsetHeader>
         <main id="content" className="mx-auto w-full max-w-[72rem] px-inset-lg py-inset-xl">{children}</main>

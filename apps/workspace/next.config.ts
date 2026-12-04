@@ -3,12 +3,11 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   reactStrictMode: true,
-  // The Workspace is read-only and has no server: every page is built from the registry data.
-  output: 'export',
+  // The hub has a server for the auth route group only; catalogue pages remain statically prerendered.
   trailingSlash: true,
   images: { unoptimized: true },
-  // `workspace:build` builds Storybook into out/storybook/ after the export, so a production build links there by
-  // default. In dev there is no Storybook in the site, so the link stays hidden unless the variable is set.
+  // `workspace:build` builds Storybook into public/storybook/ before `next build`, so a production build links
+  // there by default. In dev there is no Storybook in the site, so the link stays hidden unless the variable is set.
   env: {
     NEXT_PUBLIC_STORYBOOK_URL: process.env.NEXT_PUBLIC_STORYBOOK_URL ?? (process.env.NODE_ENV === 'production' ? '/storybook/' : ''),
   },

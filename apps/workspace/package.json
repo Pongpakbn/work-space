@@ -9,12 +9,13 @@
     "predev": "npm run avatars:copy && node scripts/build-data.mjs",
     "build": "next build",
     "prebuild": "npm run avatars:copy && node scripts/build-data.mjs",
-    "start": "npx serve out -l 4320",
+    "start": "next start --port 4320",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "@pongpakbn/cat-avatars": "0.14.0",
+    "@pongpakbn/auth": "0.14.0",
     "@pongpakbn/fonts": "0.14.0",
     "@pongpakbn/icons": "0.14.0",
     "@pongpakbn/illustrations": "0.14.0",

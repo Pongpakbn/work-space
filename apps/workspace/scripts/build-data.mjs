@@ -68,3 +68,29 @@ if (existsSync(matrixFile)) {
 mkdirSync(path.dirname(outFile), { recursive: true });
 writeFileSync(outFile, `${JSON.stringify({ brands, themes: themes.map((t) => ({ id: t, brand: t.split('.')[0], mode: t.split('.')[1] })), tokens, contrast })}\n`);
 console.log(`build-data: ${tokens.length} tokens x ${themes.length} themes${contrast ? `, ${contrast.pairs.length} contrast pairs` : ', no contrast report'} -> data/tokens.generated.json`);
+
+// The hub's SSO allow-list comes from registry/projects/<id>.json (hub-owned, PR-reviewed), never from a
+// project's public manifest. A project without an auth block is simply not an OAuth client yet.
+const registryDir = path.join(root, 'registry/projects');
+const projectsFile = path.join(here, '../data/projects.generated.json');
+const authFile = path.join(here, '../data/auth.generated.json');
+const projects = existsSync(projectsFile) ? JSON.parse(readFileSync(projectsFile, 'utf8')).projects ?? [] : [];
+const names = new Map(projects.map((p) => [p.id, p.name]));
+
+const clients = [];
+if (existsSync(registryDir)) {
+  for (const file of readdirSync(registryDir).filter((f) => f.endsWith('.json')).sort()) {
+    const entry = JSON.parse(readFileSync(path.join(registryDir, file), 'utf8'));
+    if (!entry.auth?.clientId) continue;
+    clients.push({
+      projectId: entry.id,
+      name: names.get(entry.id) ?? entry.id,
+      clientId: entry.auth.clientId,
+      redirectUris: entry.auth.redirectUris ?? [],
+      returnOrigins: entry.auth.returnOrigins ?? [],
+    });
+  }
+}
+
+writeFileSync(authFile, `${JSON.stringify({ clients }, null, 2)}\n`);
+console.log(`build-data: ${clients.length} SSO client${clients.length === 1 ? '' : 's'} -> data/auth.generated.json`);

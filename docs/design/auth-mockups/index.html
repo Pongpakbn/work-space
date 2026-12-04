@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auth screens mockups · Workspace (mono)</title>
+<!-- Static mockup for docs/design/auth-screens.md. Every colour, size and font comes from the built tokens below;
+     this file has no colour values of its own. Open from the repo so the relative paths resolve.
+     Not production code: D4 builds the real components from @pongpakbn/ui. -->
+<link rel="stylesheet" href="../../../packages/tokens/dist/css/base.css">
+<link rel="stylesheet" href="../../../packages/tokens/dist/css/mono.css">
+<link rel="stylesheet" href="../../../packages/tokens/dist/css/locale-th.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--wds-typography-family-body); }
+  .gallery-shell { background: var(--wds-color-background-subtle); color: var(--wds-color-text-primary); padding: var(--wds-space-inset-xl); min-height: 100vh; }
+  .gallery-shell > h1 { font-size: var(--wds-typography-heading-xl-font-size); font-weight: var(--wds-typography-heading-xl-font-weight); margin: 0 0 var(--wds-space-stack-sm); }
+  .gallery-shell > p { color: var(--wds-color-text-secondary); margin: 0 0 var(--wds-space-stack-xl); max-width: var(--wds-size-container-prose); }
+  .grid { display: flex; flex-wrap: wrap; gap: var(--wds-space-stack-xl); align-items: flex-start; }
+  figure { margin: 0; }
+  figcaption { font-size: var(--wds-typography-label-md-font-size); font-weight: var(--wds-typography-label-md-font-weight); color: var(--wds-color-text-secondary); margin-bottom: var(--wds-space-stack-sm); }
+
+  /* ---------- frame = one screen, carries data-brand + data-theme ---------- */
+  .frame { width: 360px; min-height: 720px; background: var(--wds-color-background-canvas); color: var(--wds-color-text-primary);
+           border: var(--wds-border-width-default) solid var(--wds-color-border-default); border-radius: var(--wds-radius-container-lg);
+           overflow: hidden; display: flex; flex-direction: column; font-family: var(--wds-typography-family-body);
+           font-size: var(--wds-typography-body-md-font-size); line-height: var(--wds-typography-body-md-line-height); }
+  .frame.desktop { width: 1040px; min-height: 640px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--wds-space-inline-sm); height: 3.5rem; padding: 0 var(--wds-space-layout-gutter); }
+  .desktop .bar { padding: 0 var(--wds-space-layout-gutter-wide); }
+  .mark { display: inline-flex; align-items: center; gap: var(--wds-space-inline-sm); color: inherit; text-decoration: none; white-space: nowrap;
+          font-size: var(--wds-typography-heading-sm-font-size); font-weight: var(--wds-typography-heading-sm-font-weight); }
+  .tile { display: inline-flex; width: 2.25rem; height: 2.25rem; padding: 2px; border-radius: var(--wds-radius-control-md); background: var(--wds-color-surface-card); }
+  [data-theme="dark"] .tile { background: var(--wds-color-surface-inverse); }
+  .tile img { width: 100%; height: 100%; object-fit: contain; }
+  .tile.sm { width: 1.75rem; height: 1.75rem; border-radius: var(--wds-radius-control-sm); }
+  .tile.lg { width: 3rem; height: 3rem; border-radius: var(--wds-radius-container-sm); }
+  .tools { display: flex; align-items: center; gap: var(--wds-space-inline-xs); }
+  .seg { display: inline-flex; padding: 2px; border-radius: var(--wds-radius-control-md); background: var(--wds-color-background-subtle); font-size: var(--wds-typography-label-sm-font-size); }
+  .seg span { padding: 0.25rem 0.5rem; border-radius: var(--wds-radius-control-sm); color: var(--wds-color-text-secondary); }
+  .seg span[aria-current] { background: var(--wds-color-surface-card); color: var(--wds-color-text-primary); box-shadow: var(--wds-elevation-raised); }
+  .ib { display: inline-flex; align-items: center; justify-content: center; width: var(--wds-size-control-md); height: var(--wds-size-control-md);
+        border-radius: var(--wds-radius-control-md); color: var(--wds-color-text-secondary); }
+  .ib.sm { width: var(--wds-size-control-sm); height: var(--wds-size-control-sm); }
+
+  main { flex: 1; display: flex; flex-direction: column; padding: var(--wds-space-stack-sm) var(--wds-space-layout-gutter) var(--wds-space-stack-lg); }
+  .desktop main { align-items: center; justify-content: center; padding: var(--wds-space-layout-section) var(--wds-space-layout-gutter-wide); }
+  .card { display: flex; flex-direction: column; gap: var(--wds-card-gap-lg); }
+  .desktop .card { width: 100%; max-width: var(--wds-size-dialog-sm); padding: var(--wds-space-inset-xl); background: var(--wds-card-background);
+                   border: var(--wds-border-width-default) solid var(--wds-card-border); border-radius: var(--wds-card-radius); box-shadow: var(--wds-card-elevation); }
+  .head { display: flex; flex-direction: column; gap: var(--wds-space-stack-xs); }
+  .head.center { align-items: center; text-align: center; }
+  h2.title { margin: 0; font-size: var(--wds-typography-heading-lg-font-size); font-weight: var(--wds-typography-heading-lg-font-weight); line-height: var(--wds-typography-heading-lg-line-height); text-wrap: balance; }
+  .desc { margin: 0; color: var(--wds-color-text-secondary); }
+  .status { display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: var(--wds-radius-pill);
+            background: var(--wds-color-background-subtle); color: var(--wds-color-text-primary); margin-bottom: var(--wds-space-stack-sm); }
+  .status.danger { color: var(--wds-color-feedback-danger-icon); }
+  .status svg { width: var(--wds-size-icon-lg); height: var(--wds-size-icon-lg); }
+  .ctx { display: flex; align-items: center; gap: var(--wds-space-inline-sm); font-size: var(--wds-typography-body-sm-font-size); color: var(--wds-color-text-secondary); margin-top: var(--wds-space-stack-sm); }
+  .ctx b, .nowrap { white-space: nowrap; }
+  .ctx b { color: var(--wds-color-text-primary); font-weight: 600; }
+
+  form, .stack { display: flex; flex-direction: column; gap: var(--wds-space-stack-md); }
+  .field { display: flex; flex-direction: column; gap: var(--wds-space-stack-xs); }
+  .labelrow { display: flex; justify-content: space-between; align-items: baseline; gap: var(--wds-space-inline-sm); flex-wrap: wrap; }
+  label { font-size: var(--wds-typography-label-md-font-size); font-weight: var(--wds-typography-label-md-font-weight); line-height: var(--wds-typography-label-md-line-height); }
+  .marker { font-size: var(--wds-typography-caption-font-size); color: var(--wds-color-text-muted); font-weight: 400; }
+  .control { display: flex; align-items: center; gap: var(--wds-control-gap); height: var(--wds-size-control-md); padding: 0 var(--wds-space-inline-xs) 0 var(--wds-control-padding-inline);
+             border: var(--wds-border-width-default) solid var(--wds-color-control-border); border-radius: var(--wds-control-radius); background: var(--wds-color-control-background); }
+  .control .v { flex: 1; color: var(--wds-color-text-primary); }
+  .control .ph { flex: 1; color: var(--wds-color-control-placeholder); }
+  .control.invalid { border-color: var(--wds-color-control-border-invalid); }
+  .control.focus { border-color: var(--wds-color-control-border-focus); outline: var(--wds-border-width-focus) solid var(--wds-color-focus-ring); outline-offset: var(--wds-focus-offset); }
+  .control.disabled { background: var(--wds-color-disabled-background); border-color: var(--wds-color-disabled-border); }
+  .control.disabled .v { color: var(--wds-color-disabled-foreground); }
+  .hint { font-size: var(--wds-typography-caption-font-size); color: var(--wds-color-text-secondary); margin: 0; }
+  .err { display: flex; gap: var(--wds-space-inline-xs); align-items: flex-start; font-size: var(--wds-typography-caption-font-size); color: var(--wds-color-feedback-danger-foreground); margin: 0; }
+  .err svg { flex: none; width: var(--wds-size-icon-sm); height: var(--wds-size-icon-sm); color: var(--wds-color-feedback-danger-icon); margin-top: 0.15em; }
+  a, .link { color: var(--wds-color-text-link); text-decoration: underline; text-underline-offset: 2px; }
+  .small { font-size: var(--wds-typography-body-sm-font-size); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--wds-button-gap); width: 100%; height: var(--wds-button-height-lg);
+         padding: 0 var(--wds-button-padding-inline-lg); border-radius: var(--wds-button-radius); border: 0;
+         font-family: inherit; font-size: var(--wds-button-label-lg-font-size); font-weight: var(--wds-button-label-lg-font-weight); }
+  .btn.primary { background: var(--wds-button-primary-background-default); color: var(--wds-button-primary-foreground); }
+  .btn.secondary { background: var(--wds-button-secondary-background-default); color: var(--wds-button-secondary-foreground); border: var(--wds-button-border-width) solid var(--wds-button-secondary-border); }
+  .btn.busy { opacity: 1; }
+  .btn svg { width: var(--wds-size-icon-md); height: var(--wds-size-icon-md); }
+  .spin { animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+  .alert { display: flex; gap: var(--wds-space-inline-sm); padding: var(--wds-space-inset-sm) var(--wds-space-inset-md); border-radius: var(--wds-radius-container-sm);
+           border: var(--wds-border-width-default) solid; font-size: var(--wds-typography-body-sm-font-size); }
+  .alert svg { flex: none; width: var(--wds-size-icon-md); height: var(--wds-size-icon-md); margin-top: 0.1em; }
+  .alert.danger { background: var(--wds-color-feedback-danger-background); border-color: var(--wds-color-feedback-danger-border); color: var(--wds-color-feedback-danger-foreground); }
+  .alert.danger svg { color: var(--wds-color-feedback-danger-icon); }
+  .alert.warning { background: var(--wds-color-feedback-warning-background); border-color: var(--wds-color-feedback-warning-border); color: var(--wds-color-feedback-warning-foreground); }
+  .alert.warning svg { color: var(--wds-color-feedback-warning-icon); }
+  .alert.success { background: var(--wds-color-feedback-success-background); border-color: var(--wds-color-feedback-success-border); color: var(--wds-color-feedback-success-foreground); }
+  .alert.success svg { color: var(--wds-color-feedback-success-icon); }
+
+  .foot { text-align: center; font-size: var(--wds-typography-body-sm-font-size); color: var(--wds-color-text-secondary); margin: 0; }
+  .pagefoot { text-align: center; font-size: var(--wds-typography-caption-font-size); color: var(--wds-color-text-muted); padding: var(--wds-space-stack-md) var(--wds-space-layout-gutter) var(--wds-space-stack-lg); }
+  .who { display: flex; align-items: center; gap: var(--wds-space-inline-sm); font-size: var(--wds-typography-body-sm-font-size); color: var(--wds-color-text-secondary); flex-wrap: wrap; }
+  .who b { color: var(--wds-color-text-primary); font-weight: 600; }
+  .av { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: var(--wds-radius-pill);
+        background: var(--wds-color-action-primary-subtle); color: var(--wds-color-action-primary-subtle-foreground);
+        font-size: var(--wds-typography-label-sm-font-size); font-weight: 600; width: 1.5rem; height: 1.5rem; }
+  .av.md { width: 2rem; height: 2rem; font-size: var(--wds-typography-label-md-font-size); }
+  .av.lg { width: 2.5rem; height: 2.5rem; font-size: var(--wds-typography-label-md-font-size); }
+  .scopes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--wds-space-stack-sm); }
+  .scopes li { display: flex; gap: var(--wds-space-inline-sm); align-items: flex-start; }
+  .scopes svg { flex: none; width: var(--wds-size-icon-md); height: var(--wds-size-icon-md); margin-top: 0.15em; }
+  h3.sub { margin: 0; font-size: var(--wds-typography-label-md-font-size); font-weight: var(--wds-typography-label-md-font-weight); }
+  code, .code { font-family: var(--wds-typography-family-mono); font-size: var(--wds-typography-code-font-size); overflow-wrap: anywhere; }
+  .errid { display: flex; align-items: center; justify-content: space-between; gap: var(--wds-space-inline-sm); padding: var(--wds-space-inset-sm) var(--wds-space-inset-md);
+           border-radius: var(--wds-radius-container-sm); background: var(--wds-color-background-subtle); color: var(--wds-color-text-secondary); font-size: var(--wds-typography-body-sm-font-size); }
+  .center-col { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--wds-space-stack-md); padding-top: var(--wds-space-layout-section); }
+
+  /* project header + AccountMenu (inherits whatever brand the project uses; shown here in mono) */
+  .apphead { display: flex; align-items: center; justify-content: space-between; height: 3.5rem; padding: 0 var(--wds-space-layout-gutter);
+             border-bottom: var(--wds-border-width-default) solid var(--wds-color-border-subtle); }
+  .trigger { display: inline-flex; align-items: center; gap: var(--wds-space-inline-sm); height: var(--wds-size-touch-target); padding: 0 var(--wds-space-inline-sm) 0 var(--wds-space-inline-xs);
+             border-radius: var(--wds-radius-pill); background: var(--wds-color-interactive-hover); font-size: var(--wds-typography-label-md-font-size); font-weight: var(--wds-typography-label-md-font-weight);
+             outline: var(--wds-border-width-focus) solid var(--wds-color-focus-ring); outline-offset: var(--wds-focus-offset); }
+  .trigger svg { width: var(--wds-size-icon-sm); height: var(--wds-size-icon-sm); }
+  .menu { position: absolute; right: var(--wds-space-layout-gutter); top: 3.75rem; width: 16rem; padding: var(--wds-space-inset-xs); background: var(--wds-color-surface-overlay);
+          border: var(--wds-border-width-default) solid var(--wds-color-border-subtle); border-radius: var(--wds-radius-container-sm); box-shadow: var(--wds-elevation-overlay); }
+  .menu .mhead { display: flex; gap: var(--wds-space-inline-sm); align-items: center; padding: var(--wds-space-inset-sm); }
+  .menu .mhead small { display: block; color: var(--wds-color-text-secondary); font-size: var(--wds-typography-caption-font-size); }
+  .menu hr { border: 0; border-top: var(--wds-border-width-default) solid var(--wds-color-border-subtle); margin: var(--wds-space-stack-xs) 0; }
+  .mi { display: flex; align-items: center; gap: var(--wds-space-inline-sm); min-height: var(--wds-size-control-md); padding: 0 var(--wds-space-inset-sm); border-radius: var(--wds-radius-control-sm); font-size: var(--wds-typography-body-sm-font-size); }
+  .mi.active { background: var(--wds-color-interactive-hover); }
+  .mi svg { width: var(--wds-size-icon-md); height: var(--wds-size-icon-md); color: var(--wds-color-text-secondary); }
+  .mi .trail { margin-left: auto; width: var(--wds-size-icon-sm); height: var(--wds-size-icon-sm); color: var(--wds-color-text-muted); }
+  .rel { position: relative; }
+
+  svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; width: var(--wds-size-icon-md); height: var(--wds-size-icon-md); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<!-- Icon sprite: generated from packages/icons/svg and the two proposals in ../auth-icons; "spinner" stands in for the DS Spinner -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.75"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.75"/><path d="M12 2.75v2M12 19.25v2M2.75 12h2M19.25 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></symbol>
+  <symbol id="alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.25v.5"/></symbol>
+  <symbol id="alert-triangle" viewBox="0 0 24 24"><path d="M10.3 4.2a2 2 0 0 1 3.4 0l7.1 12.3a2 2 0 0 1-1.7 3H4.9a2 2 0 0 1-1.7-3z"/><path d="M12 9.5v4M12 16.75v.5"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="log-out" viewBox="0 0 24 24"><path d="M14 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4M10 16l-4-4 4-4M6 12h9.5"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.75"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="external-link" viewBox="0 0 24 24"><path d="M13.5 4.5H19.5V10.5M19.5 4.5L11 13"/><path d="M17 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1H10"/></symbol>
+  <symbol id="chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 5.5V5a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 5v8A1.5 1.5 0 0 0 6 14.5h.5"/></symbol>
+  <symbol id="log-in" viewBox="0 0 24 24"><path d="M14 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4M10 8l4 4-4 4M4.5 12H14"/></symbol>
+  <symbol id="shield-check" viewBox="0 0 24 24"><path d="M12 3.5l7 2.75v5.5c0 4.25-2.9 7.6-7 8.75-4.1-1.15-7-4.5-7-8.75v-5.5L12 3.5z"/><path d="M9 12.25l2.25 2.25L15.25 10.5"/></symbol>
+  <symbol id="spinner" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5"/></symbol>
+</svg>
+
+<div class="gallery-shell" data-brand="mono" data-theme="light">
+  <h1>Auth screens, mono brand</h1>
+  <p>Mockups for <code>docs/design/auth-screens.md</code>. Phones are 360px wide; one desktop frame. Every value comes from the
+     built token CSS, so light and dark frames are the same markup with a different <code>data-theme</code>. Copy keys and full
+     states are in the spec; these frames show the main ones.</p>
+
+  <div class="grid">
+
+    <!-- 1. Login default, light, th, with project context -->
+    <figure>
+      <figcaption>1. Login, default (light, th, from RiPhSa)</figcaption>
+      <div class="frame" data-brand="mono" data-theme="light" lang="th">
+        <header class="bar">
+          <a class="mark" href="#"><span class="tile"><img src="../../../apps/workspace/public/logos/workspace.webp" alt=""></span><span lang="en">Workspace</span></a>
+          <span class="tools"><span class="seg" role="group" aria-label="ภาษา"><span aria-current="true" lang="th">ไทย</span><span lang="en">English</span></span>
+          <span class="ib" aria-label="โหมดมืด"><svg class="i"><use href="#moon"/></svg></span></span>
+        </header>
+        <main><div class="card">
+          <div class="head">
+            <h2 class="title">เข้าสู่ระบบ</h2>
+            <p class="desc">กรอกชื่อผู้ใช้และรหัสผ่านเพื่อเข้าใช้งาน</p>
+            <div class="ctx"><span class="tile sm"><img src="../../../apps/workspace/public/logos/riphsa.png" alt=""></span>เพื่อไปยัง <b lang="en">RiPhSa</b></div>
+          </div>
+          <form>
+            <div class="field"><label>ชื่อผู้ใช้</label><div class="control"><span class="ph">เช่น max.b</span></div></div>
+            <div class="field">
+              <div class="labelrow"><label>รหัสผ่าน</label><a class="small" href="#">ลืมรหัสผ่าน?</a></div>
+              <div class="control"><span class="v"></span><span class="ib sm" aria-label="แสดงรหัสผ่าน"><svg class="i"><use href="#eye"/></svg></span></div>
+            </div>
+            <span class="btn primary">เข้าสู่ระบบ</span>
+          </form>
+          <p class="foot">ยังไม่มีบัญชี? <a href="#">สมัครสมาชิก</a></p>
+        </div></main>
+        <footer class="pagefoot">บัญชีเดียวใช้ได้ทุกโปรเจกต์ใน <span lang="en">Workspace</span></footer>
+      </div>
+    </figure>
+
+    <!-- 2. Login error, light, th -->
+    <figure>
+      <figcaption>2. Login, server error + field error (light, th)</figcaption>
+      <div class="frame" data-brand="mono" data-theme="light" lang="th">
+        <header class="bar">
+          <a class="mark" href="#"><span class="tile"><img src="../../../apps/workspace/public/logos/workspace.webp" alt=""></span><span lang="en">Workspace</span></a>
+          <span class="tools"><span class="seg"><span aria-current="true">ไทย</span><span lang="en">English</span></span><span class="ib"><svg class="i"><use href="#moon"/></svg></span></span>
+        </header>
+        <main><div class="card">
+          <div class="head"><h2 class="title">เข้าสู่ระบบ</h2><p class="desc">กรอกชื่อผู้ใช้และรหัสผ่านเพื่อเข้าใช้งาน</p></div>
+          <div class="alert danger" role="alert"><svg class="i"><use href="#alert-circle"/></svg><span>ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span></div>
+          <form>
+            <div class="field"><label>ชื่อผู้ใช้</label><div class="control"><span class="v">max.b</span></div></div>
+            <div class="field">
+              <div class="labelrow"><label>รหัสผ่าน</label><a class="small" href="#">ลืมรหัสผ่าน?</a></div>
+              <div class="control invalid focus"><span class="v"></span><span class="ib sm"><svg class="i"><use href="#eye"/></svg></span></div>
+              <p class="err"><svg class="i"><use href="#alert-circle"/></svg>กรุณากรอกรหัสผ่าน</p>
+            </div>
+            <span class="btn primary">เข้าสู่ระบบ</span>
+          </form>
+          <p class="foot">ยังไม่มีบัญชี? <a href="#">สมัครสมาชิก</a></p>
+        </div></main>
+        <footer class="pagefoot">บัญชีเดียวใช้ได้ทุกโปรเจกต์ใน <span lang="en">Workspace</span></footer>
+      </div>
+    </figure>
+
+    <!-- 3. Login loading, dark, en -->
+    <figure>
+      <figcaption>3. Login, loading (dark, en)</figcaption>
+      <div class="frame" data-brand="mono" data-theme="dark" lang="en">
+        <header class="bar">
+          <a class="mark" href="#"><span class="tile"><img src="../../../apps/workspace/public/logos/workspace.webp" alt=""></span>Workspace</a>
+          <span class="tools"><span class="seg"><span lang="th">ไทย</span><span aria-current="true">English</span></span><span class="ib"><svg class="i"><use href="#sun"/></svg></span></span>
+        </header>
+        <main><div class="card">
+          <div class="head"><h2 class="title">Sign in</h2><p class="desc">Enter your username and password to continue</p>
+            <div class="ctx"><span class="tile sm"><img src="../../../apps/workspace/public/logos/vaultessed.png" alt=""></span>to continue to <b>Vaultessed</b></div></div>
+          <form>
+            <div class="field"><label>Username</label><div class="control disabled"><span class="v">max.b</span></div></div>
+            <div class="field"><div class="labelrow"><label>Password</label><a class="small" href="#">Forgot password?</a></div>
+              <div class="control disabled"><span class="v">••••••••••</span><span class="ib sm"><svg class="i"><use href="#eye"/></svg></span></div></div>
+            <span class="btn primary busy" aria-busy="true"><svg class="i spin"><use href="#spinner"/></svg>Signing in…</span>
+          </form>
+          <p class="foot">No account yet? <a href="#">Create account</a></p>
+        </div></main>
+        <footer class="pagefoot">One account for every Workspace project</footer>
+      </div>
+    </figure>
+
+    <!-- 4. Register validation summary, light, th -->
+    <figure>
+      <figcaption>4. Register, error summary (light, th)</figcaption>
+      <div class="frame" data-brand="mono" data-theme="light" lang="th">
+        <header class="bar">
+          <a class="mark" href="#"><span class="tile"><img src="../../../apps/workspace/public/logos/workspace.webp" alt=""></span><span lang="en">Workspace</span></a>
+          <span class="tools"><span class="seg"><span aria-current="true">ไทย</span><span lang="en">English</span></span><span class="ib"><svg class="i"><use href="#moon"/></svg></span></span>
+        </header>
+        <main><div class="card">
+          <div class="head"><h2 class="title">สมัครสมาชิก</h2><p class="desc">บัญชีเดียว ใช้ได้ทุกโปรเจกต์ใน <span lang="en">Workspace</span></p></div>
+          <div class="alert danger" role="alert"><svg class="i"><use href="#alert-circle"/></svg><div>กรุณาแก้ไข 2 รายการด้านล่าง<br><a href="#">ชื่อผู้ใช้นี้ถูกใช้แล้ว กรุณาเลือกชื่ออื่น</a><br><a href="#">รหัสผ่านทั้งสองช่องไม่ตรงกัน</a></div></div>
+          <form>
+            <div class="field"><label>ชื่อผู้ใช้ <span class="marker">(จำเป็น)</span></label><div class="control invalid"><span class="v">max.b</span></div>
+              <p class="err"><svg class="i"><use href="#alert-circle"/></svg>ชื่อผู้ใช้นี้ถูกใช้แล้ว กรุณาเลือกชื่ออื่น</p></div>
+            <div class="field"><label>ชื่อที่แสดง <span class="marker">(จำเป็น)</span></label><div class="control"><span class="v">แม็กซ์</span></div><p class="hint">แสดงในทุกโปรเจกต์ เปลี่ยนได้ภายหลัง</p></div>
+            <div class="field"><label>อีเมล <span class="marker">(จำเป็น)</span></label><div class="control"><span class="v">max@example.com</span></div><p class="hint">ใช้ยืนยันบัญชีและรีเซ็ตรหัสผ่าน</p></div>
+            <div class="field"><label>รหัสผ่าน <span class="marker">(จำเป็น)</span></label><div class="control"><span class="v">••••••••••</span><span class="ib sm"><svg class="i"><use href="#eye"/></svg></span></div><p class="hint">อย่างน้อย 8 ตัวอักษร</p></div>
+            <div class="field"><label>ยืนยันรหัสผ่าน <span class="marker">(จำเป็น)</span></label><div class="control invalid"><span class="v">•••••••</span><span class="ib sm"><svg class="i"><use href="#eye"/></svg></span></div>
+              <p class="err"><svg class="i"><use href="#alert-circle"/></svg>รหัสผ่านทั้งสองช่องไม่ตรงกัน</p></div>
+            <span class="btn primary">สมัครสมาชิก</span>
+          </form>
+          <p class="foot">มีบัญชีอยู่แล้ว? <a href="#">เข้าสู่ระบบ</a></p>
+        </div></main>
+      </div>
+    </figure>
+
+    <!-- 5. Check your email, light, th -->
+    <figure>
+      <figcaption>5. Check your email (light, th)</figcaption>
+      <div class="frame" data-brand="mono" data-theme="light" lang="th">
+        <header class="bar">
+          <a class="mark" href="#"><span class="tile"><img src="../../../apps/workspace/public/logos/workspace.webp" alt=""></span><span lang="en">Workspace</span></a>
+          <span class="tools"><span class="seg"><span aria-current="true">ไทย</span><span lang="en">English</span></span><span class="ib"><svg class="i"><use href="#moon"/></svg></span></span>
+        </header>
+        <main><div class="card">
+          <div class="head"><span class="status" aria-hidden="true"><svg class="i"><use href="#mail"/></svg></span><h2 class="title">ตรวจสอบอีเมล</h2></div>
+          <div class="stack" role="status">
+            <p class="desc">เปิดลิงก์ในอีเมลที่ส่งไปยัง <b style="color:var(--wds-color-text-primary);overflow-wrap:anywhere">max@example.com</b> เพื่อยืนยันบัญชี แล้วกลับมาเข้าสู่ระบบ</p>
+            <span class="btn secondary">ส่งลิงก์อีกครั้ง</span>
+          </div>
+          <p class="foot">ยืนยันแล้ว? <a href="#">เข้าสู่ระบบ</a></p>
+        </div></main>
+      </div>
+    </figure>
+
+    <!-- 6. Signing in interstitial, light, th -->
+    <figure>
+      <figcaption>6. Signing in interstitial (light, th)</figcaption>
+      <div class="frame" data-brand="mono" data-theme="light" lang="th">
+        <header class="bar">
+          <a class="mark" href="#"><span class="tile"><img src="../../../apps/workspace/public/logos/workspace.webp" alt=""></span><span lang="en">Workspace</span></a>
+          <span class="tools"><span class="seg"><span aria-current="true">ไทย</span><span lang="en">English</span></span></span>
+        </header>
+        <main><div class="center-col" role="status">
+          <span class="tile lg"><img src="../../../apps/workspace/public/logos/riphsa.png" alt=""></span>
+          <h2 class="title">กำลังพาคุณเข้าสู่ <span lang="en" class="nowrap">RiPhSa</span></h2>
+          <svg class="i spin" style="width:var(--wds-size-icon-lg);height:var(--wds-size-icon-lg)" aria-hidden="true"><use href="#spinner"/></svg>
+          <p class="foot">ยังไม่ไปต่ออัตโนมัติ? <a href="#">ไปต่อเลย</a></p>
+        </div></main>
+      </div>
+    </figure>
+
+    <!-- 7. Access denied, dark, th -->
+    <figure>
+      <figcaption>7. Access denied (dark, th)</figcaption>
+      <div class="frame" data-brand="mono" data-theme="dark" lang="th">
+        <header class="bar">
+          <a class="mark" href="#"><span class="tile"><img src="../../../apps/workspace/public/logos/workspace.webp" alt=""></span><span lang="en">Workspace</span></a>
+          <span class="tools"><span class="seg"><span aria-current="true">ไทย</span><span lang="en">English</span></span><span class="ib"><svg class="i"><use href="#sun"/></svg></span></span>
+        </header>
+        <main><div class="card">
+          <div class="head"><span class="status danger" aria-hidden="true"><svg class="i"><use href="#lock"/></svg></span>
+            <h2 class="title">คุณยังไม่มีสิทธิ์เข้า <span lang="en" class="nowrap">RiPhSa</span></h2>
+            <p class="desc"><span lang="en">RiPhSa</span> เปิดให้เฉพาะสมาชิกที่ได้รับสิทธิ์ ติดต่อเจ้าของโปรเจกต์เพื่อขอสิทธิ์</p></div>
+          <div class="who"><span class="av" aria-hidden="true">ม</span>เข้าสู่ระบบเป็น <b>แม็กซ์</b> (@max.b)</div>
+          <div class="stack">
+            <span class="btn primary"><span>กลับไปที่ <span lang="en">Workspace</span></span></span>
+            <span class="btn secondary">เปลี่ยนบัญชี</span>
+            <p class="hint" style="text-align:center">การเปลี่ยนบัญชีจะออกจากระบบทุกอุปกรณ์ก่อน</p>
+          </div>
+        </div></main>
+      </div>
+    </figure>
+
+    <!-- 8. Consent, light, en -->
+    <figure>
+      <figcaption>8. Consent, third-party app only (light, en)</figcaption>
+      <div class="frame" data-brand="mono" data-theme="light" lang="en">
+        <header class="bar">
+          <a class="mark" href="#"><span class="tile"><img src="../../../apps/workspace/public/logos/workspace.webp" alt=""></span>Workspace</a>
+          <span class="tools"><span class="seg"><span lang="th">ไทย</span><span aria-current="true">English</span></span><span class="ib"><svg class="i"><use href="#moon"/></svg></span></span>
+        </header>
+        <main><div class="card">
+          <div class="head"><span class="status" aria-hidden="true"><svg class="i"><use href="#shield-check"/></svg></span>
+            <h2 class="title">Allow <span class="nowrap">Acme Notes</span> to access your account?</h2></div>
+          <div class="alert warning"><svg class="i"><use href="#alert-triangle"/></svg><span>This app is not a Workspace project. Only allow apps you trust</span></div>
+          <div class="stack">
+            <h3 class="sub">Acme Notes will be able to see</h3>
+            <ul class="scopes">
+              <li><svg class="i"><use href="#check"/></svg>Who you are (your account ID)</li>
+              <li><svg class="i"><use href="#check"/></svg>Your email address</li>
+              <li><svg class="i"><use href="#check"/></svg>Your display name and username</li>
+            </ul>
+            <p class="hint">Next, you will go to <span class="code">notes.acme.example</span></p>
+          </div>
+          <div class="who"><span class="av" aria-hidden="true">M</span>Signed in as <b>Max</b> (@max.b) · <a href="#">Switch account</a></div>
+          <div class="stack"><span class="btn primary">Allow</span><span class="btn secondary">Deny</span></div>
+        </div></main>
+      </div>
+    </figure>
+
+    <!-- 9. Sign-in error, misconfigured, dark, en -->
+    <figure>
+      <figcaption>9. Sign-in error, misconfigured (dark, en)</figcaption>
+      <div class="frame" data-brand="mono" data-theme="dark" lang="en">
+        <header class="bar">
+          <a class="mark" href="#"><span class="tile"><img src="../../../apps/workspace/public/logos/workspace.webp" alt=""></span>Workspace</a>
+          <span class="tools"><span class="seg"><span lang="th">ไทย</span><span aria-current="true">English</span></span><span class="ib"><svg class="i"><use href="#sun"/></svg></span></span>
+        </header>
+        <main><div class="card">
+          <div class="head"><span class="status danger" aria-hidden="true"><svg class="i"><use href="#alert-circle"/></svg></span>
+            <h2 class="title">Clovork cannot sign you in yet</h2>
+            <p class="desc">This project's sign-in is not set up correctly. Your account is fine. Send the error ID below to the project owner</p></div>
+          <div class="errid"><span>Error ID: <span class="code" style="color:var(--wds-color-text-primary)">7F3A-21C9</span></span><span class="ib sm" aria-label="Copy error ID"><svg class="i"><use href="#copy"/></svg></span></div>
+          <p class="foot"><a href="#">Back to Workspace</a></p>
+        </div></main>
+      </div>
+    </figure>
+
+    <!-- 10. AccountMenu open in a project header, light (mono shown; inherits the project's brand) -->
+    <figure>
+      <figcaption>10. AccountMenu in a project header (light, th)</figcaption>
+      <div class="frame rel" data-brand="mono" data-theme="light" lang="th">
+        <div class="apphead">
+          <span class="mark"><span class="tile sm"><img src="../../../apps/workspace/public/logos/riphsa.png" alt=""></span><span lang="en">RiPhSa</span></span>
+          <span class="trigger" aria-label="แม็กซ์, เมนูบัญชี" aria-expanded="true"><span class="av md" aria-hidden="true">ม</span>แม็กซ์<svg class="i"><use href="#chevron-down"/></svg></span>
+        </div>
+        <div class="menu" role="menu">
+          <div class="mhead"><span class="av lg" aria-hidden="true">ม</span><div><b>แม็กซ์</b><small>@max.b</small></div></div>
+          <hr>
+          <div class="mi active" role="menuitem"><svg class="i"><use href="#grid"/></svg>ไปที่ <span lang="en">Workspace</span><svg class="i trail"><use href="#external-link"/></svg></div>
+          <div class="mi" role="menuitem"><svg class="i"><use href="#user"/></svg>บัญชีของฉัน<svg class="i trail"><use href="#external-link"/></svg></div>
+          <hr>
+          <div class="mi" role="menuitem"><svg class="i"><use href="#log-out"/></svg>ออกจากระบบทุกอุปกรณ์</div>
+        </div>
+      </div>
+    </figure>
+
+    <!-- 11. Desktop login, dark, th -->
+    <figure>
+      <figcaption>11. Login, desktop 1040px (dark, th)</figcaption>
+      <div class="frame desktop" data-brand="mono" data-theme="dark" lang="th">
+        <header class="bar">
+          <a class="mark" href="#"><span class="tile"><img src="../../../apps/workspace/public/logos/workspace.webp" alt=""></span><span lang="en">Workspace</span></a>
+          <span class="tools"><span class="seg"><span aria-current="true">ไทย</span><span lang="en">English</span></span><span class="ib"><svg class="i"><use href="#sun"/></svg></span></span>
+        </header>
+        <main><div class="card">
+          <div class="head"><h2 class="title">เข้าสู่ระบบ</h2><p class="desc">กรอกชื่อผู้ใช้และรหัสผ่านเพื่อเข้าใช้งาน</p>
+            <div class="ctx"><span class="tile sm"><img src="../../../apps/workspace/public/logos/clovork-f.webp" alt=""></span>เพื่อไปยัง <b lang="en">Clovork</b></div></div>
+          <form>
+            <div class="field"><label>ชื่อผู้ใช้</label><div class="control focus"><span class="v">max.b</span></div></div>
+            <div class="field"><div class="labelrow"><label>รหัสผ่าน</label><a class="small" href="#">ลืมรหัสผ่าน?</a></div>
+              <div class="control"><span class="v"></span><span class="ib sm"><svg class="i"><use href="#eye"/></svg></span></div></div>
+            <span class="btn primary"><svg class="i"><use href="#log-in"/></svg>เข้าสู่ระบบ</span>
+          </form>
+          <p class="foot">ยังไม่มีบัญชี? <a href="#">สมัครสมาชิก</a></p>
+        </div></main>
+        <footer class="pagefoot">บัญชีเดียวใช้ได้ทุกโปรเจกต์ใน <span lang="en">Workspace</span></footer>
+      </div>
+    </figure>
+
+  </div>
+</div>
+</body>
+</html>

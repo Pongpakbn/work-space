@@ -50,6 +50,7 @@ export const LanguagesIcon = createIcon('languages', <><path d="M4 6h9M8.5 4v2M6
 export const LightbulbIcon = createIcon('lightbulb', <><path d="M12 3.75a5.75 5.75 0 0 0-3.4 10.38c.75.55 1.15 1.3 1.15 2.12h4.5c0-.82.4-1.57 1.15-2.12A5.75 5.75 0 0 0 12 3.75z" /><line x1="9.75" y1="19" x2="14.25" y2="19" /><line x1="10.5" y1="21.25" x2="13.5" y2="21.25" /></>);
 export const ListIcon = createIcon('list', <><line x1="9" y1="6.5" x2="20" y2="6.5" /><line x1="9" y1="12" x2="20" y2="12" /><line x1="9" y1="17.5" x2="20" y2="17.5" /><line x1="4.25" y1="6.5" x2="4.26" y2="6.5" /><line x1="4.25" y1="12" x2="4.26" y2="12" /><line x1="4.25" y1="17.5" x2="4.26" y2="17.5" /></>);
 export const LockIcon = createIcon('lock', <><rect x="5" y="10.5" width="14" height="9.5" rx="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></>);
+export const LogInIcon = createIcon('log-in', <><path d="M14 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4M10 8l4 4-4 4M4.5 12H14" /></>);
 export const LogOutIcon = createIcon('log-out', <><path d="M14 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4M10 16l-4-4 4-4M6 12h9.5" /></>, { directional: true });
 export const MailIcon = createIcon('mail', <><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="M4 7l8 6 8-6" /></>);
 export const MaximizeIcon = createIcon('maximize', <><path d="M14.5 4H20v5.5" /><path d="M9.5 20H4v-5.5" /><line x1="20" y1="4" x2="13.5" y2="10.5" /><line x1="4" y1="20" x2="10.5" y2="13.5" /></>);
@@ -72,6 +73,7 @@ export const RotateCcwIcon = createIcon('rotate-ccw', <><path d="M4 12a8 8 0 1 0
 export const SearchIcon = createIcon('search', <><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.4-4.4" /></>);
 export const SendIcon = createIcon('send', <><path d="M20.5 3.5l-6 17-3-7.5L4 10z" /><path d="M11.5 13l9-9.5" /></>);
 export const SettingsIcon = createIcon('settings', <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>);
+export const ShieldCheckIcon = createIcon('shield-check', <><path d="M12 3.5l7 2.75v5.5c0 4.25-2.9 7.6-7 8.75-4.1-1.15-7-4.5-7-8.75v-5.5L12 3.5z" /><path d="M9 12.25l2.25 2.25L15.25 10.5" /></>);
 export const ShoppingBagIcon = createIcon('shopping-bag', <><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8" /></>);
 export const ShuffleIcon = createIcon('shuffle', <><path d="M3.5 7h3c3 0 4 2 5.5 5s2.5 5 5.5 5h2.5M3.5 17h3c1.5 0 2.5-.6 3.3-1.6M14.2 8.6C15 7.6 16 7 17.5 7h3M17.5 4l3 3-3 3M17.5 14l3 3-3 3" /></>);
 export const SignalIcon = createIcon('signal', <><path d="M5 19v-3M10 19v-6.5M15 19V9M20 19V5" /></>);
@@ -141,6 +143,7 @@ export const iconNames = [
   "lightbulb",
   "list",
   "lock",
+  "log-in",
   "log-out",
   "mail",
   "maximize",
@@ -163,6 +166,7 @@ export const iconNames = [
   "search",
   "send",
   "settings",
+  "shield-check",
   "shopping-bag",
   "shuffle",
   "signal",
@@ -234,6 +238,7 @@ export const icons = {
   'lightbulb': LightbulbIcon,
   'list': ListIcon,
   'lock': LockIcon,
+  'log-in': LogInIcon,
   'log-out': LogOutIcon,
   'mail': MailIcon,
   'maximize': MaximizeIcon,
@@ -256,6 +261,7 @@ export const icons = {
   'search': SearchIcon,
   'send': SendIcon,
   'settings': SettingsIcon,
+  'shield-check': ShieldCheckIcon,
   'shopping-bag': ShoppingBagIcon,
   'shuffle': ShuffleIcon,
   'signal': SignalIcon,

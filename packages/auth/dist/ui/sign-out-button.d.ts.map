@@ -1,1 +1,0 @@
-{"version":3,"file":"sign-out-button.d.ts","sourceRoot":"","sources":["../../src/ui/sign-out-button.tsx"],"names":[],"mappings":"AAOA,MAAM,WAAW,kBAAkB;IACjC,SAAS,CAAC,EAAE,MAAM,CAAC;IACnB,OAAO,CAAC,EAAE,WAAW,GAAG,OAAO,CAAC;IAChC,SAAS,CAAC,EAAE,OAAO,CAAC;CACrB;AAED,wBAAgB,aAAa,CAAC,EAAE,SAA0B,EAAE,OAAqB,EAAE,SAAiB,EAAE,EAAE,kBAAkB,+BAuBzH"}

@@ -14,6 +14,7 @@ packages/cat-avatars/dist/
 packages/cat-avatars/.tmp/
 apps/workspace/public/cat-avatars/
 packages/themes/dist/
+packages/auth/dist/
 .turbo/
 tools/visual/out/
 apps/workspace/out/

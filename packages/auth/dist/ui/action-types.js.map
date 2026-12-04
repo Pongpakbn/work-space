@@ -1,1 +1,0 @@
-{"version":3,"file":"action-types.js","sourceRoot":"","sources":["../../src/ui/action-types.ts"],"names":[],"mappings":"AAoBA,MAAM,UAAU,UAAU,CAAC,EAAU;IACnC,MAAM,OAAO,GAAG,QAAQ,CAAC,cAAc,CAAC,EAAE,CAAC,CAAC;IAC5C,OAAO,EAAE,KAAK,EAAE,CAAC;IACjB,OAAO,EAAE,cAAc,CAAC,EAAE,KAAK,EAAE,QAAQ,EAAE,CAAC,CAAC;AAC/C,CAAC"}

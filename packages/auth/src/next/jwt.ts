@@ -17,7 +17,14 @@ export interface JwtClaims {
 
 export interface JwtVerifyOptions {
   issuerUrl: string;
-  clientId: string;
+  /**
+   * Which OAuth client the token must belong to (its `client_id` claim; `azp` is never accepted).
+   * A string: a project access token, `client_id` must equal it. `null`: a hub session token, `client_id`
+   * must be absent. Omitted: not checked; use only for an ID token together with `audience`.
+   */
+  clientId?: string | null;
+  /** Expected `aud`. Access tokens use the default `authenticated`; an ID token's audience is the client id. */
+  audience?: string;
   /** ID token nonce to match, when the token came from an authorization code exchange. */
   nonce?: string;
   /** Clock skew allowance in seconds. */
@@ -38,8 +45,12 @@ interface CachedKey {
 }
 
 const keyCache = new Map<string, { keys: Map<string, CachedKey>; fetchedAt: number }>();
+// After a failed fetch, do not call the provider again until the backoff ends (1 s, doubling, capped at 60 s).
+const failures = new Map<string, { until: number; count: number }>();
 const JWKS_TTL_MS = 10 * 60 * 1000;
 const JWKS_MIN_REFETCH_MS = 30 * 1000;
+const JWKS_BACKOFF_BASE_MS = 1000;
+const JWKS_BACKOFF_MAX_MS = 60 * 1000;
 
 function decodeSegment<T>(segment: string): T | null {
   try {
@@ -65,10 +76,7 @@ async function importKey(jwk: Jwk): Promise<CachedKey | null> {
   return null;
 }
 
-async function loadKeys(issuerUrl: string, fetchImpl: typeof fetch, force: boolean): Promise<Map<string, CachedKey>> {
-  const cached = keyCache.get(issuerUrl);
-  const now = Date.now();
-  if (cached && (!force || now - cached.fetchedAt < JWKS_MIN_REFETCH_MS)) return cached.keys;
+async function fetchKeys(issuerUrl: string, fetchImpl: typeof fetch): Promise<Map<string, CachedKey>> {
   const response = await fetchImpl(`${issuerUrl.replace(/\/$/, '')}/auth/v1/.well-known/jwks.json`, { headers: { accept: 'application/json' } });
   if (!response.ok) throw new Error(`JWKS request failed (${response.status})`);
   const body = (await response.json()) as { keys?: Jwk[] };
@@ -78,8 +86,35 @@ async function loadKeys(issuerUrl: string, fetchImpl: typeof fetch, force: boole
     const imported = await importKey(jwk);
     if (imported) keys.set(jwk.kid, imported);
   }
-  keyCache.set(issuerUrl, { keys, fetchedAt: now });
   return keys;
+}
+
+/**
+ * Keys are cached for 10 minutes and refetched early only for an unknown `kid` (at most every 30 s). A failed
+ * refetch falls back to the stale keys, so a short outage does not log anyone out; with no keys at all it
+ * throws, and the failure is remembered so the provider is not hit on every request.
+ */
+async function loadKeys(issuerUrl: string, fetchImpl: typeof fetch, force: boolean): Promise<Map<string, CachedKey>> {
+  const cached = keyCache.get(issuerUrl);
+  const now = Date.now();
+  const fresh = cached && now - cached.fetchedAt < JWKS_TTL_MS;
+  if (cached && fresh && (!force || now - cached.fetchedAt < JWKS_MIN_REFETCH_MS)) return cached.keys;
+  const failure = failures.get(issuerUrl);
+  if (failure && now < failure.until) {
+    if (cached) return cached.keys;
+    throw new Error('JWKS unavailable (backing off)');
+  }
+  try {
+    const keys = await fetchKeys(issuerUrl, fetchImpl);
+    keyCache.set(issuerUrl, { keys, fetchedAt: now });
+    failures.delete(issuerUrl);
+    return keys;
+  } catch (error) {
+    const count = (failure?.count ?? 0) + 1;
+    failures.set(issuerUrl, { count, until: now + Math.min(JWKS_BACKOFF_MAX_MS, JWKS_BACKOFF_BASE_MS * 2 ** (count - 1)) });
+    if (cached) return cached.keys;
+    throw error;
+  }
 }
 
 export async function verifyJwt(token: string, options: JwtVerifyOptions): Promise<JwtVerifyResult> {
@@ -118,9 +153,9 @@ export async function verifyJwt(token: string, options: JwtVerifyOptions): Promi
   const expectedIssuer = `${options.issuerUrl.replace(/\/$/, '')}/auth/v1`;
   if (claims.iss !== expectedIssuer) return { valid: false, reason: 'issuer' };
   const audience = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (!audience.includes('authenticated')) return { valid: false, reason: 'audience' };
-  const clientId = claims.client_id ?? claims.azp;
-  if (clientId && clientId !== options.clientId) return { valid: false, reason: 'client' };
+  if (!audience.includes(options.audience ?? 'authenticated')) return { valid: false, reason: 'audience' };
+  if (options.clientId === null && claims.client_id) return { valid: false, reason: 'client' };
+  if (typeof options.clientId === 'string' && claims.client_id !== options.clientId) return { valid: false, reason: 'client' };
   if (options.nonce && claims.nonce !== options.nonce) return { valid: false, reason: 'nonce' };
   if (!claims.sub) return { valid: false, reason: 'subject' };
   return { valid: true, claims };
@@ -129,4 +164,5 @@ export async function verifyJwt(token: string, options: JwtVerifyOptions): Promi
 /** Test hook: clear the in-process JWKS cache. */
 export function clearJwksCache(): void {
   keyCache.clear();
+  failures.clear();
 }

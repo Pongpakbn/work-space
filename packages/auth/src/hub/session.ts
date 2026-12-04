@@ -50,7 +50,7 @@ export function readHubSessionCookies(request: Request, config: HubAuthConfig): 
 export async function getHubSession(request: Request, config: HubAuthConfig, deps: { fetch?: typeof fetch } = {}): Promise<HubSession | null> {
   const { accessToken, refreshToken } = readHubSessionCookies(request, config);
   if (!accessToken) return null;
-  const result = await verifyJwt(accessToken, { issuerUrl: config.issuerUrl, clientId: '', fetch: deps.fetch });
+  const result = await verifyJwt(accessToken, { issuerUrl: config.issuerUrl, clientId: null, fetch: deps.fetch });
   if (!result.valid) return null;
   const claims = result.claims;
   return {

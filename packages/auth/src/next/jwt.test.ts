@@ -1,65 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearJwksCache, verifyJwt, type JwtClaims } from './jwt.js';
-
-const ISSUER = 'https://identity.example.test';
-const CLIENT_ID = 'client-123';
-
-const encoder = new TextEncoder();
-
-function base64Url(bytes: Uint8Array): string {
-  let binary = '';
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function segment(value: unknown): string {
-  return base64Url(encoder.encode(JSON.stringify(value)));
-}
-
-interface KeyPair {
-  privateKey: CryptoKey;
-  jwk: JsonWebKey & { kid: string; alg: string };
-}
-
-async function createKeyPair(kid = 'key-1'): Promise<KeyPair> {
-  const pair = await crypto.subtle.generateKey(
-    { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
-    true,
-    ['sign', 'verify'],
-  );
-  const jwk = (await crypto.subtle.exportKey('jwk', pair.publicKey)) as JsonWebKey & { kid: string; alg: string };
-  jwk.kid = kid;
-  jwk.alg = 'RS256';
-  return { privateKey: pair.privateKey, jwk };
-}
-
-function nowSeconds(): number {
-  return Math.floor(Date.now() / 1000);
-}
-
-function makeClaims(overrides: Partial<JwtClaims> = {}): JwtClaims {
-  return {
-    sub: 'user-1',
-    email: 'user@example.test',
-    exp: nowSeconds() + 600,
-    iat: nowSeconds(),
-    iss: `${ISSUER}/auth/v1`,
-    aud: 'authenticated',
-    client_id: CLIENT_ID,
-    ...overrides,
-  };
-}
-
-async function sign(keys: KeyPair, claims: JwtClaims, header: Record<string, unknown> = {}): Promise<string> {
-  const head = segment({ alg: 'RS256', typ: 'JWT', kid: keys.jwk.kid, ...header });
-  const body = segment(claims);
-  const signature = await crypto.subtle.sign({ name: 'RSASSA-PKCS1-v1_5' }, keys.privateKey, encoder.encode(`${head}.${body}`));
-  return `${head}.${body}.${base64Url(new Uint8Array(signature))}`;
-}
-
-function jwksResponse(keys: KeyPair[]): Response {
-  return new Response(JSON.stringify({ keys: keys.map((key) => key.jwk) }), { status: 200, headers: { 'content-type': 'application/json' } });
-}
+import { clearJwksCache, verifyJwt } from './jwt.js';
+import { CLIENT_ID, ISSUER, createKeyPair, jwksResponse, makeClaims, nowSeconds, segment, sign, type KeyPair } from '../test/jwt-fixtures.js';
 
 describe('verifyJwt', () => {
   let keys: KeyPair;
@@ -107,10 +48,24 @@ describe('verifyJwt', () => {
     expect(await verifyJwt(await sign(keys, makeClaims({ sub: '' })), options)).toEqual({ valid: false, reason: 'subject' });
   });
 
-  it('accepts an azp claim when client_id is absent', async () => {
-    const claims = makeClaims({ client_id: undefined, azp: CLIENT_ID });
-    const result = await verifyJwt(await sign(keys, claims), { issuerUrl: ISSUER, clientId: CLIENT_ID, fetch: fetchMock as unknown as typeof fetch });
-    expect(result.valid).toBe(true);
+  it('requires client_id to equal the project client and ignores azp', async () => {
+    const options = { issuerUrl: ISSUER, clientId: CLIENT_ID, fetch: fetchMock as unknown as typeof fetch };
+    expect(await verifyJwt(await sign(keys, makeClaims({ client_id: undefined, azp: CLIENT_ID })), options)).toEqual({ valid: false, reason: 'client' });
+    expect(await verifyJwt(await sign(keys, makeClaims({ client_id: undefined })), options)).toEqual({ valid: false, reason: 'client' });
+  });
+
+  it('for the hub (clientId null) rejects any OAuth client token and accepts a plain session token', async () => {
+    const options = { issuerUrl: ISSUER, clientId: null, fetch: fetchMock as unknown as typeof fetch };
+    expect(await verifyJwt(await sign(keys, makeClaims()), options)).toEqual({ valid: false, reason: 'client' });
+    expect((await verifyJwt(await sign(keys, makeClaims({ client_id: undefined })), options)).valid).toBe(true);
+  });
+
+  it('verifies an ID token separately: audience is the client id and the nonce must match', async () => {
+    const options = { issuerUrl: ISSUER, audience: CLIENT_ID, nonce: 'n-1', fetch: fetchMock as unknown as typeof fetch };
+    const id = makeClaims({ aud: CLIENT_ID, client_id: undefined, nonce: 'n-1' });
+    expect((await verifyJwt(await sign(keys, id), options)).valid).toBe(true);
+    expect(await verifyJwt(await sign(keys, { ...id, nonce: 'other' }), options)).toEqual({ valid: false, reason: 'nonce' });
+    expect(await verifyJwt(await sign(keys, { ...id, aud: 'authenticated' }), options)).toEqual({ valid: false, reason: 'audience' });
   });
 
   it('rejects malformed tokens and unsupported algorithms before fetching', async () => {
@@ -138,5 +93,36 @@ describe('verifyJwt', () => {
     const token = await sign(keys, makeClaims());
     const result = await verifyJwt(token, { issuerUrl: ISSUER, clientId: CLIENT_ID, fetch: failing as unknown as typeof fetch });
     expect(result).toEqual({ valid: false, reason: 'jwks_unavailable' });
+  });
+
+  it('backs off after a JWKS failure instead of hammering the provider, then recovers', async () => {
+    vi.useFakeTimers();
+    try {
+      const failing = vi.fn(async () => new Response('down', { status: 503 }));
+      const token = await sign(keys, makeClaims());
+      const options = { issuerUrl: ISSUER, clientId: CLIENT_ID, fetch: failing as unknown as typeof fetch };
+      expect((await verifyJwt(token, options)).valid).toBe(false);
+      expect((await verifyJwt(token, options)).valid).toBe(false);
+      expect(failing).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(61_000);
+      const healthy = vi.fn(async () => jwksResponse([keys]));
+      expect((await verifyJwt(token, { ...options, fetch: healthy as unknown as typeof fetch })).valid).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps verifying with the cached (stale) keys when a refresh fails', async () => {
+    vi.useFakeTimers();
+    try {
+      const token = await sign(keys, makeClaims({ exp: nowSeconds() + 7200 }));
+      const options = { issuerUrl: ISSUER, clientId: CLIENT_ID, fetch: fetchMock as unknown as typeof fetch };
+      expect((await verifyJwt(token, options)).valid).toBe(true);
+      vi.advanceTimersByTime(11 * 60 * 1000);
+      const failing = vi.fn(async () => new Response('down', { status: 500 }));
+      expect((await verifyJwt(token, { ...options, fetch: failing as unknown as typeof fetch })).valid).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

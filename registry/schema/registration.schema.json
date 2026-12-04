@@ -34,6 +34,36 @@
     "notes": {
       "type": "string",
       "maxLength": 500
+    },
+    "auth": {
+      "description": "Workspace SSO registration. The client id is public (it appears in every authorize URL); the client secret never goes here. Reviewed by the hub owner.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clientId", "redirectUris", "returnOrigins"],
+      "properties": {
+        "clientId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "redirectUris": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          }
+        },
+        "returnOrigins": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          }
+        }
+      }
     }
   }
 }

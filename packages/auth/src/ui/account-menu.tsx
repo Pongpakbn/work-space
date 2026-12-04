@@ -7,12 +7,14 @@ import { signOut } from '../browser/token.js';
 
 export interface AccountMenuProps {
   user: { displayName?: string; username?: string; email?: string };
+  /** Public URL of the user's chosen avatar; the person icon is used when absent. */
+  avatarSrc?: string;
   accountHref?: string;
   logoutUrl?: string;
   compact?: boolean;
 }
 
-export function AccountMenu({ user, accountHref, logoutUrl = '/auth/logout', compact = false }: AccountMenuProps) {
+export function AccountMenu({ user, avatarSrc, accountHref, logoutUrl = '/auth/logout', compact = false }: AccountMenuProps) {
   const { t } = useAuthI18n();
   const [failed, setFailed] = useState(false);
   const name = user.displayName ?? user.username ?? user.email ?? '';
@@ -21,7 +23,7 @@ export function AccountMenu({ user, accountHref, logoutUrl = '/auth/logout', com
     <div className="flex flex-col items-end gap-stack-xs">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" iconStart={<UserIcon size="sm" />} iconEnd={compact ? undefined : <ChevronDownIcon size="sm" />} aria-label={compact ? t('auth.accountMenu.label', { name }) : undefined}>
+          <Button variant="ghost" size="sm" iconStart={avatarSrc ? <img src={avatarSrc} alt="" width={24} height={24} className="size-icon-lg rounded-pill" /> : <UserIcon size="sm" />} iconEnd={compact ? undefined : <ChevronDownIcon size="sm" />} aria-label={compact ? t('auth.accountMenu.label', { name }) : undefined}>
             {compact ? '' : name}
           </Button>
         </DropdownMenuTrigger>

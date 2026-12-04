@@ -62,6 +62,7 @@ export async function getHubSession(request: Request, config: HubAuthConfig, dep
       email: claims.email,
       username: typeof claims.user_metadata?.username === 'string' ? claims.user_metadata.username : undefined,
       displayName: typeof claims.user_metadata?.display_name === 'string' ? claims.user_metadata.display_name : undefined,
+      avatar: typeof claims.user_metadata?.avatar === 'string' ? claims.user_metadata.avatar : undefined,
     },
   };
 }

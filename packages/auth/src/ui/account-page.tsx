@@ -2,7 +2,7 @@
 // The hub account page: profile, password, projects and global sign-out. A narrow settings page, not an
 // AuthCard. Server work comes in as actions so Storybook and tests pass stubs.
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Alert, Badge, Button, Card, Field, Input, List, ListItem, Stack } from '@pongpakbn/ui';
+import { Alert, Badge, Button, Card, Field, Input, List, ListItem, Modal, ModalBody, ModalClose, ModalContent, ModalDescription, ModalFooter, ModalHeader, ModalTitle, ModalTrigger, Radio, RadioGroup, Stack } from '@pongpakbn/ui';
 import { ExternalLinkIcon } from '@pongpakbn/icons';
 import type { AuthFieldErrorKey, AuthFormErrorKey, AuthUser } from '../core/types.js';
 import { validateConfirmPassword, validateDisplayName, validateNewPassword, validateRequiredPassword } from '../core/validation.js';
@@ -22,18 +22,32 @@ export interface AccountProject {
   mark?: ReactNode;
 }
 
+export interface AccountAvatar {
+  id: string;
+  /** Visible name of the avatar (the cat's name); it is the radio's accessible name. */
+  name: string;
+  src: string;
+}
+
 export interface AccountPageProps {
   user: AuthUser;
   projects: readonly AccountProject[];
-  saveProfile(input: { displayName: string }): Promise<AuthActionResult>;
+  /** Cat avatars to choose from. The hub passes them from @pongpakbn/cat-avatars; omit to hide the picker. */
+  avatars?: readonly AccountAvatar[];
+  saveProfile(input: { displayName: string; avatar?: string | null }): Promise<AuthActionResult>;
   changePassword(input: { currentPassword: string; password: string; confirmPassword: string }): Promise<AuthActionResult>;
+  /** Omit to hide the delete section. The host re-checks the email and password on the server. */
+  deleteAccount?(input: { email: string; password: string }): Promise<AuthActionResult>;
+  /** Where to go after the account is deleted. */
+  deletedHref?: string;
+  onDeleted?(): void;
   logoutUrl?: string;
 }
 
-function Section({ title, titleId, children }: { title: string; titleId: string; children: ReactNode }) {
+function Section({ title, titleId, children, danger = false }: { title: string; titleId: string; children: ReactNode; danger?: boolean }) {
   return (
     <section aria-labelledby={titleId}>
-      <Card variant="outlined" padding="none">
+      <Card variant="outlined" padding="none" className={danger ? 'border-feedback-danger-border' : undefined}>
         <div className="p-inset-md sm:p-inset-lg">
           <Stack gap="lg">
             <h2 id={titleId} className="m-0 text-heading-sm text-text-primary">{title}</h2>
@@ -45,8 +59,11 @@ function Section({ title, titleId, children }: { title: string; titleId: string;
   );
 }
 
-function ProfileSection({ user, saveProfile }: Pick<AccountPageProps, 'user' | 'saveProfile'>) {
+const INITIALS = 'initials';
+
+function ProfileSection({ user, avatars, saveProfile }: Pick<AccountPageProps, 'user' | 'avatars' | 'saveProfile'>) {
   const { t } = useAuthI18n();
+  const [avatar, setAvatar] = useState(user.avatar && avatars?.some((item) => item.id === user.avatar) ? user.avatar : INITIALS);
   const [displayName, setDisplayName] = useState(user.displayName ?? '');
   const [error, setError] = useState<AuthFieldErrorKey | undefined>();
   const [formError, setFormError] = useState<AuthFormErrorKey | undefined>();
@@ -65,7 +82,7 @@ function ProfileSection({ user, saveProfile }: Pick<AccountPageProps, 'user' | '
     }
     setSaving(true);
     setFormError(undefined);
-    const result = await saveProfile({ displayName: displayName.trim() });
+    const result = await saveProfile({ displayName: displayName.trim(), ...(avatars ? { avatar: avatar === INITIALS ? null : avatar } : {}) });
     setSaving(false);
     if (result.ok) {
       setSaved(true);
@@ -79,6 +96,23 @@ function ProfileSection({ user, saveProfile }: Pick<AccountPageProps, 'user' | '
     <Section title={t('auth.account.profile.title')} titleId="account-profile">
       <form noValidate onSubmit={submit} className="flex flex-col gap-stack-lg">
         {formError && <Alert tone="danger" title={t(`${formError}.title`)} role="alert">{t(`${formError}.body`)}</Alert>}
+        {avatars && avatars.length > 0 && (
+          <RadioGroup legend={t('auth.account.avatar.legend')} variant="card" orientation="horizontal" value={avatar} onValueChange={(value) => { setAvatar(value); setSaved(false); }}>
+            {avatars.map((item) => (
+              <Radio
+                key={item.id}
+                value={item.id}
+                label={
+                  <span className="inline-flex items-center gap-inline-sm">
+                    <img src={item.src} alt="" width={40} height={40} className="size-control-lg rounded-pill" />
+                    <span>{item.name}</span>
+                  </span>
+                }
+              />
+            ))}
+            <Radio value={INITIALS} label={t('auth.account.avatar.initials')} />
+          </RadioGroup>
+        )}
         <Field id="account-display-name" label={t('auth.account.displayName.label')} error={error ? t(error) : undefined}>
           <Input id="account-display-name" name="displayName" autoComplete="name" size="lg" value={displayName} readOnly={saving} onChange={(e) => { setDisplayName(e.target.value); setSaved(false); }} />
         </Field>
@@ -174,12 +208,88 @@ function PasswordSection({ changePassword }: Pick<AccountPageProps, 'changePassw
   );
 }
 
-export function AccountPage({ user, projects, saveProfile, changePassword, logoutUrl }: AccountPageProps) {
+function DeleteSection({ user, deleteAccount, deletedHref = '/logged-out/?deleted=1', onDeleted }: Pick<AccountPageProps, 'user' | 'deleteAccount' | 'deletedHref' | 'onDeleted'>) {
+  const { t } = useAuthI18n();
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [passwordError, setPasswordError] = useState<AuthFieldErrorKey | undefined>();
+  const [failed, setFailed] = useState(false);
+
+  const matches = email.trim() !== '' && email.trim().toLowerCase() === (user.email ?? '').trim().toLowerCase();
+  const ready = matches && password.length > 0 && !deleting;
+
+  const changeOpen = (next: boolean) => {
+    if (deleting) return;
+    setOpen(next);
+    if (!next) {
+      setEmail('');
+      setPassword('');
+      setPasswordError(undefined);
+      setFailed(false);
+    }
+  };
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!ready || !deleteAccount) return;
+    setDeleting(true);
+    setFailed(false);
+    setPasswordError(undefined);
+    const result = await deleteAccount({ email: email.trim().toLowerCase(), password });
+    if (result.ok) {
+      if (onDeleted) onDeleted();
+      else window.location.assign(deletedHref);
+      return;
+    }
+    setDeleting(false);
+    if (result.fieldErrors?.password) setPasswordError(result.fieldErrors.password);
+    else setFailed(true);
+  };
+
+  return (
+    <Section title={t('auth.account.delete.title')} titleId="account-delete" danger>
+      <p className="m-0 text-body-md text-text-secondary">{t('auth.account.delete.description')}</p>
+      <div>
+        <Modal open={open} onOpenChange={changeOpen}>
+          <ModalTrigger asChild>
+            <Button variant="danger">{t('auth.account.delete.open')}</Button>
+          </ModalTrigger>
+          <ModalContent size="sm" dismissible={!deleting}>
+            <form noValidate onSubmit={submit}>
+              <ModalHeader>
+                <ModalTitle>{t('auth.account.delete.confirmTitle')}</ModalTitle>
+                <ModalDescription>{t('auth.account.delete.confirmBody')}</ModalDescription>
+              </ModalHeader>
+              <ModalBody className="flex flex-col gap-stack-md">
+                <p className="m-0 text-body-sm text-text-secondary">{t('auth.account.delete.projectsNote')}</p>
+                {failed && <Alert tone="danger" title={t('auth.error.generic.title')} role="alert">{t('auth.account.delete.failed')}</Alert>}
+                <Field id="account-delete-email" label={t('auth.account.delete.emailLabel')} hint={t('auth.account.delete.emailHint', { email: user.email ?? '' })}>
+                  <Input id="account-delete-email" name="email" type="email" autoComplete="off" autoCapitalize="none" spellCheck={false} value={email} readOnly={deleting} onChange={(e) => setEmail(e.target.value)} />
+                </Field>
+                <PasswordField id="account-delete-password" name="password" label={t('auth.account.delete.passwordLabel')} autoComplete="current-password" value={password} readOnly={deleting} error={passwordError ? t(passwordError) : undefined} onChange={setPassword} />
+              </ModalBody>
+              <ModalFooter>
+                <ModalClose asChild>
+                  <Button type="button" variant="secondary" disabled={deleting}>{t('auth.account.delete.cancel')}</Button>
+                </ModalClose>
+                <Button type="submit" variant="danger" disabled={!ready && !deleting} loading={deleting} loadingLabel={t('auth.account.delete.deleting')}>{t('auth.account.delete.confirm')}</Button>
+              </ModalFooter>
+            </form>
+          </ModalContent>
+        </Modal>
+      </div>
+    </Section>
+  );
+}
+
+export function AccountPage({ user, projects, avatars, saveProfile, changePassword, deleteAccount, deletedHref, onDeleted, logoutUrl }: AccountPageProps) {
   const { t } = useAuthI18n();
   return (
     <Stack gap="lg">
       <h1 className="m-0 text-heading-lg text-text-primary">{t('auth.account.title')}</h1>
-      <ProfileSection user={user} saveProfile={saveProfile} />
+      <ProfileSection user={user} avatars={avatars} saveProfile={saveProfile} />
       <PasswordSection changePassword={changePassword} />
       <Section title={t('auth.account.projects.title')} titleId="account-projects">
         <List divided>
@@ -206,6 +316,7 @@ export function AccountPage({ user, projects, saveProfile, changePassword, logou
           <SignOutButton logoutUrl={logoutUrl} />
         </div>
       </Section>
+      {deleteAccount && <DeleteSection user={user} deleteAccount={deleteAccount} deletedHref={deletedHref} onDeleted={onDeleted} />}
     </Stack>
   );
 }

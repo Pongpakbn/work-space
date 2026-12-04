@@ -7,6 +7,8 @@ export interface AuthUser {
   email?: string;
   username?: string;
   displayName?: string;
+  /** A cat avatar id chosen on the account page; absent means initials. */
+  avatar?: string;
 }
 
 export interface WorkspaceSession {

@@ -87,3 +87,42 @@ describe('signInWithUsername username lookup', () => {
     expect(login.headers.get('apikey')).toBe('pub');
   });
 });
+
+describe('updateDisplayName with an avatar', () => {
+  it('sends the avatar id next to the display name, and null clears it', async () => {
+    const fetchMock = vi.fn(async () => json({ id: 'u1' }));
+    await updateDisplayName({ accessToken: 'at', displayName: 'Max', avatar: 'calico', config, fetch: fetchMock as unknown as typeof fetch });
+    expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).toEqual({ data: { display_name: 'Max', avatar: 'calico' } });
+    await updateDisplayName({ accessToken: 'at', displayName: 'Max', avatar: null, config, fetch: fetchMock as unknown as typeof fetch });
+    expect(JSON.parse((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body as string)).toEqual({ data: { display_name: 'Max', avatar: null } });
+  });
+});
+
+describe('deleteAccount', () => {
+  it('verifies the password, then deletes the user with the service key', async () => {
+    const { deleteAccount } = await import('./client.js');
+    const calls: Array<[string, string, Headers]> = [];
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push([init?.method ?? 'GET', url, new Headers(init?.headers)]);
+      if (url.includes('grant_type=password')) return json({ access_token: 'v', expires_in: 600, user: { id: 'u1', email: 'max@example.test' } });
+      return json({});
+    });
+    const result = await deleteAccount({ userId: 'u1', email: 'max@example.test', password: 'pw-long-enough', config, fetch: fetchMock as unknown as typeof fetch });
+    expect(result).toBe('ok');
+    const del = calls.find(([method]) => method === 'DELETE')!;
+    expect(new URL(del[1]).pathname).toBe('/auth/v1/admin/users/u1');
+    expect(del[2].get('apikey')).toBe('srv');
+    expect(del[2].get('authorization')).toBe('Bearer srv');
+  });
+
+  it('does not delete when the password is wrong or no service key is configured', async () => {
+    const { deleteAccount } = await import('./client.js');
+    const wrong = vi.fn(async () => json({ error_description: 'Invalid login credentials' }, 400));
+    expect(await deleteAccount({ userId: 'u1', email: 'a@b.test', password: 'bad', config, fetch: wrong as unknown as typeof fetch })).toBe('wrong_password');
+    expect((wrong.mock.calls as unknown as Array<[string, RequestInit | undefined]>).every(([, init]) => init?.method !== 'DELETE')).toBe(true);
+    const none = { ...config, serviceRoleKey: '' } as HubAuthConfig;
+    const calls = vi.fn(async () => json({}));
+    expect(await deleteAccount({ userId: 'u1', email: 'a@b.test', password: 'pw-long-enough', config: none, fetch: calls as unknown as typeof fetch })).toBe('failed');
+    expect(calls).not.toHaveBeenCalled();
+  });
+});

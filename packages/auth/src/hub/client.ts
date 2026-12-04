@@ -78,6 +78,7 @@ function toUser(body: unknown): AuthUser | null {
     email: typeof record.email === 'string' ? record.email : undefined,
     username: typeof metadata.username === 'string' ? metadata.username : undefined,
     displayName: typeof metadata.display_name === 'string' ? metadata.display_name : undefined,
+    avatar: typeof metadata.avatar === 'string' ? metadata.avatar : undefined,
   };
 }
 
@@ -173,13 +174,14 @@ export async function updatePassword(input: { accessToken: string; password: str
   }
 }
 
-export async function updateDisplayName(input: { accessToken: string; displayName: string; config: HubAuthConfig; fetch?: typeof fetch }): Promise<boolean> {
+/** `avatar`: a cat id to set, `null` to go back to initials, omitted to leave it unchanged. */
+export async function updateDisplayName(input: { accessToken: string; displayName: string; avatar?: string | null; config: HubAuthConfig; fetch?: typeof fetch }): Promise<boolean> {
   const fetchImpl = input.fetch ?? fetch;
   try {
     const response = await fetchImpl(`${input.config.issuerUrl.replace(/\/$/, '')}/auth/v1/user`, {
       method: 'PUT',
       headers: headers(input.config, { authorization: `Bearer ${input.accessToken}` }),
-      body: JSON.stringify({ data: { display_name: input.displayName.trim() } }),
+      body: JSON.stringify({ data: { display_name: input.displayName.trim(), ...(input.avatar === undefined ? {} : { avatar: input.avatar }) } }),
     });
     return response.ok;
   } catch {
@@ -217,6 +219,37 @@ export async function changePassword(input: {
     // The verification session expires on its own; the password change below still goes ahead.
   }
   return (await updatePassword({ accessToken: input.accessToken, password: input.newPassword, config: input.config, fetch: fetchImpl })) ? 'ok' : 'failed';
+}
+
+/**
+ * Permanently delete the signed-in user's account. The password is re-checked first, and the delete uses the
+ * service key because users cannot delete themselves. GoTrue removes the user's sessions and OAuth grants with
+ * the row, so every project is signed out. Data a project keeps in its own database is the project's to remove.
+ */
+export async function deleteAccount(input: {
+  userId: string;
+  email: string;
+  password: string;
+  config: HubAuthConfig;
+  fetch?: typeof fetch;
+}): Promise<'ok' | 'wrong_password' | 'failed'> {
+  if (!input.config.serviceRoleKey) return 'failed';
+  const fetchImpl = input.fetch ?? fetch;
+  try {
+    await signInWithUsername({ identifier: input.email, password: input.password, config: input.config, fetch: fetchImpl });
+  } catch (error) {
+    if (error instanceof HubAuthError && error.code === 'invalid_credentials') return 'wrong_password';
+    return 'failed';
+  }
+  try {
+    const response = await fetchImpl(`${input.config.issuerUrl.replace(/\/$/, '')}/auth/v1/admin/users/${encodeURIComponent(input.userId)}`, {
+      method: 'DELETE',
+      headers: headers(input.config, { apikey: input.config.serviceRoleKey, authorization: `Bearer ${input.config.serviceRoleKey}` }),
+    });
+    return response.ok ? 'ok' : 'failed';
+  } catch {
+    return 'failed';
+  }
 }
 
 /** Revokes every session of the user: hub and every project. */

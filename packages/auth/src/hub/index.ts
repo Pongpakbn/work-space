@@ -5,6 +5,7 @@ export {
   updatePassword,
   updateDisplayName,
   changePassword,
+  deleteAccount,
   signOutEverywhere,
   fetchHubUser,
   resolveUsernameEmail,

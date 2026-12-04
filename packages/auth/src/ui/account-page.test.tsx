@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AuthI18nProvider } from '../i18n/provider.js';
 import { AccountPage } from './account-page.js';
@@ -10,15 +10,22 @@ const projects = [
   { id: 'riphsa', name: 'RiPhSa', host: 'riphsa.example.test', href: 'https://riphsa.example.test', access: 'member' as const },
 ];
 
+const avatars = [
+  { id: 'ginger', name: 'Marmalade', src: '/cat-avatars/cat-ginger.webp' },
+  { id: 'calico', name: 'Peaches', src: '/cat-avatars/cat-calico.webp' },
+];
+
 function setup(overrides: Partial<Parameters<typeof AccountPage>[0]> = {}) {
   const saveProfile = vi.fn(async () => ({ ok: true as const }));
   const changePassword = vi.fn(async () => ({ ok: true as const }));
+  const deleteAccount = vi.fn(async () => ({ ok: true as const }));
+  const onDeleted = vi.fn();
   render(
     <AuthI18nProvider lang="en" persist={false}>
-      <AccountPage user={user} projects={projects} saveProfile={saveProfile} changePassword={changePassword} {...overrides} />
+      <AccountPage user={user} projects={projects} avatars={avatars} saveProfile={saveProfile} changePassword={changePassword} deleteAccount={deleteAccount} onDeleted={onDeleted} {...overrides} />
     </AuthI18nProvider>,
   );
-  return { saveProfile, changePassword };
+  return { saveProfile, changePassword, deleteAccount, onDeleted };
 }
 
 describe('AccountPage', () => {
@@ -38,7 +45,7 @@ describe('AccountPage', () => {
     await userEvent.clear(input);
     await userEvent.type(input, '  Maxine ');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({ displayName: 'Maxine' }));
+    await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({ displayName: 'Maxine', avatar: null }));
     expect(await screen.findByText('Saved')).toHaveAttribute('role', 'status');
   });
 
@@ -70,5 +77,46 @@ describe('AccountPage', () => {
     await userEvent.type(screen.getByLabelText('Confirm new password'), 'a-long-new-password');
     await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
     expect(await screen.findByText('That is not your current password.')).toBeInTheDocument();
+  });
+
+  it('lets the user pick a cat or initials and saves the choice', async () => {
+    const { saveProfile } = setup({ user: { ...user, avatar: 'ginger' } });
+    expect(screen.getByRole('radio', { name: /Marmalade/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Initials' })).not.toBeChecked();
+    await userEvent.click(screen.getByRole('radio', { name: /Peaches/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({ displayName: 'Max', avatar: 'calico' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Initials' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(saveProfile).toHaveBeenLastCalledWith({ displayName: 'Max', avatar: null }));
+  });
+
+  it('hides the avatar picker when no avatars are provided', () => {
+    setup({ avatars: undefined });
+    expect(screen.queryByRole('radio', { name: 'Initials' })).not.toBeInTheDocument();
+  });
+
+  it('keeps Delete disabled until the typed email matches and a password is entered, then deletes', async () => {
+    const { deleteAccount } = setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Delete account permanently' }));
+    const dialog = await screen.findByRole('dialog');
+    const remove = within(dialog).getByRole('button', { name: 'Delete account' });
+    expect(remove).toBeDisabled();
+    await userEvent.type(within(dialog).getByLabelText('Account email'), '  MAX@example.test ');
+    await userEvent.type(within(dialog).getByLabelText('Password'), 'old-password-1');
+    expect(remove).toBeEnabled();
+    await userEvent.click(remove);
+    await waitFor(() => expect(deleteAccount).toHaveBeenCalledWith({ email: 'max@example.test', password: 'old-password-1' }));
+  });
+
+  it('shows the wrong-password error inside the modal and keeps it open', async () => {
+    setup({ deleteAccount: async () => ({ ok: false, fieldErrors: { password: 'auth.error.password.wrongCurrent' } }) });
+    await userEvent.click(screen.getByRole('button', { name: 'Delete account permanently' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText('Account email'), 'max@example.test');
+    await userEvent.type(within(dialog).getByLabelText('Password'), 'bad-password-x');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete account' }));
+    expect(await within(dialog).findByText('That is not your current password.')).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 });

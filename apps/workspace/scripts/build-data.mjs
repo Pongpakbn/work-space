@@ -75,7 +75,7 @@ const registryDir = path.join(root, 'registry/projects');
 const projectsFile = path.join(here, '../data/projects.generated.json');
 const authFile = path.join(here, '../data/auth.generated.json');
 const projects = existsSync(projectsFile) ? JSON.parse(readFileSync(projectsFile, 'utf8')).projects ?? [] : [];
-const names = new Map(projects.map((p) => [p.id, p.name]));
+const projectNames = new Map(projects.map((p) => [p.id, p.name]));
 
 const clients = [];
 if (existsSync(registryDir)) {
@@ -84,7 +84,7 @@ if (existsSync(registryDir)) {
     if (!entry.auth?.clientId) continue;
     clients.push({
       projectId: entry.id,
-      name: names.get(entry.id) ?? entry.id,
+      name: projectNames.get(entry.id) ?? entry.id,
       clientId: entry.auth.clientId,
       redirectUris: entry.auth.redirectUris ?? [],
       returnOrigins: entry.auth.returnOrigins ?? [],

@@ -9,6 +9,7 @@ import {
   updatePassword,
   updateDisplayName,
   changePassword,
+  deleteAccount,
   signOutEverywhere,
   HubAuthError,
   createHubSessionCookies,
@@ -17,6 +18,7 @@ import {
 import { mapAuthError } from '@pongpakbn/auth/core';
 import type { AuthActionResult } from '@pongpakbn/auth';
 import { sanitizeNextPath, validateConfirmPassword, validateDisplayName, validateNewPassword } from '@pongpakbn/auth/core';
+import { isCatAvatarId } from '@pongpakbn/cat-avatars';
 import { hubAuth } from '@/lib/auth';
 import { applySetCookies as applyCookies, currentHubSession } from '@/lib/hub';
 
@@ -105,13 +107,15 @@ export async function signOutAction(): Promise<void> {
   redirect('/logged-out');
 }
 
-export async function saveProfileAction(input: { displayName: string }): Promise<AuthActionResult> {
+export async function saveProfileAction(input: { displayName: string; avatar?: string | null }): Promise<AuthActionResult> {
   if (!hubAuth) return { ok: false, error: 'auth.error.unavailable' };
   const session = await currentHubSession();
   if (!session) return { ok: false, error: 'auth.error.generic' };
   const invalid = validateDisplayName(input.displayName ?? '');
   if (invalid) return { ok: false, fieldErrors: { displayName: invalid } };
-  const saved = await updateDisplayName({ accessToken: session.accessToken, displayName: input.displayName, config: hubAuth });
+  // Only a catalogue id or null (initials) is stored; anything else is ignored rather than trusted.
+  const avatar = input.avatar === undefined ? undefined : input.avatar !== null && isCatAvatarId(input.avatar) ? input.avatar : null;
+  const saved = await updateDisplayName({ accessToken: session.accessToken, displayName: input.displayName, avatar, config: hubAuth });
   return saved ? { ok: true } : { ok: false, error: 'auth.error.generic' };
 }
 
@@ -133,4 +137,21 @@ export async function changePasswordAction(input: { currentPassword: string; pas
   });
   if (result === 'wrong_current') return { ok: false, fieldErrors: { currentPassword: 'auth.error.password.wrongCurrent' } };
   return result === 'ok' ? { ok: true } : { ok: false, error: 'auth.error.generic' };
+}
+
+/**
+ * Permanently delete the account. The server compares the typed email with the session's own email and
+ * re-checks the password, so a forged request cannot delete someone else's account or skip either check.
+ */
+export async function deleteAccountAction(input: { email: string; password: string }): Promise<AuthActionResult> {
+  if (!hubAuth) return { ok: false, error: 'auth.error.unavailable' };
+  const session = await currentHubSession();
+  const email = session?.user.email;
+  if (!session || !email) return { ok: false, error: 'auth.error.generic' };
+  if ((input.email ?? '').trim().toLowerCase() !== email.toLowerCase() || !(input.password ?? '')) return { ok: false, error: 'auth.error.generic' };
+  const result = await deleteAccount({ userId: session.user.id, email, password: input.password, config: hubAuth });
+  if (result === 'wrong_password') return { ok: false, fieldErrors: { password: 'auth.error.password.wrongCurrent' } };
+  if (result !== 'ok') return { ok: false, error: 'auth.error.generic' };
+  await applyCookies(clearHubSessionCookies(hubAuth));
+  return { ok: true };
 }

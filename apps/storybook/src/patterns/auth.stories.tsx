@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
+import { catAvatars, getCatAvatarSrc } from '@pongpakbn/cat-avatars';
 import {
   AccountPage,
   AuthI18nProvider,
@@ -104,8 +105,11 @@ export const Account: Story = {
           { id: 'vaultessed', name: 'Vaultessed', host: 'vaultessed.example.test', href: 'https://vaultessed.example.test', access: 'open' },
           { id: 'riphsa', name: 'RiPhSa', host: 'riphsa.example.test', href: 'https://riphsa.example.test', access: 'member' },
         ]}
+        avatars={catAvatars.slice(0, 4).map((cat) => ({ id: cat.id, name: cat.name, src: getCatAvatarSrc(cat.id) }))}
         saveProfile={ok}
         changePassword={ok}
+        deleteAccount={ok}
+        onDeleted={() => undefined}
       />
     </Stage>
   ),
@@ -113,6 +117,22 @@ export const Account: Story = {
     await expect(canvas.getByRole('heading', { level: 1, name: label(globals, 'auth.account.title') })).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: label(globals, 'auth.account.save') }));
     await expect(await canvas.findByText(label(globals, 'auth.account.saved'))).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('radio', { name: label(globals, 'auth.account.avatar.initials') }));
+    await expect(canvas.getByRole('radio', { name: label(globals, 'auth.account.avatar.initials') })).toBeChecked();
+  },
+};
+
+// Opens the confirmation modal: Delete stays disabled until the email matches and a password is typed.
+export const DeleteAccount: Story = {
+  ...Account,
+  play: async ({ canvas, userEvent, globals }) => {
+    await userEvent.click(canvas.getByRole('button', { name: label(globals, 'auth.account.delete.open') }));
+    const dialog = within(await within(document.body).findByRole('dialog'));
+    const confirm = dialog.getByRole('button', { name: label(globals, 'auth.account.delete.confirm') });
+    await expect(confirm).toBeDisabled();
+    await userEvent.type(dialog.getByLabelText(label(globals, 'auth.account.delete.emailLabel')), 'MAX@example.test');
+    await userEvent.type(dialog.getByLabelText(label(globals, 'auth.account.delete.passwordLabel'), { selector: 'input' }), 'a-password-1');
+    await waitFor(() => expect(confirm).toBeEnabled());
   },
 };
 

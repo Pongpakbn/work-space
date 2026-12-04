@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { AccountMenu } from '@pongpakbn/auth';
 import { Button } from '@pongpakbn/ui';
+import { getCatAvatarSrc, isCatAvatarId } from '@pongpakbn/cat-avatars';
 import type { AuthUser } from '@pongpakbn/auth';
 
 type State = { ready: false } | { ready: true; user: AuthUser | null };
@@ -35,5 +36,5 @@ export function HeaderAuth() {
       </Button>
     );
   }
-  return <AccountMenu user={state.user} compact logoutUrl="/auth/logout" />;
+  return <AccountMenu user={state.user} avatarSrc={state.user.avatar && isCatAvatarId(state.user.avatar) ? getCatAvatarSrc(state.user.avatar) : undefined} accountHref="/account" compact logoutUrl="/auth/logout" />;
 }

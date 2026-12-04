@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import { AccountPage, type AccountProject } from '@pongpakbn/auth';
 import { authClients } from '@/lib/auth';
 import { currentHubSession } from '@/lib/hub';
-import { changePasswordAction, saveProfileAction } from '../../(auth)/actions';
+import { catAvatars, getCatAvatarSrc } from '@pongpakbn/cat-avatars';
+import { changePasswordAction, deleteAccountAction, saveProfileAction } from '../../(auth)/actions';
 
 export const metadata: Metadata = { title: 'Account · Workspace' };
 
@@ -20,5 +21,16 @@ export default async function AccountRoute() {
     access: 'open',
   }));
 
-  return <AccountPage user={session.user} projects={projects} saveProfile={saveProfileAction} changePassword={changePasswordAction} />;
+  const avatars = catAvatars.map((cat) => ({ id: cat.id, name: cat.name, src: getCatAvatarSrc(cat.id) }));
+
+  return (
+    <AccountPage
+      user={session.user}
+      projects={projects}
+      avatars={avatars}
+      saveProfile={saveProfileAction}
+      changePassword={changePasswordAction}
+      deleteAccount={deleteAccountAction}
+    />
+  );
 }

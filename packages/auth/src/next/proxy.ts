@@ -3,14 +3,15 @@
 import { cookieNames, parseCookies, clearCookie, serializeCookie, authPolicy, hasAccess, isProtectedPath, sanitizeNextPath } from '../core/index.js';
 import type { ProjectAuthConfig } from '../config/index.js';
 import type { AuthUser, WorkspaceSession } from '../core/types.js';
-import { refreshAccessToken } from './provider.js';
-import { verifyJwt, type JwtClaims } from './jwt.js';
-import { userFromClaims, type AuthRouteDeps } from './routes.js';
+import { ProviderError, refreshAccessToken } from './provider.js';
+import type { JwtClaims } from './jwt.js';
+import { userFromClaims, verifyAccessToken, type AuthRouteDeps } from './routes.js';
 
 const REFRESH_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
 export interface AuthProxyResult {
-  type: 'next' | 'redirect' | 'deny' | 'misconfigured';
+  /** `unavailable`: the key set or token endpoint could not be reached. Answer 503 and keep the person signed in. */
+  type: 'next' | 'redirect' | 'deny' | 'misconfigured' | 'unavailable';
   user?: AuthUser;
   session?: WorkspaceSession;
   location?: string;
@@ -33,9 +34,12 @@ export function buildLoginUrl(config: ProjectAuthConfig, returnTo: string): stri
 }
 
 async function verify(config: ProjectAuthConfig, token: string, deps: AuthRouteDeps): Promise<JwtClaims | null> {
-  if (deps.verifyToken) return deps.verifyToken(token);
-  const result = await verifyJwt(token, { issuerUrl: config.issuerUrl, clientId: config.clientId, fetch: deps.fetch });
-  return result.valid ? result.claims : null;
+  const result = await verifyAccessToken(config, token, deps);
+  return result.status === 'valid' ? result.claims : null;
+}
+
+function unavailable(cookies: string[]): AuthProxyResult {
+  return { type: 'unavailable', status: 503, cookies };
 }
 
 export async function authProxy(request: Request, config: ProjectAuthConfig, deps: AuthRouteDeps = {}): Promise<AuthProxyResult> {
@@ -48,8 +52,13 @@ export async function authProxy(request: Request, config: ProjectAuthConfig, dep
   const refreshToken = jar[names.refresh];
   const cookies: string[] = [];
 
-  let claims = accessToken ? await verify(config, accessToken, deps) : null;
-  let currentAccess = accessToken;
+  let claims: JwtClaims | null = null;
+  if (accessToken) {
+    const current = await verifyAccessToken(config, accessToken, deps);
+    // Do not refresh during a key-set outage: the new token could not be checked either, and the rotation would be wasted.
+    if (current.status === 'unavailable') return unavailable([]);
+    if (current.status === 'valid') claims = current.claims;
+  }
 
   if (!claims && refreshToken) {
     try {
@@ -60,15 +69,16 @@ export async function authProxy(request: Request, config: ProjectAuthConfig, dep
         refreshToken,
         fetch: deps.fetch,
       });
-      const refreshedClaims = await verify(config, refreshed.idToken ?? refreshed.accessToken, deps);
-      if (refreshedClaims) {
-        claims = refreshedClaims;
-        currentAccess = refreshed.accessToken;
-        cookies.push(serializeCookie(names.access, refreshed.accessToken, { ...cookieOptions(config), maxAge: refreshed.expiresIn }));
-        if (refreshed.refreshToken) cookies.push(serializeCookie(names.refresh, refreshed.refreshToken, { ...cookieOptions(config), maxAge: REFRESH_MAX_AGE_SECONDS }));
-      }
-    } catch {
-      claims = null;
+      // The old refresh token is spent: store the rotated pair before anything else can fail.
+      cookies.push(serializeCookie(names.access, refreshed.accessToken, { ...cookieOptions(config), maxAge: refreshed.expiresIn }));
+      if (refreshed.refreshToken) cookies.push(serializeCookie(names.refresh, refreshed.refreshToken, { ...cookieOptions(config), maxAge: REFRESH_MAX_AGE_SECONDS }));
+      const fresh = await verifyAccessToken(config, refreshed.accessToken, deps);
+      if (fresh.status === 'unavailable') return unavailable(cookies);
+      if (fresh.status === 'valid') claims = fresh.claims;
+      else cookies.length = 0;
+    } catch (error) {
+      // Only a refusal from the provider ends the session; a network or server error is an outage.
+      if (!(error instanceof ProviderError && error.status >= 400 && error.status < 500)) return unavailable([]);
     }
   }
 

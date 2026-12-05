@@ -3,7 +3,9 @@
   "version": "0.14.0",
   "description": "Workspace sign-in for every project: UI forms, PKCE/OAuth client helpers, redirect allow-lists and Next.js route protection.",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "files": [
     "dist"
   ],
@@ -31,7 +33,8 @@
     "./hub": {
       "types": "./dist/hub/index.d.ts",
       "default": "./dist/hub/index.js"
-    }
+    },
+    "./styles.css": "./dist/styles.css"
   },
   "scripts": {
     "build": "node ../../tools/build-package.mjs",
@@ -41,6 +44,7 @@
   },
   "dependencies": {
     "@pongpakbn/icons": "0.14.0",
+    "@pongpakbn/illustrations": "0.14.0",
     "@pongpakbn/ui": "0.14.0"
   },
   "peerDependencies": {

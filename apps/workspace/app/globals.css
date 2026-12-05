@@ -15,6 +15,9 @@
 /* 3. Components: focus utilities + tells Tailwind to scan @pongpakbn/ui wherever it is installed. */
 @import "@pongpakbn/ui/styles.css";
 
+/* 4. Sign-in screens: tells Tailwind to scan @pongpakbn/auth too (the hub hosts the Workspace sign-in pages). */
+@import "@pongpakbn/auth/styles.css";
+
 @layer base {
   html {
     background: var(--wds-color-background-canvas);

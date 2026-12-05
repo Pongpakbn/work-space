@@ -15,10 +15,14 @@ Related files:
 
 ## 0. Decisions in one list
 
-1. **One frame for every auth screen**: `AuthLayout` (page header with Workspace mark, language switch and dark-mode
-   toggle) + `AuthCard` (title, description, optional project context, body, footer). Every screen below is a body.
+1. **One frame for every auth screen**: `AuthLayout` (the form, centred, nothing else) + `AuthCard` (title, description,
+   optional project context, body, footer). Every screen below is a body. **Revised 4 Dec 2026:** no page header, no
+   navigation, no language switch and no dark-mode toggle on auth screens: a sign-in page is only its form. The language
+   is the one chosen earlier (cookie) or the browser's `Accept-Language` (Thai when neither is th or en); light or dark
+   follows the page. The header wireframes and `LanguageSwitch` notes below are superseded by this.
 2. **Mobile first**: below `sm` (640px) the card has no border and no shadow; it is the page. From `sm` up it is a
-   bordered, elevated card, centered, max width `--wds-size-dialog-sm` (25rem).
+   bordered, elevated card, centered, max width `--wds-auth-card-width` (30rem, set in `@pongpakbn/auth/styles.css`;
+   widened from 25rem on 5 Dec 2026 so the form is not cramped).
 3. **Mono everywhere on the hub**: auth routes render inside `data-brand="mono"`. Light and dark follow the user's
    theme. No colour comes from anywhere but semantic tokens; red and amber appear only for danger and warning (mono's
    approved exception), success and info stay neutral and carry meaning with icon + text.
@@ -33,6 +37,26 @@ Related files:
 9. **AccountMenu adopts the host project's brand.** It uses semantic tokens only, so it is mono on the hub and
    the project's own brand (`default`, `mono`, ...) inside a project. It is the only auth piece not forced to mono.
 10. Two new icons: `log-in` and `shield-check` (§8). No emoji anywhere.
+11. **Sign-in only (5 Dec 2026).** `LoginForm` has no forgot-password link and no sign-up footer: creating accounts and
+    resetting passwords are handled inside the Workspace, not on the shared sign-in screen. The `RegisterForm` and
+    `ForgotPasswordForm` components and the hub's `/register` and `/forgot-password` routes still exist; nothing on the
+    sign-in screen links to them. The wireframes, §3.1 rows and §7.2 keys that show those links are superseded.
+12. **Two-cat background (5 Dec 2026).** Card screens (`AuthLayout width="card"`) draw `AuthBackdrop` behind the card:
+    `unauthorized` (the cat reaching for the door handle) at the bottom left, so the door stands next to the card, and
+    `cat-yarn` (the cat on its back with a ball of yarn) at the bottom right. Each is cropped to its ink, 12% opacity
+    (10% below `md`), `aria-hidden`, no pointer input, behind the opaque card; heights 52vh and 32vh from `md`, 15vh
+    and 10vh below. Placement lives in `@pongpakbn/auth/styles.css` (`.wds-auth-backdrop`). The account page (`width="page"`)
+    has none. This is the one agreed exception to "one illustration per screen, never cropped" (12-illustrations 12.8).
+13. **English on the Workspace (5 Dec 2026).** The hub renders every auth and account screen in English, like the rest
+    of the Workspace (`readAuthLang` returns `en`; no cookie or `Accept-Language` lookup). `AuthLayout` and
+    `AuthI18nProvider` default to `en`; the Thai copy stays in the package for a project that passes `lang="th"`. This
+    supersedes the language rule in decision 1.
+14. **Mascot on the sign-in card (5 Dec 2026).** `LoginForm mascotSrc` (`AuthCard perchSrc`) puts a cat on the card's
+    top-right corner: head above the top edge, front paws hanging over it. The Workspace passes its own icon cat
+    (`apps/workspace/public/logos/workspace-perch.webp`, drawn with Codex from `workspace.webp`, transparent, in the
+    icon's colours). The art's chest line sits at 84.5% of its width from the top; `.wds-auth-perch` in
+    `@pongpakbn/auth/styles.css` puts that line on the card border (7rem wide from `md`, 5.5rem below, with room added
+    above the card on phones). Decorative: empty `alt`, no pointer input. Without `mascotSrc` the card is unchanged.
 
 ---
 
@@ -254,9 +278,9 @@ for input.
 |---|---|
 | Title / description | `auth.login.title` / `auth.login.description` |
 | Context | `ProjectContext` when `next` points into an OAuth authorization from a registered client |
-| Fields | Username (`autocomplete="username"`, `autocapitalize="none"`, `spellcheck=false`, placeholder example). Password (`type="password"`, `autocomplete="current-password"`, reveal button §4.1, no placeholder). Forgot-password link at the end of the password label row. |
+| Fields | Username (`autocomplete="username"`, `autocapitalize="none"`, `spellcheck=false`, placeholder example). Password (`type="password"`, `autocomplete="current-password"`, reveal button §4.1, no placeholder). No forgot-password link (decision 11). |
 | Primary | `auth.login.submit` (`Button size="lg" fullWidth iconStart={<LogInIcon/>}` optional) |
-| Footer | `auth.login.noAccount` + link `auth.login.createAccount` (keeps `next`) |
+| Footer | None: no sign-up link (decision 11). |
 
 | State | What the user sees |
 |---|---|

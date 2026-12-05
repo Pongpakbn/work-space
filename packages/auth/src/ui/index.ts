@@ -1,4 +1,4 @@
-export { AuthLayout, type AuthLayoutProps } from './auth-layout.js';
+export { AuthLayout, AUTH_BRAND, useAuthScope, type AuthLayoutProps } from './auth-layout.js';
 export { AuthCard, type AuthCardProps, type AuthStatusTone } from './auth-card.js';
 export { AuthStatus, AuthInlineAlert, type AuthStatusProps } from './auth-status.js';
 export { ProjectContext, type ProjectContextProps } from './project-context.js';

@@ -1,6 +1,6 @@
 # 13 — Workspace sign-in (SSO)
 
-Status: **plan, not built** (4 Dec 2026). Nothing here is implemented yet. It revises 11.2 ("no SSO") and 11.15 ("no
+Status: **partly built** (4 Dec 2026). D0 to D6 are on branch `feat/workspace-sso` of this repository: `@pongpakbn/auth`, the hub pages in `apps/workspace`, the registration `auth` block and the `registry:check` sign-in rule. D7 to D10 (vaultessed, riphsa, clovork, end-to-end) and the owner steps in 13.13 are open. It revises 11.2 ("no SSO") and 11.15 ("no
 server, no sign-in") for `apps/workspace`, and fills in the growth path in 11.11 ("an OIDC provider; the registration gains
 `clientId` and redirect URIs"). Work happens on branch `feat/workspace-auth` in each repository, never on `main`.
 
@@ -86,7 +86,7 @@ uses its UI and core, and keeps hub-only server code inside `apps/workspace` (it
 | Entry point | Runs in | Contents |
 |---|---|---|
 | `@pongpakbn/auth` (core) | anywhere | `isAllowedRedirect(url, allowlist)`, `sanitizeNextPath(path)` (ported from vaultessed `src/lib/auth.ts`), PKCE and state helpers, `verifyAccessToken()` (JWKS via `jose`, cached; checks `iss`, `aud`, `exp`, `client_id`, `wds_projects`), types `WorkspaceUser`, `WorkspaceSession` |
-| `@pongpakbn/auth/next` | Next.js 16 server | `createWorkspaceAuth(config)` returns `{ proxy, handlers, getSession, requireUser, getAccessToken }`. `proxy` is composable with an existing proxy (vaultessed and riphsa keep their CSP nonce code). `handlers` = route handlers for `/auth/callback`, `/auth/logout`, `/auth/token`. Fails closed: production without config answers 503, like riphsa does today |
+| `@pongpakbn/auth/next` | Next.js 16 server | `createWorkspaceAuth(config)` returns `{ proxy, handlers, getSession, requireUser, getAccessToken }`. `proxy` is composable with an existing proxy (vaultessed and riphsa keep their CSP nonce code). `handlers` = route handlers for `/auth/callback`, `/auth/logout`, `/auth/token`. Fails closed: production without config answers 503, like riphsa does today. A provider outage (key set or token endpoint unreachable) is a 503 that keeps the cookies, never a sign-out; only a token or refresh token the provider refuses ends the session. Sign-out refreshes an expired access token first and reports a failed revoke (502) instead of clearing cookies, so a session never stays alive in other projects unseen |
 | `@pongpakbn/auth/react` | client | `<WorkspaceSessionProvider user>` (fed by the server; no tokens in props), `useWorkspaceUser()`, `signOutHref()` |
 | `@pongpakbn/auth/supabase` | server and client | Only for projects whose data lives in the identity project (vaultessed today): `createServerDataClient()` and `createBrowserDataClient()` built with supabase-js's `accessToken` option, so PostgREST and RLS see the OAuth access token. The browser one gets its token from `/auth/token` and keeps it in memory only |
 | `@pongpakbn/auth/ui` | client | Presentational components built only from `@pongpakbn/ui`, `@pongpakbn/icons` and tokens; they take callbacks and state, never import Supabase, so Storybook and tests run without a backend: `AuthCard`, `LoginForm`, `RegisterForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `CheckEmailNotice`, `ConsentScreen`, `AccessDenied`, `SigningIn` (redirect interstitial), `AccountMenu`, `SignOutButton` |
@@ -263,8 +263,10 @@ Three checks, each exact:
    (server only), `WDS_HUB_URL`, `NEXT_PUBLIC_APP_URL`.
 5. **Manifest**: the manifest script adds `"auth": { "provider": "workspace" }` when `@pongpakbn/auth` is installed (version is
    already read from `node_modules`). The Workspace shows a Sign-in state per project: Workspace / Own login / None.
-6. **Enforcement**: `registry:check` warns for an `active` registration without an `auth` block; after a cut-off date the owner
-   sets, it fails. That is how "every project must use this login" is kept true.
+6. **Enforcement**: a registration a branch **adds** without an `auth` block fails `registry:check` at once. An existing
+   `active` registration without one is a warning until `requiredFrom` in `registry/auth-policy.json` (the owner sets it,
+   `null` until the cut-over is verified), and an error from that day on. That is how "every project must use this login"
+   is kept true. Rule: `authProblem` in `tools/registry/lib.mjs`.
 7. Docs: a new section "Sign-in" in `docs/guides/joining-the-workspace.md` with these steps, a working reference (riphsa,
    the smallest), the checklist line, and the known problems (redirect mismatch, preview URLs, clock skew).
 

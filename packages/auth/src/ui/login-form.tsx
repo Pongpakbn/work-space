@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useState, type FormEvent } from 'react';
-import { Alert, Button, Field, Input, Inline, Stack } from '@pongpakbn/ui';
+import { Alert, Button, Field, Input } from '@pongpakbn/ui';
 import type { AuthFieldErrorKey, AuthFormErrorKey } from '../core/types.js';
 import { validateIdentifier, validateRequiredPassword } from '../core/validation.js';
 import { useAuthI18n } from '../i18n/provider.js';
@@ -10,13 +10,14 @@ import { PasswordField } from './password-field.js';
 import { ProjectContext } from './project-context.js';
 import { focusField, type AuthFormBaseProps } from './action-types.js';
 
+// Sign-in only: no forgot-password or sign-up links. Accounts and password resets are handled inside the Workspace.
 export interface LoginFormProps extends AuthFormBaseProps {
-  forgotHref?: string;
-  registerHref?: string;
+  /** Mascot that clings to the card's top-right corner (AuthCard perchSrc). The Workspace passes its cat. */
+  mascotSrc?: string;
   onSuccess?(): void;
 }
 
-export function LoginForm({ project, mark, action, unavailable, forgotHref = '/forgot-password', registerHref = '/register', onSuccess }: LoginFormProps) {
+export function LoginForm({ project, mark, action, unavailable, mascotSrc, onSuccess }: LoginFormProps) {
   const { t } = useAuthI18n();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -73,6 +74,7 @@ export function LoginForm({ project, mark, action, unavailable, forgotHref = '/f
       title={t('auth.signIn.title')}
       description={t('auth.signIn.description')}
       before={project ? <ProjectContext project={project} mark={mark} /> : null}
+      perchSrc={mascotSrc}
     >
       <form noValidate onSubmit={submit} className="flex flex-col gap-stack-lg">
         <ErrorSummary
@@ -102,32 +104,19 @@ export function LoginForm({ project, mark, action, unavailable, forgotHref = '/f
             onChange={(event) => setIdentifier(event.target.value)}
           />
         </Field>
-        <Stack gap="sm">
-          <PasswordField
-            id="signin-password"
-            name="password"
-            label={t('auth.signIn.password.label')}
-            autoComplete="current-password"
-            value={password}
-            readOnly={submitting}
-            error={fieldErrors.password ? t(fieldErrors.password) : undefined}
-            onChange={setPassword}
-          />
-          <Inline justify="end">
-            <Button variant="link" asChild>
-              <a href={forgotHref}>{t('auth.signIn.forgot')}</a>
-            </Button>
-          </Inline>
-        </Stack>
+        <PasswordField
+          id="signin-password"
+          name="password"
+          label={t('auth.signIn.password.label')}
+          autoComplete="current-password"
+          value={password}
+          readOnly={submitting}
+          error={fieldErrors.password ? t(fieldErrors.password) : undefined}
+          onChange={setPassword}
+        />
         <Button type="submit" variant="primary" size="lg" fullWidth loading={submitting} loadingLabel={t('auth.signIn.submitting')}>
           {t('auth.signIn.submit')}
         </Button>
-        <p className="m-0 text-body-sm text-text-secondary">
-          {t('auth.signIn.noAccount')}{' '}
-          <Button variant="link" asChild>
-            <a href={registerHref}>{t('auth.signIn.registerLink')}</a>
-          </Button>
-        </p>
       </form>
     </AuthCard>
   );

@@ -166,6 +166,7 @@ the app's voice (the Thai lines are starting points: say what happened and what 
 | Saved and synced | `synced` | a confirmation page or sheet; a toast keeps the icon |
 | Something new | `update-available` | "what's new" card, service-worker update prompt |
 | A calm pause | `cat-sit` | welcome back, quiet pages |
+| A playful pause | `cat-yarn` | the sign-in background (with `unauthorized`), quiet pages |
 | Default avatar | `avatar` | in a round crop (see the gallery) |
 | Decoration | `doodles` | corners only, never behind text |
 
@@ -195,6 +196,9 @@ the app's voice (the Thai lines are starting points: say what happened and what 
   need no code on screen.
 - **Tone.** Calm, never alarming: no red, no warning icons next to the cat. The kind's danger tone stays on the icon variant only.
 - **Light and dark.** Nothing to do: the ink is `currentColor` through `.wds-illustration` and follows the mode.
+- **Exception: the sign-in background.** `AuthBackdrop` in `@pongpakbn/auth` shows `unauthorized` and `cat-yarn`
+  together, cropped to their ink, at 10-15% opacity behind the sign-in card (docs/design/auth-screens.md decision 12).
+  It follows the background rules (faint, `aria-hidden`, no pointer input, never behind text) rather than this list.
 - **Motion.** None by default. If a page animates the `loading` cat, respect `prefers-reduced-motion`.
 
 ## 12.9 Profile collection (2026-12-02)

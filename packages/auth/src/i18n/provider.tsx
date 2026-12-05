@@ -19,7 +19,7 @@ export interface AuthI18nProviderProps {
   persist?: boolean;
 }
 
-export function AuthI18nProvider({ lang: initial = 'th', children, persist = true }: AuthI18nProviderProps) {
+export function AuthI18nProvider({ lang: initial = 'en', children, persist = true }: AuthI18nProviderProps) {
   const [lang, setLangState] = useState<AuthLang>(parseLang(initial));
 
   useEffect(() => {
@@ -40,5 +40,5 @@ export function AuthI18nProvider({ lang: initial = 'th', children, persist = tru
 export function useAuthI18n(): AuthI18nValue {
   const context = use(AuthI18nContext);
   if (context) return context;
-  return { lang: 'th', setLang: () => {}, t: (key, vars) => translate('th', key, vars) };
+  return { lang: 'en', setLang: () => {}, t: (key, vars) => translate('en', key, vars) };
 }

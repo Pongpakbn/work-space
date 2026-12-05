@@ -1,6 +1,7 @@
 import { LoginForm } from '@pongpakbn/auth';
 import { findClientByClientId } from '@pongpakbn/auth/hub';
 import { authClients, authConfigured } from '@/lib/auth';
+import { WORKSPACE_PERCH_SRC } from '@/lib/project-logos';
 import { signInAction } from '../actions';
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -18,6 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       project={project}
       action={signInAction.bind(null, { authorizationId, next })}
       unavailable={!authConfigured}
+      mascotSrc={WORKSPACE_PERCH_SRC}
     />
   );
 }

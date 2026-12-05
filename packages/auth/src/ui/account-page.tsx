@@ -10,6 +10,7 @@ import { useAuthI18n } from '../i18n/provider.js';
 import { ErrorSummary } from './error-summary.js';
 import { PasswordField } from './password-field.js';
 import { SignOutButton } from './sign-out-button.js';
+import { useAuthScope } from './auth-layout.js';
 import { focusField, type AuthActionResult } from './action-types.js';
 
 export interface AccountProject {
@@ -210,6 +211,7 @@ function PasswordSection({ changePassword }: Pick<AccountPageProps, 'changePassw
 
 function DeleteSection({ user, deleteAccount, deletedHref = '/logged-out/?deleted=1', onDeleted }: Pick<AccountPageProps, 'user' | 'deleteAccount' | 'deletedHref' | 'onDeleted'>) {
   const { t } = useAuthI18n();
+  const scope = useAuthScope();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -256,7 +258,7 @@ function DeleteSection({ user, deleteAccount, deletedHref = '/logged-out/?delete
           <ModalTrigger asChild>
             <Button variant="danger">{t('auth.account.delete.open')}</Button>
           </ModalTrigger>
-          <ModalContent size="sm" dismissible={!deleting}>
+          <ModalContent size="sm" dismissible={!deleting} {...scope}>
             <form noValidate onSubmit={submit}>
               <ModalHeader>
                 <ModalTitle>{t('auth.account.delete.confirmTitle')}</ModalTitle>

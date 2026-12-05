@@ -23,16 +23,22 @@ export interface AuthCardProps {
   /** Extra content between description and children (project context, alerts). */
   before?: ReactNode;
   titleId?: string;
+  /**
+   * A mascot image that clings to the card's top-right corner (head above the top edge, front paws over it). Use art
+   * drawn for it: a transparent image whose chest line sits at 84.5% of its width from the top (see styles.css,
+   * .wds-auth-perch). Decorative: rendered with an empty alt.
+   */
+  perchSrc?: string;
 }
 
-export function AuthCard({ title, description, icon, iconTone: tone = 'neutral', children, footer, focusTitle = false, before, titleId }: AuthCardProps) {
+export function AuthCard({ title, description, icon, iconTone: tone = 'neutral', children, footer, focusTitle = false, before, titleId, perchSrc }: AuthCardProps) {
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (focusTitle) heading.current?.focus();
   }, [focusTitle]);
 
-  return (
+  const card = (
     <Card variant="outlined" padding="none">
       <div className="p-inset-md sm:p-inset-lg">
         <Stack gap="lg">
@@ -53,5 +59,13 @@ export function AuthCard({ title, description, icon, iconTone: tone = 'neutral',
         </Stack>
       </div>
     </Card>
+  );
+
+  if (!perchSrc) return card;
+  return (
+    <div data-slot="auth-perched" className="wds-auth-perched">
+      {card}
+      <img src={perchSrc} alt="" aria-hidden="true" draggable={false} data-slot="auth-perch" className="wds-auth-perch" />
+    </div>
   );
 }

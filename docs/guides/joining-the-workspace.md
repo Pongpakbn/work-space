@@ -155,7 +155,35 @@ invalid. After the merge, the nightly sync keeps the project's page current; not
 A project may register before it uses the design system. Its manifest then has an empty `designSystem` and the
 Workspace shows it as **Not adopted** until it moves over.
 
-## 7. Stay current
+## 7. Sign in through the Workspace
+
+Every project signs in with the Workspace account: one sign-in at the hub opens every project. Projects do not keep their
+own login pages. Full design: [13 Workspace sign-in](../architecture/13-auth-sso.md).
+
+1. Add an `auth` block to the registration from step 6. The client id is public; the secret never goes in git.
+
+   ```json
+   "auth": {
+     "clientId": "<from the identity provider's OAuth apps>",
+     "redirectUris": ["https://<project>.vercel.app/auth/callback"],
+     "returnOrigins": ["https://<project>.vercel.app"]
+   }
+   ```
+
+   A new registration without it fails `npm run registry:check`. Existing projects get a warning until the cut-off date in
+   `registry/auth-policy.json`, then it fails too.
+2. `npm install @pongpakbn/auth` and add `@import "@pongpakbn/auth/styles.css";` after the `@pongpakbn/ui` one. Read the config with `readProjectAuthEnv(process.env, '<id>')` and `defineProjectAuth`, mount
+   `createAuthRoutes(config)` at `/auth/login`, `/auth/callback`, `/auth/logout` and `/auth/token`, and call `authProxy` from
+   `proxy.ts`. Return a 503 for its `unavailable` and `misconfigured` results, redirect for `redirect`, 403 for `deny`, and
+   attach its cookies with `applyAuthCookies`.
+3. Put `AccountMenu` from `@pongpakbn/auth` in the app header. Remove any own login page (keep its route as a 308 to `/`).
+4. Env var names in `.env.example`, values in Vercel: `WDS_AUTH_APP_URL`, `WDS_AUTH_HUB_URL`, `WDS_AUTH_ISSUER_URL`,
+   `WDS_AUTH_CLIENT_ID`, `WDS_AUTH_CLIENT_SECRET` (server only).
+
+**Redirect mismatch.** The redirect URIs in the registration must equal the ones on the identity provider's OAuth client
+exactly. `registry:check` cannot see the provider, so a mismatch shows up as a provider error on the first sign-in.
+
+## 8. Stay current
 
 Add `.github/dependabot.yml` with the `design-system` group from
 [11.16](../architecture/11-workspace-registry.md#1116-keeping-the-data-and-the-projects-current), so every `@pongpakbn/*`
@@ -190,7 +218,8 @@ verify script); install it again afterwards.
 [ ] @pongpakbn/eslint-plugin and @pongpakbn/stylelint-config enabled as errors
 [ ] wds-workspace.config.json + prebuild manifest script; .env.example holds names only
 [ ] project deployed, /wds-workspace.json reachable
-[ ] registry/projects/<id>.json PR merged
+[ ] registry/projects/<id>.json PR merged, with an auth block (Workspace sign-in)
+[ ] @pongpakbn/auth routes and proxy wired; no own login page; AccountMenu in the header
 [ ] dependabot.yml with the design-system group
 [ ] after any npm install on Windows: the @emnapi lock entries are still there (Known problems)
 ```

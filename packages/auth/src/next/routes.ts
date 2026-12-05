@@ -66,10 +66,38 @@ export function userFromClaims(claims: JwtClaims): AuthUser {
   return { id: claims.sub, email: claims.email, username, displayName };
 }
 
-async function verify(config: ProjectAuthConfig, token: string, nonce: string | undefined, deps: AuthRouteDeps): Promise<JwtClaims | null> {
-  if (deps.verifyToken) return deps.verifyToken(token, nonce);
-  const result = await verifyJwt(token, { issuerUrl: config.issuerUrl, clientId: config.clientId, nonce, fetch: deps.fetch });
-  return result.valid ? result.claims : null;
+/**
+ * A token check has three outcomes. `unavailable` means the key set could not be fetched: nothing is known about the
+ * token, so callers answer 503 and keep the cookies instead of signing the person out during a provider outage.
+ */
+export type TokenVerdict = { status: 'valid'; claims: JwtClaims } | { status: 'invalid' } | { status: 'unavailable' };
+
+function verdict(result: Awaited<ReturnType<typeof verifyJwt>>): TokenVerdict {
+  if (result.valid) return { status: 'valid', claims: result.claims };
+  return result.reason === 'jwks_unavailable' ? { status: 'unavailable' } : { status: 'invalid' };
+}
+
+/** A project access token: `aud` is `authenticated` and `client_id` must be this project's client. */
+export async function verifyAccessToken(config: ProjectAuthConfig, token: string, deps: AuthRouteDeps): Promise<TokenVerdict> {
+  if (deps.verifyToken) {
+    const claims = await deps.verifyToken(token);
+    return claims ? { status: 'valid', claims } : { status: 'invalid' };
+  }
+  return verdict(await verifyJwt(token, { issuerUrl: config.issuerUrl, clientId: config.clientId, fetch: deps.fetch }));
+}
+
+/** An ID token from the code exchange: `aud` is the client id, it carries no `client_id`, and the nonce must match. */
+async function verifyIdToken(config: ProjectAuthConfig, token: string, nonce: string, deps: AuthRouteDeps): Promise<TokenVerdict> {
+  if (deps.verifyToken) {
+    const claims = await deps.verifyToken(token, nonce);
+    return claims ? { status: 'valid', claims } : { status: 'invalid' };
+  }
+  return verdict(await verifyJwt(token, { issuerUrl: config.issuerUrl, audience: config.clientId, nonce, fetch: deps.fetch }));
+}
+
+/** The provider refused the refresh token itself (revoked, reused, expired): the session is over. */
+function refreshRejected(error: unknown): boolean {
+  return error instanceof ProviderError && error.status >= 400 && error.status < 500;
 }
 
 function accessCookie(config: ProjectAuthConfig, token: string, maxAge: number): string {
@@ -142,9 +170,14 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
         return redirect(errorLocation(config, 'session'), [clearCookie(cookie.transaction, { secure: secureCookies(config), maxAge: 0 })]);
       }
 
-      const claims = await verify(config, tokens.idToken ?? tokens.accessToken, tokens.idToken ? transaction.nonce : undefined, deps);
-      if (!claims) {
-        return redirect(errorLocation(config, 'session'), [clearCookie(cookie.transaction, { secure: secureCookies(config), maxAge: 0 })]);
+      // The access token is what the project keeps and later verifies, so it must pass on its own. The ID token, when
+      // present, proves the nonce and must name the same person.
+      const fail = () => redirect(errorLocation(config, 'session'), [clearCookie(cookie.transaction, { secure: secureCookies(config), maxAge: 0 })]);
+      const access = await verifyAccessToken(config, tokens.accessToken, deps);
+      if (access.status !== 'valid') return fail();
+      if (tokens.idToken) {
+        const id = await verifyIdToken(config, tokens.idToken, transaction.nonce, deps);
+        if (id.status !== 'valid' || id.claims.sub !== access.claims.sub) return fail();
       }
 
       const cookies = [
@@ -160,12 +193,41 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
       const origin = request.headers.get('origin');
       if (!isSameOrigin(request.url, origin, config.appUrl)) return json({ error: 'forbidden' }, 403);
       const jar = parseCookies(request.headers.get('cookie'));
-      const accessToken = jar[cookie.access];
-      if (accessToken) {
-        await revokeAllSessions({ issuerUrl: config.issuerUrl, accessToken, fetch: deps.fetch });
-      }
       const next = `${config.hubUrl}/logged-out?return=${encodeURIComponent(config.appUrl)}`;
-      return json({ next }, 200, clearAuthCookies(config));
+      const signedOut = () => json({ next }, 200, clearAuthCookies(config));
+
+      // Revoking needs a live access token. An expired one is refused by the provider, which would leave every other
+      // project signed in, so refresh first when the cookie is missing or no longer verifies.
+      let accessToken = jar[cookie.access];
+      const refreshToken = jar[cookie.refresh];
+      const rotated: string[] = [];
+      const current = accessToken ? await verifyAccessToken(config, accessToken, deps) : ({ status: 'invalid' } as const);
+      if (current.status === 'invalid') {
+        if (!refreshToken) return signedOut();
+        try {
+          const refreshed = await refreshAccessToken({
+            issuerUrl: config.issuerUrl,
+            clientId: config.clientId,
+            clientSecret: config.clientSecret,
+            refreshToken,
+            fetch: deps.fetch,
+          });
+          accessToken = refreshed.accessToken;
+          rotated.push(accessCookie(config, refreshed.accessToken, refreshed.expiresIn));
+          if (refreshed.refreshToken) rotated.push(refreshCookie(config, refreshed.refreshToken));
+        } catch (error) {
+          // A refresh token the provider refuses means there is no session left to revoke.
+          if (refreshRejected(error)) return signedOut();
+          return json({ error: 'revoke_failed' }, 502);
+        }
+      }
+      // `unavailable` (key set down) still revokes with the cookie as it is: the provider checks it itself.
+
+      const revoked = await revokeAllSessions({ issuerUrl: config.issuerUrl, accessToken: accessToken!, fetch: deps.fetch });
+      // Keep the cookies (with any rotated tokens) so "Sign out" can be retried; clearing them here would hide a
+      // session that is still alive in every other project.
+      if (!revoked) return json({ error: 'revoke_failed' }, 502, rotated);
+      return signedOut();
     },
 
     async token(request) {
@@ -179,12 +241,10 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
       const jar = parseCookies(request.headers.get('cookie'));
       const accessToken = jar[cookie.access];
       const refreshToken = jar[cookie.refresh];
-      const cookies: string[] = [];
-      let current = accessToken;
-
-      if (current) {
-        const claims = await verify(config, current, undefined, deps);
-        if (claims) return tokenJson(claims, current);
+      if (accessToken) {
+        const current = await verifyAccessToken(config, accessToken, deps);
+        if (current.status === 'valid') return tokenJson(current.claims, accessToken);
+        if (current.status === 'unavailable') return json({ error: 'unavailable' }, 503);
       }
       if (!refreshToken) return json({ error: 'unauthenticated' }, 401, clearAuthCookies(config));
 
@@ -196,14 +256,16 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
           refreshToken,
           fetch: deps.fetch,
         });
-        const claims = await verify(config, refreshed.idToken ?? refreshed.accessToken, undefined, deps);
-        if (!claims) return json({ error: 'unauthenticated' }, 401, clearAuthCookies(config));
-        cookies.push(accessCookie(config, refreshed.accessToken, refreshed.expiresIn));
+        // Store the rotated tokens whatever happens next: the old refresh token is spent.
+        const cookies = [accessCookie(config, refreshed.accessToken, refreshed.expiresIn)];
         if (refreshed.refreshToken) cookies.push(refreshCookie(config, refreshed.refreshToken));
-        current = refreshed.accessToken;
-        return tokenJson(claims, current, cookies);
-      } catch {
-        return json({ error: 'unauthenticated' }, 401, clearAuthCookies(config));
+        const fresh = await verifyAccessToken(config, refreshed.accessToken, deps);
+        if (fresh.status === 'unavailable') return json({ error: 'unavailable' }, 503, cookies);
+        if (fresh.status === 'invalid') return json({ error: 'unauthenticated' }, 401, clearAuthCookies(config));
+        return tokenJson(fresh.claims, refreshed.accessToken, cookies);
+      } catch (error) {
+        if (refreshRejected(error)) return json({ error: 'unauthenticated' }, 401, clearAuthCookies(config));
+        return json({ error: 'unavailable' }, 503);
       }
     },
   };

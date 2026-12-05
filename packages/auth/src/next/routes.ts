@@ -242,7 +242,9 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
       const jar = parseCookies(request.headers.get('cookie'));
       const accessToken = jar[cookie.access];
       const refreshToken = jar[cookie.refresh];
-      if (accessToken) {
+      // `?refresh=1`: swap in a fresh token even if this one is still valid (the profile changed, claims must follow).
+      const forceRefresh = new URL(request.url).searchParams.get('refresh') === '1';
+      if (accessToken && !(forceRefresh && refreshToken)) {
         const current = await verifyAccessToken(config, accessToken, deps);
         if (current.status === 'valid') return tokenJson(current.claims, accessToken);
         if (current.status === 'unavailable') return json({ error: 'unavailable' }, 503);

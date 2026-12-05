@@ -3,7 +3,8 @@
 import { cookieNames, parseCookies, clearCookie, serializeCookie, authPolicy, hasAccess, isProtectedPath, sanitizeNextPath } from '../core/index.js';
 import type { ProjectAuthConfig } from '../config/index.js';
 import type { AuthUser, WorkspaceSession } from '../core/types.js';
-import { ProviderError, refreshAccessToken } from './provider.js';
+import { ProviderError } from './provider.js';
+import { refreshShared } from './refresh.js';
 import type { JwtClaims } from './jwt.js';
 import { userFromClaims, verifyAccessToken, type AuthRouteDeps } from './routes.js';
 
@@ -53,6 +54,9 @@ export async function authProxy(request: Request, config: ProjectAuthConfig, dep
   const cookies: string[] = [];
 
   let claims: JwtClaims | null = null;
+  // The provider refused the refresh token. It may only be spent because a parallel request just rotated it, in
+  // which case that request is writing the new cookies and ours must not clear them.
+  let refreshRefused = false;
   if (accessToken) {
     const current = await verifyAccessToken(config, accessToken, deps);
     // Do not refresh during a key-set outage: the new token could not be checked either, and the rotation would be wasted.
@@ -62,7 +66,7 @@ export async function authProxy(request: Request, config: ProjectAuthConfig, dep
 
   if (!claims && refreshToken) {
     try {
-      const refreshed = await refreshAccessToken({
+      const refreshed = await refreshShared({
         issuerUrl: config.issuerUrl,
         clientId: config.clientId,
         clientSecret: config.clientSecret,
@@ -79,6 +83,7 @@ export async function authProxy(request: Request, config: ProjectAuthConfig, dep
     } catch (error) {
       // Only a refusal from the provider ends the session; a network or server error is an outage.
       if (!(error instanceof ProviderError && error.status >= 400 && error.status < 500)) return unavailable([]);
+      refreshRefused = true;
     }
   }
 
@@ -86,11 +91,13 @@ export async function authProxy(request: Request, config: ProjectAuthConfig, dep
     return {
       type: 'redirect',
       location: buildLoginUrl(config, `${url.pathname}${url.search}`),
-      cookies: [
-        ...cookies,
-        clearCookie(names.access, { ...cookieOptions(config), maxAge: 0 }),
-        clearCookie(names.refresh, { ...cookieOptions(config), maxAge: 0 }),
-      ],
+      cookies: refreshRefused
+        ? cookies
+        : [
+            ...cookies,
+            clearCookie(names.access, { ...cookieOptions(config), maxAge: 0 }),
+            clearCookie(names.refresh, { ...cookieOptions(config), maxAge: 0 }),
+          ],
     };
   }
 

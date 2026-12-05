@@ -21,6 +21,16 @@ export function cookieNames(secure = true): AuthCookieNames {
   return { access: `${prefix}wds-at`, refresh: `${prefix}wds-rt`, transaction: `${prefix}wds-tx` };
 }
 
+/**
+ * One transaction cookie per login attempt, named after the start of its `state`. Two tabs that sign in at the
+ * same time each keep their own verifier and nonce instead of overwriting one shared cookie. `state` is
+ * base64url, so the suffix is a valid cookie-name token.
+ */
+export function transactionCookieName(base: string, state: string | null | undefined): string | null {
+  if (!state || !/^[A-Za-z0-9_-]{16,}$/.test(state)) return null;
+  return `${base}-${state.slice(0, 16)}`;
+}
+
 export function serializeCookie(name: string, value: string, options: CookieOptions = {}): string {
   const secure = options.secure !== false;
   const parts = [`${name}=${encodeURIComponent(value)}`, `Path=${options.path ?? '/'}`, `Max-Age=${Math.max(0, Math.floor(options.maxAge ?? 0))}`, `SameSite=${options.sameSite ?? 'Lax'}`];

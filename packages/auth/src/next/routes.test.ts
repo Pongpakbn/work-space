@@ -2,8 +2,9 @@
 // verification, so a wrong audience or client claim fails the way it would against Supabase.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineProjectAuth } from '../config/index.js';
-import { cookieNames, createLoginTransaction, serializeTransaction } from '../core/index.js';
+import { cookieNames, createLoginTransaction, serializeTransaction, transactionCookieName } from '../core/index.js';
 import { clearJwksCache } from './jwt.js';
+import { clearRefreshCache } from './refresh.js';
 import { createAuthRoutes, userFromClaims } from './routes.js';
 import { authProxy } from './proxy.js';
 import { CLIENT_ID, ISSUER, createKeyPair, jwksResponse, makeClaims, nowSeconds, sign, type KeyPair } from '../test/jwt-fixtures.js';
@@ -63,6 +64,7 @@ describe('project auth routes', () => {
 
   beforeEach(async () => {
     clearJwksCache();
+    clearRefreshCache();
     keys = await createKeyPair();
   });
 
@@ -70,9 +72,32 @@ describe('project auth routes', () => {
     async function start() {
       const transaction = await createLoginTransaction({ returnTo: '/dashboard' });
       const request = (code = 'code-1', state = transaction.state) =>
-        new Request(`${APP}/auth/callback?code=${code}&state=${state}`, { headers: { cookie: cookieHeader({ [names.transaction]: serializeTransaction(transaction) }) } });
+        new Request(`${APP}/auth/callback?code=${code}&state=${state}`, {
+          headers: { cookie: cookieHeader({ [transactionCookieName(names.transaction, transaction.state)!]: serializeTransaction(transaction) }) },
+        });
       return { transaction, request };
     }
+
+    it('keeps one transaction cookie per login attempt, so two tabs signing in together both complete', async () => {
+      const routes = createAuthRoutes(config, { fetch: provider(keys, { token: async () => tokenJson({ access_token: await sign(keys, makeClaims()), refresh_token: 'rt-1' }) }).fetch });
+      const first = await routes.login(new Request(`${APP}/auth/login?returnTo=/a`));
+      const second = await routes.login(new Request(`${APP}/auth/login?returnTo=/b`));
+      const cookieOf = (response: Response) => {
+        const [pair] = setCookies(response)[0]!.split(';');
+        const [name, value] = [pair!.slice(0, pair!.indexOf('=')), pair!.slice(pair!.indexOf('=') + 1)];
+        return { name, value: decodeURIComponent(value) };
+      };
+      const a = cookieOf(first);
+      const b = cookieOf(second);
+      expect(a.name).not.toBe(b.name);
+      // The browser now holds both cookies; the callback for the first attempt still finds its own.
+      const stateA = new URL(first.headers.get('location')!).searchParams.get('state');
+      const jar = cookieHeader({ [a.name]: a.value, [b.name]: b.value });
+      const done = await routes.callback(new Request(`${APP}/auth/callback?code=c&state=${stateA}`, { headers: { cookie: jar } }));
+      expect(done.headers.get('location')).toBe('/a');
+      // It clears only its own cookie.
+      expect(setCookies(done).some((value) => value.startsWith(`${b.name}=`))).toBe(false);
+    });
 
     it('signs in with a real access token (aud authenticated, client_id) and an ID token whose aud is the client id', async () => {
       const { transaction, request } = await start();
@@ -236,9 +261,33 @@ describe('authProxy', () => {
   let keys: KeyPair;
   beforeEach(async () => {
     clearJwksCache();
+    clearRefreshCache();
     keys = await createKeyPair();
   });
   const request = (cookies: Record<string, string>) => new Request(`${APP}/dashboard`, { headers: { cookie: cookieHeader(cookies) } });
+
+  it('sends one refresh to the provider when several requests carry the same refresh token', async () => {
+    const fresh = await sign(keys, makeClaims());
+    const expired = await sign(keys, makeClaims({ exp: nowSeconds() - 600 }));
+    const fake = provider(keys, { token: () => tokenJson({ access_token: fresh, refresh_token: 'rt-2' }) });
+    const results = await Promise.all([1, 2, 3].map(() => authProxy(request({ [names.access]: expired, [names.refresh]: 'rt-1' }), config, { fetch: fake.fetch })));
+    expect(fake.calls.filter((call) => call.url.endsWith('/oauth/token'))).toHaveLength(1);
+    for (const result of results) {
+      expect(result.type).toBe('next');
+      expect(result.cookies.join('\n')).toContain(`${names.refresh}=rt-2`);
+    }
+    // A request that arrives just after, still holding the spent token, gets the same pair instead of a refusal.
+    const late = await authProxy(request({ [names.access]: expired, [names.refresh]: 'rt-1' }), config, { fetch: fake.fetch });
+    expect(late.type).toBe('next');
+    expect(fake.calls.filter((call) => call.url.endsWith('/oauth/token'))).toHaveLength(1);
+  });
+
+  it('redirects without clearing cookies when the provider refuses the refresh token', async () => {
+    const fake = provider(keys, { token: () => new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 }) });
+    const result = await authProxy(request({ [names.access]: await sign(keys, makeClaims({ exp: nowSeconds() - 600 })), [names.refresh]: 'spent' }), config, { fetch: fake.fetch });
+    expect(result.type).toBe('redirect');
+    expect(result.cookies).toEqual([]);
+  });
 
   it('lets a valid session through', async () => {
     const token = await sign(keys, makeClaims());

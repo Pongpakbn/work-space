@@ -4,5 +4,14 @@
   "status": "active",
   "manifestUrl": "https://clovork.vercel.app/wds-workspace.json",
   "repo": "https://github.com/Pongpakbn/clovork",
-  "registeredAt": "2026-11-26"
+  "registeredAt": "2026-11-26",
+  "auth": {
+    "clientId": "b339570f-6f21-4c09-91db-0364fb4098ab",
+    "redirectUris": [
+      "https://clovork.vercel.app/auth/callback"
+    ],
+    "returnOrigins": [
+      "https://clovork.vercel.app"
+    ]
+  }
 }

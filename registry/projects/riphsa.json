@@ -4,5 +4,14 @@
   "status": "active",
   "manifestUrl": "https://riphsa.vercel.app/wds-workspace.json",
   "repo": "https://github.com/Pongpakbn/riphsa",
-  "registeredAt": "2026-11-23"
+  "registeredAt": "2026-11-23",
+  "auth": {
+    "clientId": "fef6fd98-717a-444c-a194-63b926957362",
+    "redirectUris": [
+      "https://riphsa.vercel.app/auth/callback"
+    ],
+    "returnOrigins": [
+      "https://riphsa.vercel.app"
+    ]
+  }
 }

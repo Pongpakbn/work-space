@@ -4,5 +4,14 @@
   "status": "active",
   "manifestUrl": "https://vaultessed.vercel.app/wds-workspace.json",
   "repo": "https://github.com/Pongpakbn/vaultessed",
-  "registeredAt": "2026-11-23"
+  "registeredAt": "2026-11-23",
+  "auth": {
+    "clientId": "11c35683-65e9-4415-bcc9-8357a0339d17",
+    "redirectUris": [
+      "https://vaultessed.vercel.app/auth/callback"
+    ],
+    "returnOrigins": [
+      "https://vaultessed.vercel.app"
+    ]
+  }
 }

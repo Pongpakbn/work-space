@@ -1,5 +1,11 @@
 # @pongpakbn/auth
 
+## 0.17.2
+
+### Patch Changes
+
+- f3be475: Fix `AccountMenu` crashing with "Primitive.div failed to slot" when the menu opened with an account link; the item now navigates through `onSelect`.
+
 ## 0.17.1
 
 ### Patch Changes

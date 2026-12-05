@@ -180,6 +180,27 @@ describe('Drawer', () => {
     await userEvent.click(within(sheet).getByRole('button', { name: 'ปิด' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
+
+  it('a Modal opened from inside a Drawer stacks above it', async () => {
+    render(
+      <Drawer defaultOpen>
+        <DrawerContent aria-describedby={undefined}>
+          <DrawerTitle>รายละเอียด</DrawerTitle>
+          <Modal>
+            <ModalTrigger asChild><Button>ยื่นให้ดู</Button></ModalTrigger>
+            <ModalContent aria-describedby={undefined}><ModalTitle>ประโยค</ModalTitle></ModalContent>
+          </Modal>
+        </DrawerContent>
+      </Drawer>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'ยื่นให้ดู' }));
+    const modal = await screen.findByRole('dialog', { name: 'ประโยค' });
+    const drawer = document.querySelector('[data-slot="drawer"]');
+    // The modal's outermost layer (its scrim, which holds it) must be on the same layer as the drawer or above; it comes
+    // later in the DOM, so it then paints on top. At z-overlay it was one layer below the drawer and hidden behind it.
+    expect(modal.parentElement).toHaveClass('z-modal');
+    expect(drawer).toHaveClass('z-modal');
+  });
 });
 
 describe('Popover', () => {

@@ -170,18 +170,24 @@ the app's voice (the Thai lines are starting points: say what happened and what 
 | Default avatar | `avatar` | in a round crop (see the gallery) |
 | Decoration | `doodles` | corners only, never behind text |
 
-### App moments
+### Activities (category `activities`)
 
-| App | Situation | Illustration |
+Drawn first for one product, now shared: every drawing here is a general moment, named and described without a product
+(2026-12-03). A product picks the one that fits its own copy; none belongs to a product.
+
+| Situation | Illustration | First drawn for |
 |---|---|---|
-| riphsa | Chat before the first message | `conversation` |
-| riphsa | Nothing to read yet (articles) | `cat-reading` |
-| riphsa | Cards waiting for review | `review-due` |
-| riphsa | Listen and repeat, microphone or audio prompt | `listening` |
-| vaultessed | No savings goal yet | `savings` |
-| vaultessed | Bills coming up | `bills-due` |
-| vaultessed | Import a bank statement | `statement-import` |
-| vaultessed | Spent more than the budget | `over-budget` (calm: say how much is over and what to do) |
+| A chat or thread before the first message | `conversation` | riphsa chat |
+| A reading list or library with nothing to read yet | `cat-reading` | riphsa articles |
+| Items waiting for the person (cards to review, tasks to check) | `review-due` | riphsa review |
+| Audio, voice or microphone prompt | `listening` | riphsa listen and repeat |
+| A goal to save or build toward, before there is one | `savings` | vaultessed goals |
+| Something due soon: deadline, renewal, payment, event | `date-ahead` (was `bills-due`) | vaultessed bills |
+| Importing or processing a long document or list | `paperwork` (was `statement-import`) | vaultessed statement import |
+| A limit, quota or budget went over | `over-limit` (was `over-budget`; calm: say how much is over and what to do) | vaultessed budgets |
+
+A new drawing goes into the shared set only when it reads as a general moment. A drawing that only makes sense in one
+product stays in that product.
 
 ## 12.8 Display rules
 

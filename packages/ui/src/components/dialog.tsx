@@ -44,10 +44,12 @@ const modalSize = {
 export function ModalContent({ size = 'md', dismissible = true, hideCloseButton, className, children, onEscapeKeyDown, onInteractOutside, ...props }: ModalContentProps) {
   return (
     <D.Portal>
-      {/* The scrim is also the scroll container, so tall dialogs scroll on small screens. */}
+      {/* The scrim is also the scroll container, so tall dialogs scroll on small screens. It holds the dialog, so it sits on
+          the modal layer, not the overlay layer: the content's own z-index only counts inside this stacking context, and at
+          z-overlay a Modal opened from a Drawer (whose content is on z-modal) would open behind the Drawer. */}
       <D.Overlay
         className={cn(
-          'wds-anim-fade fixed inset-0 z-overlay grid place-items-center overflow-y-auto bg-(--wds-dialog-scrim)',
+          'wds-anim-fade fixed inset-0 z-modal grid place-items-center overflow-y-auto bg-(--wds-dialog-scrim)',
           size === 'fullscreen' ? 'p-0' : 'p-layout-gutter',
         )}
       >

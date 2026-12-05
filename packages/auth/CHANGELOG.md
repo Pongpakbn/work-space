@@ -1,5 +1,11 @@
 # @pongpakbn/auth
 
+## 0.17.1
+
+### Patch Changes
+
+- f59fd31: `ProfileDialog` starts from the current profile each time the parent opens it, not only when Radix asks to open.
+
 ## 0.17.0
 
 ### Minor Changes

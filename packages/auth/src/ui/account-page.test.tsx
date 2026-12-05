@@ -45,7 +45,7 @@ describe('AccountPage', () => {
     await userEvent.clear(input);
     await userEvent.type(input, '  Maxine ');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({ displayName: 'Maxine', avatar: null }));
+    await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({ displayName: 'Maxine' }));
     expect(await screen.findByText('Saved')).toHaveAttribute('role', 'status');
   });
 
@@ -79,21 +79,17 @@ describe('AccountPage', () => {
     expect(await screen.findByText('That is not your current password.')).toBeInTheDocument();
   });
 
-  it('lets the user pick a cat or initials and saves the choice', async () => {
+  it('lets the user pick a cat and saves the choice', async () => {
     const { saveProfile } = setup({ user: { ...user, avatar: 'ginger' } });
     expect(screen.getByRole('radio', { name: /Marmalade/ })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Initials' })).not.toBeChecked();
     await userEvent.click(screen.getByRole('radio', { name: /Peaches/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({ displayName: 'Max', avatar: 'calico' }));
-    await userEvent.click(screen.getByRole('radio', { name: 'Initials' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(saveProfile).toHaveBeenLastCalledWith({ displayName: 'Max', avatar: null }));
   });
 
   it('hides the avatar picker when no avatars are provided', () => {
     setup({ avatars: undefined });
-    expect(screen.queryByRole('radio', { name: 'Initials' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   });
 
   it('keeps Delete disabled until the typed email matches and a password is entered, then deletes', async () => {

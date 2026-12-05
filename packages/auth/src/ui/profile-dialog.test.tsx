@@ -8,7 +8,7 @@ const avatars = [
   { id: 'calico', name: 'Peaches', src: '/cat-avatars/cat-calico.webp' },
 ];
 
-function setup(onSave = vi.fn(async () => true), avatar: string | undefined = 'ginger') {
+function setup(onSave = vi.fn(async () => true), avatar: string = 'ginger') {
   const onOpenChange = vi.fn();
   render(<ProfileDialog open onOpenChange={onOpenChange} user={{ displayName: 'Max', avatar }} avatars={avatars} lang="en" onSave={onSave} accountHref="https://hub.example.test/account" />);
   return { onSave, onOpenChange };
@@ -64,12 +64,11 @@ describe('ProfileDialog', () => {
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
 
-  it('sends null when going back to initials', async () => {
-    const { onSave } = setup();
-    const u = userEvent.setup();
-    await u.click(screen.getByRole('radio', { name: 'Initials' }));
-    await u.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ avatar: null }));
+  it('has no initials option and starts with no card chosen for someone without a cat', () => {
+    setup(undefined, '');
+    expect(screen.queryByRole('radio', { name: 'Initials' })).toBeNull();
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+    for (const radio of screen.getAllByRole('radio')) expect(radio).not.toBeChecked();
   });
 });
 

@@ -117,8 +117,9 @@ export const Account: Story = {
     await expect(canvas.getByRole('heading', { level: 1, name: label(globals, 'auth.account.title') })).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: label(globals, 'auth.account.save') }));
     await expect(await canvas.findByText(label(globals, 'auth.account.saved'))).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole('radio', { name: label(globals, 'auth.account.avatar.initials') }));
-    await expect(canvas.getByRole('radio', { name: label(globals, 'auth.account.avatar.initials') })).toBeChecked();
+    const cat = canvas.getAllByRole('radio')[1];
+    await userEvent.click(cat);
+    await expect(cat).toBeChecked();
   },
 };
 

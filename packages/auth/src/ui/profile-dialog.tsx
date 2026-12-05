@@ -10,7 +10,7 @@ import type { AuthLang } from '../core/types.js';
 import { validateDisplayName } from '../core/validation.js';
 import { translate } from '../i18n/messages.js';
 import type { AccountAvatar } from './account-page.js';
-import { AVATAR_INITIALS, AvatarGrid } from './avatar-grid.js';
+import { AvatarGrid } from './avatar-grid.js';
 
 export interface ProfileDialogProps {
   open: boolean;
@@ -19,13 +19,13 @@ export interface ProfileDialogProps {
   user: { displayName?: string; username?: string; avatar?: string };
   avatars: readonly AccountAvatar[];
   lang?: AuthLang;
-  /** Only the fields that changed are passed. `avatar: null` = initials. Resolve true when saved. */
-  onSave(changes: { displayName?: string; avatar?: string | null }): Promise<boolean>;
+  /** Only the fields that changed are passed. Resolve true when saved. */
+  onSave(changes: { displayName?: string; avatar?: string }): Promise<boolean>;
   /** The Workspace account page, where the password is changed. */
   accountHref: string;
 }
 
-const choiceOf = (avatar: string | undefined, avatars: readonly AccountAvatar[]) => (avatar && avatars.some((item) => item.id === avatar) ? avatar : AVATAR_INITIALS);
+const choiceOf = (avatar: string | undefined, avatars: readonly AccountAvatar[]) => (avatar && avatars.some((item) => item.id === avatar) ? avatar : '');
 
 export function ProfileDialog({ open, onOpenChange, user, avatars, lang = 'en', onSave, accountHref }: ProfileDialogProps) {
   const t = (key: string) => translate(lang, key);
@@ -58,9 +58,9 @@ export function ProfileDialog({ open, onOpenChange, user, avatars, lang = 'en', 
     const invalid = validateDisplayName(name);
     setNameError(invalid ? t(invalid) : undefined);
     if (invalid) return;
-    const changes: { displayName?: string; avatar?: string | null } = {};
+    const changes: { displayName?: string; avatar?: string } = {};
     if (name.trim() !== startName) changes.displayName = name.trim();
-    if (choice !== choiceOf(user.avatar, avatars)) changes.avatar = choice === AVATAR_INITIALS ? null : choice;
+    if (choice && choice !== choiceOf(user.avatar, avatars)) changes.avatar = choice;
     if (Object.keys(changes).length === 0) {
       onOpenChange(false);
       return;
@@ -87,7 +87,7 @@ export function ProfileDialog({ open, onOpenChange, user, avatars, lang = 'en', 
           </Field>
           <div className="flex flex-col gap-stack-xs">
             <p className="m-0 text-label-md text-text-primary">{t('auth.account.avatar.legend')}</p>
-            <AvatarGrid legend={t('auth.account.avatar.legend')} avatars={avatars} value={choice} onValueChange={(value) => { setChoice(value); setFailed(false); }} initialsLabel={t('auth.account.avatar.initials')} initialsMark={name.trim().charAt(0)} disabled={saving} />
+            <AvatarGrid legend={t('auth.account.avatar.legend')} avatars={avatars} value={choice} onValueChange={(value) => { setChoice(value); setFailed(false); }} disabled={saving} />
           </div>
           <div className="flex flex-col gap-stack-xs rounded-container-sm border border-border-subtle p-inset-md">
             <p className="m-0 text-label-md text-text-primary">{t('auth.profileDialog.password.title')}</p>

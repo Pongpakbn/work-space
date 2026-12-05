@@ -3,7 +3,7 @@
 // change in every project. The password is not here on purpose: it is changed on the Workspace (a link), so it is never
 // typed on a project page. The project passes `onSave` (saveProfile from @pongpakbn/auth/browser).
 // It reads its strings with `lang` directly instead of a provider, so it never touches the project's <html lang>.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Button, Field, Input, Modal, ModalBody, ModalClose, ModalContent, ModalDescription, ModalFooter, ModalHeader, ModalTitle } from '@pongpakbn/ui';
 import { ExternalLinkIcon } from '@pongpakbn/icons';
 import type { AuthLang } from '../core/types.js';
@@ -36,15 +36,20 @@ export function ProfileDialog({ open, onOpenChange, user, avatars, lang = 'en', 
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  // The project opens this by setting `open`, which Radix does not report back, so start from what is saved
+  // every time it opens, not only when Radix asks to.
+  useEffect(() => {
+    if (!open) return;
+    setName(user.displayName ?? user.username ?? '');
+    setChoice(choiceOf(user.avatar, avatars));
+    setNameError(undefined);
+    setFailed(false);
+    // Only when it opens: edits in progress must survive a profile refresh behind the dialog.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   const changeOpen = (next: boolean) => {
     if (saving) return;
-    if (next) {
-      // Every time it opens it starts from what is saved now.
-      setName(startName);
-      setChoice(choiceOf(user.avatar, avatars));
-      setNameError(undefined);
-      setFailed(false);
-    }
     onOpenChange(next);
   };
 

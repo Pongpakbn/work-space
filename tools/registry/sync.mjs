@@ -8,11 +8,12 @@
 //
 // A failing project never fails a sync: the previous snapshot stays and the error is recorded on it (and
 // printed as a warning). Only --check fails, and only for a registration that is active or deprecated, or new
-// or changed in this branch. An invalid registration file always fails.
+// or changed in this branch. An invalid registration file always fails. Sign-in (13.11 step 6): a registration this
+// branch adds must have an auth block; an existing active one gets a warning until registry/auth-policy.json's cut-off.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { ROOT, REGISTRY, createValidators, iconNames, brandNames, currentVersions, checkManifest, buildProjectsFile } from './lib.mjs';
+import { ROOT, REGISTRY, createValidators, iconNames, brandNames, currentVersions, checkManifest, buildProjectsFile, readAuthPolicy, authProblem } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
@@ -55,10 +56,13 @@ async function fetchJson(url, probe) {
   }
 }
 
-/** Registrations that changed (or are new) against the base branch; if git cannot tell, assume all did. */
-function changedRegistrations() {
+/**
+ * Registrations that changed (or are new) against the base branch; if git cannot tell, assume all did. With
+ * `addedOnly`, only the files this branch adds; if git cannot tell, null (callers then treat none as new).
+ */
+function changedRegistrations({ addedOnly = false } = {}) {
   try {
-    const out = execFileSync('git', ['diff', '--name-only', `${base}...HEAD`, '--', 'registry/projects'], { cwd: ROOT, encoding: 'utf8' });
+    const out = execFileSync('git', ['diff', '--name-only', ...(addedOnly ? ['--diff-filter=A'] : []), `${base}...HEAD`, '--', 'registry/projects'], { cwd: ROOT, encoding: 'utf8' });
     return new Set(out.split('\n').filter(Boolean).map((f) => path.basename(f, '.json')));
   } catch {
     return null;
@@ -76,6 +80,8 @@ const fatal = [];
 const warnings = [];
 const entries = [];
 const changed = check ? changedRegistrations() : null;
+const added = check ? changedRegistrations({ addedOnly: true }) : null;
+const authPolicy = readAuthPolicy();
 
 for (const file of files) {
   const id = path.basename(file, '.json');
@@ -94,6 +100,10 @@ for (const file of files) {
   // A project is held to the strict gate when it is live, or when this branch adds or changes it.
   const strict = registration.status !== 'proposed' || changed === null || changed.has(id);
   const report = (message) => (check && strict ? problems : warnings).push(`${id}: ${message}`);
+
+  // Sign-in through the Workspace: an error fails --check (and only --check); a warning is printed in every mode.
+  const auth = authProblem(registration, { isNew: added?.has(id) ?? false, requiredFrom: authPolicy.requiredFrom });
+  if (auth) (auth.level === 'error' && check ? problems : warnings).push(`${id}: ${auth.message}`);
 
   if (!offline) {
     let error = null;

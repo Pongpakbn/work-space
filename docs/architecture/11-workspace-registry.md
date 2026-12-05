@@ -306,7 +306,7 @@ shown project (a retired or hidden project has no page). The home page links to 
 The Workspace UI is not a Storybook page. It is its own small web app, `apps/workspace` (package `@pongpakbn/workspace`),
 built with Next.js as a **static export** (`output: 'export'`): no server, no database, no sign-in. Storybook stays what it is,
 the design system's component and pattern documentation, served by the same site at `/storybook/` and linked from the
-Workspace rail and header. `workspace:build` builds it into `out/storybook/` after the Next.js export; a production build
+Workspace rail and header. `workspace:build` builds it into `public/storybook/` before `next build` (revised by 13.12: the hub now has a server for the auth routes, so there is no `out/`); a production build
 links there by default (override with `NEXT_PUBLIC_STORYBOOK_URL`). In `workspace:dev` the link is hidden unless that
 variable is set.
 
@@ -351,7 +351,7 @@ To change a token, change its source in `packages/tokens`; nothing here edits it
 
 - Data: `registry:sync` writes `apps/workspace/data/projects.generated.json` (committed), so the site builds offline and a
   failing project never breaks the build. `generateStaticParams` builds one page per shown project; any other id is a 404.
-- Scripts: `npm run workspace:dev` (port 4320) and `npm run workspace:build` (output in `apps/workspace/out/`, git-ignored).
+- Scripts: `npm run workspace:dev` (port 4320) and `npm run workspace:build` (output in `apps/workspace/.next/`; the Storybook build lands in `apps/workspace/public/storybook/`, git-ignored).
 - Tests: `apps/workspace/test` (vitest, jsdom, axe) run in `packages:test`. Contrast is enforced at the token level and in
   Storybook, as for the other packages.
 - Not here: editing, creating or approving anything. Changing a project means changing its repository (the manifest follows

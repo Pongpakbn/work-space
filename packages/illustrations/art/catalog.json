@@ -186,6 +186,12 @@
     "use": "A calm pause: a welcome back or a quiet page with little on it."
   },
   {
+    "name": "cat-yarn",
+    "category": "character",
+    "title": "Cat playing with yarn",
+    "use": "A relaxed, playful moment: the sign-in background (beside unauthorized) and quiet pages."
+  },
+  {
     "name": "avatar",
     "category": "character",
     "title": "Avatar",

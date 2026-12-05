@@ -1,0 +1,19 @@
+export {
+  signInWithUsername,
+  registerAccount,
+  requestPasswordReset,
+  updatePassword,
+  updateDisplayName,
+  changePassword,
+  deleteAccount,
+  signOutEverywhere,
+  fetchHubUser,
+  resolveUsernameEmail,
+  verifyEmailToken,
+  HubAuthError,
+  type HubTokens,
+  type HubAuthErrorCode,
+} from './client.js';
+export { buildAllowList, findClientByClientId, decideConsent, decideRedirect, findReturnProject, clientsFromRegistry, type AuthClient, type ConsentDecision } from './allow-list.js';
+export { hubCookieNames, createHubSessionCookies, clearHubSessionCookies, readHubSessionCookies, getHubSession, type HubSession } from './session.js';
+export { getAuthorizationDetails, approveAuthorization, denyAuthorization, type AuthorizationDetails, type OAuthDeps } from './oauth.js';

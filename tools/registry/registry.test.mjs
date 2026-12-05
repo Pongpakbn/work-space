@@ -216,3 +216,36 @@ test('withoutTiming: drops only the fields every sync rewrites', async () => {
   assert.deepEqual(withoutTiming(file('2026-11-24T10:00:00Z', 120)), withoutTiming(file('2026-11-25T10:00:00Z', 900)));
   assert.deepEqual(withoutTiming({ manifest: manifest(), lastError: null }), { manifest: manifest(), lastError: null });
 });
+
+test('authProblem: a project with an auth block passes, whatever its status or the date', async () => {
+  const { authProblem } = await import('./lib.mjs');
+  const auth = { clientId: 'c1', redirectUris: ['https://vault.example.dev/auth/callback'], returnOrigins: ['https://vault.example.dev'] };
+  assert.equal(authProblem({ ...registration, auth }, { isNew: true, requiredFrom: '2026-01-01', today: '2026-12-04' }), null);
+  assert.deepEqual(validators.registration({ ...registration, auth }), []);
+});
+
+test('authProblem: a new registration without auth is an error at once', async () => {
+  const { authProblem } = await import('./lib.mjs');
+  assert.equal(authProblem(registration, { isNew: true })?.level, 'error');
+  assert.equal(authProblem({ ...registration, status: 'proposed' }, { isNew: true })?.level, 'error');
+});
+
+test('authProblem: an existing active project warns until the cut-off, then fails from that day on', async () => {
+  const { authProblem } = await import('./lib.mjs');
+  assert.equal(authProblem(registration, { requiredFrom: null, today: '2027-06-01' })?.level, 'warning');
+  assert.equal(authProblem(registration, { requiredFrom: '2027-01-15', today: '2027-01-14' })?.level, 'warning');
+  assert.equal(authProblem(registration, { requiredFrom: '2027-01-15', today: '2027-01-15' })?.level, 'error');
+  assert.match(authProblem(registration, { requiredFrom: '2027-01-15', today: '2027-01-14' }).message, /required from 2027-01-15/);
+});
+
+test('authProblem: existing proposed and deprecated projects are not held to it', async () => {
+  const { authProblem } = await import('./lib.mjs');
+  assert.equal(authProblem({ ...registration, status: 'proposed' }, { requiredFrom: '2026-01-01', today: '2026-12-04' }), null);
+  assert.equal(authProblem({ ...registration, status: 'deprecated' }, { requiredFrom: '2026-01-01', today: '2026-12-04' }), null);
+});
+
+test('readAuthPolicy: the shipped policy file is valid', async () => {
+  const { readAuthPolicy } = await import('./lib.mjs');
+  const { requiredFrom } = readAuthPolicy();
+  assert.ok(requiredFrom === null || /^\d{4}-\d{2}-\d{2}$/.test(requiredFrom));
+});

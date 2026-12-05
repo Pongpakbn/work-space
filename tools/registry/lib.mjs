@@ -225,3 +225,27 @@ export function buildProjectsFile(entries, current) {
     .sort((a, b) => a.name.localeCompare(b.name));
   return { current, projects };
 }
+
+/** The sign-in policy file: when an existing project's missing `auth` block turns from a warning into an error. */
+export function readAuthPolicy() {
+  const file = path.join(REGISTRY, 'auth-policy.json');
+  const value = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  const requiredFrom = value.requiredFrom ?? null;
+  if (requiredFrom !== null && !/^\d{4}-\d{2}-\d{2}$/.test(requiredFrom)) throw new Error(`registry/auth-policy.json: requiredFrom must be YYYY-MM-DD or null, got ${JSON.stringify(requiredFrom)}`);
+  return { requiredFrom };
+}
+
+/**
+ * Every project in the Workspace signs in through the Workspace (13.11 step 6). Returns null when the registration is
+ * fine, otherwise `{ level, message }`: an `error` for a registration this branch adds, or for any active one once the
+ * cut-off date has passed; a `warning` for an existing active one before that. Proposed, deprecated and retired
+ * registrations are not held to it (they are not live, or are on their way out).
+ */
+export function authProblem(registration, { isNew = false, requiredFrom = null, today = new Date().toISOString().slice(0, 10) } = {}) {
+  if (registration.auth) return null;
+  if (!isNew && registration.status !== 'active') return null;
+  const message = 'no auth block: every Workspace project signs in through the Workspace (docs/architecture/13-auth-sso.md, 13.11)';
+  if (isNew) return { level: 'error', message: `${message}; a new registration needs it before it can be added` };
+  if (requiredFrom !== null && today >= requiredFrom) return { level: 'error', message: `${message}; required since ${requiredFrom}` };
+  return { level: 'warning', message: requiredFrom ? `${message}; required from ${requiredFrom}` : message };
+}

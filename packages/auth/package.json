@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/auth",
-  "version": "0.17.2",
+  "version": "0.18.0",
   "description": "Workspace sign-in for every project: UI forms, PKCE/OAuth client helpers, redirect allow-lists and Next.js route protection.",
   "type": "module",
   "sideEffects": [

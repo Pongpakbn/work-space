@@ -1,5 +1,11 @@
 # @pongpakbn/auth
 
+## 0.18.0
+
+### Minor Changes
+
+- b6a4533: Remove the "initials" choice from the avatar picker (`AvatarGrid`, `ProfileDialog`, `AccountPage`). The picker now offers only the cats, and someone without a cat starts with none selected. `AVATAR_INITIALS` and the `initialsLabel` / `initialsMark` props are gone.
+
 ## 0.17.2
 
 ### Patch Changes

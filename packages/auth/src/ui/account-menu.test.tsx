@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { AuthI18nProvider } from '../i18n/provider.js';
 import { AccountMenu } from './account-menu.js';
 
@@ -26,5 +27,18 @@ describe('AccountMenu avatar', () => {
     const trigger = renderMenu();
     expect(trigger.querySelector('img')).toBeNull();
     expect(trigger.querySelector('svg')).not.toBeNull();
+  });
+});
+
+describe('AccountMenu items', () => {
+  it('opens with the account item and the sign-out item without a Slot error', async () => {
+    render(
+      <AuthI18nProvider lang="en" persist={false}>
+        <AccountMenu user={user} accountHref="https://hub.example.test/account" />
+      </AuthI18nProvider>,
+    );
+    await userEvent.setup().click(screen.getByRole('button', { name: /Max/ }));
+    expect(await screen.findByRole('menuitem', { name: /Workspace account/ })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /Sign out/ })).toBeInTheDocument();
   });
 });

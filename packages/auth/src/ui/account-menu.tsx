@@ -34,8 +34,9 @@ export function AccountMenu({ user, avatarSrc, accountHref, logoutUrl = '/auth/l
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           {accountHref && (
-            <DropdownMenuItem icon={<ExternalLinkIcon size="sm" />} asChild>
-              <a href={accountHref}>{t('auth.accountMenu.account')}</a>
+            // No asChild: the item renders icon and label as several children, which a Slot rejects.
+            <DropdownMenuItem icon={<ExternalLinkIcon size="sm" />} onSelect={() => window.location.assign(accountHref)}>
+              {t('auth.accountMenu.account')}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem icon={<LogOutIcon size="sm" />} onSelect={() => { setFailed(false); signOut({ logoutUrl }).then((ok) => { if (!ok) setFailed(true); }); }}>

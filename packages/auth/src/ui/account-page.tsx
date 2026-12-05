@@ -8,7 +8,7 @@ import type { AuthFieldErrorKey, AuthFormErrorKey, AuthUser } from '../core/type
 import { validateConfirmPassword, validateDisplayName, validateNewPassword, validateRequiredPassword } from '../core/validation.js';
 import { useAuthI18n } from '../i18n/provider.js';
 import { ErrorSummary } from './error-summary.js';
-import { AvatarGrid, AVATAR_INITIALS } from './avatar-grid.js';
+import { AvatarGrid } from './avatar-grid.js';
 import { PasswordField } from './password-field.js';
 import { SignOutButton } from './sign-out-button.js';
 import { useAuthScope } from './auth-layout.js';
@@ -63,11 +63,9 @@ function Section({ title, titleId, children, danger = false }: { title: string; 
   );
 }
 
-const INITIALS = AVATAR_INITIALS;
-
 function ProfileSection({ user, avatars, saveProfile }: Pick<AccountPageProps, 'user' | 'avatars' | 'saveProfile'>) {
   const { t } = useAuthI18n();
-  const [avatar, setAvatar] = useState(user.avatar && avatars?.some((item) => item.id === user.avatar) ? user.avatar : INITIALS);
+  const [avatar, setAvatar] = useState(user.avatar && avatars?.some((item) => item.id === user.avatar) ? user.avatar : '');
   const [displayName, setDisplayName] = useState(user.displayName ?? '');
   const [error, setError] = useState<AuthFieldErrorKey | undefined>();
   const [formError, setFormError] = useState<AuthFormErrorKey | undefined>();
@@ -86,7 +84,7 @@ function ProfileSection({ user, avatars, saveProfile }: Pick<AccountPageProps, '
     }
     setSaving(true);
     setFormError(undefined);
-    const result = await saveProfile({ displayName: displayName.trim(), ...(avatars ? { avatar: avatar === INITIALS ? null : avatar } : {}) });
+    const result = await saveProfile({ displayName: displayName.trim(), ...(avatars && avatar ? { avatar } : {}) });
     setSaving(false);
     if (result.ok) {
       setSaved(true);
@@ -103,7 +101,7 @@ function ProfileSection({ user, avatars, saveProfile }: Pick<AccountPageProps, '
         {avatars && avatars.length > 0 && (
           <div className="flex flex-col gap-stack-xs">
             <p className="m-0 text-label-md text-text-primary">{t('auth.account.avatar.legend')}</p>
-            <AvatarGrid legend={t('auth.account.avatar.legend')} avatars={avatars} value={avatar} onValueChange={(value) => { setAvatar(value); setSaved(false); }} initialsLabel={t('auth.account.avatar.initials')} initialsMark={displayName.trim().charAt(0)} />
+            <AvatarGrid legend={t('auth.account.avatar.legend')} avatars={avatars} value={avatar} onValueChange={(value) => { setAvatar(value); setSaved(false); }} />
           </div>
         )}
         <Field id="account-display-name" label={t('auth.account.displayName.label')} error={error ? t(error) : undefined}>

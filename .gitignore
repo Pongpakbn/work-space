@@ -18,4 +18,5 @@ packages/auth/dist/
 .turbo/
 tools/visual/out/
 apps/workspace/out/
+apps/workspace/public/storybook/
 apps/workspace/data/tokens.generated.json

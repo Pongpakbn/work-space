@@ -15,7 +15,7 @@ describe('saveAvatar', () => {
     expect(await saveAvatar('calico', { cache, hubUrl: 'https://hub.example.test/', fetch: fetchMock as unknown as typeof fetch })).toBe(true);
 
     const [hubUrl, hubInit] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(hubUrl).toBe('https://hub.example.test/api/profile');
+    expect(hubUrl).toBe('https://hub.example.test/api/profile/');
     expect(hubInit.method).toBe('POST');
     expect((hubInit.headers as Record<string, string>).authorization).toBe('Bearer at');
     expect(hubInit.credentials).toBe('omit');

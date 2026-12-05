@@ -1,4 +1,5 @@
-// Change the profile picture from a project. The project cannot write to the account itself (Supabase refuses
+// Change the profile picture from a project. The hub has trailingSlash on, and a cross-origin preflight cannot follow a redirect, so the URL ends with a slash.
+// The project cannot write to the account itself (Supabase refuses
 // OAuth tokens there), so the Workspace does it: this sends the project's access token to the hub, which checks it.
 import type { TokenCache } from './token.js';
 
@@ -16,7 +17,7 @@ export async function saveAvatar(avatar: string | null, { cache, hubUrl, tokenUr
   const accessToken = await cache.getAccessToken();
   if (!accessToken) return false;
   try {
-    const response = await fetchImpl(`${hubUrl.replace(/\/$/, '')}/api/profile`, {
+    const response = await fetchImpl(`${hubUrl.replace(/\/$/, '')}/api/profile/`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${accessToken}` },
       body: JSON.stringify({ avatar }),

@@ -58,3 +58,10 @@
   .wds-auth-perched { --wds-auth-perch-size: 7rem; padding-top: 0; }
   .wds-auth-perch { top: calc(var(--wds-auth-perch-size) * -0.845); right: 1.5rem; }
 }
+
+/* The password field draws its own show/hide button. Edge adds a second, native reveal button inside every
+   password input; hide it so there is one eye, not two. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}

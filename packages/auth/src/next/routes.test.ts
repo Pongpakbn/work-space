@@ -139,6 +139,31 @@ describe('project auth routes', () => {
       expect(setCookies(response).join('\n')).toContain(`${names.refresh}=rt-2`);
     });
 
+    it('?refresh=1 swaps in a fresh token even though the current one is still valid', async () => {
+      const current = await sign(keys, makeClaims());
+      const fresh = await sign(keys, makeClaims({ user_metadata: { avatar: 'calico' } }));
+      const fake = provider(keys, { token: () => tokenJson({ access_token: fresh, refresh_token: 'rt-2' }) });
+      const request = (url: string) => new Request(url, { headers: { 'x-wds-auth': '1', 'sec-fetch-site': 'same-origin', cookie: cookieHeader({ [names.access]: current, [names.refresh]: 'rt-1' }) } });
+      const routes = createAuthRoutes(config, { fetch: fake.fetch });
+
+      const plain = await routes.token(request(`${APP}/auth/token`));
+      expect(((await plain.json()) as { accessToken: string }).accessToken).toBe(current);
+
+      const forced = await routes.token(request(`${APP}/auth/token?refresh=1`));
+      const body = (await forced.json()) as { accessToken: string; user: { avatar?: string } };
+      expect(body.accessToken).toBe(fresh);
+      expect(body.user.avatar).toBe('calico');
+      expect(setCookies(forced).join('\n')).toContain(`${names.refresh}=rt-2`);
+    });
+
+    it('?refresh=1 without a refresh token still answers with the valid access token', async () => {
+      const current = await sign(keys, makeClaims());
+      const response = await createAuthRoutes(config, { fetch: provider(keys, { token: () => tokenJson({}) }).fetch }).token(
+        new Request(`${APP}/auth/token?refresh=1`, { headers: { 'x-wds-auth': '1', 'sec-fetch-site': 'same-origin', cookie: cookieHeader({ [names.access]: current }) } }),
+      );
+      expect(response.status).toBe(200);
+    });
+
     it('answers 503 without clearing cookies when the key set is unreachable', async () => {
       const token = await sign(keys, makeClaims());
       const fake = provider(keys, { token: () => tokenJson({}), jwks: () => new Response('down', { status: 503 }) });

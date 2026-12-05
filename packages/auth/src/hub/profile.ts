@@ -1,0 +1,105 @@
+// Change the profile picture from a project.
+//
+// Supabase refuses to let an OAuth access token edit the account (PUT /user answers 403), so a project cannot
+// save a new avatar itself. It sends its access token here instead. The hub checks the token, then writes the
+// avatar with its own admin key, for the token's owner only. Nothing but the avatar id can be written, and only
+// ids the caller lists as valid.
+import { matchReturnOrigin } from '../core/redirect.js';
+import { verifyJwt, type JwtVerifyOptions } from '../next/jwt.js';
+import type { HubAuthConfig } from '../config/index.js';
+import { findClientByClientId, type AuthClient } from './allow-list.js';
+
+export interface AvatarRequestDeps {
+  clients: readonly AuthClient[];
+  config: HubAuthConfig;
+  /** True for an avatar id the catalogue offers (the hub passes isCatAvatarId). */
+  isAvatarId(value: unknown): boolean;
+  fetch?: typeof fetch;
+  /** Tests replace token verification; production leaves it out. */
+  verify?(token: string): Promise<{ sub: string; client_id?: string } | null>;
+}
+
+const MAX_BODY_BYTES = 1024;
+
+function corsHeaders(origin: string | null): Record<string, string> {
+  return origin ? { 'access-control-allow-origin': origin, vary: 'Origin' } : { vary: 'Origin' };
+}
+
+function reply(status: number, body: unknown, origin: string | null): Response {
+  return new Response(body === null ? null : JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...corsHeaders(origin) },
+  });
+}
+
+/** The caller's origin when it is a registered project origin (exact match, https), otherwise null. */
+function registeredOrigin(request: Request, clients: readonly AuthClient[]): string | null {
+  const origin = request.headers.get('origin');
+  if (!origin) return null;
+  return clients.some((client) => matchReturnOrigin(origin, client.returnOrigins)) ? origin : null;
+}
+
+export async function handleAvatarRequest(request: Request, deps: AvatarRequestDeps): Promise<Response> {
+  const origin = registeredOrigin(request, deps.clients);
+
+  if (request.method === 'OPTIONS') {
+    if (!origin) return new Response(null, { status: 403 });
+    return new Response(null, {
+      status: 204,
+      headers: { ...corsHeaders(origin), 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '600' },
+    });
+  }
+  if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { allow: 'POST, OPTIONS' } });
+  // A browser always sends Origin on a cross-origin POST. Without a registered one, refuse before touching the token.
+  if (!origin) return reply(403, { error: 'forbidden' }, null);
+  if (!deps.config.serviceRoleKey) return reply(503, { error: 'unavailable' }, origin);
+
+  const header = request.headers.get('authorization') ?? '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!token) return reply(401, { error: 'unauthenticated' }, origin);
+
+  let claims: { sub: string; client_id?: string } | null;
+  if (deps.verify) {
+    claims = await deps.verify(token);
+  } else {
+    const options: JwtVerifyOptions = { issuerUrl: deps.config.issuerUrl, fetch: deps.fetch };
+    const result = await verifyJwt(token, options);
+    if (!result.valid && result.reason === 'jwks_unavailable') return reply(503, { error: 'unavailable' }, origin);
+    claims = result.valid ? result.claims : null;
+  }
+  if (!claims?.sub) return reply(401, { error: 'unauthenticated' }, origin);
+
+  // The token must belong to a registered project, and that project must be the page that is calling.
+  const client = findClientByClientId(deps.clients, claims.client_id);
+  if (!client || !matchReturnOrigin(origin, client.returnOrigins)) return reply(403, { error: 'forbidden' }, origin);
+
+  const declared = Number(request.headers.get('content-length') ?? '0');
+  if (declared > MAX_BODY_BYTES) return reply(413, { error: 'too_large' }, origin);
+  let body: unknown;
+  try {
+    const text = await request.text();
+    if (text.length > MAX_BODY_BYTES) return reply(413, { error: 'too_large' }, origin);
+    body = JSON.parse(text);
+  } catch {
+    return reply(400, { error: 'invalid' }, origin);
+  }
+  const avatar = (body as { avatar?: unknown } | null)?.avatar;
+  if (avatar !== null && !(typeof avatar === 'string' && deps.isAvatarId(avatar))) return reply(400, { error: 'invalid_avatar' }, origin);
+
+  const fetchImpl = deps.fetch ?? fetch;
+  try {
+    const response = await fetchImpl(`${deps.config.issuerUrl.replace(/\/$/, '')}/auth/v1/admin/users/${encodeURIComponent(claims.sub)}`, {
+      method: 'PUT',
+      headers: {
+        'content-type': 'application/json',
+        apikey: deps.config.serviceRoleKey,
+        authorization: `Bearer ${deps.config.serviceRoleKey}`,
+      },
+      body: JSON.stringify({ user_metadata: { avatar } }),
+    });
+    if (!response.ok) return reply(502, { error: 'failed' }, origin);
+  } catch {
+    return reply(502, { error: 'failed' }, origin);
+  }
+  return reply(200, { avatar }, origin);
+}

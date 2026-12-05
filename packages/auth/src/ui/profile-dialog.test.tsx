@@ -1,0 +1,74 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { ProfileDialog } from './profile-dialog.js';
+
+const avatars = [
+  { id: 'ginger', name: 'Marmalade', src: '/cat-avatars/cat-ginger.webp', description: 'ginger' },
+  { id: 'calico', name: 'Peaches', src: '/cat-avatars/cat-calico.webp' },
+];
+
+function setup(onSave = vi.fn(async () => true), avatar: string | undefined = 'ginger') {
+  const onOpenChange = vi.fn();
+  render(<ProfileDialog open onOpenChange={onOpenChange} user={{ displayName: 'Max', avatar }} avatars={avatars} lang="en" onSave={onSave} accountHref="https://hub.example.test/account" />);
+  return { onSave, onOpenChange };
+}
+
+describe('ProfileDialog', () => {
+  it('links the password change to the Workspace instead of asking for it', () => {
+    setup();
+    expect(screen.getByRole('link', { name: /Change password in the Workspace/ })).toHaveAttribute('href', 'https://hub.example.test/account');
+    expect(screen.queryByLabelText(/password/i)).toBeNull();
+  });
+
+  it('saves only the changed fields', async () => {
+    const { onSave, onOpenChange } = setup();
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('radio', { name: /Peaches/ }));
+    await u.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ avatar: 'calico' }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('saves a new name and trims it', async () => {
+    const { onSave } = setup();
+    const u = userEvent.setup();
+    const input = screen.getByLabelText('Display name');
+    await u.clear(input);
+    await u.type(input, '  Mia ');
+    await u.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ displayName: 'Mia' }));
+  });
+
+  it('does not save an empty name', async () => {
+    const { onSave } = setup();
+    const u = userEvent.setup();
+    await u.clear(screen.getByLabelText('Display name'));
+    await u.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('closes without saving when nothing changed', async () => {
+    const { onSave, onOpenChange } = setup();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('stays open and shows an error when saving fails', async () => {
+    const { onOpenChange } = setup(vi.fn(async () => false));
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('radio', { name: /Peaches/ }));
+    await u.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not save/i);
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+  });
+
+  it('sends null when going back to initials', async () => {
+    const { onSave } = setup();
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('radio', { name: 'Initials' }));
+    await u.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ avatar: null }));
+  });
+});

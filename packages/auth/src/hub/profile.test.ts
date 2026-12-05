@@ -122,3 +122,26 @@ describe('handleAvatarRequest', () => {
     expect((await handleAvatarRequest(new Request('https://hub.example.test/api/profile'), deps())).status).toBe(405);
   });
 });
+
+describe('handleAvatarRequest display name', () => {
+  it('saves a trimmed display name as display_name and only the keys that were sent', async () => {
+    const d = deps();
+    const res = await handleAvatarRequest(post({ displayName: '  Max  ' }), d);
+    expect(res.status).toBe(200);
+    expect(JSON.parse((d.fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).toEqual({ user_metadata: { display_name: 'Max' } });
+  });
+
+  it('saves the name and avatar together', async () => {
+    const d = deps();
+    expect((await handleAvatarRequest(post({ displayName: 'Max', avatar: 'tabby' }), d)).status).toBe(200);
+    expect(JSON.parse((d.fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).toEqual({ user_metadata: { display_name: 'Max', avatar: 'tabby' } });
+  });
+
+  it('refuses an empty or non-string display name without calling the admin API', async () => {
+    for (const body of [{ displayName: '   ' }, { displayName: 5 }, { displayName: 'x'.repeat(500) }]) {
+      const d = deps();
+      expect((await handleAvatarRequest(post(body), d)).status).toBe(400);
+      expect(d.fetchMock).not.toHaveBeenCalled();
+    }
+  });
+});

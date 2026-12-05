@@ -1,10 +1,11 @@
-// Change the profile picture from a project.
+// Change the profile (display name, avatar) from a project.
 //
 // Supabase refuses to let an OAuth access token edit the account (PUT /user answers 403), so a project cannot
-// save a new avatar itself. It sends its access token here instead. The hub checks the token, then writes the
-// avatar with its own admin key, for the token's owner only. Nothing but the avatar id can be written, and only
-// ids the caller lists as valid.
+// save the profile itself. It sends its access token here instead. The hub checks the token, then writes
+// the fields with its own admin key, for the token's owner only. Nothing but the display name and the avatar id
+// can be written; the avatar must be one of the ids the caller lists as valid. A password is never accepted here.
 import { matchReturnOrigin } from '../core/redirect.js';
+import { validateDisplayName } from '../core/validation.js';
 import { verifyJwt, type JwtVerifyOptions } from '../next/jwt.js';
 import type { HubAuthConfig } from '../config/index.js';
 import { findClientByClientId, type AuthClient } from './allow-list.js';
@@ -83,8 +84,19 @@ export async function handleAvatarRequest(request: Request, deps: AvatarRequestD
   } catch {
     return reply(400, { error: 'invalid' }, origin);
   }
-  const avatar = (body as { avatar?: unknown } | null)?.avatar;
-  if (avatar !== null && !(typeof avatar === 'string' && deps.isAvatarId(avatar))) return reply(400, { error: 'invalid_avatar' }, origin);
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return reply(400, { error: 'invalid' }, origin);
+  // Only these two keys are ever read; anything else in the body (a password, an email) is ignored.
+  const { avatar, displayName } = body as { avatar?: unknown; displayName?: unknown };
+  const metadata: { avatar?: string | null; display_name?: string } = {};
+  if (avatar !== undefined) {
+    if (avatar !== null && !(typeof avatar === 'string' && deps.isAvatarId(avatar))) return reply(400, { error: 'invalid_avatar' }, origin);
+    metadata.avatar = avatar;
+  }
+  if (displayName !== undefined) {
+    if (typeof displayName !== 'string' || validateDisplayName(displayName)) return reply(400, { error: 'invalid_display_name' }, origin);
+    metadata.display_name = displayName.trim();
+  }
+  if (Object.keys(metadata).length === 0) return reply(400, { error: 'invalid' }, origin);
 
   const fetchImpl = deps.fetch ?? fetch;
   try {
@@ -95,11 +107,13 @@ export async function handleAvatarRequest(request: Request, deps: AvatarRequestD
         apikey: deps.config.serviceRoleKey,
         authorization: `Bearer ${deps.config.serviceRoleKey}`,
       },
-      body: JSON.stringify({ user_metadata: { avatar } }),
+      body: JSON.stringify({ user_metadata: metadata }),
     });
     if (!response.ok) return reply(502, { error: 'failed' }, origin);
   } catch {
     return reply(502, { error: 'failed' }, origin);
   }
-  return reply(200, { avatar }, origin);
+  return reply(200, { ...(metadata.avatar !== undefined ? { avatar: metadata.avatar } : {}), ...(metadata.display_name !== undefined ? { displayName: metadata.display_name } : {}) }, origin);
 }
+
+export const handleProfileRequest = handleAvatarRequest;

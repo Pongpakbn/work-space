@@ -2,12 +2,13 @@
 // The hub account page: profile, password, projects and global sign-out. A narrow settings page, not an
 // AuthCard. Server work comes in as actions so Storybook and tests pass stubs.
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Alert, Badge, Button, Card, Field, Input, List, ListItem, Modal, ModalBody, ModalClose, ModalContent, ModalDescription, ModalFooter, ModalHeader, ModalTitle, ModalTrigger, Radio, RadioGroup, Stack } from '@pongpakbn/ui';
+import { Alert, Badge, Button, Card, Field, Input, List, ListItem, Modal, ModalBody, ModalClose, ModalContent, ModalDescription, ModalFooter, ModalHeader, ModalTitle, ModalTrigger, Stack } from '@pongpakbn/ui';
 import { ExternalLinkIcon } from '@pongpakbn/icons';
 import type { AuthFieldErrorKey, AuthFormErrorKey, AuthUser } from '../core/types.js';
 import { validateConfirmPassword, validateDisplayName, validateNewPassword, validateRequiredPassword } from '../core/validation.js';
 import { useAuthI18n } from '../i18n/provider.js';
 import { ErrorSummary } from './error-summary.js';
+import { AvatarGrid, AVATAR_INITIALS } from './avatar-grid.js';
 import { PasswordField } from './password-field.js';
 import { SignOutButton } from './sign-out-button.js';
 import { useAuthScope } from './auth-layout.js';
@@ -28,6 +29,8 @@ export interface AccountAvatar {
   /** Visible name of the avatar (the cat's name); it is the radio's accessible name. */
   name: string;
   src: string;
+  /** A short line under the name, such as the breed. */
+  description?: string;
 }
 
 export interface AccountPageProps {
@@ -60,7 +63,7 @@ function Section({ title, titleId, children, danger = false }: { title: string; 
   );
 }
 
-const INITIALS = 'initials';
+const INITIALS = AVATAR_INITIALS;
 
 function ProfileSection({ user, avatars, saveProfile }: Pick<AccountPageProps, 'user' | 'avatars' | 'saveProfile'>) {
   const { t } = useAuthI18n();
@@ -98,21 +101,10 @@ function ProfileSection({ user, avatars, saveProfile }: Pick<AccountPageProps, '
       <form noValidate onSubmit={submit} className="flex flex-col gap-stack-lg">
         {formError && <Alert tone="danger" title={t(`${formError}.title`)} role="alert">{t(`${formError}.body`)}</Alert>}
         {avatars && avatars.length > 0 && (
-          <RadioGroup legend={t('auth.account.avatar.legend')} variant="card" orientation="horizontal" value={avatar} onValueChange={(value) => { setAvatar(value); setSaved(false); }}>
-            {avatars.map((item) => (
-              <Radio
-                key={item.id}
-                value={item.id}
-                label={
-                  <span className="inline-flex items-center gap-inline-sm">
-                    <img src={item.src} alt="" width={40} height={40} className="size-control-lg rounded-pill" />
-                    <span>{item.name}</span>
-                  </span>
-                }
-              />
-            ))}
-            <Radio value={INITIALS} label={t('auth.account.avatar.initials')} />
-          </RadioGroup>
+          <div className="flex flex-col gap-stack-xs">
+            <p className="m-0 text-label-md text-text-primary">{t('auth.account.avatar.legend')}</p>
+            <AvatarGrid legend={t('auth.account.avatar.legend')} avatars={avatars} value={avatar} onValueChange={(value) => { setAvatar(value); setSaved(false); }} initialsLabel={t('auth.account.avatar.initials')} initialsMark={displayName.trim().charAt(0)} />
+          </div>
         )}
         <Field id="account-display-name" label={t('auth.account.displayName.label')} error={error ? t(error) : undefined}>
           <Input id="account-display-name" name="displayName" autoComplete="name" size="lg" value={displayName} readOnly={saving} onChange={(e) => { setDisplayName(e.target.value); setSaved(false); }} />

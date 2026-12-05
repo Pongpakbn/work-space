@@ -45,3 +45,12 @@ describe('saveAvatar', () => {
     expect(await saveAvatar('tabby', { cache: cacheWith('at').cache, hubUrl: 'https://hub.example.test', fetch: fetchMock as unknown as typeof fetch })).toBe(true);
   });
 });
+
+describe('saveProfile', () => {
+  it('sends the display name and avatar together and leaves out what was not given', async () => {
+    const { saveProfile } = await import('./profile.js');
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    expect(await saveProfile({ displayName: 'Mia' }, { cache: cacheWith('at').cache, hubUrl: 'https://hub.example.test', fetch: fetchMock as unknown as typeof fetch })).toBe(true);
+    expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).toEqual({ displayName: 'Mia' });
+  });
+});

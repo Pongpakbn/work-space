@@ -12,6 +12,7 @@ export { SignedOutNotice, type SignedOutNoticeProps } from './signed-out-notice.
 export { ContinueToProject, type ContinueToProjectProps } from './continue-to-project.js';
 export { AccountPage, type AccountPageProps, type AccountProject, type AccountAvatar } from './account-page.js';
 export { AccountMenu, type AccountMenuProps } from './account-menu.js';
-export { AvatarPickerDialog, type AvatarPickerDialogProps } from './avatar-picker-dialog.js';
+export { ProfileDialog, type ProfileDialogProps } from './profile-dialog.js';
+export { AvatarGrid, AVATAR_INITIALS, type AvatarGridProps } from './avatar-grid.js';
 export { SignOutButton, type SignOutButtonProps } from './sign-out-button.js';
 export { focusField, type AuthActionResult, type AuthFormBaseProps } from './action-types.js';

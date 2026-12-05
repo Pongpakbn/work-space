@@ -21,7 +21,7 @@ export default async function AccountRoute() {
     access: 'open',
   }));
 
-  const avatars = catAvatars.map((cat) => ({ id: cat.id, name: cat.name, src: getCatAvatarSrc(cat.id) }));
+  const avatars = catAvatars.map((cat) => ({ id: cat.id, name: cat.name, src: getCatAvatarSrc(cat.id), description: `${cat.descriptionTh} · ${cat.id}` }));
 
   return (
     <AccountPage

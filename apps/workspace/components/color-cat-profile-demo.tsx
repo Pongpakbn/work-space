@@ -65,8 +65,8 @@ export function ColorCatProfileDemo() {
     </Card>
     <div className="grid gap-stack-md sm:grid-cols-2 lg:grid-cols-4">
       {catAvatars.map((item) => <Card key={item.id}>
-        <CardContent className="flex justify-center pt-stack-md"><CatAvatar cat={item.id} size="2xl" background={background} /></CardContent>
-        <CardHeader><CardTitle as="h3">{item.name}</CardTitle><CardDescription>{item.descriptionTh} · <code>{item.id}</code></CardDescription></CardHeader>
+        <div className="flex justify-center px-inset-md pt-stack-md"><CatAvatar cat={item.id} size="2xl" background={background} /></div>
+        <CardHeader className="items-center text-center"><CardTitle as="h3">{item.name}</CardTitle><CardDescription>{item.descriptionTh} · <code>{item.id}</code></CardDescription></CardHeader>
       </Card>)}
     </div>
   </section>;

@@ -5,6 +5,7 @@ import {
   cookieNames,
   parseCookies,
   serializeCookie,
+  transactionCookieName,
   TRANSACTION_MAX_AGE_SECONDS,
   createLoginTransaction,
   parseTransaction,
@@ -17,7 +18,8 @@ import {
 } from '../core/index.js';
 import type { ProjectAuthConfig } from '../config/index.js';
 import type { AuthUser, WorkspaceSession } from '../core/types.js';
-import { exchangeAuthorizationCode, refreshAccessToken, revokeAllSessions, ProviderError } from './provider.js';
+import { exchangeAuthorizationCode, revokeAllSessions, ProviderError } from './provider.js';
+import { refreshShared } from './refresh.js';
 import { verifyJwt, type JwtClaims } from './jwt.js';
 
 const REFRESH_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
@@ -135,7 +137,7 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
       authorize.searchParams.set('nonce', transaction.nonce);
       authorize.searchParams.set('scope', 'openid email profile');
       return redirect(authorize.toString(), [
-        serializeCookie(cookie.transaction, serializeTransaction(transaction), {
+        serializeCookie(transactionCookieName(cookie.transaction, transaction.state) ?? cookie.transaction, serializeTransaction(transaction), {
           secure: secureCookies(config),
           maxAge: TRANSACTION_MAX_AGE_SECONDS,
           sameSite: 'Lax',
@@ -147,13 +149,16 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
       if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
       const url = new URL(request.url);
       const jar = parseCookies(request.headers.get('cookie'));
-      const transaction = parseTransaction(jar[cookie.transaction]);
       const code = url.searchParams.get('code');
       const state = url.searchParams.get('state');
       const providerError = url.searchParams.get('error');
+      const txName = transactionCookieName(cookie.transaction, state) ?? cookie.transaction;
+      const transaction = parseTransaction(jar[txName]);
+      // Only this attempt's cookie is cleared: another tab may still be mid-login with its own.
+      const clearTransaction = clearCookie(txName, { secure: secureCookies(config), maxAge: 0 });
 
       if (providerError || !code || !state || !transaction || transactionExpired(transaction) || !statesMatch(transaction.state, state)) {
-        return redirect(errorLocation(config, 'session'), [clearCookie(cookie.transaction, { secure: secureCookies(config), maxAge: 0 })]);
+        return redirect(errorLocation(config, 'session'), [clearTransaction]);
       }
 
       let tokens;
@@ -168,12 +173,12 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
           fetch: deps.fetch,
         });
       } catch {
-        return redirect(errorLocation(config, 'session'), [clearCookie(cookie.transaction, { secure: secureCookies(config), maxAge: 0 })]);
+        return redirect(errorLocation(config, 'session'), [clearTransaction]);
       }
 
       // The access token is what the project keeps and later verifies, so it must pass on its own. The ID token, when
       // present, proves the nonce and must name the same person.
-      const fail = () => redirect(errorLocation(config, 'session'), [clearCookie(cookie.transaction, { secure: secureCookies(config), maxAge: 0 })]);
+      const fail = () => redirect(errorLocation(config, 'session'), [clearTransaction]);
       const access = await verifyAccessToken(config, tokens.accessToken, deps);
       if (access.status !== 'valid') return fail();
       if (tokens.idToken) {
@@ -183,7 +188,7 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
 
       const cookies = [
         accessCookie(config, tokens.accessToken, tokens.expiresIn),
-        clearCookie(cookie.transaction, { secure: secureCookies(config), maxAge: 0 }),
+        clearTransaction,
       ];
       if (tokens.refreshToken) cookies.push(refreshCookie(config, tokens.refreshToken));
       return redirect(transaction.returnTo, cookies);
@@ -206,7 +211,7 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
       if (current.status === 'invalid') {
         if (!refreshToken) return signedOut();
         try {
-          const refreshed = await refreshAccessToken({
+          const refreshed = await refreshShared({
             issuerUrl: config.issuerUrl,
             clientId: config.clientId,
             clientSecret: config.clientSecret,
@@ -252,7 +257,7 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
       if (!refreshToken) return json({ error: 'unauthenticated' }, 401, clearAuthCookies(config));
 
       try {
-        const refreshed = await refreshAccessToken({
+        const refreshed = await refreshShared({
           issuerUrl: config.issuerUrl,
           clientId: config.clientId,
           clientSecret: config.clientSecret,
@@ -267,7 +272,9 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
         if (fresh.status === 'invalid') return json({ error: 'unauthenticated' }, 401, clearAuthCookies(config));
         return tokenJson(fresh.claims, refreshed.accessToken, cookies);
       } catch (error) {
-        if (refreshRejected(error)) return json({ error: 'unauthenticated' }, 401, clearAuthCookies(config));
+        // Do not clear the cookies: a parallel request may have just rotated them, and clearing here would wipe
+        // the new pair. A session that is really gone is replaced when the person signs in again.
+        if (refreshRejected(error)) return json({ error: 'unauthenticated' }, 401);
         return json({ error: 'unavailable' }, 503);
       }
     },

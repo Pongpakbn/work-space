@@ -1,5 +1,11 @@
 # @pongpakbn/auth
 
+## 0.16.1
+
+### Patch Changes
+
+- 326264b: saveAvatar posts to the hub's /api/profile/ with the trailing slash. The Workspace redirects /api/profile, and a cross-origin preflight cannot follow a redirect, so the picture could not be saved from a project.
+
 ## 0.16.0
 
 ### Minor Changes

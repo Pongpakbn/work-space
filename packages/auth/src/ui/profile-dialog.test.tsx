@@ -60,7 +60,7 @@ describe('ProfileDialog', () => {
     const u = userEvent.setup();
     await u.click(screen.getByRole('radio', { name: /Peaches/ }));
     await u.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(/could not save/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not save');
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
 
@@ -70,5 +70,16 @@ describe('ProfileDialog', () => {
     await u.click(screen.getByRole('radio', { name: 'Initials' }));
     await u.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onSave).toHaveBeenCalledWith({ avatar: null }));
+  });
+});
+
+describe('ProfileDialog opened by the parent', () => {
+  it('starts from the current profile each time the parent opens it', () => {
+    const props = { onOpenChange: vi.fn(), avatars, lang: 'en' as const, onSave: vi.fn(async () => true), accountHref: 'https://hub.example.test/account' };
+    const { rerender } = render(<ProfileDialog {...props} open={false} user={{}} />);
+    rerender(<ProfileDialog {...props} open={false} user={{ displayName: 'Max', avatar: 'calico' }} />);
+    rerender(<ProfileDialog {...props} open user={{ displayName: 'Max', avatar: 'calico' }} />);
+    expect(screen.getByLabelText('Display name')).toHaveValue('Max');
+    expect(screen.getByRole('radio', { name: /Peaches/ })).toBeChecked();
   });
 });

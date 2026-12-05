@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineProjectAuth } from '../config/index.js';
 import { cookieNames, createLoginTransaction, serializeTransaction } from '../core/index.js';
 import { clearJwksCache } from './jwt.js';
-import { createAuthRoutes } from './routes.js';
+import { createAuthRoutes, userFromClaims } from './routes.js';
 import { authProxy } from './proxy.js';
 import { CLIENT_ID, ISSUER, createKeyPair, jwksResponse, makeClaims, nowSeconds, sign, type KeyPair } from '../test/jwt-fixtures.js';
 
@@ -43,6 +43,20 @@ function cookieHeader(values: Record<string, string>): string {
 function setCookies(response: Response): string[] {
   return response.headers.getSetCookie();
 }
+
+describe('userFromClaims', () => {
+  const base = { sub: 'u1', email: 'a@b.test', exp: 0, iat: 0 } as unknown as Parameters<typeof userFromClaims>[0];
+
+  it('carries the chosen avatar id so projects can show the same picture as the hub', () => {
+    const user = userFromClaims({ ...base, user_metadata: { display_name: 'Max', avatar: 'calico' } } as typeof base);
+    expect(user).toMatchObject({ id: 'u1', displayName: 'Max', avatar: 'calico' });
+  });
+
+  it('leaves the avatar out when it is missing or not a string', () => {
+    expect(userFromClaims({ ...base, user_metadata: { avatar: 7 } } as typeof base).avatar).toBeUndefined();
+    expect(userFromClaims(base).avatar).toBeUndefined();
+  });
+});
 
 describe('project auth routes', () => {
   let keys: KeyPair;

@@ -63,7 +63,8 @@ export function userFromClaims(claims: JwtClaims): AuthUser {
   const metadata = claims.user_metadata ?? {};
   const username = typeof metadata.username === 'string' ? metadata.username : undefined;
   const displayName = typeof metadata.display_name === 'string' ? metadata.display_name : typeof metadata.full_name === 'string' ? metadata.full_name : undefined;
-  return { id: claims.sub, email: claims.email, username, displayName };
+  const avatar = typeof metadata.avatar === 'string' ? metadata.avatar : undefined;
+  return { id: claims.sub, email: claims.email, username, displayName, avatar };
 }
 
 /**

@@ -1,5 +1,12 @@
 # @pongpakbn/auth
 
+## 0.15.1
+
+### Patch Changes
+
+- 81e46d2: Fix the password field showing two "show password" buttons in Edge: the browser's own reveal button is hidden, the field's own button stays.
+- faf3224: The project token and session routes now include the avatar id the person chose on the Workspace account page, so a project can show the same picture in its account menu.
+
 ## 0.15.0
 
 ### Minor Changes

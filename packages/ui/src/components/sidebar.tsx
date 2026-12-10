@@ -30,24 +30,25 @@ export type SidebarVariant = 'default' | 'inset';
 export type SidebarInsetScroll = 'panel' | 'document';
 
 // Inset layout per breakpoint (literal class names so Tailwind sees them). Below the breakpoint the content is
-// flush and the document scrolls (phones use a drawer or BottomNavigation). From it up the frame takes the subtle
-// background, the sidebar sits on it without a border, and the content is a rounded panel with a gap on the top,
-// bottom and end. `height` is the panel's inner height (viewport minus both gaps and both border lines).
+// flush and the document scrolls (phones use a drawer or BottomNavigation). From it up the frame takes the sunken
+// surface (the same as background-subtle in light, the deepest level in dark), the sidebar sits on it without a
+// border, and the content is a rounded panel with a gap on the top, bottom and end. `height` is the panel's inner
+// height (viewport minus both gaps and both border lines).
 const INSET: Record<SidebarBreakpoint, { frame: string; panel: string; panelScroll: string; documentScroll: string }> = {
   md: {
-    frame: 'md:bg-background-subtle md:[--wds-sidebar-inset-gap:var(--wds-space-inset-sm)] md:[--wds-sidebar-inset-height:calc(100svh_-_2*var(--wds-sidebar-inset-gap)_-_2*var(--wds-border-width-default))]',
+    frame: 'md:bg-surface-sunken md:[--wds-sidebar-inset-gap:var(--wds-space-inset-sm)] md:[--wds-sidebar-inset-height:calc(100svh_-_2*var(--wds-sidebar-inset-gap)_-_2*var(--wds-border-width-default))]',
     panel: 'md:my-(--wds-sidebar-inset-gap) md:me-(--wds-sidebar-inset-gap) md:rounded-container-lg md:border md:border-border-subtle md:shadow-raised',
     panelScroll: 'md:h-[calc(100svh-2*var(--wds-sidebar-inset-gap))] md:overflow-y-auto md:overscroll-contain',
     documentScroll: 'md:overflow-clip',
   },
   lg: {
-    frame: 'lg:bg-background-subtle lg:[--wds-sidebar-inset-gap:var(--wds-space-inset-sm)] lg:[--wds-sidebar-inset-height:calc(100svh_-_2*var(--wds-sidebar-inset-gap)_-_2*var(--wds-border-width-default))]',
+    frame: 'lg:bg-surface-sunken lg:[--wds-sidebar-inset-gap:var(--wds-space-inset-sm)] lg:[--wds-sidebar-inset-height:calc(100svh_-_2*var(--wds-sidebar-inset-gap)_-_2*var(--wds-border-width-default))]',
     panel: 'lg:my-(--wds-sidebar-inset-gap) lg:me-(--wds-sidebar-inset-gap) lg:rounded-container-lg lg:border lg:border-border-subtle lg:shadow-raised',
     panelScroll: 'lg:h-[calc(100svh-2*var(--wds-sidebar-inset-gap))] lg:overflow-y-auto lg:overscroll-contain',
     documentScroll: 'lg:overflow-clip',
   },
   xl: {
-    frame: 'xl:bg-background-subtle xl:[--wds-sidebar-inset-gap:var(--wds-space-inset-sm)] xl:[--wds-sidebar-inset-height:calc(100svh_-_2*var(--wds-sidebar-inset-gap)_-_2*var(--wds-border-width-default))]',
+    frame: 'xl:bg-surface-sunken xl:[--wds-sidebar-inset-gap:var(--wds-space-inset-sm)] xl:[--wds-sidebar-inset-height:calc(100svh_-_2*var(--wds-sidebar-inset-gap)_-_2*var(--wds-border-width-default))]',
     panel: 'xl:my-(--wds-sidebar-inset-gap) xl:me-(--wds-sidebar-inset-gap) xl:rounded-container-lg xl:border xl:border-border-subtle xl:shadow-raised',
     panelScroll: 'xl:h-[calc(100svh-2*var(--wds-sidebar-inset-gap))] xl:overflow-y-auto xl:overscroll-contain',
     documentScroll: 'xl:overflow-clip',
@@ -465,7 +466,7 @@ export function SidebarGroup({ label, className, children }: SidebarGroupProps) 
   const r = collapseBelow ? RESPONSIVE[collapseBelow] : undefined;
   return (
     <div className={cn('flex flex-col gap-stack-xs', className)}>
-      {label && <p className={cn('px-inline-md text-label-sm text-text-secondary', collapsed && 'sr-only', r?.srOnlyRail)}>{label}</p>}
+      {label && <p className={cn('px-inline-md text-label-sm whitespace-nowrap text-text-secondary', collapsed && 'sr-only', r?.srOnlyRail)}>{label}</p>}
       <ul className="m-0 flex list-none flex-col gap-stack-xs p-0">{children}</ul>
     </div>
   );
@@ -508,7 +509,7 @@ export function SidebarItem({ label, href, onClick, icon, current, badge, disabl
           <span aria-hidden="true" className={cn('wds-nav-dot', r?.hideWide)} />
         )}
       </span>
-      <span className={cn('min-w-0 flex-1 truncate', collapsed && 'sr-only', r?.srOnlyRail)}>{label}</span>
+      <span className={cn('min-w-0 flex-1 truncate whitespace-nowrap', collapsed && 'sr-only', r?.srOnlyRail)}>{label}</span>
       {!collapsed && badge != null && <span className={cn('inline-flex shrink-0', r?.hideRail)}>{badge}</span>}
     </>
   );

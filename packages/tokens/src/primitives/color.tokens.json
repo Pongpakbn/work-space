@@ -34,17 +34,18 @@
     },
     "mono": {
       "50": { "$value": "#fafafa" },
-      "100": { "$value": "#f5f5f5" },
-      "200": { "$value": "#e5e5e5" },
-      "300": { "$value": "#d4d4d4" },
-      "400": { "$value": "#a3a3a3" },
+      "100": { "$value": "#f7f8f8" },
+      "200": { "$value": "#e5e5e6" },
+      "300": { "$value": "#d0d6e0" },
+      "400": { "$value": "#8a8f98" },
       "500": { "$value": "#6b6b6b" },
       "600": { "$value": "#525252" },
-      "700": { "$value": "#343742" },
-      "800": { "$value": "#23252d" },
-      "900": { "$value": "#17181c" },
-      "950": { "$value": "#0f1012" },
-      "$description": "Mono brand neutral: true-neutral light end (50..600) for crisp black-and-white Light mode, with a Linear-style cool-charcoal dark ladder (700..950) for Dark mode surfaces."
+      "700": { "$value": "#34343a" },
+      "800": { "$value": "#232326" },
+      "900": { "$value": "#161719" },
+      "925": { "$value": "#0f1011" },
+      "950": { "$value": "#08090a" },
+      "$description": "Mono brand neutral: true-neutral light end (50..600) for crisp black-and-white Light mode, with a Linear Docs ultra-low-chroma graphite dark ladder (700..950, plus 925 for the inset canvas) for Dark mode surfaces."
     },
     "blue": {
       "50": { "$value": "#eff6ff" },

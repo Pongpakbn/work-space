@@ -148,7 +148,7 @@ describe('Sidebar', () => {
     );
     const frame = container.querySelector('[data-slot="sidebar-frame"]');
     expect(frame).toHaveAttribute('data-variant', 'inset');
-    expect(frame).toHaveClass('lg:bg-background-subtle');
+    expect(frame).toHaveClass('lg:bg-surface-sunken');
     expect(container.querySelector('[data-slot="sidebar"]')).toHaveClass('border-e-0', 'bg-transparent');
     expect(container.querySelector('[data-slot="sidebar-inset"]')).toHaveClass('lg:rounded-container-lg', 'lg:my-(--wds-sidebar-inset-gap)', 'lg:overflow-y-auto');
     expect(frame).toHaveAttribute('data-scroll', 'panel');

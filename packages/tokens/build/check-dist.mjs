@@ -95,12 +95,12 @@ const valueIn = (rel, selector, name) => {
 const spot = [
   ['css/default.css', '[data-brand="default"][data-theme="light"]', '--wds-color-action-primary-default', '#0f766e'], // Teal light override (700)
   ['css/default.css', '[data-brand="default"][data-theme="dark"]', '--wds-color-action-primary-default', '#2dd4bf'],  // Teal dark (400)
-  ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-action-primary-default', '#17181c'],
+  ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-action-primary-default', '#161719'],
   ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-background-canvas', '#fafafa'],           // Refined Mono canvas
   ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-feedback-success-solid', '#15803d'],      // semantic green kept
   ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-chart-categorical-1', '#2563eb'],         // coloured chart kept
-  ['css/mono.css', '[data-brand="mono"][data-theme="dark"]', '--wds-color-action-primary-default', '#fafafa'],
-  ['css/mono.css', '[data-brand="mono"][data-theme="dark"]', '--wds-color-text-primary', '#f5f5f5'],                 // neutral.100 (less halation)
+  ['css/mono.css', '[data-brand="mono"][data-theme="dark"]', '--wds-color-action-primary-default', '#e5e5e6'],
+  ['css/mono.css', '[data-brand="mono"][data-theme="dark"]', '--wds-color-text-primary', '#f7f8f8'],                 // neutral.100 (less halation)
   ['css/base.css', ':root, [data-brand], [data-theme], [data-density], [data-contrast], [lang]', '--wds-button-primary-background-default', 'var(--wds-color-action-primary-default)'],
   ['css/locale-th.css', ':lang(th)', '--wds-typography-body-md-line-height', '1.75'],
   ['css/locale-th.css', '[lang]:not(:lang(th))', '--wds-typography-body-md-line-height', '1.5'],

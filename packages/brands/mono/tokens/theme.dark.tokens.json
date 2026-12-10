@@ -8,6 +8,7 @@
       "brand":      { "$value": "{color.brand.primary.100}" }
     },
     "background": {
+      "canvas":       { "$value": "{color.mono.925}", "$description": "Linear Docs level-1 panel: floats above the neutral.950 sunken sidebar frame." },
       "brand-subtle": { "$value": "{color.brand.neutral.900}" }
     },
     "interactive": {
@@ -17,8 +18,8 @@
     },
     "action": {
       "primary": {
-        "default":           { "$value": "{color.brand.primary.50}" },
-        "hover":             { "$value": "{color.brand.primary.200}" },
+        "default":           { "$value": "{color.brand.primary.200}" },
+        "hover":             { "$value": "{color.brand.primary.50}" },
         "pressed":           { "$value": "{color.brand.primary.300}" },
         "subtle":            { "$value": "{color.brand.primary.800}" },
         "subtle-hover":      { "$value": "{color.brand.primary.700}" },
@@ -34,7 +35,7 @@
     },
     "nav": {
       "item-foreground-active": { "$value": "{color.brand.primary.100}" },
-      "item-background-active": { "$value": "{color.brand.neutral.700}" },
+      "item-background-active": { "$value": "{color.brand.neutral.800}" },
       "indicator":              { "$value": "{color.brand.primary.100}" }
     }
   }

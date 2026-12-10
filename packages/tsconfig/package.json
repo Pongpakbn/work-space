@@ -1,0 +1,29 @@
+{
+  "name": "@pongpakbn/tsconfig",
+  "version": "0.1.0",
+  "description": "Shared TypeScript configuration presets for Workspace applications and packages.",
+  "type": "module",
+  "files": [
+    "base.json",
+    "nextjs.json",
+    "library.json",
+    "README.md"
+  ],
+  "exports": {
+    "./base.json": "./base.json",
+    "./nextjs.json": "./nextjs.json",
+    "./library.json": "./library.json"
+  },
+  "scripts": {
+    "test": "node --test test/tsconfig.test.mjs"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pongpakbn/work-space.git",
+    "directory": "packages/tsconfig"
+  }
+}

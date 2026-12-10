@@ -22,7 +22,7 @@ export default {
         const after = quasis[i + 1].value.cooked ?? '';
         if (/\S$/.test(before) || /^\S/.test(after)) bad = true;
       }
-      if (!bad || hasAllowComment(context, owner)) return;
+      if (!bad || hasAllowComment(context, template, owner)) return;
       seen.add(template);
       context.report({ node: template, messageId: 'dynamic', data: { text: quasis.map((q) => q.value.cooked).join('${...}') } });
     });
@@ -32,12 +32,35 @@ export default {
       BinaryExpression(node) {
         if (node.operator !== '+') return;
         const lit = (n) => n.type === 'Literal' && typeof n.value === 'string';
-        const touches = (lit(node.left) && /\S$/.test(node.left.value) && !lit(node.right)) || (lit(node.right) && /^\S/.test(node.right.value) && !lit(node.left));
+        const touches =
+          (lit(node.left) && /\S$/.test(node.left.value) && !lit(node.right)) ||
+          (lit(node.right) && /^\S/.test(node.right.value) && !lit(node.left));
         if (!touches) return;
+
         let p = node.parent;
-        while (p && p.type !== 'JSXAttribute' && p.type !== 'CallExpression') p = p.parent;
-        const isClass = p && (p.type === 'JSXAttribute' ? CLASS_ATTRS.has(p.name.name) : CLASS_HELPERS.has(p.callee.name));
-        if (isClass && !hasAllowComment(context, node)) context.report({ node, messageId: 'dynamic', data: { text: '... + ...' } });
+        let owner = null;
+        while (p) {
+          if (p.type === 'JSXAttribute' && p.name?.type === 'JSXIdentifier' && CLASS_ATTRS.has(p.name.name)) {
+            owner = p;
+            break;
+          }
+          if (p.type === 'CallExpression' && p.callee?.type === 'Identifier' && CLASS_HELPERS.has(p.callee.name)) {
+            owner = p;
+            break;
+          }
+          if (
+            p.type === 'FunctionDeclaration' ||
+            p.type === 'FunctionExpression' ||
+            p.type === 'ArrowFunctionExpression' ||
+            p.type === 'Program'
+          ) {
+            break;
+          }
+          p = p.parent;
+        }
+        if (owner && !hasAllowComment(context, node, owner)) {
+          context.report({ node, messageId: 'dynamic', data: { text: '... + ...' } });
+        }
       },
     };
     return { ...handlers, ...concat };

@@ -4,13 +4,12 @@
 //   export default { extends: ['@pongpakbn/stylelint-config'] };
 //
 // Rules:
-//   - no hard-coded colors (hex, rgb()/hsl()/oklch()/…, or named colors); use var(--wds-color-*) or a role utility
+//   - no hard-coded colors (hex, rgb()/hsl()/oklch()/…, or named colors including white/black); use var(--wds-color-*) or a role utility
 //   - no !important (it defeats the cascade layers the tokens rely on)
 //   - no numeric z-index; use var(--wds-layer-*)
 //
 // To allow a one-off, disable the rule on that line with a reason:
 //   /* stylelint-disable-next-line color-no-hex -- brand logo, must match the artwork */
-const NAMED_COLOR_PROPS = '/^(color|background(-color)?|border(-(top|right|bottom|left))?(-color)?|outline(-color)?|fill|stroke|caret-color|accent-color|text-decoration-color|box-shadow)$/';
 
 /** @type {import('stylelint').Config} */
 export default {
@@ -25,9 +24,8 @@ export default {
     'declaration-property-value-disallowed-list': [
       {
         'z-index': ['/^-?\\d+$/'],
-        [NAMED_COLOR_PROPS]: ['/^(white|black)$/i'],
       },
-      { message: 'Use a design token instead of a hard-coded value (z-index: var(--wds-layer-…); colors: var(--wds-color-…)).' },
+      { message: 'Use a design token instead of a hard-coded value (z-index: var(--wds-layer-…)).' },
     ],
   },
 };

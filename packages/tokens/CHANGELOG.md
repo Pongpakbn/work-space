@@ -1,5 +1,19 @@
 # @pongpakbn/tokens
 
+## 0.17.0
+
+### Minor Changes
+
+- e7ab21e: Central Workspace Platform hardening, accessibility/UX fixes, and standards tooling:
+
+  - `@pongpakbn/auth`: enforce `config.access` in `/auth/token`, guard malformed JWT decoding, merge safe default `publicPaths` (`/auth`, `/wds-workspace.json`, `/api/health`), export `createAuthRouteHandler` catch-all helper, add hub token refresh, and fix form/dialog validation & error handling.
+  - `@pongpakbn/ui`: fix P0/P1 crashes and accessibility issues across `AmountInput`, `Calendar`/`DatePicker`, `Textarea`/`Select`, `Combobox`, `CommandPalette`, `DataTable`, `Slider`, `Checkbox`/`Radio`/`Switch`, `Navigation`/`SidebarFrame`, `ActionMenu`, `FileDropzone`, `Toast`, `Chart`, `Progress`/`UsageMeter`, `Tooltip`, and `Button`.
+  - `@pongpakbn/tokens`: add `@pongpakbn/tokens/preset/mono.css` single entrypoint, fix WCAG 1.4.11 secondary button border contrast, and scope density/contrast/lang resets.
+  - `@pongpakbn/themes`, `@pongpakbn/icons`, `@pongpakbn/illustrations`, `@pongpakbn/cat-avatars`: harden `themeScript`/`cookieGetter`/`ThemeScope`, fix `aria-label` passthrough and `[data-motion="reduce"]`, and add `/* @__PURE__ */` tree-shaking annotations.
+  - `@pongpakbn/eslint-plugin`, `@pongpakbn/stylelint-config`: fix `cva()`/`tv()` traversal and `no-outline-none` multi-arg `cn()`, and add `no-custom-auth`, `no-emoji`, and `no-deep-import`.
+
+- 03f3a81: Two brands: Refined Mono (`mono`) and Teal (`default`). Removed the unused `brand-a` and `brand-b` brands and the dead `color.brand.accent` slot. Refined Mono keeps monochrome chrome but restores semantic success and info colors, the 6-color chart palette, and a `#fafafa` light canvas. Tuned contrast: `mono.500` is `#6b6b6b`, `label.success.solid` and `label.warning.solid` use step 700, dark `text.primary` uses `neutral.100` to reduce halation, and dark `border.strong` uses `neutral.400`. Fonts: dropped IBM Plex Sans, IBM Plex Sans Thai, IBM Plex Mono, Prompt and Noto Sans Thai Looped; Inter, Noto Sans Thai and JetBrains Mono remain.
+
 ## 0.16.0
 
 No changes in this release.

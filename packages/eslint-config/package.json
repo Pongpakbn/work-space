@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/eslint-config",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared ESLint 9 flat config presets (base, next, library) combining @pongpakbn/eslint-plugin, naming conventions, and F/E-B/E boundary enforcement.",
   "type": "module",
   "main": "./src/index.js",
@@ -18,7 +18,7 @@
     "test": "node --test test/config.test.js"
   },
   "dependencies": {
-    "@pongpakbn/eslint-plugin": "^0.2.0"
+    "@pongpakbn/eslint-plugin": "^0.3.0"
   },
   "peerDependencies": {
     "eslint": "^9.0.0"

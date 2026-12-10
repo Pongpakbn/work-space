@@ -1,5 +1,13 @@
 # @pongpakbn/brand-mono
 
+## 0.1.16
+
+### Patch Changes
+
+- Updated dependencies [e7ab21e]
+- Updated dependencies [03f3a81]
+  - @pongpakbn/tokens@0.17.0
+
 ## 0.1.15
 
 ### Patch Changes

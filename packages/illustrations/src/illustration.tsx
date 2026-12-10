@@ -1,7 +1,7 @@
 // Illustration base. Server-component safe (no hooks, no directive).
 // The ink is currentColor. The wds-illustration class (styles in @pongpakbn/ui styles.css) sets it to the
-// primary text colour, and to the muted text colour in dark mode so solid masses do not glare once the single
-// ink inverts (docs/architecture/12-illustrations.md 12.2). Width follows the container; height keeps the ratio.
+// primary text colour in both modes, so in dark mode the ink is crisp off-white
+// (docs/architecture/12-illustrations.md 12.2). Width follows the container; height keeps the ratio.
 import type { Ref, SVGProps } from 'react';
 
 export interface IllustrationProps extends Omit<SVGProps<SVGSVGElement>, 'children' | 'ref' | 'viewBox'> {

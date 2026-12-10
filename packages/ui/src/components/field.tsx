@@ -74,4 +74,7 @@ export const controlBox = cn(
   // Match the control itself, not any disabled descendant: a native <select>'s hidden placeholder
   // <option disabled> would otherwise make every select look disabled (found by axe in the browser).
   'has-[input:disabled,select:disabled,textarea:disabled]:cursor-not-allowed has-[input:disabled,select:disabled,textarea:disabled]:border-disabled-border has-[input:disabled,select:disabled,textarea:disabled]:bg-disabled-background has-[input:disabled,select:disabled,textarea:disabled]:text-disabled-foreground',
+  // Also match when controlBox is applied directly to a control element (Textarea, Radix Select.Trigger).
+  'disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled-background disabled:text-disabled-foreground',
+  'data-[disabled]:cursor-not-allowed data-[disabled]:border-disabled-border data-[disabled]:bg-disabled-background data-[disabled]:text-disabled-foreground',
 );

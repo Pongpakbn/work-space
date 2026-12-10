@@ -33,7 +33,7 @@ export function ActionMenu({ label, items, align = 'end', size = 'sm' }: ActionM
         {/* Stop the click here so a clickable row behind the menu does not also open. */}
         <IconButton icon={<MoreHorizontalIcon />} label={label} variant="ghost" size={size} tooltip={false} onClick={(event) => event.stopPropagation()} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align={align} data-slot="action-menu">
+      <DropdownMenuContent align={align} data-slot="action-menu" onClick={(event) => event.stopPropagation()}>
         {regular.map((item) => (
           <DropdownMenuItem key={item.label} icon={item.icon} disabled={item.disabled} onSelect={item.onSelect}>{item.label}</DropdownMenuItem>
         ))}

@@ -36,6 +36,7 @@ interface ToastItem extends ToastOptions {
 let items: ToastItem[] = [];
 let nextId = 1;
 const listeners = new Set<() => void>();
+const dismissTimers = new Map<number, ReturnType<typeof setTimeout>>();
 const EMPTY: ToastItem[] = [];
 const notify = () => listeners.forEach((l) => l());
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
@@ -48,10 +49,20 @@ export function toast(options: ToastOptions) {
 }
 
 export function dismissToast(id?: number) {
+  const targets = id === undefined ? items.map((i) => i.id) : [id];
   items = items.map((i) => (id === undefined || i.id === id ? { ...i, open: false } : i));
   notify();
-  // Remove after the exit animation (motion.duration.fast).
-  setTimeout(() => { items = items.filter((i) => i.open); notify(); }, 200);
+  // Remove each dismissed toast after its own exit animation (motion.duration.fast), without cutting off other toasts.
+  for (const targetId of targets) {
+    const prev = dismissTimers.get(targetId);
+    if (prev) clearTimeout(prev);
+    const timer = setTimeout(() => {
+      dismissTimers.delete(targetId);
+      items = items.filter((i) => i.id !== targetId);
+      notify();
+    }, 200);
+    dismissTimers.set(targetId, timer);
+  }
 }
 
 /** The start edge in the tone's icon colour, so a result is noticed at a glance (paired with the icon, not alone). */
@@ -90,13 +101,13 @@ export function Toaster({ max = 3, position = 'bottom-end' }: { max?: number; po
   const swipe = position.endsWith('center') ? (position.startsWith('top') ? 'up' : 'down') : 'right';
   return (
     <T.Provider label={t.notifications} swipeDirection={swipe}>
-      {all.slice(0, max).map((item) => <ToastView key={item.id} item={item} dismissLabel={t.dismiss} />)}
+      {all.slice(0, max).map((item) => <ToastView key={item.id} item={item} dismissLabel={t.dismiss} vertical={swipe === 'up' || swipe === 'down'} />)}
       <T.Viewport data-position={position} label={`${t.notifications} ({hotkey})`} className={cn("fixed z-toast m-0 flex w-full max-w-(--wds-size-dialog-sm) list-none flex-col gap-stack-sm p-layout-gutter outline-none", viewportPosition[position])} />
     </T.Provider>
   );
 }
 
-function ToastView({ item, dismissLabel }: { item: ToastItem; dismissLabel: string }) {
+function ToastView({ item, dismissLabel, vertical }: { item: ToastItem; dismissLabel: string; vertical: boolean }) {
   const tone = item.tone ?? 'neutral';
   const duration = item.duration ?? (item.action ? (tone === 'danger' ? Infinity : 10000) : 5000);
   return (
@@ -107,9 +118,11 @@ function ToastView({ item, dismissLabel }: { item: ToastItem; dismissLabel: stri
       type={tone === 'danger' ? 'foreground' : 'background'}
       data-tone={tone}
       className={cn(
-        'wds-anim-pop relative flex items-start gap-inline-sm rounded-container-sm border border-s-4 border-border-subtle bg-surface-overlay p-inset-md pe-inset-xl text-text-primary shadow-overlay [&>svg]:mt-0.5 [&>svg]:size-5 [&>svg]:shrink-0',
+        'wds-anim-pop relative flex items-start gap-inline-sm rounded-container-sm border border-s-4 border-border-subtle bg-surface-overlay p-inset-md pe-inset-xl text-text-primary shadow-overlay [&>svg]:mt-(--wds-space-inset-xs) [&>svg]:size-icon-md [&>svg]:shrink-0',
         toneStripe[tone],
-        'data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x)',
+        vertical
+          ? 'data-[swipe=move]:translate-y-(--radix-toast-swipe-move-y) data-[swipe=end]:translate-y-(--radix-toast-swipe-end-y)'
+          : 'data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x)',
       )}
     >
       {icon[tone]}

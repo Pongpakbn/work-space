@@ -34,24 +34,28 @@ export interface ProgressProps {
   labelHidden?: boolean;
   /** Show the percentage next to the label (linear) or inside (circular md/lg). */
   showValue?: boolean;
+  /** Override the screen-reader aria-valuetext (e.g. UsageMeter reporting >100% while the bar is clamped). */
+  valueText?: string;
   tone?: ProgressTone;
   variant?: 'linear' | 'circular';
   size?: 'sm' | 'md' | 'lg';
   className?: string;
 }
 
-export function Progress({ value, max = 100, label, labelHidden = false, showValue = false, tone = 'brand', variant = 'linear', size = 'md', className }: ProgressProps) {
+export function Progress({ value, max = 100, label, labelHidden = false, showValue = false, valueText, tone = 'brand', variant = 'linear', size = 'md', className }: ProgressProps) {
   const { locale } = useWdsI18n();
   const id = useId();
   const indeterminate = value === undefined;
-  const ratio = indeterminate ? 0 : Math.min(Math.max(value / max, 0), 1);
+  const safeMax = max > 0 ? max : 100;
+  const safeValue = indeterminate ? null : Math.min(Math.max(value, 0), safeMax);
+  const ratio = indeterminate ? 0 : Math.min(Math.max(safeValue! / safeMax, 0), 1);
   const pct = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(ratio);
 
   const root = (children: React.ReactNode, cls: string) => (
     <P.Root
-      value={indeterminate ? null : value}
-      max={max}
-      getValueLabel={() => pct}
+      value={safeValue}
+      max={safeMax}
+      getValueLabel={() => valueText ?? pct}
       aria-labelledby={labelHidden ? undefined : `${id}-label`}
       aria-label={labelHidden ? label : undefined}
       data-slot="progress"

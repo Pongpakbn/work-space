@@ -28,53 +28,61 @@ import { WdsProvider, Field, Input, Button } from '@pongpakbn/ui';
 </WdsProvider>
 ```
 
-## Components (41)
+## Components (50)
 
 | Component | Built on | Notes |
 |---|---|---|
 | `Button` | native / Radix `Slot` | variants primary · secondary · ghost · danger · link; `loading` keeps the label, sets `aria-busy`, announces politely; `asChild` for router links |
 | `IconButton` | Button | `label` required (accessible name + tooltip); `pressed` → `aria-pressed`; 44px hit area on coarse pointers |
-| `Tooltip` | Radix Tooltip | hover + focus, Esc, plain text only |
+| `Tooltip` | Radix Tooltip | hover + focus, Esc, plain text only; shares `skipDelayDuration` under `WdsProvider` with standalone fallback |
 | `Card` (+ Header/Title/Description/Content/Footer) | — | server-component safe |
 | `Badge` | — | tone × emphasis mapped to feedback tokens; `max` → "99+"; server-safe |
 | `Alert` | — | static by default; pass `role="alert"`/`"status"` when injected; server-safe |
 | `Field` | — | label + hint + error wiring via context; required/optional marker localized |
 | `Input` | — | prefix/suffix inside the box; focus ring follows the box |
 | `Textarea` | — | `showCount` + `maxLength`; live region speaks only at 80/90/100% |
-| `AmountInput` | Input | decimal **string** value, `inputmode="decimal"`, grouping on blur, paste-safe, currency symbol + spoken currency name |
+| `AmountInput` | Input | decimal **string** value, `inputmode="decimal"`, grouping on blur, paste-safe, Thai digits accepted, currency symbol + spoken currency name |
 | `Checkbox` | Radix Checkbox | indeterminate → `aria-checked="mixed"`; label row clickable |
 | `Switch` | Radix Switch | `role="switch"`, label + description |
+| `Slider` | Radix Slider | single or range thumbs, keyboard navigation, optional `showValue` and `formatValue` |
+| `Kbd` | native `<kbd>` | keyboard shortcut hint; caption size for readability next to Thai text |
 | `Tabs` | Radix Tabs | `underline` · `pill`; roving arrow keys |
-| `SegmentedControl` | Radix ToggleGroup | pick one of 2–5 options; `subtle` · `solid`, `pill`, `fullWidth`, optional `count`; the selection can't be cleared |
+| `SegmentedControl` + `SegmentedNav` | Radix ToggleGroup / `<nav>` | pick one of 2–5 options (`subtle` · `solid`, `pill`, `fullWidth`, `scrollable`, optional `count`); `SegmentedNav` renders links for sibling pages |
 | `Select` (+ Item/Group/Separator) | Radix Select / native | Field-wired; `native` renders a real `<select>` (recommended on mobile) |
+| `Combobox` | Radix Popover | ARIA 1.2 editable combobox with list autocomplete; single or multiple chips, NFC Thai filtering, optional server-side `onSearch` |
 | `RadioGroup` + `Radio` | Radix RadioGroup | fieldset/legend; arrows move + select; `variant="card"`; name excludes the description |
 | `Tag` | — | filter chip (`aria-pressed`) or removable (labelled remove button) |
 | `Modal` (+ parts) | Radix Dialog | sizes sm/md/lg/fullscreen; `dismissible={false}` → alertdialog for confirmations |
-| `Drawer` (+ parts) | Radix Dialog | right/left/top/bottom (bottom sheet); shares `dialog.*` tokens with Modal |
+| `Drawer` (+ parts) | Radix Dialog | right/left/top/bottom (bottom sheet); RTL-aware slide animations; optional `hideCloseButton`; shares `dialog.*` tokens with Modal |
 | `Popover` | Radix Popover | non-modal panel, collision-aware |
 | `DropdownMenu` (+ items) | Radix DropdownMenu | icon/shortcut/destructive items, checkbox and radio items |
 | `Toast` / `toast()` / `<Toaster>` | Radix Toast | external store, max 3 + queue, danger is assertive; overlay surface (not inverse) |
-| `Progress` | Radix Progress | linear/circular, determinate/indeterminate, localized valuetext |
+| `Progress` | Radix Progress | linear/circular, determinate/indeterminate, localized valuetext, optional `valueText` override |
 | `Skeleton` | — | `lh`-based lines (Thai gets taller lines); shimmer only under motion-safe; server-safe |
 | `EmptyState` | — | first-use · no-results · cleared; server-safe |
 | `LoadingState` | — | silent for fast loads (300ms), one announcement, "still loading" after 10s |
 | `ErrorState` | — | 5 kinds with localized copy, retry, selectable error code, `live`, `autoFocus` |
 | `List` + `ListItem` | — | one interactive element per row (link, button or trailing control); server-safe |
 | `Navigation` | Drawer | skip link first, collapses into a menu drawer below `collapse` |
-| `Sidebar` (+ Group/Item) | Tooltip | collapsible icon rail; labels stay in the accessible name |
+| `Sidebar` (+ Brand/Group/Item/Frame/Inset/InsetHeader/Trigger) | Tooltip, Drawer | collapsible icon rail, inset app frame, responsive phone drawer; labels stay in the accessible name |
 | `BottomNavigation` | — | 3–5 destinations, labels always visible, safe-area aware; server-safe |
 | `Spinner` | — | decorative; spins only under motion-safe |
+| `Stack`, `Inline`, `Grid`, `Container` | — | layout primitives with token-only spacing; server-safe |
+| `Chart` | Recharts | line/bar/area on `chart.*` tokens (max 6 series), legend, accessible table toggle, empty state |
+| `DataTable` | TanStack Table / Virtual | semantic `<table>` with required caption, sorting, selection, paging or virtualization, mobile card layout |
+| `Table` + `TableHeader/Body/Row/Head/Cell` | `table.*` tokens | token-styled semantic table parts with a required caption, keyboard-scrollable wrapper; use `DataTable` for sorting, selection and paging |
+| `Pagination` | Button, Select | previous/next with "page x of y", optional summary text and rows-per-page select; for lists the product pages itself |
+| `DatePicker`, `DateRangePicker`, `Calendar` | Popover, Drawer | ISO values with Thai Buddhist Era (พ.ศ.) display/input, Thai digits accepted, ARIA grid keyboard nav, mobile bottom sheet |
+| `Stepper` | — | multi-step wizard progress with `aria-current="step"` and localized screen-reader status |
 | `SectionCard` + `SectionCardLink` | Card tokens | titled `<section aria-labelledby>` with one header action; the link takes your router (`as`) and defaults to localized "View all" |
-| `ActionMenu` | DropdownMenu + IconButton | row "…" menu from an item list; destructive items last after a separator; trigger click does not bubble to a clickable row |
+| `ActionMenu` | DropdownMenu + IconButton | row "…" menu from an item list; destructive items last after a separator; clicks do not bubble to a clickable row |
 | `FileDropzone` | native file input | drop or click to pick one file; the real input stays (visually hidden) for labels, keyboard and `accept`; Field-wired |
 | `SignedAmount` | Intl | "+฿1,200.00" / "−฿120.00" with a true minus; spoken "plus/minus …" for screen readers; any ISO currency; never "−0" |
 | `UsageMeter` | Progress | used vs limit; shows the true % past 100 while the bar stays full; tone success → warning (`warnAt`) → danger (`dangerAbove`) |
-| `Table` + `TableHeader/Body/Row/Head/Cell` | `table.*` tokens | token-styled semantic table parts with a required caption, for lists that need row click, per-row state or their own phone layout; use `DataTable` for sorting, selection and paging |
-| `Pagination` | Button, Select | previous/next with "page x of y", optional summary text and rows-per-page select; for lists the product pages itself |
 | `CommandPalette` + `CommandPaletteTrigger` | Modal, Input | search a list you already hold and jump to a result from the keyboard (Ctrl or Cmd + K): ARIA combobox, grouped results, Thai-safe matching, `filterCommands` exported |
 | `Label` | native label | standalone label for controls outside a `Field`; you wire `htmlFor` and the control's `aria-describedby`; prefer `Field` for text controls |
 | `cn()` | tailwind-merge | configured from the token list (see below) |
-| `WdsProvider` | — | `lang` (th/en) + DS-internal strings; Thai by default |
+| `WdsProvider` | — | `lang` (th/en), DS-internal strings, default currency, shared `Tooltip.Provider`; Thai by default |
 
 ### Why `cn()` is token-aware
 

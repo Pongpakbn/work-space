@@ -8,7 +8,7 @@ import { AlertCircleIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
 
-const VariantContext = createContext<'default' | 'card'>('default');
+const GroupContext = createContext<{ variant: 'default' | 'card'; disabled: boolean }>({ variant: 'default', disabled: false });
 
 export interface RadioGroupProps {
   legend: ReactNode;
@@ -27,7 +27,7 @@ export interface RadioGroupProps {
   children: ReactNode;
 }
 
-export function RadioGroup({ legend, legendHidden, description, error, orientation = 'vertical', variant = 'default', required, className, children, ...props }: RadioGroupProps) {
+export function RadioGroup({ legend, legendHidden, description, error, orientation = 'vertical', variant = 'default', required, disabled = false, className, children, ...props }: RadioGroupProps) {
   const { t } = useWdsI18n();
   const id = useId();
   const legendId = `${id}-legend`;
@@ -45,11 +45,12 @@ export function RadioGroup({ legend, legendHidden, description, error, orientati
         aria-describedby={[errorId, descId].filter(Boolean).join(' ') || undefined}
         aria-invalid={error ? true : undefined}
         required={required}
+        disabled={disabled}
         orientation={orientation}
         className={cn('flex gap-stack-sm', orientation === 'horizontal' ? 'flex-row flex-wrap gap-inline-lg' : 'flex-col', variant === 'card' && orientation === 'horizontal' && 'gap-inline-sm')}
         {...props}
       >
-        <VariantContext value={variant}>{children}</VariantContext>
+        <GroupContext value={{ variant, disabled }}>{children}</GroupContext>
       </R.Root>
       {error && (
         <p id={errorId} className="flex items-start gap-inline-xs text-caption text-feedback-danger-foreground">
@@ -70,7 +71,8 @@ export interface RadioProps {
 }
 
 export function Radio({ value, label, description, disabled, id }: RadioProps) {
-  const variant = use(VariantContext);
+  const { variant, disabled: groupDisabled } = use(GroupContext);
+  const isDisabled = Boolean(disabled || groupDisabled);
   const auto = useId();
   const itemId = id ?? `radio-${auto}`;
   const descId = description ? `${itemId}-desc` : undefined;
@@ -87,17 +89,17 @@ export function Radio({ value, label, description, disabled, id }: RadioProps) {
       <R.Item
         id={itemId}
         value={value}
-        disabled={disabled}
+        disabled={isDisabled}
         aria-describedby={descId}
         className={cn(
-          'wds-focus-ring peer relative z-[1] mt-(--wds-space-stack-xs) flex size-icon-md shrink-0 items-center justify-center rounded-pill border-2 border-control-border bg-control-background transition-colors duration-fast',
-          'hover:border-control-border-hover data-[state=checked]:border-control-checked disabled:border-disabled-border disabled:bg-disabled-background',
+          'wds-focus-ring relative z-[1] mt-(--wds-space-stack-xs) flex size-icon-md shrink-0 items-center justify-center rounded-pill border-2 border-control-border bg-control-background transition-colors duration-fast',
+          'hover:border-control-border-hover data-[state=checked]:border-control-checked disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled-background',
         )}
       >
         <R.Indicator className="size-inline-sm rounded-pill bg-control-checked" />
       </R.Item>
       <span className="flex min-w-0 flex-col">
-        <label htmlFor={itemId} className="cursor-pointer text-body-md text-text-primary after:absolute after:inset-0 after:content-[''] peer-disabled:cursor-not-allowed peer-disabled:text-disabled-foreground">
+        <label htmlFor={itemId} className={cn("cursor-pointer text-body-md text-text-primary after:absolute after:inset-0 after:content-['']", isDisabled && 'cursor-not-allowed text-disabled-foreground')}>
           {label}
         </label>
         {description && <span id={descId} className="text-caption text-text-secondary">{description}</span>}

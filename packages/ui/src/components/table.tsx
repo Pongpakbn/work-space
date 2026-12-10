@@ -17,7 +17,7 @@ export interface TableProps extends ComponentProps<'table'> {
 
 export function Table({ caption, captionVisible = false, className, children, ...props }: TableProps) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div data-slot="table-container" tabIndex={0} className="wds-focus-ring relative w-full overflow-x-auto">
       <table data-slot="table" className={cn('w-full border-collapse text-start', className)} {...props}>
         <caption className={captionVisible ? 'p-inset-md text-start text-label-lg text-text-primary' : 'sr-only'}>{caption}</caption>
         {children}

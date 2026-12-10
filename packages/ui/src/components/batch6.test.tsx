@@ -142,8 +142,9 @@ describe('UsageMeter', () => {
   it('shows the true percentage past the limit while the bar stays full', async () => {
     const { container } = render(<UsageMeter label="อาหาร" value={1120} max={1000} />);
     expect(screen.getByText('112%')).toBeInTheDocument();
-    const bar = screen.getByRole('progressbar', { name: 'อาหาร 112%' });
+    const bar = screen.getByRole('progressbar', { name: 'อาหาร' });
     expect(bar).toHaveAttribute('aria-valuenow', '1000');
+    expect(bar).toHaveAttribute('aria-valuetext', '112%');
     expect(document.querySelector('[data-slot="usage-meter"]')).toHaveAttribute('data-tone', 'danger');
     await expectNoAxeViolations(container);
   });

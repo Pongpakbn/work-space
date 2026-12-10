@@ -76,27 +76,28 @@ export const DrawerTrigger = D.Trigger;
 export const DrawerClose = D.Close;
 
 export interface DrawerContentProps extends ComponentProps<typeof D.Content> {
-  /** bottom = mobile bottom sheet (drag handle is visual only; the close button is always present). */
+  /** bottom = mobile bottom sheet (drag handle is visual only; the close button is always present unless hidden). */
   side?: 'right' | 'left' | 'bottom' | 'top';
+  hideCloseButton?: boolean;
 }
 
 // Edges are set with individual top/bottom/start/end (not inset-y/inset-x) so a consumer className such as `top-auto bottom-4`
 // merges cleanly in cn() — tailwind-merge doesn't treat `top-*` as overriding an earlier `inset-y-*`.
 const drawerSide = {
-  right: 'wds-anim-slide-right top-0 bottom-0 end-0 h-full w-full max-w-(--wds-dialog-drawer-width) rounded-s-(--wds-dialog-radius)',
-  left: 'wds-anim-slide-left top-0 bottom-0 start-0 h-full w-full max-w-(--wds-dialog-drawer-width) rounded-e-(--wds-dialog-radius)',
+  right: 'wds-anim-slide-right rtl:wds-anim-slide-left top-0 bottom-0 end-0 h-full w-full max-w-(--wds-dialog-drawer-width) rounded-s-(--wds-dialog-radius)',
+  left: 'wds-anim-slide-left rtl:wds-anim-slide-right top-0 bottom-0 start-0 h-full w-full max-w-(--wds-dialog-drawer-width) rounded-e-(--wds-dialog-radius)',
   bottom: 'wds-anim-slide-bottom start-0 end-0 bottom-0 max-h-[85dvh] rounded-t-(--wds-dialog-radius) pb-[calc(var(--wds-dialog-padding)+env(safe-area-inset-bottom))]',
   top: 'wds-anim-slide-top start-0 end-0 top-0 max-h-[85dvh] rounded-b-(--wds-dialog-radius)',
 } as const;
 
-export function DrawerContent({ side = 'right', className, children, ...props }: DrawerContentProps) {
+export function DrawerContent({ side = 'right', hideCloseButton, className, children, ...props }: DrawerContentProps) {
   return (
     <D.Portal>
       <D.Overlay className="wds-anim-fade fixed inset-0 z-overlay bg-(--wds-dialog-scrim)" />
       <D.Content data-slot="drawer" data-side={side} className={cn('fixed z-modal overflow-y-auto', surface, drawerSide[side], className)} {...props}>
         {side === 'bottom' && <div aria-hidden="true" className="mx-auto -mt-inset-xs h-(--wds-space-inline-xs) w-control-lg shrink-0 rounded-pill bg-border-default" />}
         {children}
-        <CloseButton />
+        {!hideCloseButton && <CloseButton />}
       </D.Content>
     </D.Portal>
   );

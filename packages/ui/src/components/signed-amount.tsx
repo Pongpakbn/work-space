@@ -25,16 +25,28 @@ export interface SignedAmountProps {
 }
 
 const MINUS = '−';
+const formatterCache = new Map<string, Intl.NumberFormat>();
+
+function getNumberFormatter(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const key = `${locale}|${options.style ?? ''}|${options.currency ?? ''}|${options.currencyDisplay ?? ''}|${options.minimumFractionDigits ?? ''}|${options.maximumFractionDigits ?? ''}`;
+  let cached = formatterCache.get(key);
+  if (!cached) {
+    cached = new Intl.NumberFormat(locale, options);
+    formatterCache.set(key, cached);
+  }
+  return cached;
+}
 
 export function SignedAmount({ amount, sign = 'auto', currency: currencyProp, fractionDigits = 2, colored = false, className }: SignedAmountProps) {
   const { t, locale, currency: appCurrency } = useWdsI18n();
   // No product-specific default: the app sets its currency once on WdsProvider, or passes it here.
   const currency = currencyProp ?? appCurrency;
   const money = currency ? ({ style: 'currency', currency } as const) : ({ style: 'decimal' } as const);
-  const rounded = Math.round(Math.abs(amount) * 10 ** fractionDigits) / 10 ** fractionDigits;
+  const digits = Math.max(0, Math.floor(fractionDigits));
+  const rounded = Math.round(Math.abs(amount) * 10 ** digits) / 10 ** digits;
   const direction = rounded === 0 ? 'none' : sign === 'auto' ? (amount < 0 ? '-' : 'none') : sign;
-  const visible = new Intl.NumberFormat(locale, { ...money, minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(rounded);
-  const spokenValue = new Intl.NumberFormat(locale, { ...money, ...(currency ? { currencyDisplay: 'name' as const } : {}), minimumFractionDigits: 0, maximumFractionDigits: fractionDigits }).format(rounded);
+  const visible = getNumberFormatter(locale, { ...money, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(rounded);
+  const spokenValue = getNumberFormatter(locale, { ...money, ...(currency ? { currencyDisplay: 'name' as const } : {}), minimumFractionDigits: 0, maximumFractionDigits: digits }).format(rounded);
   const spoken = direction === '+' ? format(t.amountPlus, { amount: spokenValue }) : direction === '-' ? format(t.amountMinus, { amount: spokenValue }) : spokenValue;
   return (
     <span

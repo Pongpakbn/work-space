@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/tokens",
-  "version": "0.17.1",
+  "version": "0.17.2",
   "description": "Design tokens (DTCG source) and generated CSS variables, Tailwind v4 theme, TypeScript types and native outputs.",
   "type": "module",
   "sideEffects": [

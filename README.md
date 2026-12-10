@@ -4,7 +4,10 @@ Architecture for one shared, multi-brand design system serving many products. It
 
 What is left to do: see [BACKLOG.md](BACKLOG.md).
 
-Starting a new project on the design system: follow [Joining the Workspace](docs/guides/joining-the-workspace.md).
+Starting a new project on the Workspace Hub (Login + Design + F/E & B/E standards):
+- Step-by-step order: [New Project Playbook](docs/guides/new-project-playbook.md)
+- Detailed setup & registry contract: [Joining the Workspace](docs/guides/joining-the-workspace.md)
+- Engineering standards (F/E, B/E, API versioning, naming): [14 App Architecture Standards](docs/architecture/14-app-architecture-standards.md)
 
 ## Read in this order
 
@@ -20,6 +23,10 @@ Starting a new project on the design system: follow [Joining the Workspace](docs
 | 08 | [Governance](docs/architecture/08-governance.md) | Roles, review matrix, SemVer, deprecation, release, anti-bypass guard rails |
 | 09 | [Build & DX](docs/architecture/09-build-and-dx.md) | Style Dictionary, CSS/Tailwind/TS generation, validation, visual and a11y tests, publishing, Storybook, Figma |
 | 10 | [Roadmap](docs/architecture/10-roadmap.md) | 4 phases with acceptance criteria, effort, risks, plus brand and product onboarding checklists |
+| 11 | [Workspace registry](docs/architecture/11-workspace-registry.md) | Two-artifact registry contract, nightly sync, drift, and Workspace portal |
+| 12 | [Illustrations](docs/architecture/12-illustrations.md) | Hand-drawn illustration pipeline and `WakingCatIllustration` |
+| 13 | [Auth & SSO](docs/architecture/13-auth-sso.md) | Central Workspace Login (OIDC/PKCE, `@pongpakbn/auth`, Hub routes, and security) |
+| 14 | [App architecture standards](docs/architecture/14-app-architecture-standards.md) | Unified F/E & B/E layers, `/api/v1/` versioning, naming conventions, DB/RLS, and DX tooling |
 
 ## Working artifacts
 

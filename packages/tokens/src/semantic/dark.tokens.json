@@ -145,7 +145,7 @@
       "thumb":              { "$value": "{color.brand.neutral.950}", "$description": "Dark thumb: the checked track is a light step in dark mode, so a light thumb disappears (was 1.0–2.6:1)." }
     },
     "nav": {
-      "background":             { "$value": "{color.brand.neutral.900}" },
+      "background":             { "$value": "{color.brand.neutral.950}" },
       "border":                 { "$value": "{color.brand.neutral.800}" },
       "item-foreground":        { "$value": "{color.brand.neutral.300}" },
       "item-foreground-active": { "$value": "{color.brand.primary.300}" },

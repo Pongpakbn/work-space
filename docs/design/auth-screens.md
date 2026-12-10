@@ -69,10 +69,10 @@ hard-code them.
 
 | Use | Token | Mono light | Mono dark |
 |---|---|---|---|
-| Page background | `color.background.canvas` | white | `#0f1012` |
-| Card surface | `--wds-card-background` (= `surface.card`) | white | `#17181c` |
+| Page background | `color.background.canvas` | white | `#0f1011` |
+| Card surface | `--wds-card-background` (= `surface.card`) | white | `#161719` |
 | Card border, shadow | `--wds-card-border`, `--wds-card-elevation` | | |
-| Title, body text | `text.primary` | `#17181c` | `#fafafa` |
+| Title, body text | `text.primary` | `#161719` | `#f7f8f8` |
 | Description, hints | `text.secondary` | `#525252` | `#d4d4d4` |
 | Footer caption, timestamps | `text.muted` (only on canvas/card, see 9.4) | `#737373` | `#a3a3a3` |
 | Links | `text.link` / `text.link-hover`, **always underlined** in mono | ink | ink |
@@ -201,8 +201,8 @@ AuthLayout  <div data-brand="mono" data-theme=…>  min-height: 100svh; backgrou
   `min-height: 100svh` grid (`grid-rows: auto 1fr auto`, card `place-self: center`), top/bottom padding
   `space.layout.section` so tall forms (register) scroll naturally.
 - The mono light card is white on a white canvas: separation comes from `--wds-card-border` and
-  `--wds-card-elevation` (mono rule: cards separate by border, not fill). In dark, `surface.card` `#17181c` on canvas
-  `#0f1012` separates by fill.
+  `--wds-card-elevation` (mono rule: cards separate by border, not fill). In dark, `surface.card` `#161719` on canvas
+  `#0f1011` separates by fill.
 
 ### 2.4 WorkspaceMark
 
@@ -606,13 +606,13 @@ For project settings pages: `Button variant="secondary" iconStart={<LogOutIcon/>
 
 | Topic | Light | Dark |
 |---|---|---|
-| Page | white canvas | `#0f1012` canvas |
-| Card | white + border + soft elevation (from `sm`) | `#17181c` card on canvas; elevation token is subtle; border from token |
+| Page | white canvas | `#0f1011` canvas |
+| Card | white + border + soft elevation (from `sm`) | `#161719` card on canvas; elevation token is subtle; border from token |
 | Primary button | black fill, white label | white fill, black label (from tokens; nothing special to do) |
 | Logo tile | `surface.card` (white) | `surface.inverse` behind the logo so black line art stays visible |
 | Danger / warning | red / amber tinted backgrounds | deep red / deep amber backgrounds, light text (token values) |
 | Success / info | neutral grey surfaces, icon carries meaning | same, inverted |
-| Focus ring | `#17181c` ring, white offset | `#f5f5f5` ring, black offset |
+| Focus ring | `#161719` ring, white offset | `#f7f8f8` ring, black offset |
 | Status icon circle | `background.subtle` | `background.subtle` (resolves dark) |
 | Avatar initials | `action.primary.subtle` (light grey in mono) | `action.primary.subtle` (dark grey in mono) |
 

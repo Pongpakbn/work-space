@@ -10,6 +10,7 @@
     "build": "next build",
     "prebuild": "npm run avatars:copy && node scripts/build-data.mjs",
     "start": "next start --port 4320",
+    "pretypecheck": "node scripts/build-data.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

@@ -118,13 +118,13 @@ for (const pair of pairs) {
   const cells = labels.map((label) => {
     const { resolve } = resolved[label];
     const fg = resolve(pair.fg), bg = resolve(pair.bg);
-    if (fg === undefined || bg === undefined) { err(`[${label}] contrast pair references missing token ${fg === undefined ? pair.fg : pair.bg}`); return { text: 'n/a', ok: false }; }
+    if (fg === undefined || bg === undefined) { failures++; err(`[${label}] contrast pair references missing token ${fg === undefined ? pair.fg : pair.bg}`); return { text: 'n/a', ok: false }; }
     const ratio = contrast(fg, bg);
-    if (ratio === null) { err(`[${label}] non-hex color in pair ${pair.fg} / ${pair.bg}`); return { text: 'n/a', ok: false }; }
-    if (Number.isNaN(ratio)) { err(`[${label}] background ${pair.bg} is translucent — pick an opaque background for contrast pairs`); return { text: 'n/a', ok: false }; }
+    if (ratio === null) { failures++; err(`[${label}] non-hex color in pair ${pair.fg} / ${pair.bg}`); return { text: 'n/a', ok: false }; }
+    if (Number.isNaN(ratio)) { failures++; err(`[${label}] background ${pair.bg} is translucent — pick an opaque background for contrast pairs`); return { text: 'n/a', ok: false }; }
     const ok = ratio >= pair.min;
     if (!ok) { failures++; err(`[${label}] contrast ${ratio.toFixed(2)}:1 < ${pair.min}:1  ${pair.fg} (${fg}) on ${pair.bg} (${bg})`); }
-    return { text: `${ok ? '' : '❌ '}${ratio.toFixed(2)}`, ok };
+    return { text: `${ok ? '' : 'FAIL '}${ratio.toFixed(2)}`, ok };
   });
   rows.push({ ...pair, cells });
 }
@@ -141,15 +141,22 @@ for (const { brand, mode } of combos) {
   for (const p of tokens.keys()) resolve(p);
   overlayResolved[label] = resolve;
 }
-const moreSpec = read(path.join(here, 'contrast-pairs.json'))['contrast-more'] ?? [];
+const moreSpec = (read(path.join(here, 'contrast-pairs.json'))['contrast-more'] ?? []).flatMap((p) => {
+  const each = p.each ?? [null];
+  return each.flatMap((e) => p.bg.map((bg) => ({
+    fg: e ? p.fg.replaceAll('$', e) : p.fg,
+    bg: e ? bg.replaceAll('$', e) : bg,
+    min: p.min,
+  })));
+});
 let moreChecks = 0;
-for (const p of moreSpec) for (const bg of p.bg) for (const label of Object.keys(overlayResolved)) {
+for (const p of moreSpec) for (const label of Object.keys(overlayResolved)) {
   const resolve = overlayResolved[label];
-  const fg = resolve(p.fg), bgv = resolve(bg);
+  const fg = resolve(p.fg), bgv = resolve(p.bg);
   const ratio = fg && bgv ? contrast(fg, bgv) : null;
   moreChecks++;
-  if (ratio === null || Number.isNaN(ratio)) err(`[${label}] cannot compute contrast for ${p.fg} / ${bg}`);
-  else if (ratio < p.min) { failures++; err(`[${label}] contrast ${ratio.toFixed(2)}:1 < ${p.min}:1  ${p.fg} (${fg}) on ${bg} (${bgv})`); }
+  if (ratio === null || Number.isNaN(ratio)) { failures++; err(`[${label}] cannot compute contrast for ${p.fg} / ${p.bg}`); }
+  else if (ratio < p.min) { failures++; err(`[${label}] contrast ${ratio.toFixed(2)}:1 < ${p.min}:1  ${p.fg} (${fg}) on ${p.bg} (${bgv})`); }
 }
 
 // ---------------------------------------------------------------------------

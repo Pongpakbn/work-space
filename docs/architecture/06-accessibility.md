@@ -114,13 +114,13 @@ See [04-theming §4.6](04-theming.md#46-reduced-motion). Summary: durations go t
 
 | Layer | Tool | Runs | Catches | Gate? |
 |---|---|---|---|---|
-| Tokens | `tools/token-lint` contrast matrix | every PR | palette contrast in all themes | ✅ blocks |
-| Static | `eslint-plugin-jsx-a11y` + `@pongpakbn/eslint-plugin` (`icon-button-label`, `no-outline-none`, `field-has-label`) | every PR, editor | missing labels, bad ARIA | ✅ blocks |
-| Component | Storybook + `@storybook/addon-a11y` (axe) in the Vitest runner, every story × every theme | every PR | rendered contrast, roles, names | ✅ blocks on violations ≥ "serious" |
-| Interaction | Storybook play functions (keyboard flows: Tab, arrows, Esc, focus return) | every PR | keyboard regressions | ✅ blocks |
-| App | Playwright + `@axe-core/playwright` on key product routes | nightly + pre-release | page-level issues (headings, landmarks) | ⚠ reports |
-| Visual | Focus-state and forced-colors screenshots in the visual matrix | every PR (tagged stories) | invisible focus, HC breakage | ✅ blocks |
-| Manual | Checklist below, by the a11y champion | each new component, each minor release | everything automation misses (~60%) | ✅ release sign-off |
+| Tokens | `tools/token-lint` contrast matrix | every PR | palette contrast in all themes | Blocks |
+| Static | `eslint-plugin-jsx-a11y` + `@pongpakbn/eslint-plugin` (`icon-button-label`, `no-outline-none`, `field-has-label`) | every PR, editor | missing labels, bad ARIA | Blocks |
+| Component | Storybook + `@storybook/addon-a11y` (axe) in the Vitest runner, every story × every theme | every PR | rendered contrast, roles, names | Blocks on violations >= "serious" |
+| Interaction | Storybook play functions (keyboard flows: Tab, arrows, Esc, focus return) | every PR | keyboard regressions | Blocks |
+| App | Playwright + `@axe-core/playwright` on key product routes | nightly + pre-release | page-level issues (headings, landmarks) | Reports |
+| Visual | Focus-state and forced-colors screenshots in the visual matrix | every PR (tagged stories) | invisible focus, HC breakage | Blocks |
+| Manual | Checklist below, by the a11y champion | each new component, each minor release | everything automation misses (~60%) | Release sign-off |
 | Users | Usability sessions with screen-reader and low-vision users (Thai and English) | twice a year | real-world issues | — |
 
 ## 6.11 Manual QA checklist (per component, per release)

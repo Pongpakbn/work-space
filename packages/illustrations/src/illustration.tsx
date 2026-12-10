@@ -14,6 +14,7 @@ const pascal = (s: string) => s.replace(/(^|-)(\w)/g, (_, __, c: string) => c.to
 
 export function createIllustration(name: string, viewBox: string, d: string) {
   function Illustration({ label, className, style, ...props }: IllustrationProps) {
+    const named = Boolean(label || props['aria-label'] || props['aria-labelledby']);
     return (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -24,7 +25,9 @@ export function createIllustration(name: string, viewBox: string, d: string) {
         data-illustration={name}
         className={className ? `wds-illustration ${className}` : 'wds-illustration'}
         style={{ display: 'block', width: '100%', height: 'auto', ...style }}
-        {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
+        role={named ? 'img' : undefined}
+        aria-label={label}
+        aria-hidden={named ? undefined : true}
         {...props}
       >
         <path d={d} fillRule="evenodd" />

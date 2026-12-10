@@ -33,6 +33,14 @@ const update = flag('update');
 const filter = opt('filter', '');
 const threshold = Number(opt('threshold', '0.1'));
 const maxDiffPixels = Number(opt('max-diff-pixels', '50'));
+if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
+  console.error(`Invalid --threshold value (expected 0..1): ${opt('threshold', '0.1')}`);
+  process.exit(2);
+}
+if (!Number.isFinite(maxDiffPixels) || maxDiffPixels < 0) {
+  console.error(`Invalid --max-diff-pixels value (expected >= 0): ${opt('max-diff-pixels', '50')}`);
+  process.exit(2);
+}
 const [brand, mode, locale] = opt('theme', 'mono/light/th').split('/');
 
 if (!fs.existsSync(path.join(STATIC, 'index.json'))) {
@@ -48,9 +56,17 @@ const stories = Object.values(index.entries)
 
 // Tiny static file server for storybook-static.
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png' };
+const STATIC_PREFIX = STATIC.endsWith(path.sep) ? STATIC : `${STATIC}${path.sep}`;
 const server = http.createServer((req, res) => {
-  const p = path.join(STATIC, decodeURIComponent(new URL(req.url, 'http://x').pathname));
-  const file = p.startsWith(STATIC) && fs.existsSync(p) && fs.statSync(p).isFile() ? p : null;
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  } catch {
+    res.writeHead(400).end();
+    return;
+  }
+  const p = path.resolve(STATIC, pathname.replace(/^\/+/, ''));
+  const file = (p === STATIC || p.startsWith(STATIC_PREFIX)) && fs.existsSync(p) && fs.statSync(p).isFile() ? p : null;
   if (!file) { res.writeHead(404).end(); return; }
   res.writeHead(200, { 'content-type': MIME[path.extname(file)] ?? 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
@@ -104,33 +120,35 @@ function compare(expectedPng, shot) {
   return n > maxDiffPixels ? { label: `${n} px`, diff } : null;
 }
 
-for (const id of stories) {
-  let shot = await shoot(id);
+try {
+  for (const id of stories) {
+    let shot = await shoot(id);
 
-  const file = path.join(BASELINE, `${id}.png`);
-  if (update) { fs.writeFileSync(file, shot); results.updated++; continue; }
-  if (!fs.existsSync(file)) { results.missing.push(id); fs.writeFileSync(path.join(OUT, `${id}.actual.png`), shot); continue; }
+    const file = path.join(BASELINE, `${id}.png`);
+    if (update) { fs.writeFileSync(file, shot); results.updated++; continue; }
+    if (!fs.existsSync(file)) { results.missing.push(id); fs.writeFileSync(path.join(OUT, `${id}.actual.png`), shot); continue; }
 
-  const expected = PNG.sync.read(fs.readFileSync(file));
-  let problem = compare(expected, shot);
-  if (problem) {
-    // One retry in a fresh page before calling it a change. A real change differs both times; a
-    // run-to-run wobble (seen on CI: the last axis label of Chart Line 1px off, then fine on re-run)
-    // does not, and is reported as flaky instead of failing the build.
-    const first = problem.label;
-    shot = await shoot(id);
-    problem = compare(expected, shot);
-    if (!problem) { results.flaky.push(`${id} (first try ${first})`); results.ok++; continue; }
+    const expected = PNG.sync.read(fs.readFileSync(file));
+    let problem = compare(expected, shot);
+    if (problem) {
+      // One retry in a fresh page before calling it a change. A real change differs both times; a
+      // run-to-run wobble (seen on CI: the last axis label of Chart Line 1px off, then fine on re-run)
+      // does not, and is reported as flaky instead of failing the build.
+      const first = problem.label;
+      shot = await shoot(id);
+      problem = compare(expected, shot);
+      if (!problem) { results.flaky.push(`${id} (first try ${first})`); results.ok++; continue; }
+    }
+    if (problem) {
+      results.changed.push(`${id} (${problem.label})`);
+      fs.writeFileSync(path.join(OUT, `${id}.actual.png`), shot);
+      if (problem.diff) fs.writeFileSync(path.join(OUT, `${id}.diff.png`), PNG.sync.write(problem.diff));
+    } else results.ok++;
   }
-  if (problem) {
-    results.changed.push(`${id} (${problem.label})`);
-    fs.writeFileSync(path.join(OUT, `${id}.actual.png`), shot);
-    if (problem.diff) fs.writeFileSync(path.join(OUT, `${id}.diff.png`), PNG.sync.write(problem.diff));
-  } else results.ok++;
+} finally {
+  await browser.close();
+  server.close();
 }
-
-await browser.close();
-server.close();
 
 if (update) { console.log(`✔ visual: wrote ${results.updated} baseline image(s) to tools/visual/baseline (${brand}/${mode}/${locale})`); process.exit(0); }
 console.log(`visual: ${stories.length} stories — ${results.ok} match, ${results.changed.length} changed, ${results.missing.length} without baseline`);

@@ -11,6 +11,11 @@
       "default": { "$value": "{color.brand.neutral.500}" },
       "strong":  { "$value": "{color.brand.neutral.700}" }
     },
+    "action": {
+      "secondary": {
+        "border": { "$value": "{color.brand.neutral.700}" }
+      }
+    },
     "control": {
       "border":       { "$value": "{color.brand.neutral.700}" },
       "border-hover": { "$value": "{color.brand.neutral.900}" },

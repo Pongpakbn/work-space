@@ -13,6 +13,7 @@
     { "fg": "color.action.primary.foreground", "bg": ["color.action.primary.default", "color.action.primary.hover", "color.action.primary.pressed"], "min": 4.5 },
     { "fg": "color.action.primary.subtle-foreground", "bg": ["color.action.primary.subtle", "color.action.primary.subtle-hover"], "min": 4.5 },
     { "fg": "color.action.secondary.foreground", "bg": ["color.action.secondary.default", "color.action.secondary.hover", "color.action.secondary.pressed"], "min": 4.5 },
+    { "fg": "color.action.secondary.border", "bg": ["color.surface.card", "color.background.canvas"], "min": 3, "note": "secondary button boundary vs card and canvas (1.4.11)" },
     { "fg": "color.action.danger.foreground", "bg": ["color.action.danger.default", "color.action.danger.hover", "color.action.danger.pressed"], "min": 4.5 },
     { "fg": "color.action.primary.default", "bg": ["color.surface.card", "color.background.canvas"], "min": 3, "note": "filled button boundary vs its surroundings" },
     { "fg": "color.interactive.selected-foreground", "bg": ["color.interactive.selected", "color.interactive.selected-hover"], "min": 4.5 },
@@ -49,13 +50,15 @@
     { "each": ["success", "warning", "danger", "info"], "fg": "color.feedback.$.icon", "bg": ["color.background.subtle"], "min": 3, "note": "Progress bar (tone) fill vs its track" },
 
     { "fg": "button.primary.foreground",   "bg": ["button.primary.background.default", "button.primary.background.hover"], "min": 4.5, "note": "component layer resolves correctly per brand" },
-    { "fg": "button.danger.foreground",    "bg": ["button.danger.background.default"], "min": 4.5 }
+    { "fg": "button.danger.foreground",    "bg": ["button.danger.background.default"], "min": 4.5 },
+    { "fg": "table.header-foreground",     "bg": ["table.header-background"], "min": 4.5, "note": "DataTable header text on sunken header background" }
   ],
   "contrast-more": [
     { "fg": "color.text.secondary", "bg": ["color.background.canvas", "color.surface.card", "color.surface.raised", "color.surface.overlay"], "min": 7 },
     { "fg": "color.text.muted",     "bg": ["color.background.canvas", "color.surface.card", "color.surface.overlay"], "min": 7 },
     { "fg": "color.border.default", "bg": ["color.background.canvas", "color.surface.card"], "min": 4.5 },
     { "fg": "color.border.strong",  "bg": ["color.background.canvas", "color.surface.card"], "min": 4.5 },
+    { "fg": "color.action.secondary.border", "bg": ["color.surface.card", "color.background.canvas"], "min": 4.5 },
     { "fg": "color.control.border", "bg": ["color.control.background", "color.surface.card", "color.background.canvas"], "min": 4.5 },
     { "fg": "color.control.placeholder", "bg": ["color.control.background"], "min": 7 }
   ]

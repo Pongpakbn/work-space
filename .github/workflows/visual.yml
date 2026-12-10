@@ -17,16 +17,17 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  visual:
+  compare:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.update) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
 
       - uses: actions/setup-node@v4
         with:
@@ -40,17 +41,7 @@ jobs:
         run: npm run storybook:build
 
       - name: Compare with baseline
-        if: ${{ !inputs.update }}
         run: npm run visual
-
-      - name: Update baseline
-        if: ${{ inputs.update }}
-        run: |
-          npm run visual:update
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tools/visual/baseline
-          git diff --cached --quiet || (git commit -m "chore(visual): update baseline" && git push)
 
       - name: Upload diffs
         if: failure()
@@ -58,3 +49,33 @@ jobs:
         with:
           name: visual-diffs
           path: tools/visual/out
+
+  update:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.update }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run tokens:build && npm run icons:build && npm run themes:build
+      - name: Build Storybook
+        run: npm run storybook:build
+
+      - name: Update baseline
+        run: |
+          npm run visual:update
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/visual/baseline
+          git diff --cached --quiet || (git commit -m "chore(visual): update baseline" && git push)

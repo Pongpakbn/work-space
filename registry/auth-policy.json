@@ -1,4 +1,4 @@
 {
   "$comment": "Workspace sign-in enforcement (docs/architecture/13-auth-sso.md, 13.11 step 6). A NEW registration must carry an auth block at once. An existing active registration without one is a registry:check warning until requiredFrom (YYYY-MM-DD), and an error from that day on. null means no cut-off yet; the owner sets it after the SSO cut-over is verified.",
-  "requiredFrom": null
+  "requiredFrom": "2026-12-10"
 }

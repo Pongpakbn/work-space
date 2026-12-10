@@ -30,7 +30,8 @@ jobs:
 
       - run: npm ci
 
-      - uses: changesets/action@v1
+      - id: changesets
+        uses: changesets/action@v1
         with:
           version: npm run version-packages
           publish: npm run release
@@ -39,3 +40,16 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Refresh Workspace current versions after release
+        if: steps.changesets.outputs.published == 'true'
+        run: |
+          node tools/registry/sync.mjs --offline
+          if ! git diff --quiet -- apps/workspace/data/projects.generated.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add apps/workspace/data/projects.generated.json
+            git commit -m "chore(registry): refresh current package versions"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

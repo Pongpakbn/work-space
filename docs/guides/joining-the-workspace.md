@@ -15,8 +15,28 @@ How a new project starts on the Workspace Design System and shows up on the Work
 | `@pongpakbn/illustrations` | drawings for empty and error states |
 | `@pongpakbn/fonts` | self-hosted Inter + Noto Sans Thai |
 | `@pongpakbn/themes` | optional: ThemeProvider, no-flash script, cookie reader |
+| `@pongpakbn/auth` | Workspace SSO: route handler (`createAuthRouteHandler`), `authProxy`, `AccountMenu` |
+| `@pongpakbn/workspace-kit` | CLI for child repos: `wds-init`, `wds-manifest`, `wds-check` |
+
+For architecture standards (layered structure, API versioning, naming conventions, security, and local dev), see
+[14 App architecture standards](../architecture/14-app-architecture-standards.md).
 
 Browse the components in Storybook (https://wds-workspace.vercel.app/storybook/) before building anything yourself.
+
+## 0. Fast path: scaffold & onboard with CLIs
+
+1. **In this repo (`work-space`)**, provision the OAuth client, package access, and registration file:
+   ```bash
+   node tools/registry/onboard.mjs --id <id> --url https://<project>.vercel.app --repo https://github.com/Pongpakbn/<repo> --dry-run
+   # remove --dry-run once env vars (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) are set
+   ```
+2. **In the new project repo**, scaffold CSS, layout, lint configs, auth routes, manifest config, and CI workflow:
+   ```bash
+   npx @pongpakbn/workspace-kit init --id <id>
+   ```
+3. Before every PR, run `npx wds-check` (and wire `Pongpakbn/work-space/.github/workflows/reusable-project-ci.yml@main` in GitHub Actions).
+
+The sections below document every piece that `wds-init` configures.
 
 ## 1. Install from GitHub Packages
 
@@ -56,7 +76,17 @@ dependencies.
 
 ## 2. CSS
 
-One CSS entry, in this order. Pick **exactly one** brand bundle (`default`, `brand-a`, `brand-b`, `mono`).
+For new projects on the house brand (`mono`), use the single-import preset:
+
+```css
+@import "tailwindcss";
+@import "@pongpakbn/tokens/preset/mono.css";     /* base + mono + locale-th + strict Tailwind theme */
+@import "@pongpakbn/ui/styles.css";
+@import "@pongpakbn/auth/styles.css";
+@import "@pongpakbn/fonts/styles.css";
+```
+
+If you need a different brand (`default`, `brand-a`, `brand-b`) or the migration compatibility theme (`theme-compat.css`), import the pieces explicitly in this order:
 
 ```css
 @import "tailwindcss";
@@ -65,12 +95,11 @@ One CSS entry, in this order. Pick **exactly one** brand bundle (`default`, `bra
 @import "@pongpakbn/tokens/css/locale-th.css";     /* Thai line heights; skip for English-only */
 @import "@pongpakbn/tokens/tailwind/theme.css";    /* new project: token utilities only */
 @import "@pongpakbn/ui/styles.css";
+@import "@pongpakbn/auth/styles.css";
 @import "@pongpakbn/fonts/styles.css";
-
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 ```
 
-- New project: use `theme.css`. It removes Tailwind's default palette, so `bg-blue-500` fails to compile and only
+- New project: use `preset/mono.css` (or `theme.css`). It removes Tailwind's default palette, so `bg-blue-500` fails to compile and only
   token utilities (`bg-background-canvas`, `text-text-secondary`, `p-inset-md`) work.
 - Moving an existing project over: use `theme-compat.css` instead. It keeps Tailwind's standard spacing (`p-4`, `gap-2`)
   so pages keep working while colours, type, radius and shadows move to tokens.
@@ -121,14 +150,14 @@ The Workspace reads one public file from each project: `/wds-workspace.json`. Th
    the optional `project` block (summary, getting started, notes, environments). See
    [11.5](../architecture/11-workspace-registry.md#115-manifest-published-by-the-project) and
    [11.14](../architecture/11-workspace-registry.md#1114-project-information-the-project-block).
-2. Copy `scripts/wds-manifest.mjs` from vaultessed and run it as `prebuild`:
+2. Run `wds-manifest` from `@pongpakbn/workspace-kit` as `prebuild` (and `wds-check` in CI):
 
    ```json
-   "prebuild": "node scripts/wds-manifest.mjs"
+   "prebuild": "wds-manifest",
+   "check:workspace": "wds-check"
    ```
 
-   It reads the **installed** `@pongpakbn/*` versions, the commit and the build time, so versions are never typed by
-   hand. It never fails the build.
+   It reads the **installed** `@pongpakbn/*` versions, `auth` status, design `compliance` summary, the commit, and the build time, so versions are never typed by hand. Make sure `/wds-workspace.json` is publicly reachable (never intercepted by auth middleware).
 3. Add `.env.example` with variable **names** only. The script publishes the names, never values.
 
 The file is public. Do not put secrets, private resource ids or personal data in the config. The hub rejects a manifest
@@ -172,10 +201,7 @@ own login pages. Full design: [13 Workspace sign-in](../architecture/13-auth-sso
 
    A new registration without it fails `npm run registry:check`. Existing projects get a warning until the cut-off date in
    `registry/auth-policy.json`, then it fails too.
-2. `npm install @pongpakbn/auth` and add `@import "@pongpakbn/auth/styles.css";` after the `@pongpakbn/ui` one. Read the config with `readProjectAuthEnv(process.env, '<id>')` and `defineProjectAuth`, mount
-   `createAuthRoutes(config)` at `/auth/login`, `/auth/callback`, `/auth/logout` and `/auth/token`, and call `authProxy` from
-   `proxy.ts`. Return a 503 for its `unavailable` and `misconfigured` results, redirect for `redirect`, 403 for `deny`, and
-   attach its cookies with `applyAuthCookies`.
+2. `npm install @pongpakbn/auth` and add `@import "@pongpakbn/auth/styles.css";` after `@pongpakbn/ui/styles.css`. Read the config with `readProjectAuthEnv(process.env, '<id>')` and `defineProjectAuth`, mount `createAuthRouteHandler(config)` at `src/app/auth/[...action]/route.ts` (or wire `createAuthRoutes(config)` at `/auth/login`, `/auth/callback`, `/auth/logout` and `/auth/token`), and call `authProxy` from `src/proxy.ts` (keeping `/wds-workspace.json` and `/api/health` public). Return 503 for `unavailable` / `misconfigured`, redirect for `redirect`, 403 for `deny`, and attach cookies with `applyAuthCookies`.
 3. Put `AccountMenu` from `@pongpakbn/auth` in the app header. Remove any own login page (keep its route as a 308 to `/`).
 4. Env var names in `.env.example`, values in Vercel: `WDS_AUTH_APP_URL`, `WDS_AUTH_HUB_URL`, `WDS_AUTH_ISSUER_URL`,
    `WDS_AUTH_CLIENT_ID`, `WDS_AUTH_CLIENT_SECRET` (server only).

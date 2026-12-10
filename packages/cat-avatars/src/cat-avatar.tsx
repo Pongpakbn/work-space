@@ -20,7 +20,7 @@ export interface CatAvatarProps extends Omit<ImgHTMLAttributes<HTMLImageElement>
 
 /** Plain React 19 image: no hooks, browser APIs, stylesheet or Workspace dependency. */
 export function CatAvatar({
-  cat = 'ginger', size = 'md', background = 'cream', assetBaseUrl = '/cat-avatars', alt = '',
+  cat = 'ginger', size = 'md', background = 'cream', assetBaseUrl = '/cat-avatars', alt,
   style, decoding = 'async', draggable = false, ref, ...props
 }: CatAvatarProps) {
   const diameter = typeof size === 'number' ? size : catAvatarSizes[size];
@@ -28,11 +28,12 @@ export function CatAvatar({
   const info = getCatAvatar(cat);
   const backgroundColor = background && Object.hasOwn(catAvatarBackgrounds, background)
     ? catAvatarBackgrounds[background as CatAvatarBackground] : background;
+  const resolvedAlt = alt ?? (props['aria-label'] || props['aria-labelledby'] ? undefined : '');
   return <img
     {...props}
     ref={ref}
     src={getCatAvatarSrc(info.id, assetBaseUrl)}
-    alt={alt}
+    alt={resolvedAlt}
     width={diameter}
     height={diameter}
     decoding={decoding}

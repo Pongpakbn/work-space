@@ -1,7 +1,7 @@
 // Run with: npm run registry:test (node's built-in test runner; no extra dependency).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createValidators, checkManifest, driftState, overallDrift, projectDrift, buildProjectsFile, iconNames, brandNames, currentVersions, looksSecret, isRepoPath } from './lib.mjs';
+import { createValidators, checkManifest, driftState, overallDrift, projectDrift, buildProjectsFile, iconNames, brandNames, currentVersions, looksSecret, isRepoPath, withDocUrls, readAuthPolicy, readDesignPolicy, designProblem } from './lib.mjs';
 
 const validators = createValidators();
 const facts = { icons: ['database', 'languages'], brands: ['default', 'mono'] };
@@ -34,9 +34,16 @@ test('registrations: the shipped files are valid and their ids match the file na
   }
 });
 
-test('registration schema: rejects a bad id, an http URL and an unknown field', () => {
+test('registration schema: rejects a bad id, an http URL, non-https repo, path in returnOrigins, and unknown field', () => {
   assert.notDeepEqual(validators.registration({ ...registration, id: 'Bad_Id' }), []);
   assert.notDeepEqual(validators.registration({ ...registration, manifestUrl: 'http://vault.example.dev/m.json' }), []);
+  assert.notDeepEqual(validators.registration({ ...registration, repo: 'javascript:alert(1)' }), []);
+  assert.notDeepEqual(validators.registration({ ...registration, repo: 'http://github.com/example/vault' }), []);
+  assert.deepEqual(validators.registration({ ...registration, repo: 'https://github.com/example/vault', brandException: 'Client white-label brand' }), []);
+  assert.notDeepEqual(validators.registration({
+    ...registration,
+    auth: { clientId: 'c1', redirectUris: ['https://vault.example.dev/auth/callback'], returnOrigins: ['https://vault.example.dev/extra'] },
+  }), []);
   assert.notDeepEqual(validators.registration({ ...registration, extra: true }), []);
   assert.deepEqual(validators.registration(registration), []);
   assert.notDeepEqual(validators.registration({ ...registration, registeredAt: '2026-13-40' }), []);
@@ -76,10 +83,12 @@ test('checkManifest: icon and brand must exist, page ids must be unique', () => 
   assert.match(checkManifest(manifest({ brand: undefined, pages: [{ id: 'a', title: 'A', path: '/' }, { id: 'a', title: 'B', path: '/b' }] }), registration, facts).join(), /duplicate page id/);
 });
 
-test('checkManifest: the real icon and brand lists are readable', () => {
+test('checkManifest: the real icon, brand, and package lists (including brand packages) are readable', () => {
   assert.ok(iconNames().includes('database'));
   assert.ok(brandNames().includes('default'));
-  assert.ok(Object.keys(currentVersions()).includes('@pongpakbn/ui'));
+  const versions = currentVersions();
+  assert.ok(Object.keys(versions).includes('@pongpakbn/ui'));
+  assert.ok(Object.keys(versions).includes('@pongpakbn/brand-mono'));
 });
 
 test('driftState: current, behind, outdated and unknown', () => {
@@ -158,7 +167,12 @@ test('looksSecret: flags keys, tokens, credentials and connection strings, not T
 
 test('isRepoPath: relative paths inside the repository only', () => {
   for (const ok of ['README.md', 'docs/deployments/2026-11-21-migration-037.md', 'docs/a b.md']) assert.equal(isRepoPath(ok), true, ok);
-  for (const bad of ['/etc/passwd', '../secret', 'docs/../../x', 'https://example.com/x', 'file:///x', 'a\\b', 'docs//x', '']) assert.equal(isRepoPath(bad), false, bad);
+  for (const bad of ['/etc/passwd', '../secret', 'docs/../../x', '.', './README.md', 'docs/./a.md', 'https://example.com/x', 'file:///x', 'a\\b', 'docs//x', '']) assert.equal(isRepoPath(bad), false, bad);
+});
+
+test('withDocUrls: ignores non-https repository URLs', () => {
+  const safe = withDocUrls({ docs: [{ title: 'README', path: 'README.md' }] }, 'javascript:alert(1)');
+  assert.equal(safe.docs[0].url, null);
 });
 
 test('checkManifest: a secret, a bad doc path, an http environment URL or a duplicate env var rejects the manifest', () => {
@@ -244,8 +258,54 @@ test('authProblem: existing proposed and deprecated projects are not held to it'
   assert.equal(authProblem({ ...registration, status: 'deprecated' }, { requiredFrom: '2026-01-01', today: '2026-12-04' }), null);
 });
 
-test('readAuthPolicy: the shipped policy file is valid', async () => {
-  const { readAuthPolicy } = await import('./lib.mjs');
+test('readAuthPolicy: the shipped policy file is valid', () => {
   const { requiredFrom } = readAuthPolicy();
-  assert.ok(requiredFrom === null || /^\d{4}-\d{2}-\d{2}$/.test(requiredFrom));
+  assert.equal(requiredFrom, '2026-12-10');
+});
+
+test('manifest schema & buildProjectsFile: optional auth, compliance, and healthUrl fields', () => {
+  const full = manifest({
+    auth: { provider: 'workspace', packageVersion: '0.18.1' },
+    compliance: { eslintPlugin: true, stylelintConfig: true, strictTheme: true, wdsAllowCount: 0, emojiViolations: 0 },
+    healthUrl: 'https://vault.example.dev/api/health',
+  });
+  assert.deepEqual(validators.manifest(full), []);
+  assert.deepEqual(checkManifest(full, registration, facts), []);
+  assert.match(checkManifest(manifest({ healthUrl: 'https://evil.example.dev/api/health' }), registration, facts).join(), /healthUrl must share the origin/);
+  assert.notDeepEqual(validators.manifest(manifest({ auth: { provider: 'unknown' } })), []);
+  assert.notDeepEqual(validators.manifest(manifest({ compliance: { wdsAllowCount: -1 } })), []);
+
+  const entry = { registration, snapshot: { manifest: full, lastSuccessAt: '2026-12-10T00:00:00Z', lastError: null } };
+  const built = buildProjectsFile([entry], {}).projects[0];
+  assert.deepEqual(built.auth, { provider: 'workspace', packageVersion: '0.18.1' });
+  assert.deepEqual(built.compliance, { eslintPlugin: true, stylelintConfig: true, strictTheme: true, wdsAllowCount: 0, emojiViolations: 0 });
+  assert.equal(built.healthUrl, 'https://vault.example.dev/api/health');
+});
+
+test('designProblem: enforces required packages and house brand on new registrations, warns on existing until cut-off', () => {
+  const policy = readDesignPolicy();
+  assert.equal(policy.defaultBrand, 'mono');
+  const compliant = manifest({
+    brand: 'mono',
+    designSystem: {
+      '@pongpakbn/tokens': '0.16.0',
+      '@pongpakbn/ui': '0.16.0',
+      '@pongpakbn/eslint-plugin': '0.2.0',
+      '@pongpakbn/stylelint-config': '0.2.0',
+    },
+  });
+  assert.equal(designProblem(compliant, registration, { isNew: true, policy }), null);
+
+  // Missing packages on a new registration -> error
+  assert.equal(designProblem(manifest({ designSystem: {} }), registration, { isNew: true, policy })?.level, 'error');
+  // Non-mono brand on a new registration without brandException -> error; with brandException -> ok
+  const nonMono = { ...compliant, brand: 'default' };
+  assert.equal(designProblem(nonMono, registration, { isNew: true, policy })?.level, 'error');
+  assert.equal(designProblem(nonMono, { ...registration, brandException: 'Client brand' }, { isNew: true, policy }), null);
+
+  // Existing active project warns before requiredFrom and errors from requiredFrom on
+  assert.equal(designProblem(manifest({ designSystem: {} }), registration, { isNew: false, policy: { ...policy, requiredFrom: '2027-01-15' }, today: '2027-01-14' })?.level, 'warning');
+  assert.equal(designProblem(manifest({ designSystem: {} }), registration, { isNew: false, policy: { ...policy, requiredFrom: '2027-01-15' }, today: '2027-01-15' })?.level, 'error');
+  // Existing proposed/deprecated are exempt
+  assert.equal(designProblem(manifest({ designSystem: {} }), { ...registration, status: 'deprecated' }, { isNew: false, policy }), null);
 });

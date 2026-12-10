@@ -65,11 +65,11 @@ export function sourcesFor(brand, mode, { locale, overlay } = {}) {
   ];
 }
 
-/** Flatten a DTCG tree into token records, inheriting group $type. */
+/** Flatten a DTCG tree into token records, inheriting group $type (and group $description below file root). */
 export function flatten(node, file, prefix = [], inheritedType, inheritedDescription) {
   const out = [];
   const type = node.$type ?? inheritedType;
-  const description = node.$description ?? inheritedDescription;
+  const description = prefix.length > 0 ? (node.$description ?? inheritedDescription) : undefined;
   if (Object.prototype.hasOwnProperty.call(node, '$value')) {
     out.push({ path: prefix.join('.'), value: node.$value, type, description, file, deprecated: node.$deprecated });
     return out;

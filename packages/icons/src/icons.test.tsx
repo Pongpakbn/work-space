@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { CheckIcon, ChevronRightIcon, iconNames, icons } from './index.js';
+import { CheckIcon, ChevronRightIcon, LogInIcon, Undo2Icon, iconNames, icons } from './index.js';
 
 describe('@pongpakbn/icons', () => {
   it('ships every generated icon and the source files are in sync', () => {
@@ -24,11 +24,15 @@ describe('@pongpakbn/icons', () => {
     }
   });
 
-  it('is decorative by default and named when given a label', () => {
+  it('is decorative by default and named when given label, aria-label, or aria-labelledby', () => {
     const { container } = render(<CheckIcon />);
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     render(<CheckIcon label="เสร็จแล้ว" />);
     expect(screen.getByRole('img', { name: 'เสร็จแล้ว' })).not.toHaveAttribute('aria-hidden');
+    render(<CheckIcon aria-label="Done" />);
+    expect(screen.getByRole('img', { name: 'Done' })).not.toHaveAttribute('aria-hidden');
+    render(<><span id="lbl">Saved</span><CheckIcon aria-labelledby="lbl" /></>);
+    expect(screen.getByRole('img', { name: 'Saved' })).not.toHaveAttribute('aria-hidden');
   });
 
   it('sizes from size.icon.* tokens with fallbacks', () => {
@@ -41,6 +45,8 @@ describe('@pongpakbn/icons', () => {
   it('marks direction-implying icons for RTL mirroring', () => {
     const { container } = render(<ChevronRightIcon />);
     expect(container.querySelector('svg')).toHaveAttribute('data-directional', 'true');
+    expect(render(<LogInIcon />).container.querySelector('svg')).toHaveAttribute('data-directional', 'true');
+    expect(render(<Undo2Icon />).container.querySelector('svg')).toHaveAttribute('data-directional', 'true');
     expect(render(<CheckIcon />).container.querySelector('svg')).not.toHaveAttribute('data-directional');
   });
 

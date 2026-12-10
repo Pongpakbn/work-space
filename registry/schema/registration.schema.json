@@ -25,11 +25,18 @@
     },
     "repo": {
       "type": "string",
-      "format": "uri"
+      "format": "uri",
+      "pattern": "^https://"
     },
     "registeredAt": {
       "type": "string",
       "format": "date"
+    },
+    "brandException": {
+      "description": "Reviewed justification for using a brand other than the house brand (mono), per docs/architecture/08-governance.md 8.14.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
     },
     "notes": {
       "type": "string",
@@ -60,7 +67,7 @@
           "items": {
             "type": "string",
             "format": "uri",
-            "pattern": "^https://"
+            "pattern": "^https://[^/?#]+$"
           }
         }
       }

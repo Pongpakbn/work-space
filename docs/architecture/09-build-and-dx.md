@@ -137,14 +137,14 @@ cssVar('color.blue.600');   // ✗ type error: primitives are not public (verifi
 | Check | Where | Failure example |
 |---|---|---|
 | References resolve, no cycles | token-lint + Style Dictionary `brokenReferences: 'throw'` | `"color.action.primary.default" references missing token {color.brand.primary.650}` |
-| Layer rules | cascade.mjs (both tools) | `component token "button.radius" may not reference primitive token {radius.400}` ✅ verified |
+| Layer rules | cascade.mjs (both tools) | `component token "button.radius" may not reference primitive token {radius.400}` (verified) |
 | Brand files only override | cascade.mjs | `"color.brand-special" does not exist — brand theme files may only override existing tokens` |
-| Per-mode brand files only touch mode-dependent tokens | cascade.mjs | `"radius.control.md" is mode-independent — override it in theme.tokens.json, not a per-mode file` ✅ verified |
+| Per-mode brand files only touch mode-dependent tokens | cascade.mjs | `"radius.control.md" is mode-independent — override it in theme.tokens.json, not a per-mode file` (verified) |
 | Brand slot completeness | token-lint | `[brand-c] primitives.tokens.json is missing brand slot "color.brand.neutral.950"` |
 | Light/dark completeness | token-lint + check-dist (per brand block) | `semantic/dark.tokens.json is missing "color.nav.indicator"` |
-| Contrast | token-lint | `[brand-a/light] contrast 3.74:1 < 4.5:1 …` ✅ verified |
+| Contrast | token-lint | `[brand-a/light] contrast 3.74:1 < 4.5:1 …` (verified) |
 | No primitives emitted, no dangling `var()` | check-dist | `primitive tokens emitted: --wds-color-blue-600` |
-| Tailwind surface | check-dist | `Tailwind generated .p-4, a non-token utility that should not exist` ✅ verified |
+| Tailwind surface | check-dist | `Tailwind generated .p-4, a non-token utility that should not exist` (verified) |
 | Generated types | check-dist (`tsc --strict`) | `cssVar('color.blue.600')` must be a type error |
 | Naming vocabulary | token-lint (Phase 1, not built yet) | `unknown role segment "bg" in color.surface.card.bg (use "background")` |
 | `$description` coverage | token-lint warning (Phase 1, not built yet) | semantic token without description |

@@ -1,5 +1,11 @@
 # @pongpakbn/tokens
 
+## 0.17.1
+
+### Patch Changes
+
+- b677a31: Refine dark mode neutral ladder to cool charcoal (Linear-inspired), separate dark background.subtle from surface.card so progress tracks and subtle chips remain visible on cards, add a subtle track ring to Progress, and raise Thai caption/label-sm font size to 13px for legibility.
+
 ## 0.17.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/fonts",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "description": "Self-hosted fonts for the Workspace Design System, split by script with unicode-range so Thai pages download only the glyph subsets they use.",
   "type": "module",
   "files": [

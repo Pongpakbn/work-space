@@ -1,5 +1,5 @@
 {
-  "$description": "Layer 2 — Thai script overrides, emitted under :lang(th). Thai stacks vowels and tone marks above and below the baseline, so tight Latin line-heights clip them; letter-spacing breaks combining marks, so it is always 0. Only lineHeight and letterSpacing differ from base.tokens.json.",
+  "$description": "Layer 2 — Thai script overrides, emitted under :lang(th). Thai stacks vowels and tone marks above and below the baseline, so tight Latin line-heights clip them; letter-spacing breaks combining marks, so it is always 0. Beyond lineHeight and letterSpacing, caption and label.sm step up from 12px to 13px (font.size.150) because Thai tone marks and above/below vowels become hard to distinguish at 12px.",
   "typography": {
     "display": {
       "$type": "typography",
@@ -23,11 +23,11 @@
       "$type": "typography",
       "lg": { "$value": { "fontFamily": "{typography.family.body}", "fontSize": "{font.size.300}", "fontWeight": "{font.weight.medium}", "lineHeight": "{font.line-height.150}", "letterSpacing": "{font.letter-spacing.normal}" } },
       "md": { "$value": { "fontFamily": "{typography.family.body}", "fontSize": "{font.size.200}", "fontWeight": "{font.weight.medium}", "lineHeight": "{font.line-height.150}", "letterSpacing": "{font.letter-spacing.normal}" } },
-      "sm": { "$value": { "fontFamily": "{typography.family.body}", "fontSize": "{font.size.100}", "fontWeight": "{font.weight.medium}", "lineHeight": "{font.line-height.150}", "letterSpacing": "{font.letter-spacing.normal}" } }
+      "sm": { "$value": { "fontFamily": "{typography.family.body}", "fontSize": "{font.size.150}", "fontWeight": "{font.weight.medium}", "lineHeight": "{font.line-height.150}", "letterSpacing": "{font.letter-spacing.normal}" } }
     },
     "caption": {
       "$type": "typography",
-      "$value": { "fontFamily": "{typography.family.body}", "fontSize": "{font.size.100}", "fontWeight": "{font.weight.regular}", "lineHeight": "{font.line-height.160}", "letterSpacing": "{font.letter-spacing.normal}" }
+      "$value": { "fontFamily": "{typography.family.body}", "fontSize": "{font.size.150}", "fontWeight": "{font.weight.regular}", "lineHeight": "{font.line-height.160}", "letterSpacing": "{font.letter-spacing.normal}" }
     }
   }
 }

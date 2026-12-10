@@ -113,7 +113,7 @@ export function Progress({ value, max = 100, label, labelHidden = false, showVal
           )}
           style={indeterminate ? undefined : { width: `${ratio * 100}%` }}
         />,
-        cn('relative w-full overflow-hidden rounded-pill bg-background-subtle', h),
+        cn('relative w-full overflow-hidden rounded-pill bg-background-subtle ring-1 ring-inset ring-border-subtle', h),
       )}
     </div>
   );

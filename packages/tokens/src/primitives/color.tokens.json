@@ -40,11 +40,11 @@
       "400": { "$value": "#a3a3a3" },
       "500": { "$value": "#6b6b6b" },
       "600": { "$value": "#525252" },
-      "700": { "$value": "#404040" },
-      "800": { "$value": "#262626" },
-      "900": { "$value": "#171717" },
-      "950": { "$value": "#0a0a0a" },
-      "$description": "True neutral (no hue tint). Used by the Mono brand for pure black-and-white UIs."
+      "700": { "$value": "#343742" },
+      "800": { "$value": "#23252d" },
+      "900": { "$value": "#17181c" },
+      "950": { "$value": "#0f1012" },
+      "$description": "Mono brand neutral: true-neutral light end (50..600) for crisp black-and-white Light mode, with a Linear-style cool-charcoal dark ladder (700..950) for Dark mode surfaces."
     },
     "blue": {
       "50": { "$value": "#eff6ff" },

@@ -118,4 +118,4 @@ directive and render in Server Components.
 
 Tests (Vitest + Testing Library + axe-core) cover keyboard behavior, ARIA wiring, localization and
 axe on every component. Color contrast is not checked in jsdom: tokens are contrast-gated in
-`tools/token-lint`, and in-browser checks come with Storybook.
+`tools/token-lint`.

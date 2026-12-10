@@ -6,8 +6,6 @@ tools/token-lint/out/
 next-env.d.ts
 *.tsbuildinfo
 packages/ui/dist/
-storybook-static/
-__screenshots__/
 packages/icons/dist/
 packages/illustrations/dist/
 packages/cat-avatars/dist/
@@ -16,8 +14,6 @@ apps/workspace/public/cat-avatars/
 packages/themes/dist/
 packages/auth/dist/
 .turbo/
-tools/visual/out/
 apps/workspace/out/
-apps/workspace/public/storybook/
 apps/workspace/data/tokens.generated.json
 apps/workspace/data/auth.generated.json

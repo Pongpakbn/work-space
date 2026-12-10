@@ -21,7 +21,7 @@ Starting a new project on the Workspace Hub (Login + Design + F/E & B/E standard
 | 06 | [Accessibility](docs/architecture/06-accessibility.md) | WCAG 2.1 AA baseline, rules, ARIA map, testing strategy, manual QA checklist |
 | 07 | [Localization](docs/architecture/07-localization.md) | Thai typography, fonts, `Intl` formatting with real outputs, Buddhist calendar, keys, tone |
 | 08 | [Governance](docs/architecture/08-governance.md) | Roles, review matrix, SemVer, deprecation, release, anti-bypass guard rails |
-| 09 | [Build & DX](docs/architecture/09-build-and-dx.md) | Style Dictionary, CSS/Tailwind/TS generation, validation, visual and a11y tests, publishing, Storybook, Figma |
+| 09 | [Build & DX](docs/architecture/09-build-and-dx.md) | Style Dictionary, CSS/Tailwind/TS generation, validation, a11y tests, publishing, Figma |
 | 10 | [Roadmap](docs/architecture/10-roadmap.md) | 4 phases with acceptance criteria, effort, risks, plus brand and product onboarding checklists |
 | 11 | [Workspace registry](docs/architecture/11-workspace-registry.md) | Two-artifact registry contract, nightly sync, drift, and Workspace portal |
 | 12 | [Illustrations](docs/architecture/12-illustrations.md) | Hand-drawn illustration pipeline and `WakingCatIllustration` |
@@ -46,11 +46,9 @@ packages/ui                                       @pongpakbn/ui v0.1: all 32 con
 packages/fonts                                    @pongpakbn/fonts: self-hosted fonts split by script with unicode-range
 packages/eslint-plugin                            @pongpakbn/eslint-plugin: 6 rules that keep product code on the tokens (51 tests)
 packages/stylelint-config                         @pongpakbn/stylelint-config: no hard-coded colors, !important or numeric z-index (8 tests)
-tools/visual                                      screenshot visual regression runner (baselines made on Linux CI)
-.github/workflows                                 ci.yml, visual.yml, release.yml (Changesets → GitHub Packages)
+.github/workflows                                 ci.yml, release.yml (Changesets → GitHub Packages)
 turbo.json, .changeset/                           Turborepo task cache; fixed-version Changesets group
 apps/example                                      Next.js 16 sample product app using @pongpakbn/tokens + @pongpakbn/ui
-apps/storybook                                    Storybook 10: guides, foundations, component docs, 9 patterns, theme/language toolbar, All-themes view; every story runs as a browser test (play + axe) in 4 brands × 2 modes × 2 languages
 tools/token-lint/validate.mjs                     zero-dependency validator
 tools/token-lint/contrast-pairs.json              98 fg/bg pairs in every theme, plus the stricter contrast-more set
 tools/token-lint/vocabulary.json                  allowed token-name words (naming drift fails lint)
@@ -92,16 +90,6 @@ npm run example:dev
 ```
 
 Then open http://localhost:4310.
-
-Storybook (docs + theme matrix) on http://localhost:6006, and its browser test suite:
-
-```bash
-npm run storybook
-```
-
-```bash
-npm run storybook:test
-```
 
 Current result: 4 brands × 2 modes = 8 themes, 266 primitive / 185 semantic / 40 component tokens per theme, **784 contrast checks plus 120 contrast-more checks, 0 failing**. Negative tests confirm it catches contrast failures (removing Brand A's light override fails at 3.74:1) and layer violations (a component token referencing a primitive).
 
@@ -183,10 +171,10 @@ Then redeploy (a variable applies only to deployments created after it). Without
 
 | # | Assumption | Default chosen |
 |---|---|---|
-| A1 | Framework versions | React 19, TypeScript 5.x, **Tailwind CSS v4** (CSS-first `@theme`), shadcn/ui on **Radix**, Storybook 9+, Style Dictionary v4+ in DTCG mode |
+| A1 | Framework versions | React 19, TypeScript 5.x, **Tailwind CSS v4** (CSS-first `@theme`), shadcn/ui on **Radix**, Style Dictionary v4+ in DTCG mode |
 | A2 | Monorepo tooling | npm workspaces, Turborepo, Changesets, GitHub Actions, GitHub Packages |
 | A3 | Names | Package scope `@pongpakbn/*`, CSS variable prefix `--wds-` |
-| A4 | Brand per app | Each product app runs **one** brand, set server-side. Runtime switching is supported for Storybook and nested scopes. |
+| A4 | Brand per app | Each product app runs **one** brand, set server-side. Runtime switching is supported for nested scopes. |
 | A5 | Locales | `th-TH` primary, `en` secondary with en-GB conventions. Display timezone Asia/Bangkok. Thai dates in Buddhist era by default (display only). |
 | A6 | Browser support | Last 2 versions of evergreen browsers, iOS Safari 16.4+, Android Chrome 2 latest (needed for `@layer`, `:focus-visible`, `forced-colors`, `text-wrap`) |
 | A7 | Native | Tokens shared now (JSON/Swift/Compose outputs). Native components implement the same contracts later. |

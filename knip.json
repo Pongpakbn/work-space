@@ -3,7 +3,6 @@
   "ignore": [
     "**/dist/**",
     "**/.next/**",
-    "**/storybook-static/**",
     "packages/tokens/src/**",
     "packages/brands/**"
   ],
@@ -49,9 +48,6 @@
     },
     "apps/example": {
       "entry": ["app/**/*.{ts,tsx}"]
-    },
-    "apps/storybook": {
-      "entry": [".storybook/*.{ts,tsx}", "src/**/*.{ts,tsx,mdx}"]
     }
   }
 }

@@ -81,7 +81,7 @@ npx wds-check
 ## Step 5: Ongoing Development Rules (Every Feature & PR)
 
 When building features in the new project:
-1. **Before building UI:** Check [Storybook](https://wds-workspace.vercel.app/storybook/) for existing `@pongpakbn/ui` components and `@pongpakbn/icons` (never use emoji).
+1. **Before building UI:** Check `packages/ui/README.md` (`@pongpakbn/ui`) and `@pongpakbn/icons` for existing components and icons (never use emoji).
 2. **F/E & B/E separation:**
    - Keep `src/app/` thin; put domain logic in `src/features/<domain>/server/service.ts` and DB queries in `repository.ts`.
    - Convert PostgreSQL `snake_case` <-> TypeScript/JSON `camelCase` only inside `repository.ts`.

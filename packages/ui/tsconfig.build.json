@@ -7,7 +7,6 @@
   "exclude": [
     "src/**/*.test.tsx",
     "src/**/*.test.ts",
-    "src/**/*.stories.tsx",
     "src/test"
   ]
 }

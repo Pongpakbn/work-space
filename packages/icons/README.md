@@ -13,7 +13,7 @@ import { SearchIcon, AlertCircleIcon } from '@pongpakbn/icons';
 - **Size** comes from `--wds-size-icon-*` through inline styles, with px fallbacks, so icons work without Tailwind scanning this package. To size from CSS instead, use an important utility (`[&_svg]:size-icon-sm!`), as `IconButton` does.
 - **Color** is always `currentColor`. Set it on the parent with a text utility (`text-feedback-danger-icon`).
 - **RTL:** direction-implying icons (arrows, chevrons, log-out, external-link) carry `data-directional` and mirror under `dir="rtl"` (rule in `@pongpakbn/ui/styles.css`).
-- **Gallery:** Storybook → Foundations → Icons (search, sizes, click to copy the import).
+- **Catalog:** see the SVG sources in `svg/` or generated exports in `src/icons.generated.tsx`.
 
 ## Adding an icon
 

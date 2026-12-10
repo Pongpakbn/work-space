@@ -23,7 +23,6 @@
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": [
-    "@pongpakbn/example",
-    "@pongpakbn/storybook"
+    "@pongpakbn/example"
   ]
 }

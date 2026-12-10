@@ -1,5 +1,15 @@
 # @pongpakbn/ui
 
+## 0.17.1
+
+### Patch Changes
+
+- b677a31: Refine dark mode neutral ladder to cool charcoal (Linear-inspired), separate dark background.subtle from surface.card so progress tracks and subtle chips remain visible on cards, add a subtle track ring to Progress, and raise Thai caption/label-sm font size to 13px for legibility.
+- 6ab2399: Use primary text color for `.wds-illustration` in dark mode so monochrome illustrations remain crisp and legible on dark surfaces.
+- Updated dependencies [b677a31]
+  - @pongpakbn/tokens@0.17.1
+  - @pongpakbn/icons@0.17.1
+
 ## 0.17.0
 
 ### Minor Changes

@@ -35,8 +35,7 @@ export function serializeCookie(name: string, value: string, options: CookieOpti
   const secure = options.secure !== false;
   const parts = [`${name}=${encodeURIComponent(value)}`, `Path=${options.path ?? '/'}`, `Max-Age=${Math.max(0, Math.floor(options.maxAge ?? 0))}`, `SameSite=${options.sameSite ?? 'Lax'}`];
   if (secure) parts.push('Secure');
-  if (options.maxAge === 0) parts.push('HttpOnly');
-  else parts.push('HttpOnly');
+  parts.push('HttpOnly');
   return parts.join('; ');
 }
 
@@ -45,12 +44,12 @@ export function clearCookie(name: string, options: CookieOptions = {}): string {
 }
 
 export function parseCookies(header: string | null | undefined): Record<string, string> {
-  const result: Record<string, string> = {};
+  const result: Record<string, string> = Object.create(null);
   for (const part of (header ?? '').split(';')) {
     const index = part.indexOf('=');
     if (index < 0) continue;
     const name = part.slice(0, index).trim();
-    if (!name) continue;
+    if (!name || name in result) continue;
     try {
       result[name] = decodeURIComponent(part.slice(index + 1).trim());
     } catch {

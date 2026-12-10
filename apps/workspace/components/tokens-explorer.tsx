@@ -172,45 +172,49 @@ export function TokensExplorer({ data }: { data: TokensData }) {
       {(data.contrast === null || rows.length > 0) && (
         <Section id="contrast" title="Contrast" note={data.contrast ? `${data.contrast.summary} Showing ${BRAND_LABELS[brand] ?? brand} ${mode}: ${failing === 0 ? 'every pair meets its minimum' : `${failing} pair(s) below the minimum`}. Tightest margins first.` : 'The contrast report has not been generated. Run npm run tokens:lint, then rebuild this site.'}>
           {data.contrast && (
-            <table className="w-full text-body-sm">
-              <caption className="sr-only">Contrast ratios for {brand} {mode}</caption>
-              <thead><tr><th scope="col" className={th}>Foreground</th><th scope="col" className={th}>Background</th><th scope="col" className={th}>Min</th><th scope="col" className={th}>Ratio</th><th scope="col" className={th}>Result</th></tr></thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={`${r.fg}|${r.bg}`} className="border-t border-border-subtle">
-                    <td className={`py-inset-xs ${mono}`}>{r.fg}</td>
-                    <td className={`py-inset-xs ${mono}`}>{r.bg}</td>
-                    <td className="py-inset-xs tabular-nums">{r.min}</td>
-                    <td className="py-inset-xs tabular-nums">{r.ratio.toFixed(2)}</td>
-                    <td className="py-inset-xs"><Badge tone={r.pass ? 'success' : 'danger'}>{r.pass ? 'Pass' : 'Fail'}</Badge></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="w-full text-body-sm">
+                <caption className="sr-only">Contrast ratios for {brand} {mode}</caption>
+                <thead><tr><th scope="col" className={th}>Foreground</th><th scope="col" className={th}>Background</th><th scope="col" className={th}>Min</th><th scope="col" className={th}>Ratio</th><th scope="col" className={th}>Result</th></tr></thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={`${r.fg}|${r.bg}`} className="border-t border-border-subtle">
+                      <td className={`py-inset-xs ${mono}`}>{r.fg}</td>
+                      <td className={`py-inset-xs ${mono}`}>{r.bg}</td>
+                      <td className="py-inset-xs tabular-nums">{r.min}</td>
+                      <td className="py-inset-xs tabular-nums">{r.ratio.toFixed(2)}</td>
+                      <td className="py-inset-xs"><Badge tone={r.pass ? 'success' : 'danger'}>{r.pass ? 'Pass' : 'Fail'}</Badge></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </Section>
       )}
 
       {sections.other.length > 0 && (
         <Section id="other-tokens" title="Component and other tokens" note="Tokens that components build from the semantic ones, plus layers, opacity and other values.">
-          <table className="w-full text-body-sm">
-            <caption className="sr-only">Component and other tokens for {brand} {mode}</caption>
-            <thead><tr><th scope="col" className={th}>Token</th><th scope="col" className={th}>Value</th></tr></thead>
-            <tbody>
-              {sections.other.map((t) => {
-                const v = valueFor(t, theme);
-                return (
-                  <tr key={t.name} className="border-t border-border-subtle">
-                    <th scope="row" className={`py-inset-xs text-start font-normal ${mono}`}>{t.name}</th>
-                    <td className={`py-inset-xs ${mono} text-text-secondary`}>
-                      {t.kind === 'color' && <span aria-hidden="true" className="me-inline-xs inline-block size-[0.75rem] rounded-control-sm border border-border-subtle align-middle" style={{ backgroundColor: String(v) }} />}
-                      {show(v)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-body-sm">
+              <caption className="sr-only">Component and other tokens for {brand} {mode}</caption>
+              <thead><tr><th scope="col" className={th}>Token</th><th scope="col" className={th}>Value</th></tr></thead>
+              <tbody>
+                {sections.other.map((t) => {
+                  const v = valueFor(t, theme);
+                  return (
+                    <tr key={t.name} className="border-t border-border-subtle">
+                      <th scope="row" className={`py-inset-xs text-start font-normal ${mono}`}>{t.name}</th>
+                      <td className={`py-inset-xs ${mono} text-text-secondary`}>
+                        {t.kind === 'color' && <span aria-hidden="true" className="me-inline-xs inline-block size-[0.75rem] rounded-control-sm border border-border-subtle align-middle" style={{ backgroundColor: String(v) }} />}
+                        {show(v)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </Section>
       )}
     </div>

@@ -3,7 +3,7 @@
 // products on tablet/desktop (pair with Navigation's menu or BottomNavigation on mobile).
 // Collapses to an icon rail: labels stay for screen readers and show as tooltips. The rail can be
 // toggled (collapsible / collapsed) or follow the viewport (collapseBelow, CSS only, no layout shift).
-import { createContext, use, useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import { createContext, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon, MenuIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
@@ -114,6 +114,8 @@ const noop = () => {};
 const SidebarFrameContext = createContext<FrameCtx>({ variant: 'default', breakpoint: 'lg', scroll: 'panel', managed: false, collapsed: false, isDesktop: true, drawerOpen: false, toggle: noop, closeDrawer: noop });
 /** Set around each copy of the frame's `sidebar`: the desktop one, and the one in the phone drawer. */
 const SidebarSlotContext = createContext<{ inDrawer: boolean } | null>(null);
+const DESKTOP_SLOT = { inDrawer: false };
+const DRAWER_SLOT = { inDrawer: true };
 
 export interface SidebarFrameProps extends HTMLAttributes<HTMLDivElement> {
   /** `inset`: the content is a rounded panel floating on the sidebar's background. `default`: flush, a border between. */
@@ -163,13 +165,17 @@ export function SidebarFrame({ variant = 'default', breakpoint = 'lg', scroll = 
   const [preference, setPreference] = useCollapsedPreference(storageKey);
   const collapsed = preference ?? (autoCollapseBelow !== false && isNarrow);
   const [drawer, setDrawer] = useState(false);
-  // Widening past the breakpoint while the drawer is open counts as closed: the real sidebar shows instead.
+  // Reset drawer state when widening past the breakpoint so narrowing back later doesn't reopen it unexpectedly.
+  useEffect(() => {
+    if (isDesktop) setDrawer(false);
+  }, [isDesktop]);
   const drawerOpen = drawer && !isDesktop;
-  const ctx: FrameCtx = {
-    variant, breakpoint, scroll, managed, collapsed, isDesktop, drawerOpen,
-    toggle: () => (isDesktop ? setPreference(!collapsed) : setDrawer(true)),
-    closeDrawer: () => setDrawer(false),
-  };
+  const toggle = useCallback(() => (isDesktop ? setPreference(!collapsed) : setDrawer(true)), [isDesktop, setPreference, collapsed]);
+  const closeDrawer = useCallback(() => setDrawer(false), []);
+  const ctx: FrameCtx = useMemo(
+    () => ({ variant, breakpoint, scroll, managed, collapsed, isDesktop, drawerOpen, toggle, closeDrawer }),
+    [variant, breakpoint, scroll, managed, collapsed, isDesktop, drawerOpen, toggle, closeDrawer],
+  );
   return (
     <div
       data-slot="sidebar-frame"
@@ -185,7 +191,7 @@ export function SidebarFrame({ variant = 'default', breakpoint = 'lg', scroll = 
       <SidebarFrameContext value={ctx}>
         {managed && (
           <div data-slot="sidebar-frame-rail" className={cn('sticky top-0 z-sticky h-svh shrink-0', QUERY[breakpoint].show)}>
-            <SidebarSlotContext value={{ inDrawer: false }}>{sidebar}</SidebarSlotContext>
+            <SidebarSlotContext value={DESKTOP_SLOT}>{sidebar}</SidebarSlotContext>
           </div>
         )}
         {children}
@@ -194,7 +200,7 @@ export function SidebarFrame({ variant = 'default', breakpoint = 'lg', scroll = 
             <DrawerContent side="left" className="p-0" {...(drawerDescription ? {} : { 'aria-describedby': undefined })}>
               <DialogTitle className="sr-only">{drawerTitle ?? t.mainNavigation}</DialogTitle>
               {drawerDescription && <DialogDescription className="sr-only">{drawerDescription}</DialogDescription>}
-              <SidebarSlotContext value={{ inDrawer: true }}>{sidebar}</SidebarSlotContext>
+              <SidebarSlotContext value={DRAWER_SLOT}>{sidebar}</SidebarSlotContext>
             </DrawerContent>
           </Drawer>
         )}
@@ -365,6 +371,8 @@ export function Sidebar({ label, header, action, footer, collapsible, collapsed:
   const { navRef, indicatorRef } = useSlidingIndicator();
   // In an inset frame the sidebar sits on the frame's background: no border, no fill of its own.
   const inset = frame.variant === 'inset' && !inDrawer;
+  const activeCollapseBelow = r ? collapseBelow : undefined;
+  const sidebarCtx = useMemo<Ctx>(() => ({ collapsed, collapseBelow: activeCollapseBelow, linkAs }), [collapsed, activeCollapseBelow, linkAs]);
 
   return (
     // A plain wrapper: the inner <nav aria-label> is the landmark (an <aside> would add a second,
@@ -385,7 +393,7 @@ export function Sidebar({ label, header, action, footer, collapsible, collapsed:
         className,
       )}
     >
-      <SidebarContext value={{ collapsed, collapseBelow: r ? collapseBelow : undefined, linkAs }}>
+      <SidebarContext value={sidebarCtx}>
         {header && <div className={cn('flex min-h-control-lg items-center gap-inline-sm px-inline-xs text-heading-sm text-text-primary', collapsed && 'justify-center', r?.centerRail)}>{header}</div>}
         {action && !collapsed && <div className={cn('flex flex-col', r?.hideRail)}>{action}</div>}
         <nav ref={navRef} aria-label={label ?? t.mainNavigation} className="relative flex min-h-0 flex-1 flex-col gap-stack-md overflow-y-auto">

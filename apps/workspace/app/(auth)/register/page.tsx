@@ -9,7 +9,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   const next = typeof params.next === 'string' ? params.next : undefined;
   const clientId = typeof params.client_id === 'string' ? params.client_id : undefined;
   const client = clientId ? findClientByClientId(authClients, clientId) : null;
-  const project = client
+  const project = client && client.returnOrigins[0]
     ? { id: client.projectId, name: client.name, host: new URL(client.returnOrigins[0]).host }
     : null;
 

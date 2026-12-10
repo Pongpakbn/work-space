@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, SegmentedControl, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@pongpakbn/ui';
 import type { Drift, ProjectEntry, ProjectsData } from '@/lib/types';
 import { healthOf, reachableCount } from '@/lib/health';
-import { LinkList, day, driftLabel, driftTone, projectHref } from './parts';
+import { LinkList, authBadge, complianceBadge, day, driftLabel, driftTone, projectHref } from './parts';
 import { ProjectMark } from './project-mark';
 
 const DRIFTS: Drift[] = ['current', 'behind', 'outdated', 'unknown', 'none'];
@@ -35,6 +35,8 @@ function Summary({ projects }: { projects: ProjectEntry[] }) {
 function Tile({ project }: { project: ProjectEntry }) {
   const { overall } = project.designSystem;
   const health = healthOf(project);
+  const auth = authBadge(project.auth);
+  const compliance = complianceBadge(project.compliance);
   const next = project.project?.stack?.find((s) => s.name === 'next');
   return (
     <li className="flex">
@@ -56,6 +58,8 @@ function Tile({ project }: { project: ProjectEntry }) {
             {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
             <Badge tone={health.tone}>{health.label}</Badge>
             <Badge tone={driftTone[overall]}>Design system: {driftLabel[overall]}</Badge>
+            {auth && <Badge tone={auth.tone}>Sign-in: {auth.label}</Badge>}
+            {compliance && <Badge tone={compliance.tone}>{compliance.label}</Badge>}
             {next && <Badge tone="neutral">next {next.version}</Badge>}
           </div>
           <div className="relative z-10 w-fit"><LinkList links={project.links} /></div>
@@ -70,6 +74,8 @@ function Tile({ project }: { project: ProjectEntry }) {
 }
 
 function List({ projects }: { projects: ProjectEntry[] }) {
+  const showAuth = projects.some((p) => p.auth != null);
+  const showCompliance = projects.some((p) => p.compliance != null);
   return (
     <Card variant="outlined" padding="none" className="overflow-hidden">
       <Table caption="Projects in the Workspace">
@@ -78,28 +84,36 @@ function List({ projects }: { projects: ProjectEntry[] }) {
             <TableHead>Project</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Design system</TableHead>
+            {showAuth && <TableHead>Sign-in</TableHead>}
+            {showCompliance && <TableHead>Compliance</TableHead>}
             <TableHead>Next.js</TableHead>
             <TableHead>Last deploy</TableHead>
             <TableHead>Links</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {projects.map((p) => (
-            <TableRow key={p.id} data-testid={`row-${p.id}`}>
-              <TableCell>
-                <span className="inline-flex items-center gap-inline-sm">
-                  <ProjectMark id={p.id} icon={p.icon} accent={p.accent} size="sm" />
-                  <Link href={projectHref(p.id)} className="text-label-md text-text-link underline">{p.name}</Link>
-                  {p.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
-                </span>
-              </TableCell>
-              <TableCell><Badge tone={healthOf(p).tone}>{healthOf(p).label}</Badge></TableCell>
-              <TableCell><Badge tone={driftTone[p.designSystem.overall]}>{driftLabel[p.designSystem.overall]}</Badge></TableCell>
-              <TableCell className="tabular-nums">{p.project?.stack?.find((s) => s.name === 'next')?.version ?? '-'}</TableCell>
-              <TableCell className="whitespace-nowrap tabular-nums">{day(p.builtAt)}</TableCell>
-              <TableCell><LinkList links={p.links} /></TableCell>
-            </TableRow>
-          ))}
+          {projects.map((p) => {
+            const auth = authBadge(p.auth);
+            const compliance = complianceBadge(p.compliance);
+            return (
+              <TableRow key={p.id} data-testid={`row-${p.id}`}>
+                <TableCell>
+                  <span className="inline-flex items-center gap-inline-sm">
+                    <ProjectMark id={p.id} icon={p.icon} accent={p.accent} size="sm" />
+                    <Link href={projectHref(p.id)} className="text-label-md text-text-link underline">{p.name}</Link>
+                    {p.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
+                  </span>
+                </TableCell>
+                <TableCell><Badge tone={healthOf(p).tone}>{healthOf(p).label}</Badge></TableCell>
+                <TableCell><Badge tone={driftTone[p.designSystem.overall]}>{driftLabel[p.designSystem.overall]}</Badge></TableCell>
+                {showAuth && <TableCell>{auth ? <Badge tone={auth.tone}>{auth.label}</Badge> : '-'}</TableCell>}
+                {showCompliance && <TableCell>{compliance ? <Badge tone={compliance.tone}>{compliance.label}</Badge> : '-'}</TableCell>}
+                <TableCell className="tabular-nums">{p.project?.stack?.find((s) => s.name === 'next')?.version ?? '-'}</TableCell>
+                <TableCell className="whitespace-nowrap tabular-nums">{day(p.builtAt)}</TableCell>
+                <TableCell><LinkList links={p.links} /></TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </Card>

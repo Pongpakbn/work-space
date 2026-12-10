@@ -1,7 +1,7 @@
 // The hub's redirect allow-list. It is built from reviewed registry data, never from a project's
 // public manifest and never from anything in the request except the exact client id and redirect URI
 // that the provider already validated.
-import { matchRedirectUri, matchReturnOrigin, normalizeRedirectUri } from '../core/redirect.js';
+import { matchRedirectUri, matchReturnOrigin, normalizeRedirectUri, type RedirectMatchOptions } from '../core/redirect.js';
 import type { RegisteredProject } from '../core/types.js';
 
 export interface AuthClient {
@@ -16,14 +16,14 @@ export type ConsentDecision =
   | { approved: true; client: AuthClient; redirectUri: string }
   | { approved: false; reason: 'unknown_client' | 'redirect_mismatch' | 'invalid_request' };
 
-export function buildAllowList(entries: readonly AuthClient[]): readonly AuthClient[] {
+export function buildAllowList(entries: readonly AuthClient[], options: RedirectMatchOptions = {}): readonly AuthClient[] {
   return Object.freeze(
     entries.map((entry) =>
       Object.freeze({
         projectId: entry.projectId,
         name: entry.name,
         clientId: entry.clientId,
-        redirectUris: Object.freeze(entry.redirectUris.map((uri) => normalizeRedirectUri(uri) ?? uri)),
+        redirectUris: Object.freeze(entry.redirectUris.map((uri) => normalizeRedirectUri(uri, options) ?? uri)),
         returnOrigins: Object.freeze([...entry.returnOrigins]),
       }),
     ),
@@ -67,9 +67,13 @@ export function decideRedirect(input: { redirectUrl: unknown; clients: readonly 
 }
 
 /** `/logged-out?return=` shows a project link only for an exact registered origin. */
-export function findReturnProject(returnOrigin: unknown, clients: readonly AuthClient[]): { projectId: string; name: string; origin: string } | null {
+export function findReturnProject(
+  returnOrigin: unknown,
+  clients: readonly AuthClient[],
+  options: RedirectMatchOptions = {},
+): { projectId: string; name: string; origin: string } | null {
   for (const client of clients) {
-    if (matchReturnOrigin(returnOrigin, client.returnOrigins)) {
+    if (matchReturnOrigin(returnOrigin, client.returnOrigins, options)) {
       const origin = new URL(returnOrigin as string).origin;
       return { projectId: client.projectId, name: client.name, origin };
     }

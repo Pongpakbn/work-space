@@ -1,9 +1,16 @@
 import { act } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Toaster, dismissToast, toast } from './toast.js';
 
-afterEach(() => { act(() => dismissToast()); });
+afterEach(() => {
+  vi.useFakeTimers();
+  act(() => {
+    dismissToast();
+    vi.advanceTimersByTime(250);
+  });
+  vi.useRealTimers();
+});
 
 describe('Toaster', () => {
   it('sits bottom-end by default', () => {

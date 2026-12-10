@@ -3,12 +3,19 @@
 // Flat config (ESLint 9):
 //   import wds from '@pongpakbn/eslint-plugin';
 //   export default [wds.configs.recommended];
+import { createRequire } from 'node:module';
 import noArbitraryValues from './rules/no-arbitrary-values.js';
 import noRawScaleUtilities from './rules/no-raw-scale-utilities.js';
 import noDynamicClassnames from './rules/no-dynamic-classnames.js';
 import noVisualOverride from './rules/no-visual-override.js';
 import colorUtilityRole from './rules/color-utility-role.js';
 import noOutlineNone from './rules/no-outline-none.js';
+import noCustomAuth from './rules/no-custom-auth.js';
+import noEmoji from './rules/no-emoji.js';
+import noDeepImport from './rules/no-deep-import.js';
+
+const require = createRequire(import.meta.url);
+const pkg = require('../package.json');
 
 const rules = {
   'no-arbitrary-values': noArbitraryValues,
@@ -17,10 +24,13 @@ const rules = {
   'no-visual-override': noVisualOverride,
   'color-utility-role': colorUtilityRole,
   'no-outline-none': noOutlineNone,
+  'no-custom-auth': noCustomAuth,
+  'no-emoji': noEmoji,
+  'no-deep-import': noDeepImport,
 };
 
 const plugin = {
-  meta: { name: '@pongpakbn/eslint-plugin', version: '0.1.0' },
+  meta: { name: pkg.name, version: pkg.version },
   rules,
   configs: {},
 };

@@ -266,8 +266,12 @@ describe('BottomNavigation', () => {
 
   it('warns in development when given more than 5 destinations', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    render(<BottomNavigation label="x" items={Array.from({ length: 6 }, (_, i) => ({ label: `${i}`, href: `/${i}`, icon: <svg /> }))} />);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('3–5 items'));
+    try {
+      render(<BottomNavigation label="x" items={Array.from({ length: 6 }, (_, i) => ({ label: `${i}`, href: `/${i}`, icon: <svg /> }))} />);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('3–5 items'));
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it('has no axe violations', async () => {

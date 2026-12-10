@@ -43,6 +43,7 @@ export function PasswordField({ id, label, name, autoComplete, value, onChange, 
             variant="ghost"
             label={t('auth.common.password.show')}
             pressed={shown}
+            disabled={disabled}
             aria-controls={id}
             onClick={() => setShown((current) => !current)}
             icon={shown ? <EyeOffIcon size="sm" /> : <EyeIcon size="sm" />}

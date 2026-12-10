@@ -10,6 +10,7 @@ export {
   fetchHubUser,
   resolveUsernameEmail,
   verifyEmailToken,
+  refreshHubSession,
   HubAuthError,
   type HubTokens,
   type HubAuthErrorCode,

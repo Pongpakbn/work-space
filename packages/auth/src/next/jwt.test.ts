@@ -68,13 +68,24 @@ describe('verifyJwt', () => {
     expect(await verifyJwt(await sign(keys, { ...id, aud: 'authenticated' }), options)).toEqual({ valid: false, reason: 'audience' });
   });
 
-  it('rejects malformed tokens and unsupported algorithms before fetching', async () => {
+  it('rejects malformed tokens, bad base64 signatures, non-object payloads and unsupported algorithms', async () => {
     const options = { issuerUrl: ISSUER, clientId: CLIENT_ID, fetch: fetchMock as unknown as typeof fetch };
     expect(await verifyJwt('not-a-jwt', options)).toEqual({ valid: false, reason: 'malformed' });
     expect(await verifyJwt('a.b', options)).toEqual({ valid: false, reason: 'malformed' });
+    expect(await verifyJwt(`${segment([1, 2])}.${segment(makeClaims())}.sig`, options)).toEqual({ valid: false, reason: 'malformed' });
+    expect(await verifyJwt(`${segment({ alg: 'RS256', kid: 'k1' })}.${segment(123)}.sig`, options)).toEqual({ valid: false, reason: 'malformed' });
     const token = await sign(keys, makeClaims(), { alg: 'none' });
     expect(await verifyJwt(token, options)).toEqual({ valid: false, reason: 'algorithm' });
     expect(fetchMock).not.toHaveBeenCalled();
+
+    // Valid header + payload with invalid base64 signature must return malformed, not throw.
+    const validToken = await sign(keys, makeClaims());
+    const [head, payload] = validToken.split('.');
+    expect(await verifyJwt(`${head}.${payload}.!!!`, options)).toEqual({ valid: false, reason: 'malformed' });
+    expect(await verifyJwt(`${head}.${payload}.a`, options)).toEqual({ valid: false, reason: 'malformed' });
+
+    // Non-string sub claim is rejected.
+    expect(await verifyJwt(await sign(keys, makeClaims({ sub: 123 as unknown as string })), options)).toEqual({ valid: false, reason: 'subject' });
   });
 
   it('rejects a tampered payload and an unknown key id', async () => {

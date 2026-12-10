@@ -4,7 +4,7 @@
 // The real <input type="file"> stays in the DOM, visually hidden, so labels (<Label htmlFor>),
 // keyboard focus, form semantics and the browser's accept filter keep working. Drops ignore the
 // accept attribute, so check the file type in onFileChange when it matters.
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { CheckCircleIcon, UploadIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { format, useWdsI18n } from '../i18n/provider.js';
@@ -27,6 +27,7 @@ export interface FileDropzoneProps {
 
 /** "820 KB" / "1.4 MB" in the active locale. */
 export function formatFileSize(bytes: number, locale: string): string {
+  if (bytes <= 0) return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(0)} KB`;
   const mb = bytes / (1024 * 1024);
   if (mb >= 1) return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(mb)} MB`;
   return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.max(1, Math.round(bytes / 1024)))} KB`;
@@ -36,36 +37,41 @@ export function FileDropzone({ id, accept, file, onFileChange, disabled, invalid
   const field = useField();
   const { t, locale } = useWdsI18n();
   const fallbackId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const inputId = id ?? field?.id ?? fallbackId;
   const isDisabled = disabled ?? field?.disabled ?? false;
   const isInvalid = invalid ?? field?.invalid ?? false;
   const [dragging, setDragging] = useState(false);
 
-  return (
-    <label
-      htmlFor={inputId}
-      data-slot="file-dropzone"
-      data-dragging={dragging || undefined}
-      data-invalid={isInvalid || undefined}
-      onDragOver={(event) => { if (isDisabled) return; event.preventDefault(); setDragging(true); }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={(event) => {
-        event.preventDefault();
-        setDragging(false);
-        if (isDisabled) return;
-        const dropped = event.dataTransfer.files?.[0];
-        if (dropped) onFileChange(dropped);
-      }}
-      className={cn(
-        'flex min-h-control-lg cursor-pointer flex-col items-center justify-center gap-stack-xs rounded-container-sm border border-dashed px-inset-md py-inset-lg text-center transition-colors duration-fast',
-        'wds-focus-ring-within',
-        dragging ? 'border-action-primary-default bg-action-primary-subtle' : 'border-border-default bg-background-subtle hover:bg-interactive-hover',
-        isInvalid && 'border-feedback-danger-border',
-        isDisabled && 'cursor-not-allowed opacity-60 hover:bg-background-subtle',
-        className,
-      )}
-    >
+  const zoneProps = {
+    'data-slot': 'file-dropzone',
+    'data-dragging': dragging || undefined,
+    'data-invalid': isInvalid || undefined,
+    onDragOver: (event: React.DragEvent) => { if (isDisabled) return; event.preventDefault(); setDragging(true); },
+    onDragLeave: (event: React.DragEvent) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+    },
+    onDrop: (event: React.DragEvent) => {
+      event.preventDefault();
+      setDragging(false);
+      if (isDisabled) return;
+      const dropped = event.dataTransfer.files?.[0];
+      if (dropped) onFileChange(dropped);
+    },
+    className: cn(
+      'flex min-h-control-lg cursor-pointer flex-col items-center justify-center gap-stack-xs rounded-container-sm border border-dashed px-inset-md py-inset-lg text-center transition-colors duration-fast',
+      'wds-focus-ring-within',
+      dragging ? 'border-action-primary-default bg-action-primary-subtle' : 'border-border-default bg-background-subtle hover:bg-interactive-hover',
+      isInvalid && 'border-feedback-danger-border',
+      isDisabled && 'cursor-not-allowed opacity-60 hover:bg-background-subtle',
+      className,
+    ),
+  };
+
+  const inner = (
+    <>
       <input
+        ref={inputRef}
         id={inputId}
         name={name}
         type="file"
@@ -74,7 +80,12 @@ export function FileDropzone({ id, accept, file, onFileChange, disabled, invalid
         aria-invalid={isInvalid || undefined}
         aria-describedby={field?.describedBy}
         className="sr-only"
-        onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
+        onChange={(event) => {
+          const picked = event.target.files?.[0] ?? null;
+          // Clear value so picking the same file again after a reset still fires onChange.
+          event.currentTarget.value = '';
+          onFileChange(picked);
+        }}
       />
       {file ? (
         <>
@@ -89,6 +100,26 @@ export function FileDropzone({ id, accept, file, onFileChange, disabled, invalid
           {hint && <span className="text-caption text-text-secondary">{hint}</span>}
         </>
       )}
+    </>
+  );
+
+  // Inside <Field>, Field already renders the <label htmlFor={inputId}>; use a clickable container to avoid dual labels.
+  if (field) {
+    return (
+      <div
+        {...zoneProps}
+        onClick={(event) => {
+          if (event.target !== inputRef.current && !isDisabled) inputRef.current?.click();
+        }}
+      >
+        {inner}
+      </div>
+    );
+  }
+
+  return (
+    <label htmlFor={inputId} {...zoneProps}>
+      {inner}
     </label>
   );
 }

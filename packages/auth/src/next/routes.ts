@@ -15,6 +15,7 @@ import {
   isSameOrigin,
   sanitizeNextPath,
   createCodeChallenge,
+  hasAccess,
 } from '../core/index.js';
 import type { ProjectAuthConfig } from '../config/index.js';
 import type { AuthUser, WorkspaceSession } from '../core/types.js';
@@ -251,7 +252,10 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
       const forceRefresh = new URL(request.url).searchParams.get('refresh') === '1';
       if (accessToken && !(forceRefresh && refreshToken)) {
         const current = await verifyAccessToken(config, accessToken, deps);
-        if (current.status === 'valid') return tokenJson(current.claims, accessToken);
+        if (current.status === 'valid') {
+          if (!hasAccess(userFromClaims(current.claims), config.access)) return json({ error: 'forbidden' }, 403);
+          return tokenJson(current.claims, accessToken);
+        }
         if (current.status === 'unavailable') return json({ error: 'unavailable' }, 503);
       }
       if (!refreshToken) return json({ error: 'unauthenticated' }, 401, clearAuthCookies(config));
@@ -270,6 +274,7 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
         const fresh = await verifyAccessToken(config, refreshed.accessToken, deps);
         if (fresh.status === 'unavailable') return json({ error: 'unavailable' }, 503, cookies);
         if (fresh.status === 'invalid') return json({ error: 'unauthenticated' }, 401, clearAuthCookies(config));
+        if (!hasAccess(userFromClaims(fresh.claims), config.access)) return json({ error: 'forbidden' }, 403, cookies);
         return tokenJson(fresh.claims, refreshed.accessToken, cookies);
       } catch (error) {
         // Do not clear the cookies: a parallel request may have just rotated them, and clearing here would wipe
@@ -292,4 +297,54 @@ function tokenJson(claims: JwtClaims, accessToken: string, cookies: string[] = [
 
 export function sessionFromClaims(claims: JwtClaims): WorkspaceSession {
   return { user: userFromClaims(claims), expiresAt: claims.exp * 1000 };
+}
+
+export interface AuthRouteHandlerContext {
+  params?: Promise<Record<string, string | string[] | undefined>> | Record<string, string | string[] | undefined>;
+}
+
+export interface AuthRouteHandlers {
+  GET(request: Request, context?: AuthRouteHandlerContext): Promise<Response>;
+  HEAD(request: Request, context?: AuthRouteHandlerContext): Promise<Response>;
+  POST(request: Request, context?: AuthRouteHandlerContext): Promise<Response>;
+}
+
+async function resolveAuthAction(request: Request, context?: AuthRouteHandlerContext): Promise<string | null> {
+  if (context?.params) {
+    const params = await context.params;
+    const raw = params.auth ?? Object.values(params)[0];
+    if (Array.isArray(raw)) return raw.length === 1 ? raw[0] ?? null : null;
+    if (typeof raw === 'string') return raw;
+  }
+  const pathname = new URL(request.url).pathname.replace(/\/+$/, '');
+  const match = pathname.match(/\/auth\/([^/]+)$/);
+  return match ? match[1] : null;
+}
+
+/**
+ * Next.js App Router catch-all handler for `app/auth/[...auth]/route.ts`.
+ * Dispatches GET/HEAD for `login`, `callback`, `token` and POST for `logout`; returns 404 for unknown routes.
+ */
+export function createAuthRouteHandler(config: ProjectAuthConfig, deps: AuthRouteDeps = {}): AuthRouteHandlers {
+  const routes = createAuthRoutes(config, deps);
+
+  const handleGet = async (request: Request, context?: AuthRouteHandlerContext): Promise<Response> => {
+    const action = await resolveAuthAction(request, context);
+    if (action === 'login') return routes.login(request);
+    if (action === 'callback') return routes.callback(request);
+    if (action === 'token') return routes.token(request);
+    if (action === 'logout') return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });
+    return new Response('Not found', { status: 404 });
+  };
+
+  const handlePost = async (request: Request, context?: AuthRouteHandlerContext): Promise<Response> => {
+    const action = await resolveAuthAction(request, context);
+    if (action === 'logout') return routes.logout(request);
+    if (action === 'login' || action === 'callback' || action === 'token') {
+      return new Response('Method not allowed', { status: 405, headers: { allow: 'GET' } });
+    }
+    return new Response('Not found', { status: 404 });
+  };
+
+  return { GET: handleGet, HEAD: handleGet, POST: handlePost };
 }

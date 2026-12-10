@@ -33,10 +33,16 @@ describe('decideConsent', () => {
 });
 
 describe('findReturnProject', () => {
-  it('matches only an exact registered origin', () => {
+  it('matches only an exact registered origin and honours allowLocalhost', () => {
     expect(findReturnProject('https://vault.example.test', clients)?.projectId).toBe('vaultessed');
     expect(findReturnProject('https://vault.example.test.evil.test', clients)).toBeNull();
     expect(findReturnProject('javascript:alert(1)', clients)).toBeNull();
+    const localClients = buildAllowList(
+      [{ projectId: 'dev', name: 'Dev', clientId: 'c-dev', redirectUris: ['http://localhost:3000/auth/callback'], returnOrigins: ['http://localhost:3000'] }],
+      { allowLocalhost: true },
+    );
+    expect(findReturnProject('http://localhost:3000', localClients)).toBeNull();
+    expect(findReturnProject('http://localhost:3000', localClients, { allowLocalhost: true })?.projectId).toBe('dev');
   });
 });
 

@@ -79,7 +79,10 @@ export function DataTable<T>({
   const mobile = useIsMobile();
   const [sorting, setSorting] = useState<SortingState>(initialSorting);
   const [innerSel, setInnerSel] = useState<RowSelectionState>({});
-  const rowSelection: RowSelectionState = selectedIds ? Object.fromEntries(selectedIds.map((id) => [id, true])) : innerSel;
+  const rowSelection: RowSelectionState = useMemo(
+    () => (selectedIds ? Object.fromEntries(selectedIds.map((id) => [id, true])) : innerSel),
+    [selectedIds, innerSel],
+  );
 
   const table = useReactTable({
     data,
@@ -99,9 +102,16 @@ export function DataTable<T>({
     ...(pageSize && !virtualize ? { getPaginationRowModel: getPaginationRowModel(), initialState: { pagination: { pageSize } } } : {}),
   });
 
+  useEffect(() => {
+    if (pageSize && !virtualize && table.getState().pagination.pageSize !== pageSize) {
+      table.setPageSize(pageSize);
+    }
+  }, [pageSize, virtualize, table]);
+
   const rows = table.getRowModel().rows;
   const headers = table.getHeaderGroups()[0]!.headers;
-  const selectedCount = Object.values(rowSelection).filter(Boolean).length;
+  const currentRowIds = useMemo(() => new Set(data.map(getRowId)), [data, getRowId]);
+  const selectedCount = Object.entries(rowSelection).filter(([id, on]) => on && currentRowIds.has(id)).length;
   const labelOf = (row: (typeof rows)[number]) => getRowLabel?.(row.original) ?? row.id;
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -115,7 +125,7 @@ export function DataTable<T>({
   );
 
   const renderRow = (row: (typeof rows)[number], style?: React.CSSProperties, index?: number) => (
-    <tr key={row.id} data-index={index} style={style} aria-selected={selectable ? row.getIsSelected() : undefined} className="h-(--wds-table-row-height) border-b border-(--wds-table-border) data-[selected=true]:bg-(--wds-table-row-selected) hover:bg-(--wds-table-row-hover)" data-selected={row.getIsSelected() || undefined}>
+    <tr key={row.id} data-index={index} aria-rowindex={virtualize && index !== undefined ? index + 2 : undefined} style={style} aria-selected={selectable ? row.getIsSelected() : undefined} className="h-(--wds-table-row-height) border-b border-(--wds-table-border) data-[selected=true]:bg-(--wds-table-row-selected) hover:bg-(--wds-table-row-hover)" data-selected={row.getIsSelected() || undefined}>
       {selectable && <td className="w-icon-lg px-inline-md py-inset-xs">{selectCell(row)}</td>}
       {row.getVisibleCells().map((cell, i) => {
         const Cell = i === 0 ? 'th' : 'td';
@@ -155,7 +165,7 @@ export function DataTable<T>({
       <table className="w-full border-collapse text-start" {...(virtualize ? { 'aria-rowcount': rows.length + 1 } : {})}>
         <caption className={captionVisible ? 'p-inset-md text-start text-label-lg text-text-primary' : 'sr-only'}>{caption}</caption>
         <thead className={cn('border-b border-(--wds-table-border-strong) bg-(--wds-table-header-background)', virtualize && 'sticky top-0 z-sticky')}>
-          <tr>
+          <tr aria-rowindex={virtualize ? 1 : undefined}>
             {selectable && (
               <th scope="col" className="w-icon-lg px-inline-md py-inset-sm">
                 <Checkbox

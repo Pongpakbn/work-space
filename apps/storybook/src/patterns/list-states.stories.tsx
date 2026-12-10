@@ -54,9 +54,14 @@ function ProjectList({ state, onRetry, onClear, query, setQuery }: { state: List
 
       {(state === 'content' || state === 'no-results') && (
         <>
-          <p role="status" className="text-caption text-text-secondary">
-            {t(`${state === 'no-results' ? 0 : shown.length} รายการ`, `${state === 'no-results' ? 0 : shown.length} ${shown.length === 1 ? 'project' : 'projects'}`)}
-          </p>
+          {(() => {
+            const count = state === 'no-results' ? 0 : shown.length;
+            return (
+              <p role="status" className="text-caption text-text-secondary">
+                {t(`${count} รายการ`, `${count} ${count === 1 ? 'project' : 'projects'}`)}
+              </p>
+            );
+          })()}
           {state === 'no-results' || shown.length === 0 ? (
             <Card variant="outlined">
               <EmptyState variant="no-results" size="sm" title={t('ไม่พบผลลัพธ์', 'No results')} description={t('ลองเปลี่ยนคำค้นหา', 'Try a different search.')} primaryAction={<Button variant="secondary" onClick={onClear}>{t('ล้างการค้นหา', 'Clear search')}</Button>} />
@@ -84,7 +89,8 @@ function ProjectList({ state, onRetry, onClear, query, setQuery }: { state: List
 
 function Static({ state }: { state: ListState }) {
   const [query, setQuery] = useState(state === 'no-results' ? 'zzz' : '');
-  return <ProjectList state={state} query={query} setQuery={setQuery} onClear={() => setQuery('')} onRetry={() => {}} />;
+  const effectiveState: ListState = state === 'no-results' ? 'content' : state;
+  return <ProjectList state={effectiveState} query={query} setQuery={setQuery} onClear={() => setQuery('')} onRetry={() => {}} />;
 }
 
 /** Simulated fetch: loading → error → (retry) loading → content. */
@@ -141,6 +147,8 @@ export const Content: StoryObj = { render: () => <Static state="content" /> };
 
 export const LiveFlow: StoryObj = {
   name: 'Live: loading → error → retry → content',
+  // Animated timer flow (700ms): static Loading/Error/Content/NoResults stories hold the visual baselines.
+  tags: ['no-visual'],
   render: () => <Live />,
   play: async ({ canvas, userEvent, globals }) => {
     const t = pick(globals);

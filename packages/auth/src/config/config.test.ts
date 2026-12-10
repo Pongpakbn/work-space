@@ -26,21 +26,27 @@ describe('defineProjectAuth', () => {
     const config = defineProjectAuth(project);
     expect(config.configured).toBe(true);
     expect(config.protectedPaths).toEqual(['/']);
-    expect(config.publicPaths).toEqual([]);
+    expect(config.publicPaths).toEqual(['/auth', '/wds-workspace.json', '/api/health']);
     expect(config.access).toEqual({ kind: 'any-user' });
     expect(config.accessTokenMinutes).toBe(10);
     expect(Object.isFrozen(config)).toBe(true);
   });
 
-  it('accepts http only for localhost with allowLocalhost', () => {
+  it('merges and deduplicates caller publicPaths with safe defaults', () => {
+    const config = defineProjectAuth({ ...project, publicPaths: ['/api/health', '/docs'] });
+    expect(config.publicPaths).toEqual(['/auth', '/wds-workspace.json', '/api/health', '/docs']);
+  });
+
+  it('accepts http only for localhost, 127.0.0.1 and [::1] with allowLocalhost', () => {
     const config = defineProjectAuth({
       ...project,
       appUrl: 'http://localhost:4000',
       hubUrl: 'http://127.0.0.1:4320',
-      issuerUrl: 'http://localhost:54321',
+      issuerUrl: 'http://[::1]:54321',
       allowLocalhost: true,
     });
     expect(config.appUrl).toBe('http://localhost:4000');
+    expect(config.issuerUrl).toBe('http://[::1]:54321');
   });
 
   it('rejects http, paths, missing secrets and public secrets', () => {

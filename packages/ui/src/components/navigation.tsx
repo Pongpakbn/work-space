@@ -2,7 +2,7 @@
 // Navigation — contract: docs/architecture/05 §Navigation. The app header: skip link, brand, primary
 // links, utility actions. Below `collapse` the links move into a menu Drawer. <nav aria-label>, the
 // current page gets aria-current="page", and the skip link is the first focusable element on the page.
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { MenuIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
@@ -30,11 +30,23 @@ export interface NavigationProps {
 // Static class maps so Tailwind can see every class (no dynamic class names).
 const show = { md: 'hidden md:flex', lg: 'hidden lg:flex', always: 'hidden', never: 'flex' } as const;
 const menu = { md: 'md:hidden', lg: 'lg:hidden', always: '', never: 'hidden' } as const;
+const desktopQuery: Partial<Record<NonNullable<NavigationProps['collapse']>, string>> = { md: '(min-width: 48rem)', lg: '(min-width: 64rem)' };
 
 export function Navigation({ brand, items, actions, collapse = 'lg', skipToId = 'main-content', label, linkAs, className }: NavigationProps) {
   const { t } = useWdsI18n();
   const [open, setOpen] = useState(false);
   const name = label ?? t.mainNavigation;
+
+  // Close the mobile drawer when the viewport widens past the collapse breakpoint (avoids duplicate nav landmarks).
+  useEffect(() => {
+    const query = desktopQuery[collapse];
+    if (!query || typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia(query);
+    const onChange = () => { if (mq.matches) setOpen(false); };
+    if (mq.matches) setOpen(false);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, [collapse]);
 
   return (
     <header data-slot="navigation" className={cn('sticky top-0 z-sticky border-b border-nav-border bg-nav-background', className)}>
@@ -54,7 +66,7 @@ export function Navigation({ brand, items, actions, collapse = 'lg', skipToId = 
             <nav aria-label={name}>
               <List divided={false}>
                 {items.map((item) => (
-                  <ListItem key={item.href} title={item.label} href={item.href} linkAs={linkAs} leading={item.icon} meta={item.badge} current={item.current} chevron={false} />
+                  <ListItem key={item.href} title={item.label} href={item.href} linkAs={linkAs} leading={item.icon} meta={item.badge} current={item.current} chevron={false} onClick={() => setOpen(false)} />
                 ))}
               </List>
             </nav>

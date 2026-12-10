@@ -78,14 +78,24 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
   const { t } = useWdsI18n();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
+  const composing = useRef(false);
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const name = label ?? t.search;
   const results = useMemo(() => (filter ? filter(items, query) : filterCommands(items, query, { groupOrder, limit })), [filter, items, query, groupOrder, limit]);
+  const activeIndex = results.length > 0 ? Math.min(active, results.length - 1) : -1;
+
+  useEffect(() => {
+    if (!open) {
+      setQuery('');
+      setActive(0);
+    }
+  }, [open]);
 
   useEffect(() => {
     if (!shortcut) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.shiftKey) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); onOpenChange(!open); }
     };
     window.addEventListener('keydown', onKey);
@@ -93,13 +103,16 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
   }, [shortcut, open, onOpenChange]);
 
   // Keep the highlighted result in view while the arrow keys move through a long list.
-  useEffect(() => { document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: 'nearest' }); }, [active, listId]);
+  useEffect(() => {
+    if (activeIndex >= 0) document.getElementById(`${listId}-${activeIndex}`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeIndex, listId]);
 
   const close = () => { onOpenChange(false); setQuery(''); setActive(0); };
   const choose = (item: T | undefined) => { if (!item) return; close(); onSelect(item); };
-  const move = (delta: number) => setActive((a) => Math.min(Math.max(a + delta, 0), Math.max(results.length - 1, 0)));
+  const move = (delta: number) => setActive((a) => Math.min(Math.max(Math.min(a, Math.max(results.length - 1, 0)) + delta, 0), Math.max(results.length - 1, 0)));
 
   let lastGroup: string | undefined;
+  const empty = Boolean(query.trim() && results.length === 0);
   return (
     <Modal open={open} onOpenChange={(o) => (o ? onOpenChange(true) : close())}>
       <ModalContent size="md" className="gap-stack-sm" hideCloseButton onOpenAutoFocus={(e) => { e.preventDefault(); inputRef.current?.focus(); }}>
@@ -110,18 +123,21 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
           role="combobox"
           aria-label={name}
           aria-expanded={results.length > 0}
-          aria-controls={listId}
-          aria-activedescendant={results[active] ? `${listId}-${active}` : undefined}
+          aria-controls={results.length > 0 ? listId : undefined}
+          aria-activedescendant={activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
           aria-autocomplete="list"
           autoComplete="off"
           placeholder={placeholder ?? t.searchPlaceholder}
           prefix={<SearchIcon size="sm" aria-hidden="true" />}
           value={query}
           onChange={(e) => { setQuery(e.target.value); setActive(0); }}
+          onCompositionStart={() => { composing.current = true; }}
+          onCompositionEnd={() => { composing.current = false; }}
           onKeyDown={(e) => {
+            if (composing.current || e.nativeEvent.isComposing) return;
             if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
-            else if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); choose(results[active]); }
+            else if (e.key === 'Enter') { e.preventDefault(); choose(activeIndex >= 0 ? results[activeIndex] : undefined); }
           }}
         />
         {/* The listbox exists only while there are results: a listbox must contain options, so the empty message sits outside it. */}
@@ -136,7 +152,7 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
                 <div
                   id={`${listId}-${i}`}
                   role="option"
-                  aria-selected={i === active}
+                  aria-selected={i === activeIndex}
                   onMouseEnter={() => setActive(i)}
                   onClick={() => choose(item)}
                   className={cn('flex cursor-pointer items-baseline gap-inline-sm rounded-control-md px-inline-md py-inset-xs text-body-md', 'aria-selected:bg-interactive-selected aria-selected:text-interactive-selected-foreground')}
@@ -150,7 +166,9 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
           })}
         </div>
         )}
-        {query.trim() && results.length === 0 && <p role="status" className="m-0 px-inline-md py-inset-sm text-body-md text-text-secondary">{format(t.noResultsFor, { query: query.trim() })}</p>}
+        <p role="status" className={empty ? 'm-0 px-inline-md py-inset-sm text-body-md text-text-secondary' : 'sr-only'}>
+          {empty ? format(t.noResultsFor, { query: query.trim() }) : results.length > 0 ? format(t.resultsCount, { count: results.length }) : ''}
+        </p>
       </ModalContent>
     </Modal>
   );

@@ -1,10 +1,15 @@
 import { forEachClassString, hasAllowComment, parseToken, tokens } from '../utils.js';
 
 const REMOVES = /^(outline-none|outline-hidden|outline-0)$/;
+const NON_VISIBLE_REPLACEMENT = /^(outline-(none|hidden|0|transparent)|ring-(0|none|transparent)|(?:ring|outline)-offset-0)$/;
+
 const REPLACES = (variants, utility) =>
   utility === 'wds-focus-ring' ||
   utility === 'wds-focus-ring-within' ||
-  (variants.some((v) => /^(focus-visible|focus-within|focus)$/.test(v)) && /^(outline|ring)/.test(utility) && !REMOVES.test(utility));
+  (variants.some((v) => /^(focus-visible|focus-within|focus)$/.test(v)) &&
+    /^(outline|ring)(?:$|-)/.test(utility) &&
+    !REMOVES.test(utility) &&
+    !NON_VISIBLE_REPLACEMENT.test(utility));
 
 /** @type {import('eslint').Rule.RuleModule} */
 export default {
@@ -17,12 +22,33 @@ export default {
     },
   },
   create(context) {
-    return forEachClassString(context, ({ node, text, owner }) => {
+    /** @type {Map<import('eslint').Rule.Node, Array<{ node: import('eslint').Rule.Node, parsed: Array<{ t: string, variants: string[], utility: string }> }>>} */
+    const byOwner = new Map();
+    const visitors = forEachClassString(context, ({ node, text, owner }) => {
       const parsed = tokens(text).map((t) => ({ t, ...parseToken(t) }));
-      if (parsed.some((p) => REPLACES(p.variants, p.utility))) return;
-      for (const p of parsed) {
-        if (REMOVES.test(p.utility) && !hasAllowComment(context, owner)) context.report({ node, messageId: 'outline', data: { token: p.t } });
+      let group = byOwner.get(owner);
+      if (!group) {
+        group = [];
+        byOwner.set(owner, group);
       }
+      group.push({ node, parsed });
     });
+
+    return {
+      ...visitors,
+      'Program:exit'() {
+        for (const [owner, entries] of byOwner) {
+          const hasReplacement = entries.some((entry) => entry.parsed.some((p) => REPLACES(p.variants, p.utility)));
+          if (hasReplacement) continue;
+          for (const entry of entries) {
+            for (const p of entry.parsed) {
+              if (REMOVES.test(p.utility) && !hasAllowComment(context, entry.node, owner)) {
+                context.report({ node: entry.node, messageId: 'outline', data: { token: p.t } });
+              }
+            }
+          }
+        }
+      },
+    };
   },
 };

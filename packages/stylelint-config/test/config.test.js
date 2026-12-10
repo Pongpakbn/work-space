@@ -29,13 +29,14 @@ describe('@pongpakbn/stylelint-config', () => {
   });
 
   it('rejects named colors', async () => {
-    assert.ok((await lint('.a { color: red; }')).includes('color-named'));
-    assert.ok((await lint('.a { border: 1px solid blue; }')).includes('color-named'));
+    assert.deepEqual(await lint('.a { color: red; }'), ['color-named']);
+    assert.deepEqual(await lint('.a { border: 1px solid blue; }'), ['color-named']);
   });
 
-  it('rejects white/black keywords on color properties', async () => {
-    assert.ok((await lint('.a { background: white; }')).length > 0);
-    assert.ok((await lint('.a { color: black; }')).length > 0);
+  it('rejects white/black once via color-named without duplicate warnings', async () => {
+    assert.deepEqual(await lint('.a { background: white; }'), ['color-named']);
+    assert.deepEqual(await lint('.a { color: black; }'), ['color-named']);
+    assert.deepEqual(await lint('.a { border-color: white; fill: black; }'), ['color-named', 'color-named']);
   });
 
   it('rejects !important', async () => {
@@ -45,6 +46,7 @@ describe('@pongpakbn/stylelint-config', () => {
   it('rejects numeric z-index, allows tokens and auto', async () => {
     assert.deepEqual(await lint('.a { z-index: 9999; }'), ['declaration-property-value-disallowed-list']);
     assert.deepEqual(await lint('.a { z-index: -1; }'), ['declaration-property-value-disallowed-list']);
+    assert.deepEqual(await lint('.a { z-index: 0; }'), ['declaration-property-value-disallowed-list']);
     assert.deepEqual(await lint('.a { z-index: var(--wds-layer-toast); }'), []);
     assert.deepEqual(await lint('.a { z-index: auto; }'), []);
   });

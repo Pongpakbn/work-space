@@ -2,6 +2,7 @@
 // DS-internal strings and locale (docs/architecture/07 §7.1). Products bridge their own i18n library
 // into this provider; @pongpakbn/ui never depends on one. Without a provider, Thai is the default.
 import { createContext, use, useMemo, type ReactNode } from 'react';
+import { SharedTooltipProvider } from '../components/tooltip.js';
 
 export type WdsLang = 'th' | 'en';
 
@@ -159,9 +160,20 @@ interface WdsI18n {
 
 const Ctx = createContext<WdsI18n>({ lang: 'th', locale: LOCALE.th, t: defaults.th });
 
-export function WdsProvider({ lang = 'th', messages, currency, children }: { lang?: WdsLang; messages?: Partial<WdsMessages>; currency?: string; children: ReactNode }) {
+export interface WdsProviderProps {
+  lang?: WdsLang;
+  messages?: Partial<WdsMessages>;
+  currency?: string;
+  children: ReactNode;
+}
+
+export function WdsProvider({ lang = 'th', messages, currency, children }: WdsProviderProps) {
   const value = useMemo(() => ({ lang, locale: LOCALE[lang], t: { ...defaults[lang], ...messages }, currency }), [lang, messages, currency]);
-  return <Ctx value={value}>{children}</Ctx>;
+  return (
+    <Ctx value={value}>
+      <SharedTooltipProvider>{children}</SharedTooltipProvider>
+    </Ctx>
+  );
 }
 
 export const useWdsI18n = () => use(Ctx);

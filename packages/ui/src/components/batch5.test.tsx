@@ -51,7 +51,9 @@ describe('Combobox', () => {
     const input = screen.getByRole('combobox');
     await userEvent.click(input);
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');
-    expect(input.getAttribute('aria-activedescendant')).toContain('mango');
+    const activeId = input.getAttribute('aria-activedescendant');
+    expect(activeId).toBeTruthy();
+    expect(document.getElementById(activeId!)).toHaveTextContent('มะม่วง');
     await userEvent.type(input, 'เหลือง');
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['กล้วยผลไม้เหลือง']);
     await userEvent.clear(input);
@@ -100,7 +102,7 @@ describe('Chart', () => {
     const table = screen.getByRole('table', { name: 'ยอดขาย' });
     expect(within(table).getByRole('rowheader', { name: 'อ.' })).toBeInTheDocument();
     expect(within(table).getByText('4 บาท')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'ดูเป็นกราฟ' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'ดูเป็นกราฟ' })).not.toHaveAttribute('aria-pressed');
     await expectNoAxeViolations(container);
   });
 

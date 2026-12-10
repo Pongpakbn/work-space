@@ -1,7 +1,7 @@
 'use client';
 // Button — contract: docs/architecture/05 §Button.
 // Every visual value comes from button.* component tokens, so brands restyle buttons without code.
-import type { ComponentProps, ReactNode } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 import { Slot } from 'radix-ui';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../lib/cn.js';
@@ -52,36 +52,45 @@ export interface ButtonProps extends ComponentProps<'button'>, VariantProps<type
 
 export function Button({ variant, size, fullWidth, asChild = false, loading = false, loadingLabel, iconStart, iconEnd, className, children, disabled, type, ...props }: ButtonProps) {
   const { t } = useWdsI18n();
+  const labelId = useId();
   const classes = cn(buttonVariants({ variant, size, fullWidth }), className);
+  const isDisabled = Boolean(disabled || loading);
 
   if (asChild) {
     return (
-      <Slot.Root data-slot="button" data-variant={variant ?? 'primary'} className={classes} {...props}>
+      <Slot.Root
+        data-slot="button"
+        data-variant={variant ?? 'primary'}
+        aria-busy={loading || undefined}
+        aria-disabled={isDisabled || props['aria-disabled'] || undefined}
+        {...(isDisabled ? { disabled: true } : {})}
+        className={classes}
+        {...props}
+      >
         {children}
       </Slot.Root>
     );
   }
 
   return (
-    <>
-      <button
-        type={type ?? 'button'}
-        data-slot="button"
-        data-variant={variant ?? 'primary'}
-        aria-busy={loading || undefined}
-        disabled={disabled || loading}
-        className={classes}
-        {...props}
-      >
-        {loading ? <Spinner /> : iconStart}
-        {children}
-        {!loading && iconEnd}
-      </button>
+    <button
+      type={type ?? 'button'}
+      data-slot="button"
+      data-variant={variant ?? 'primary'}
+      aria-busy={loading || undefined}
+      disabled={isDisabled}
+      className={classes}
+      {...props}
+      aria-labelledby={loading && !props['aria-label'] && !props['aria-labelledby'] ? labelId : props['aria-labelledby']}
+    >
+      {loading ? <Spinner /> : iconStart}
+      {loading ? <span id={labelId} className="contents">{children}</span> : children}
+      {!loading && iconEnd}
       {loading && (
         <span role="status" className="sr-only">
           {loadingLabel ?? t.loading}
         </span>
       )}
-    </>
+    </button>
   );
 }

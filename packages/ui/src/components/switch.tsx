@@ -24,7 +24,7 @@ export function Switch({ label, description, id, className, ...props }: SwitchPr
   return (
     <div className={cn('flex items-start justify-between gap-inline-md pointer-coarse:min-h-touch-target', className)}>
       <div className="flex flex-col">
-        <label htmlFor={switchId} className="text-label-md text-text-primary">{label}</label>
+        <label htmlFor={switchId} className={cn('cursor-pointer text-label-md text-text-primary', props.disabled && 'cursor-not-allowed text-disabled-foreground')}>{label}</label>
         {description && <p id={descId} className="text-caption text-text-secondary">{description}</p>}
       </div>
       <S.Root

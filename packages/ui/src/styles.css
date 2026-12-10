@@ -67,7 +67,7 @@
    One indicator bar per sidebar slides to the current item (Sidebar measures it and sets transform and
    height); the item's background fades in and its icon pops once. All on motion tokens, so
    prefers-reduced-motion makes them instant. */
-:root { --wds-nav-sidebar-rail-width: calc(var(--wds-size-control-lg) + 2 * var(--wds-space-inset-sm)); }
+:root, [data-density] { --wds-nav-sidebar-rail-width: calc(var(--wds-size-control-lg) + 2 * var(--wds-space-inset-sm)); }
 @keyframes wds-nav-fill-in { from { background-color: transparent; } }
 @keyframes wds-nav-icon-in { 0% { transform: scale(0.85); } 60% { transform: scale(1.1); } }
 @utility wds-nav-indicator {
@@ -125,12 +125,38 @@
 /* Windows High Contrast: keep boundaries and state visible with system colors (docs 04 §4.7). */
 @media (forced-colors: active) {
   [data-slot="checkbox"][data-state="checked"],
+  [data-slot="checkbox"][data-state="indeterminate"],
   [data-slot="switch"][data-state="checked"] {
     background: Highlight;
     border-color: Highlight;
   }
   [data-slot="control"] {
     border-color: ButtonText;
+  }
+  [data-slot="radio-group"] [role="radio"] {
+    border-color: ButtonText;
+  }
+  [data-slot="radio-group"] [role="radio"][data-state="checked"] {
+    border-color: Highlight;
+  }
+  [data-slot="radio-group"] [role="radio"][data-state="checked"] span {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+  [data-slot="slider"] > span {
+    border: 1px solid ButtonText;
+  }
+  [data-slot="slider"] > span > span {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+  [data-slot="slider"] [role="slider"] {
+    background: Canvas;
+    border-color: Highlight;
+  }
+  [data-slot="chart-swatch"] {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
   }
 }
 

@@ -38,15 +38,15 @@ export function Pagination({ page, pageCount, onPageChange, summary, pageSizeOpt
       aria-label={aria['aria-label'] ?? t.pagination}
       className={cn('flex flex-col gap-stack-sm sm:flex-row sm:items-center sm:justify-between', className)}
     >
-      <p aria-live="polite" className="text-body-sm text-text-secondary tabular-nums">{summary}</p>
-      <div className="flex items-center justify-between gap-inline-md sm:justify-end">
+      {summary != null && <p aria-live="polite" className="text-body-sm text-text-secondary tabular-nums">{summary}</p>}
+      <div className={cn('flex items-center justify-between gap-inline-md sm:justify-end', summary == null && 'sm:ms-auto')}>
         {sizeSelect && (
           <div className="flex items-center gap-inline-sm">
             <span aria-hidden="true" className="text-body-sm text-text-secondary">{t.rowsPerPage}</span>
             <Select
               size="sm"
               aria-label={t.rowsPerPage}
-              className="w-20"
+              className="w-auto min-w-control-lg"
               value={pageSize === undefined ? undefined : String(pageSize)}
               onValueChange={(v) => onPageSizeChange!(Number(v))}
               options={pageSizeOptions!.map((n) => ({ value: String(n), label: String(n) }))}
@@ -54,9 +54,9 @@ export function Pagination({ page, pageCount, onPageChange, summary, pageSizeOpt
           </div>
         )}
         <div className="flex items-center gap-inline-xs">
-          <Button variant="secondary" size="sm" aria-label={t.previousPage} disabled={page <= 1} onClick={() => onPageChange(page - 1)}><ArrowLeftIcon size="sm" /></Button>
-          <span className="px-inline-xs text-body-sm text-text-secondary tabular-nums">{format(t.pageOf, { page, total: pageCount })}</span>
-          <Button variant="secondary" size="sm" aria-label={t.nextPage} disabled={page >= pageCount} onClick={() => onPageChange(page + 1)}><ArrowRightIcon size="sm" /></Button>
+          <Button variant="secondary" size="sm" aria-label={t.previousPage} disabled={page <= 1} onClick={() => onPageChange(Math.max(1, page - 1))}><ArrowLeftIcon size="sm" /></Button>
+          <span aria-live={summary == null ? 'polite' : undefined} className="px-inline-xs text-body-sm text-text-secondary tabular-nums">{format(t.pageOf, { page, total: pageCount })}</span>
+          <Button variant="secondary" size="sm" aria-label={t.nextPage} disabled={page >= pageCount} onClick={() => onPageChange(Math.min(pageCount, page + 1))}><ArrowRightIcon size="sm" /></Button>
         </div>
       </div>
     </nav>

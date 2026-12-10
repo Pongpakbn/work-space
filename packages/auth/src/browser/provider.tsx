@@ -1,6 +1,6 @@
 'use client';
 // Session state for projects: ready, the signed-in user, and a global sign-out.
-import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AuthUser } from '../core/types.js';
 import { createTokenCache, signOut as performSignOut, type TokenCache } from './token.js';
 
@@ -8,6 +8,8 @@ export interface WorkspaceSessionState {
   ready: boolean;
   user: AuthUser | null;
   signOut(): Promise<boolean>;
+  /** Clear the cached token and re-read the session from the project's token route. */
+  refresh(): Promise<void>;
 }
 
 const SessionContext = createContext<WorkspaceSessionState | null>(null);
@@ -25,7 +27,13 @@ export interface WorkspaceAuthProviderProps {
 export function WorkspaceAuthProvider({ children, tokenUrl = '/auth/token', logoutUrl = '/auth/logout', fetch: fetchImpl, recheckOnFocus = true }: WorkspaceAuthProviderProps) {
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
+  const mounted = useRef(true);
   const cache = useMemo<TokenCache>(() => createTokenCache({ url: tokenUrl, fetch: fetchImpl }), [tokenUrl, fetchImpl]);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -39,21 +47,36 @@ export function WorkspaceAuthProvider({ children, tokenUrl = '/auth/token', logo
 
   useEffect(() => {
     if (!recheckOnFocus) return;
+    let active = true;
     const onFocus = () => {
       cache.clear();
-      cache.getUser().then((next) => setUser(next));
+      cache.getUser().then((next) => {
+        if (active) setUser(next);
+      });
     };
     window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', onFocus);
+    };
   }, [cache, recheckOnFocus]);
+
+  const refresh = useCallback(async () => {
+    cache.clear();
+    const next = await cache.getUser();
+    if (mounted.current) {
+      setUser(next);
+      setReady(true);
+    }
+  }, [cache]);
 
   const signOut = useCallback(async () => {
     const ok = await performSignOut({ logoutUrl, fetch: fetchImpl });
-    if (ok) setUser(null);
+    if (ok && mounted.current) setUser(null);
     return ok;
   }, [logoutUrl, fetchImpl]);
 
-  const value = useMemo(() => ({ ready, user, signOut }), [ready, user, signOut]);
+  const value = useMemo(() => ({ ready, user, signOut, refresh }), [ready, user, signOut, refresh]);
   return <SessionContext value={value}>{children}</SessionContext>;
 }
 

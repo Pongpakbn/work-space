@@ -54,7 +54,7 @@ export function refreshShared(input: SharedRefreshInput): Promise<TokenSet> {
   entries.set(key, entry);
   entry.promise.then(
     () => {
-      entry.settledAt = Date.now();
+      entry.settledAt = input.now ?? Date.now();
     },
     () => {
       // A failure is not replayed: the next request tries again, so an outage does not stick.

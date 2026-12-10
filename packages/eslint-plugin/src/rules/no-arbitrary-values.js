@@ -17,14 +17,37 @@ export default {
     return forEachClassString(context, ({ node, text, owner }) => {
       for (const token of tokens(text)) {
         const { utility } = parseToken(token);
-        // utility-[value]  (a leading "[" is an arbitrary property/variant, handled by Tailwind itself)
-        const m = utility.match(/^-?([a-z][a-z0-9-]*?)-\[(.+)\](\/.+)?$/);
-        if (!m) continue;
-        const [, prefix, value] = m;
-        if (allow.includes(prefix)) continue;
-        if (/^var\(--wds-[a-z0-9-]+\)$/.test(value)) continue;
-        if (hasAllowComment(context, owner)) continue;
-        context.report({ node, messageId: 'arbitrary', data: { token } });
+
+        // 1. utility-[value]
+        const bracketMatch = utility.match(/^-?([a-z][a-z0-9-]*?)-\[(.+)\](\/.+)?$/);
+        if (bracketMatch) {
+          const [, prefix, value] = bracketMatch;
+          if (allow.includes(prefix)) continue;
+          if (/^var\(--wds-[a-z0-9-]+\)$/.test(value)) continue;
+          if (hasAllowComment(context, node, owner)) continue;
+          context.report({ node, messageId: 'arbitrary', data: { token } });
+          continue;
+        }
+
+        // 2. Arbitrary CSS property: [color:red], [padding:13px]
+        const propMatch = utility.match(/^\[([a-z][a-z0-9-]*):(.+)\]$/i);
+        if (propMatch) {
+          const [, , value] = propMatch;
+          if (/^var\(--wds-[a-z0-9-]+\)$/.test(value.trim())) continue;
+          if (hasAllowComment(context, node, owner)) continue;
+          context.report({ node, messageId: 'arbitrary', data: { token } });
+          continue;
+        }
+
+        // 3. Tailwind v4 CSS variable shorthand: utility-(--var) — only --wds-* allowed
+        const parenMatch = utility.match(/^-?([a-z][a-z0-9-]*?)-\((.+)\)(\/.+)?$/);
+        if (parenMatch) {
+          const [, prefix, value] = parenMatch;
+          if (allow.includes(prefix)) continue;
+          if (/^(?:[a-z-]+:)?--wds-[a-z0-9-]+$/.test(value)) continue;
+          if (hasAllowComment(context, node, owner)) continue;
+          context.report({ node, messageId: 'arbitrary', data: { token } });
+        }
       }
     });
   },

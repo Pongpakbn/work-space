@@ -126,3 +126,40 @@ describe('deleteAccount', () => {
     expect(calls).not.toHaveBeenCalled();
   });
 });
+
+describe('refreshHubSession', () => {
+  it('exchanges a hub refresh token for fresh tokens and user claims', async () => {
+    const { refreshHubSession } = await import('./client.js');
+    const fetchMock = vi.fn(async () => json({
+      access_token: 'new-at',
+      refresh_token: 'new-rt',
+      expires_in: 600,
+      user: { id: 'u1', email: 'max@example.test', user_metadata: { display_name: 'Maxine', avatar: 'calico' } },
+    }));
+    const tokens = await refreshHubSession({ refreshToken: 'old-rt', config, fetch: fetchMock as unknown as typeof fetch });
+    expect(tokens).toEqual({
+      accessToken: 'new-at',
+      refreshToken: 'new-rt',
+      expiresIn: 600,
+      user: { id: 'u1', email: 'max@example.test', username: undefined, displayName: 'Maxine', avatar: 'calico' },
+    });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://id.example.test/auth/v1/token?grant_type=refresh_token');
+    expect(JSON.parse(init.body as string)).toEqual({ refresh_token: 'old-rt' });
+  });
+
+  it('returns null when refresh fails or token is empty', async () => {
+    const { refreshHubSession } = await import('./client.js');
+    expect(await refreshHubSession({ refreshToken: '', config, fetch: vi.fn() as unknown as typeof fetch })).toBeNull();
+    expect(await refreshHubSession({ refreshToken: 'bad', config, fetch: (async () => json({}, 400)) as unknown as typeof fetch })).toBeNull();
+  });
+});
+
+describe('registerAccount', () => {
+  it('returns neutral needsConfirmation when the email is already registered', async () => {
+    const { registerAccount } = await import('./client.js');
+    const fetchMock = vi.fn(async () => json({ msg: 'User already registered' }, 422));
+    const result = await registerAccount({ username: 'max.b', displayName: 'Max', email: 'max@example.test', password: 'a-long-password', config, fetch: fetchMock as unknown as typeof fetch });
+    expect(result).toEqual({ needsConfirmation: true });
+  });
+});

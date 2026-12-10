@@ -4,7 +4,7 @@
 // Use it when the exact value matters less than the direction ("louder"); when it must be exact, use Input/AmountInput.
 // A visible label (or aria-label) is required: the slider has no text of its own. Token colors are the same as Switch
 // (control.track / control.checked / control.thumb), so contrast is already gated in every brand and mode.
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Slider as S } from 'radix-ui';
 import { cn } from '../lib/cn.js';
 
@@ -37,13 +37,15 @@ export function Slider({
 }: SliderProps) {
   const auto = useId();
   const sliderId = id ?? `slider-${auto}`;
-  // Radix needs an array; fall back to the min so an uncontrolled slider without defaultValue still renders one thumb.
-  const shown = value ?? defaultValue ?? [min];
+  const labelId = label ? `${sliderId}-label` : undefined;
+  // Radix needs an array; track internal value when uncontrolled so showValue follows drags.
+  const [inner, setInner] = useState<number[]>(() => defaultValue ?? [min]);
+  const shown = value ?? inner;
   return (
     <div className={cn('flex flex-col gap-stack-sm', className)}>
       {(label || showValue) && (
         <div className="flex items-baseline justify-between gap-inline-md">
-          {label ? <label htmlFor={sliderId} className="text-label-md text-text-primary">{label}</label> : <span />}
+          {label ? <span id={labelId} className="text-label-md text-text-primary">{label}</span> : <span />}
           {showValue && <span className="tabular-nums text-caption text-text-secondary">{shown.map(formatValue).join('–')}</span>}
         </div>
       )}
@@ -53,7 +55,10 @@ export function Slider({
         name={name}
         value={value}
         defaultValue={value === undefined ? (defaultValue ?? [min]) : undefined}
-        onValueChange={onValueChange}
+        onValueChange={(next) => {
+          if (value === undefined) setInner(next);
+          onValueChange?.(next);
+        }}
         onValueCommit={onValueCommit}
         min={min}
         max={max}
@@ -68,7 +73,8 @@ export function Slider({
         {shown.map((_, i) => (
           <S.Thumb
             key={i}
-            aria-label={ariaLabel ?? (typeof label === 'string' ? label : undefined)}
+            aria-label={ariaLabel}
+            aria-labelledby={!ariaLabel ? labelId : undefined}
             className={cn(
               'wds-focus-ring block size-icon-md rounded-pill border border-control-checked bg-control-thumb shadow-raised transition-colors duration-fast',
               'data-[disabled]:cursor-not-allowed data-[disabled]:border-disabled-foreground',

@@ -1,11 +1,11 @@
 // Route and proxy behaviour with real RS256 tokens and a fake identity provider. Nothing here mocks token
 // verification, so a wrong audience or client claim fails the way it would against Supabase.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { defineProjectAuth } from '../config/index.js';
 import { cookieNames, createLoginTransaction, serializeTransaction, transactionCookieName } from '../core/index.js';
 import { clearJwksCache } from './jwt.js';
 import { clearRefreshCache } from './refresh.js';
-import { createAuthRoutes, userFromClaims } from './routes.js';
+import { createAuthRouteHandler, createAuthRoutes, userFromClaims } from './routes.js';
 import { authProxy } from './proxy.js';
 import { CLIENT_ID, ISSUER, createKeyPair, jwksResponse, makeClaims, nowSeconds, sign, type KeyPair } from '../test/jwt-fixtures.js';
 
@@ -198,6 +198,66 @@ describe('project auth routes', () => {
       expect(response.status).toBe(503);
       expect(setCookies(response)).toEqual([]);
     });
+
+    it('enforces config.access (user-ids) on both cached and refreshed tokens, returning 403 while keeping cookies', async () => {
+      const restricted = defineProjectAuth({
+        projectId: 'restricted',
+        appUrl: APP,
+        hubUrl: HUB,
+        issuerUrl: ISSUER,
+        clientId: CLIENT_ID,
+        clientSecret: 'secret',
+        access: { kind: 'user-ids', userIds: ['owner-only'] },
+      });
+      const deniedToken = await sign(keys, makeClaims({ sub: 'outsider' }));
+      const expiredToken = await sign(keys, makeClaims({ sub: 'outsider', exp: nowSeconds() - 600 }));
+      const refreshedDenied = await sign(keys, makeClaims({ sub: 'outsider' }));
+      const fake = provider(keys, { token: () => tokenJson({ access_token: refreshedDenied, refresh_token: 'rt-2' }) });
+      const routes = createAuthRoutes(restricted, { fetch: fake.fetch });
+
+      const cached = await routes.token(
+        new Request(`${APP}/auth/token`, { headers: { 'x-wds-auth': '1', 'sec-fetch-site': 'same-origin', cookie: cookieHeader({ [names.access]: deniedToken }) } }),
+      );
+      expect(cached.status).toBe(403);
+      expect(await cached.json()).toEqual({ error: 'forbidden' });
+      expect(setCookies(cached)).toEqual([]);
+
+      const refreshed = await routes.token(
+        new Request(`${APP}/auth/token`, { headers: { 'x-wds-auth': '1', 'sec-fetch-site': 'same-origin', cookie: cookieHeader({ [names.access]: expiredToken, [names.refresh]: 'rt-1' }) } }),
+      );
+      expect(refreshed.status).toBe(403);
+      expect(await refreshed.json()).toEqual({ error: 'forbidden' });
+      expect(setCookies(refreshed).join('\n')).toContain(`${names.refresh}=rt-2`);
+      expect(setCookies(refreshed).some((c) => c.includes('Max-Age=0'))).toBe(false);
+    });
+  });
+
+  describe('createAuthRouteHandler catch-all', () => {
+    it('dispatches login, callback, token on GET and logout on POST, and returns 405/404 otherwise', async () => {
+      const token = await sign(keys, makeClaims());
+      const fake = provider(keys, {});
+      const handler = createAuthRouteHandler(config, { fetch: fake.fetch });
+
+      const loginRes = await handler.GET(new Request(`${APP}/auth/login?returnTo=/x`), { params: Promise.resolve({ auth: ['login'] }) });
+      expect(loginRes.status).toBe(302);
+      expect(loginRes.headers.get('location')).toContain('/oauth/authorize');
+
+      const tokenRes = await handler.GET(
+        new Request(`${APP}/auth/token`, { headers: { 'x-wds-auth': '1', 'sec-fetch-site': 'same-origin', cookie: cookieHeader({ [names.access]: token }) } }),
+      );
+      expect(tokenRes.status).toBe(200);
+
+      const logoutRes = await handler.POST(
+        new Request(`${APP}/auth/logout`, { method: 'POST', headers: { origin: APP, cookie: cookieHeader({ [names.access]: token }) } }),
+        { params: Promise.resolve({ auth: ['logout'] }) },
+      );
+      expect(logoutRes.status).toBe(200);
+
+      expect((await handler.GET(new Request(`${APP}/auth/logout`), { params: Promise.resolve({ auth: ['logout'] }) })).status).toBe(405);
+      expect((await handler.POST(new Request(`${APP}/auth/login`, { method: 'POST' }), { params: Promise.resolve({ auth: ['login'] }) })).status).toBe(405);
+      expect((await handler.GET(new Request(`${APP}/auth/unknown`), { params: Promise.resolve({ auth: ['unknown'] }) })).status).toBe(404);
+      expect((await handler.GET(new Request(`${APP}/auth/login/extra`), { params: Promise.resolve({ auth: ['login', 'extra'] }) })).status).toBe(404);
+    });
   });
 
   describe('logout', () => {
@@ -321,5 +381,3 @@ describe('authProxy', () => {
     expect(result.cookies).toEqual([]);
   });
 });
-
-void vi;

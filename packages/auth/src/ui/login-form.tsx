@@ -50,13 +50,28 @@ export function LoginForm({ project, mark, action, unavailable, mascotSrc, onSuc
     setSubmitting(true);
     setFormError(undefined);
     setReferenceCode(undefined);
-    const result = await action({ identifier: identifier.trim(), password });
+    let result: Awaited<ReturnType<typeof action>>;
+    try {
+      result = await action({ identifier: identifier.trim(), password });
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'digest' in error && String((error as { digest?: unknown }).digest).startsWith('NEXT_REDIRECT')) {
+        throw error;
+      }
+      setSubmitting(false);
+      setFormError('auth.error.network');
+      return;
+    }
     if (result.ok) {
       onSuccess?.();
       return;
     }
     setSubmitting(false);
-    if (result.fieldErrors) setFieldErrors(result.fieldErrors as typeof errors);
+    if (result.fieldErrors) {
+      setFieldErrors(result.fieldErrors as typeof errors);
+      const invalidServer = (Object.keys(result.fieldErrors) as Array<'identifier' | 'password'>).filter((key) => result.fieldErrors?.[key]);
+      if (invalidServer.length >= 2) requestAnimationFrame(() => summary.current?.focus());
+      else if (invalidServer[0]) focusField(invalidServer[0] === 'identifier' ? 'signin-identifier' : 'signin-password');
+    }
     if (result.referenceCode) setReferenceCode(result.referenceCode);
     if (result.error) {
       setFormError(result.error);
@@ -64,6 +79,8 @@ export function LoginForm({ project, mark, action, unavailable, mascotSrc, onSuc
         setPassword('');
         requestAnimationFrame(() => focusField('signin-password'));
       }
+    } else if (!result.fieldErrors || Object.values(result.fieldErrors).every((v) => !v)) {
+      setFormError('auth.error.generic');
     }
   };
 

@@ -17,6 +17,9 @@ export default [wds.configs.recommended];
 | `wds/no-visual-override` | `<Button className="bg-red-500 rounded-full">` on any `@pongpakbn/ui` component | Use props/variants. Layout classes (margin, width, position, `text-center`) are allowed. `Stack`, `Inline`, `Grid`, `Container` are exempt. |
 | `wds/color-utility-role` | `bg-blue-600`, `text-gray-500`, `bg-white` | Role colors: `bg-surface-card`, `text-text-primary`, … |
 | `wds/no-outline-none` | `outline-none` with no replacement | `wds-focus-ring` (WCAG 2.4.7). `outline-none` next to `wds-focus-ring` or `focus-visible:outline-*` is fine. |
+| `wds/no-custom-auth` | Direct `supabase.auth.signInWithPassword`, `signUp`, `resetPasswordForEmail`, `signInWithOtp` | Use Workspace SSO via `@pongpakbn/auth`. |
+| `wds/no-emoji` | Unicode emoji in JSX text, strings, or templates | Use icons from `@pongpakbn/icons` or plain text. |
+| `wds/no-deep-import` | Imports into `@pongpakbn/*/src/...` or `@pongpakbn/*/dist/...` | Import from the public package entrypoint. |
 
 ## Suppressing a line
 

@@ -55,13 +55,34 @@ describe('ProfileDialog', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it('stays open and shows an error when saving fails', async () => {
+  it('stays open and shows an error when saving fails or throws', async () => {
     const { onOpenChange } = setup(vi.fn(async () => false));
     const u = userEvent.setup();
     await u.click(screen.getByRole('radio', { name: /Peaches/ }));
     await u.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not save');
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
+  });
+
+  it('recovers cleanly if onSave rejects and submits on Enter in the name input', async () => {
+    const rejecting = vi.fn(async () => { throw new Error('network'); });
+    setup(rejecting);
+    const u = userEvent.setup();
+    const input = screen.getByLabelText('Display name');
+    await u.clear(input);
+    await u.type(input, 'Mia{Enter}');
+    await waitFor(() => expect(rejecting).toHaveBeenCalledWith({ displayName: 'Mia' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not save');
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+  });
+
+  it('focuses the display name input when validation fails', async () => {
+    setup();
+    const u = userEvent.setup();
+    const input = screen.getByLabelText('Display name');
+    await u.clear(input);
+    await u.click(screen.getByRole('button', { name: 'Save' }));
+    expect(input).toHaveFocus();
   });
 
   it('has no initials option and starts with no card chosen for someone without a cat', () => {

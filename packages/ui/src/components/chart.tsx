@@ -5,11 +5,12 @@
 //   - the SAME data is always available as a real table ("View as table"), the accessible
 //     alternative for screen readers, low-vision users and anyone who needs exact values,
 //   - a legend is always shown (color is never the only identifier).
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
 import { Button } from './button.js';
+import { EmptyState } from './empty-state.js';
 
 export const MAX_CHART_SERIES = 6;
 
@@ -47,17 +48,25 @@ export function Chart({ title, description, data, xKey, xLabel, series: allSerie
   const id = useId();
   const [asTable, setAsTable] = useState(false);
 
-  if (allSeries.length > MAX_CHART_SERIES && typeof console !== 'undefined') {
-    console.warn(`@pongpakbn/ui Chart: ${allSeries.length} series given; only the first ${MAX_CHART_SERIES} are drawn. Group the rest into "Other" or split the chart.`);
-  }
+  useEffect(() => {
+    if (allSeries.length > MAX_CHART_SERIES && typeof console !== 'undefined') {
+      console.warn(`@pongpakbn/ui Chart: ${allSeries.length} series given; only the first ${MAX_CHART_SERIES} are drawn. Group the rest into "Other" or split the chart.`);
+    }
+  }, [allSeries.length]);
   const series = allSeries.slice(0, MAX_CHART_SERIES);
+
+  const formatDatum = (v: unknown) => {
+    if (v == null || v === '') return '—';
+    const n = Number(v);
+    return Number.isFinite(n) ? formatValue(n) : String(v);
+  };
 
   const axes = (
     <>
       <CartesianGrid stroke="var(--wds-color-chart-grid)" vertical={false} />
       <XAxis dataKey={xKey} tick={axisText} stroke="var(--wds-color-chart-axis)" tickLine={false} />
       <YAxis tick={axisText} stroke="var(--wds-color-chart-axis)" tickLine={false} axisLine={false} tickFormatter={(v: number) => formatValue(v)} width={56} />
-      <Tooltip formatter={(v) => formatValue(Number(v))} contentStyle={{ background: 'var(--wds-color-surface-overlay)', border: '1px solid var(--wds-color-border-subtle)', borderRadius: 'var(--wds-radius-container-sm)', color: 'var(--wds-color-text-primary)' }} />
+      <Tooltip formatter={(v) => formatDatum(v)} contentStyle={{ background: 'var(--wds-color-surface-overlay)', border: '1px solid var(--wds-color-border-subtle)', borderRadius: 'var(--wds-radius-container-sm)', color: 'var(--wds-color-text-primary)' }} />
     </>
   );
 
@@ -81,21 +90,23 @@ export function Chart({ title, description, data, xKey, xLabel, series: allSerie
     );
 
   return (
-    <figure data-slot="chart" className={cn('m-0 flex flex-col gap-stack-sm', className)}>
+    <figure data-slot="chart" aria-labelledby={`${id}-title`} className={cn('m-0 flex flex-col gap-stack-sm', className)}>
       <figcaption className="flex flex-wrap items-start justify-between gap-stack-xs">
         <span className="flex flex-col">
           <span id={`${id}-title`} className="text-label-lg text-text-primary">{title}</span>
           {description && <span className="text-body-sm text-text-secondary">{description}</span>}
         </span>
-        {!hideTableToggle && (
-          <Button variant="ghost" size="sm" aria-pressed={asTable} aria-controls={`${id}-view`} onClick={() => setAsTable((v) => !v)}>
+        {!hideTableToggle && data.length > 0 && (
+          <Button variant="ghost" size="sm" aria-controls={`${id}-view`} onClick={() => setAsTable((v) => !v)}>
             {asTable ? t.chartViewAsChart : t.chartViewAsTable}
           </Button>
         )}
       </figcaption>
 
       <div id={`${id}-view`}>
-        {asTable ? (
+        {data.length === 0 ? (
+          <EmptyState title={t.noRows} size="sm" />
+        ) : asTable ? (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-body-md text-text-primary">
               <caption className="sr-only">{title}</caption>
@@ -108,8 +119,8 @@ export function Chart({ title, description, data, xKey, xLabel, series: allSerie
               <tbody>
                 {data.map((row, i) => (
                   <tr key={i} className="border-b border-border-subtle">
-                    <th scope="row" className="px-inline-md py-inset-xs text-start text-label-md">{String(row[xKey])}</th>
-                    {series.map((s) => <td key={s.key} className="px-inline-md py-inset-xs text-end tabular-nums">{formatValue(Number(row[s.key]))}</td>)}
+                    <th scope="row" className="px-inline-md py-inset-xs text-start text-label-md">{String(row[xKey] ?? '')}</th>
+                    {series.map((s) => <td key={s.key} className="px-inline-md py-inset-xs text-end tabular-nums">{formatDatum(row[s.key])}</td>)}
                   </tr>
                 ))}
               </tbody>
@@ -126,7 +137,7 @@ export function Chart({ title, description, data, xKey, xLabel, series: allSerie
       <ul className="m-0 flex list-none flex-wrap gap-x-inline-md gap-y-stack-xs p-0 text-body-sm text-text-secondary">
         {series.map((s, i) => (
           <li key={s.key} className="flex items-center gap-inline-xs">
-            <span aria-hidden="true" className="size-icon-sm rounded-control-sm" style={{ background: color(i) }} />
+            <span aria-hidden="true" data-slot="chart-swatch" className="size-icon-sm rounded-control-sm" style={{ background: color(i) }} />
             {s.label}
           </li>
         ))}

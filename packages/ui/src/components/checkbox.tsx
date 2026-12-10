@@ -1,7 +1,7 @@
 'use client';
 // Checkbox — contract: docs/architecture/05 §Checkbox. Radix Checkbox (role="checkbox",
 // aria-checked="mixed" for indeterminate). The whole label row is clickable; ≥44px tall on touch.
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Checkbox as C } from 'radix-ui';
 import { CheckIcon, MinusIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
@@ -21,19 +21,29 @@ export interface CheckboxProps {
   className?: string;
 }
 
-export function Checkbox({ label, description, invalid, id, className, ...props }: CheckboxProps) {
+export function Checkbox({ label, description, invalid, id, className, checked, defaultChecked, onCheckedChange, disabled, ...props }: CheckboxProps) {
   const auto = useId();
   const boxId = id ?? `checkbox-${auto}`;
   const descId = description ? `${boxId}-desc` : undefined;
+  const [innerChecked, setInnerChecked] = useState<boolean | 'indeterminate'>(defaultChecked ?? false);
+  const currentChecked = checked !== undefined ? checked : innerChecked;
+
   return (
     <div className={cn('flex items-start gap-inline-sm pointer-coarse:min-h-touch-target', className)}>
       <C.Root
         id={boxId}
         data-slot="checkbox"
+        checked={checked}
+        defaultChecked={defaultChecked}
+        disabled={disabled}
+        onCheckedChange={(v) => {
+          if (checked === undefined) setInnerChecked(v);
+          onCheckedChange?.(v);
+        }}
         aria-invalid={invalid || undefined}
         aria-describedby={descId}
         className={cn(
-          'wds-focus-ring peer mt-(--wds-space-inset-xs) flex size-icon-md shrink-0 items-center justify-center rounded-control-sm border-2 border-control-border bg-control-background text-control-checked-foreground transition-colors duration-fast',
+          'wds-focus-ring mt-(--wds-space-inset-xs) flex size-icon-md shrink-0 items-center justify-center rounded-control-sm border-2 border-control-border bg-control-background text-control-checked-foreground transition-colors duration-fast',
           'hover:border-control-border-hover data-[state=checked]:border-control-checked data-[state=checked]:bg-control-checked',
           'data-[state=indeterminate]:border-control-checked data-[state=indeterminate]:bg-control-checked',
           'aria-invalid:border-control-border-invalid disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled-background',
@@ -41,11 +51,11 @@ export function Checkbox({ label, description, invalid, id, className, ...props 
         {...props}
       >
         <C.Indicator className="flex items-center justify-center">
-          {props.checked === 'indeterminate' ? <MinusIcon size="sm" strokeWidth={2.75} /> : <CheckIcon size="sm" strokeWidth={2.75} />}
+          {currentChecked === 'indeterminate' ? <MinusIcon size="sm" strokeWidth={2.75} /> : <CheckIcon size="sm" strokeWidth={2.75} />}
         </C.Indicator>
       </C.Root>
       <div className="flex flex-col">
-        <label htmlFor={boxId} className="cursor-pointer text-body-md text-text-primary peer-disabled:cursor-not-allowed peer-disabled:text-disabled-foreground">
+        <label htmlFor={boxId} className={cn('cursor-pointer text-body-md text-text-primary', disabled && 'cursor-not-allowed text-disabled-foreground')}>
           {label}
         </label>
         {description && <p id={descId} className="text-caption text-text-secondary">{description}</p>}

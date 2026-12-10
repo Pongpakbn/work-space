@@ -64,6 +64,29 @@ describe('ProjectsHome', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('shows optional auth and compliance badges when present and omits them gracefully for older snapshots', async () => {
+    const withSignals = {
+      ...full,
+      auth: { provider: 'workspace', packageVersion: '0.18.1' },
+      compliance: { eslintPlugin: true, stylelintConfig: true, strictTheme: true, wdsAllowCount: 0, emojiViolations: 0 },
+    };
+    const withIssues = {
+      ...bare,
+      auth: { provider: 'custom' },
+      compliance: { eslintPlugin: false, stylelintConfig: true, strictTheme: true, wdsAllowCount: 0, emojiViolations: 0 },
+    };
+    const { container } = render(<ProjectsHome data={{ current, projects: [withSignals, withIssues] }} />);
+    expect(within(screen.getByTestId('project-sample-ledger')).getByText('Sign-in: Workspace SSO')).toBeInTheDocument();
+    expect(within(screen.getByTestId('project-sample-ledger')).getByText('Compliant')).toBeInTheDocument();
+    expect(within(screen.getByTestId('project-sample-reader')).getByText('Sign-in: Custom')).toBeInTheDocument();
+    expect(within(screen.getByTestId('project-sample-reader')).getByText('Compliance issues')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('radio', { name: 'List' }));
+    expect(within(screen.getByTestId('row-sample-ledger')).getByText('Workspace SSO')).toBeInTheDocument();
+    expect(within(screen.getByTestId('row-sample-reader')).getByText('Custom')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
   it('shows an empty state when nothing is registered yet', () => {
     render(<ProjectsHome data={{ current, projects: [] }} />);
     expect(screen.getByText('No projects yet')).toBeInTheDocument();
@@ -74,9 +97,9 @@ describe('ProjectDetail: Status tab', () => {
   it('opens on Status with health, last deploy and design-system cards, then the version table and the pages', async () => {
     const { container } = render(<ProjectDetail project={full} />);
     expect(screen.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('heading', { name: 'Sample Ledger' })).toBeInTheDocument();
-    for (const name of ['Health', 'Design system', 'Pages']) expect(screen.getByRole('heading', { name, level: 3 })).toBeInTheDocument();
-    for (const name of ['Reachability', 'Last deploy', 'Design system']) expect(screen.getByRole('heading', { name, level: 4 }), name).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sample Ledger', level: 1 })).toBeInTheDocument();
+    for (const name of ['Health', 'Design system', 'Pages']) expect(screen.getByRole('heading', { name, level: 2 })).toBeInTheDocument();
+    for (const name of ['Reachability', 'Last deploy', 'Design system']) expect(screen.getByRole('heading', { name, level: 3 }), name).toBeInTheDocument();
     expect(screen.getByText('HTTP 200 in 184 ms')).toBeInTheDocument();
     expect(screen.getByText(/Checked 2026-11-23 when the manifest was fetched. Not a live monitor./)).toBeInTheDocument();
     expect(screen.getByText('2026-11-23')).toBeInTheDocument();
@@ -84,6 +107,19 @@ describe('ProjectDetail: Status tab', () => {
     expect(screen.getByText('0 of 1 packages current')).toBeInTheDocument();
     // The maintainer sections are on the other tab.
     expect(screen.queryByRole('heading', { name: 'Getting started' })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('renders auth and compliance cards on ProjectDetail when present', async () => {
+    const withSignals = {
+      ...full,
+      auth: { provider: 'workspace', packageVersion: '0.18.1' },
+      compliance: { eslintPlugin: true, stylelintConfig: true, strictTheme: true, wdsAllowCount: 2, emojiViolations: 0 },
+    };
+    const { container } = render(<ProjectDetail project={withSignals} />);
+    expect(screen.getByText('Sign-in: Workspace SSO')).toBeInTheDocument();
+    expect(screen.getByText('@pongpakbn/auth 0.18.1')).toBeInTheDocument();
+    expect(screen.getAllByText('Compliant (2 allow)').length).toBeGreaterThan(0);
     await expectNoAxeViolations(container);
   });
 
@@ -133,7 +169,7 @@ describe('ProjectDetail: Maintain tab', () => {
     const links = within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link');
     expect(links.map((a) => a.textContent)).toEqual(['Getting started', 'Know before you touch it', 'Commands', 'Stack', 'Environments', 'Environment variables', 'Docs in the repository']);
     for (const link of links) expect(document.getElementById(link.getAttribute('href')!.slice(1)), link.textContent ?? '').not.toBeNull();
-    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(headings.indexOf('Getting started')).toBeLessThan(headings.indexOf('Know before you touch it'));
   });
 

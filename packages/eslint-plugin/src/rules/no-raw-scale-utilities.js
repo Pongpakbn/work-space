@@ -23,7 +23,7 @@ export default {
       for (const token of tokens(text)) {
         const { utility } = parseToken(token);
         for (const [re, suggestion] of RULES) {
-          if (re.test(utility) && !hasAllowComment(context, owner)) {
+          if (re.test(utility) && !hasAllowComment(context, node, owner)) {
             context.report({ node, messageId: 'raw', data: { token, suggestion } });
             break;
           }

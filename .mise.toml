@@ -1,0 +1,4 @@
+# Tool version pins for local development (https://mise.jdx.dev)
+[tools]
+node = "24"
+npm = "11"

@@ -17,6 +17,10 @@ const styles = `
 ${scope} .wds-waking-eye-closed { visibility: hidden; }
 ${rules(`${scope}:is([data-motion="play"], [data-motion="pause"])`)}
 @media (prefers-reduced-motion: no-preference) { ${rules(`${scope}[data-motion="auto"]`)} }
+[data-motion="reduce"] ${scope}[data-motion="auto"] .wds-waking-head,
+[data-motion="reduce"] ${scope}[data-motion="auto"] .wds-waking-eye-open,
+[data-motion="reduce"] ${scope}[data-motion="auto"] .wds-waking-eye-closed,
+[data-motion="reduce"] ${scope}[data-motion="auto"] .wds-waking-tail { animation: none; }
 ${scope}[data-motion="pause"] [class] { animation-play-state: paused; }
 @keyframes wds-waking-head { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1.5deg) translateY(-4px); } }
 @keyframes wds-waking-eye-open { 0%, 43%, 47%, 100% { visibility: visible; } 44%, 46% { visibility: hidden; } }
@@ -26,12 +30,16 @@ ${scope}[data-motion="pause"] [class] { animation-play-state: paused; }
 
 /** Cat waking up: head and tail transforms, with a crisp two-pose eyelid blink. */
 export function WakingCatIllustration({ motion = 'auto', label, className, style, ...props }: WakingCatIllustrationProps) {
+  const named = Boolean(label || props['aria-label'] || props['aria-labelledby']);
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={wakingCatArt.viewBox} fill="currentColor" fillRule="evenodd" focusable="false"
-      data-slot="waking-cat" data-motion={motion}
+      data-slot="waking-cat" data-illustration="cat-waking" data-motion={motion}
       className={['wds-illustration', className].filter(Boolean).join(' ')}
       style={{ display: 'block', width: '100%', height: 'auto', ...style }}
-      {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} {...props}>
+      role={named ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={named ? undefined : true}
+      {...props}>
       <style>{styles}</style>
       <g className="wds-waking-tail"><path d={wakingCatArt.paths.tail} /></g>
       <path d={wakingCatArt.paths.body} />

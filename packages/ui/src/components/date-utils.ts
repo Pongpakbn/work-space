@@ -18,6 +18,17 @@ export function parseISO(s: string | null | undefined): YMD | null {
   return ymd.m >= 1 && ymd.m <= 12 && ymd.d >= 1 && ymd.d <= daysInMonth(ymd.y, ymd.m) ? ymd : null;
 }
 
+/** Accepts a full ISO date ("2026-11-16") or an ISO year-month ("2026-11" -> day 1). */
+export function parseMonthOrISO(s: string | null | undefined): YMD | null {
+  const full = parseISO(s);
+  if (full) return full;
+  const match = s?.match(/^(\d{4})-(\d{2})$/);
+  if (!match) return null;
+  const y = +match[1]!;
+  const m = +match[2]!;
+  return m >= 1 && m <= 12 ? { y, m, d: 1 } : null;
+}
+
 export const addDays = ({ y, m, d }: YMD, n: number): YMD => {
   const t = new Date(Date.UTC(y, m - 1, d + n));
   return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
@@ -56,9 +67,11 @@ const asciiDigits = (s: string) => s.replace(/[๐-๙]/g, (c) => String(THAI_DI
  * it is ค.ศ. Two-digit years are rejected: too ambiguous between eras.
  */
 export function parseInput(text: string): string | null {
-  const parts = asciiDigits(text.trim()).split(/[^0-9]+/).filter(Boolean);
-  if (parts.length !== 3 || parts[2]!.length !== 4) return null;
-  const [d, m, yRaw] = parts.map(Number) as [number, number, number];
+  const match = asciiDigits(text.trim()).match(/^(\d{1,2})[\s/.-]+(\d{1,2})[\s/.-]+(\d{4})$/);
+  if (!match) return null;
+  const d = Number(match[1]);
+  const m = Number(match[2]);
+  const yRaw = Number(match[3]);
   const y = yRaw >= 2400 ? yRaw - BE_OFFSET : yRaw;
   const ymd = { y, m, d };
   return parseISO(toISO(ymd)) ? toISO(ymd) : null;

@@ -28,6 +28,7 @@ export function AvatarGrid({ legend, avatars, value, onValueChange, disabled = f
   const stop = selected ?? ids[0];
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (disabled || ids.length === 0) return;
     const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown';
     const backward = event.key === 'ArrowLeft' || event.key === 'ArrowUp';
     if (!forward && !backward) return;

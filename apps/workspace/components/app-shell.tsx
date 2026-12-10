@@ -53,7 +53,7 @@ function BrandHeader() {
   return (
     <div className={collapsed ? 'flex w-full flex-col items-center gap-inline-xs' : 'flex w-full items-center justify-between gap-inline-xs'}>
       <SidebarBrand
-        logo={<Image src={WORKSPACE_LOGO_SRC} alt="" width={32} height={32} loading="eager" className="size-full rounded-control-sm bg-white object-contain" />}
+        logo={<Image src={WORKSPACE_LOGO_SRC} alt="" width={32} height={32} loading="eager" className="size-full rounded-control-sm bg-surface-card object-contain dark:bg-surface-inverse" />}
         name="Workspace"
       />
       <CollapseButton />
@@ -129,7 +129,12 @@ export function AppShell({ projects, storybookUrl, children }: { projects: Shell
       drawerDescription="Home and the list of projects"
       sidebar={<Nav projects={projects} pathname={pathname} storybookUrl={storybookUrl} />}
     >
-      <a href="#content" className="sr-only focus:not-sr-only">Skip to content</a>
+      <a
+        href="#content"
+        className="wds-focus-ring sr-only focus:not-sr-only focus:fixed focus:top-inset-sm focus:left-inset-sm focus:z-50 focus:rounded-control-md focus:bg-surface-card focus:px-inline-md focus:py-inset-xs focus:text-label-md focus:text-text-primary focus:shadow-(--wds-elevation-raised)"
+      >
+        Skip to content
+      </a>
       <SidebarInset>
         <SidebarInsetHeader className="gap-inline-md md:[&>[data-slot=sidebar-trigger]]:hidden">
           <div className="flex min-w-0 flex-1 justify-center md:justify-start"><SearchDialog /></div>

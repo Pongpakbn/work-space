@@ -1,0 +1,140 @@
+name: Reusable Workspace project compliance
+
+# Called by child project repositories to enforce Workspace Design System, auth manifest,
+# version lockstep, lint rules, and secret hygiene on every PR.
+#
+# Usage in a child repo (.github/workflows/workspace-ci.yml):
+#   jobs:
+#     workspace:
+#       uses: Pongpakbn/work-space/.github/workflows/reusable-project-ci.yml@main
+#       permissions:
+#         contents: read
+#         packages: read
+#       secrets: inherit
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version
+        type: string
+        default: "22"
+      run-stylelint:
+        description: Run Stylelint check over CSS files
+        type: boolean
+        default: true
+      run-typecheck:
+        description: Run npm run typecheck if defined
+        type: boolean
+        default: true
+      run-wds-check:
+        description: Run npx wds-check (from @pongpakbn/workspace-kit) if installed
+        type: boolean
+        default: true
+      run-gitleaks:
+        description: Run gitleaks secret scan
+        type: boolean
+        default: true
+    secrets:
+      GH_PACKAGES_TOKEN:
+        description: Optional read:packages PAT fallback when GITHUB_TOKEN lacks package access
+        required: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  compliance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@pongpakbn"
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Verify @pongpakbn/* fixed-group lockstep
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+            const fixed = [
+              "@pongpakbn/tokens", "@pongpakbn/ui", "@pongpakbn/icons",
+              "@pongpakbn/illustrations", "@pongpakbn/cat-avatars", "@pongpakbn/themes", "@pongpakbn/fonts"
+            ];
+            const found = fixed.filter((n) => deps[n]).map((n) => [n, deps[n]]);
+            for (const [n, v] of found) {
+              if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(v)) {
+                console.error(`error ${n} must be pinned to an exact version, got "${v}"`);
+                process.exit(1);
+              }
+            }
+            const versions = new Set(found.map(([, v]) => v));
+            if (versions.size > 1) {
+              console.error("error @pongpakbn/* core packages must share one exact version:", Object.fromEntries(found));
+              process.exit(1);
+            }
+            console.log(`OK lockstep (${found.length} package(s) pinned at ${[...versions][0] || "none"})`);
+          '
+
+      - name: Lint (ESLint)
+        run: npm run lint --if-present
+
+      - name: Lint (Stylelint)
+        if: ${{ inputs.run-stylelint }}
+        run: |
+          if npx --no-install stylelint --version >/dev/null 2>&1; then
+            npx --no-install stylelint "**/*.css" --allow-empty-input --ignore-path .gitignore
+          else
+            echo "stylelint not installed; install stylelint and @pongpakbn/stylelint-config"
+            exit 1
+          fi
+
+      - name: Typecheck
+        if: ${{ inputs.run-typecheck }}
+        run: npm run typecheck --if-present
+
+      - name: Workspace compliance check (wds-check)
+        if: ${{ inputs.run-wds-check }}
+        run: |
+          if npx --no-install wds-check --help >/dev/null 2>&1; then
+            npx --no-install wds-check
+          else
+            echo "wds-check not installed; running baseline no-emoji check"
+            node -e '
+              const fs = require("node:fs");
+              const { execFileSync } = require("node:child_process");
+              const files = execFileSync("git", ["ls-files"], { encoding: "utf8" }).split("\n").filter(Boolean);
+              const exts = /\.(ts|tsx|js|jsx|mjs|cjs|css|md|json|yml|yaml|html)$/;
+              const re = /\p{Extended_Pictographic}/u;
+              let bad = 0;
+              for (const f of files) {
+                if (!exts.test(f) || f === "package-lock.json" || !fs.existsSync(f)) continue;
+                const lines = fs.readFileSync(f, "utf8").split(/\r?\n/);
+                lines.forEach((line, i) => {
+                  if (re.test(line)) { console.error(`emoji violation: ${f}:${i + 1}`); bad++; }
+                });
+              }
+              if (bad) process.exit(1);
+              console.log("OK no emoji violations");
+            '
+          fi
+
+      - name: Secret scan (gitleaks)
+        if: ${{ inputs.run-gitleaks }}
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

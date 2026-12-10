@@ -60,27 +60,51 @@ export function readTheme<B extends string>(get: (name: string) => string | unde
   return { brand, mode, ssrMode: mode === 'system' ? 'light' : mode, density, contrast, ssrContrast: contrast === 'more' ? 'more' : 'standard' };
 }
 
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+/** Escape JSON strings for safe interpolation inside an inline <script> tag. */
+function safeJson(value: string): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 /** Parse a raw Cookie header (for frameworks without a cookie API). */
 export function cookieGetter(header: string | null | undefined) {
-  const map = new Map((header ?? '').split(/;\s*/).filter(Boolean).map((kv) => {
+  const map = new Map<string, string>();
+  for (const kv of (header ?? '').split(/;\s*/)) {
+    if (!kv) continue;
     const i = kv.indexOf('=');
-    return [decodeURIComponent(kv.slice(0, i)), decodeURIComponent(kv.slice(i + 1))] as const;
-  }));
+    if (i < 0) continue;
+    map.set(safeDecode(kv.slice(0, i)), safeDecode(kv.slice(i + 1)));
+  }
   return (name: string) => map.get(name);
 }
 
 /**
  * Blocking inline script for <head> (docs/architecture/04 §4.5). Runs before first paint and only
- * resolves "system" (or a missing cookie) using prefers-color-scheme. Never throws (storage may be blocked).
+ * resolves "system" (or a missing/invalid cookie) using prefers-color-scheme. Never throws (storage may be blocked).
  */
 export function themeScript({ cookies, defaultMode = 'system', defaultContrast = 'system' }: { cookies?: Partial<CookieNames>; defaultMode?: ModePreference; defaultContrast?: ContrastPreference } = {}) {
   const names = { ...DEFAULT_COOKIES, ...cookies };
-  const name = JSON.stringify(names.mode);
-  const cname = JSON.stringify(names.contrast);
-  const fallback = JSON.stringify(defaultMode);
-  const cfallback = JSON.stringify(defaultContrast);
+  const name = safeJson(escapeRegExp(names.mode));
+  const cname = safeJson(escapeRegExp(names.contrast));
+  const fallback = safeJson(defaultMode);
+  const cfallback = safeJson(defaultContrast);
   // Also resolves contrast ("system" -> prefers-contrast: more) so high-contrast users never see a standard-contrast flash.
-  return `(function(){try{var d=document.documentElement,g=function(n){return (document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]+)'))||[])[1]},m=g(${name})||${fallback};if(m!=='light'&&m!=='dark'){m=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.setAttribute('data-theme',m);var c=g(${cname})||${cfallback};if(c!=='more'&&c!=='standard'){c=window.matchMedia('(prefers-contrast: more)').matches?'more':'standard'}d.setAttribute('data-contrast',c)}catch(e){}})();`;
+  return `(function(){try{var d=document.documentElement,g=function(n){var r=(document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]+)'))||[])[1];if(!r)return '';try{return decodeURIComponent(r)}catch(e){return r}},rm=g(${name}),m=(rm==='light'||rm==='dark'||rm==='system')?rm:${fallback};if(m!=='light'&&m!=='dark'){m=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.setAttribute('data-theme',m);var rc=g(${cname}),c=(rc==='more'||rc==='standard'||rc==='system')?rc:${cfallback};if(c!=='more'&&c!=='standard'){c=window.matchMedia('(prefers-contrast: more)').matches?'more':'standard'}d.setAttribute('data-contrast',c)}catch(e){}})();`;
 }
 
 export function writeCookie(name: string, value: string) {

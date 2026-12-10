@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import { EyeIcon, EyeOffIcon } from '@pongpakbn/icons';
@@ -23,14 +23,31 @@ function PasswordInput({ autoComplete, label }: { autoComplete: 'current-passwor
 
 function AuthPage() {
   const t = useT();
-  const [step, setStep] = useState<'credentials' | 'otp'>('credentials');
+  const [step, setStep] = useState<'credentials' | 'otp' | 'verified'>('credentials');
   const [error, setError] = useState(false);
+  const [otpAttempts, setOtpAttempts] = useState(0);
+  const otpAlertRef = useRef<HTMLDivElement>(null);
 
-  const submitCredentials = (e: FormEvent) => { e.preventDefault(); setStep('otp'); };
+  useEffect(() => {
+    if (otpAttempts) otpAlertRef.current?.focus();
+  }, [otpAttempts]);
+
+  const submitCredentials = (e: FormEvent) => {
+    e.preventDefault();
+    setError(false);
+    setStep('otp');
+  };
   const submitOtp = (e: FormEvent) => {
     e.preventDefault();
     const code = new FormData(e.currentTarget as HTMLFormElement).get('otp');
-    setError(!/^\d{6}$/.test(String(code)));
+    const valid = /^\d{6}$/.test(String(code));
+    if (!valid) {
+      setError(true);
+      setOtpAttempts((n) => n + 1);
+      return;
+    }
+    setError(false);
+    setStep('verified');
   };
 
   return (
@@ -60,16 +77,29 @@ function AuthPage() {
               </form>
             </TabsContent>
           </Tabs>
-        ) : (
+        ) : step === 'otp' ? (
           <form onSubmit={submitOtp} noValidate className="flex flex-col gap-stack-lg">
-            {error && <Alert role="alert" tone="danger" title={t('รหัสไม่ถูกต้อง', 'That code is not valid')}>{t('กรอกตัวเลข 6 หลักจากข้อความที่ได้รับ', 'Enter the 6-digit code from your message.')}</Alert>}
+            {error && (
+              <Alert ref={otpAlertRef} tabIndex={-1} role="alert" tone="danger" title={t('รหัสไม่ถูกต้อง', 'That code is not valid')}>
+                {t('กรอกตัวเลข 6 หลักจากข้อความที่ได้รับ', 'Enter the 6-digit code from your message.')}
+              </Alert>
+            )}
             {/* One field, not six boxes: pasting and autofill work, and nothing has to be memorised or retyped (WCAG 3.3.8). */}
             <Field label={t('รหัสยืนยัน 6 หลัก', '6-digit verification code')} hint={t('ส่งไปที่อีเมลของคุณแล้ว วางรหัสได้', 'Sent to your email. You can paste it.')} required error={error ? t('กรอกตัวเลข 6 หลัก', 'Enter 6 digits') : undefined}>
               <Input name="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]*" />
             </Field>
             <Button type="submit" fullWidth>{t('ยืนยัน', 'Verify')}</Button>
-            <Button variant="ghost" type="button" onClick={() => setStep('credentials')}>{t('กลับ', 'Back')}</Button>
+            <Button variant="ghost" type="button" onClick={() => { setError(false); setStep('credentials'); }}>{t('กลับ', 'Back')}</Button>
           </form>
+        ) : (
+          <div className="flex flex-col gap-stack-lg">
+            <Alert role="status" tone="success" title={t('ยืนยันตัวตนสำเร็จ', 'Signed in')}>
+              {t('กำลังพาคุณไปยังพื้นที่ทำงานของคุณ', 'Your verification code was accepted.')}
+            </Alert>
+            <Button variant="secondary" type="button" onClick={() => { setError(false); setStep('credentials'); }}>
+              {t('กลับไปหน้าเข้าสู่ระบบ', 'Back to sign in')}
+            </Button>
+          </div>
         )}
       </Card>
     </PatternPage>

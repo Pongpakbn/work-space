@@ -46,7 +46,7 @@ export function DropdownMenuItem({ icon, shortcut, destructive, className, child
     <M.Item className={cn(item, destructive && 'text-feedback-danger-foreground data-[highlighted]:bg-feedback-danger-background', className)} {...props}>
       {icon && <span className={cn('inline-flex [&_svg]:size-icon-sm!', destructive ? 'text-feedback-danger-icon' : 'text-text-secondary')}>{icon}</span>}
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      {shortcut && <span className="ms-auto ps-inline-md font-mono text-caption text-text-muted">{shortcut}</span>}
+      {shortcut && <span aria-hidden="true" className="ms-auto ps-inline-md font-mono text-caption text-text-muted">{shortcut}</span>}
     </M.Item>
   );
 }

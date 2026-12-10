@@ -84,11 +84,11 @@ Otherwise the component uses semantic tokens directly. Component tokens referenc
 
 | Token file | Components | Tokens (abridged) | Justification |
 |---|---|---|---|
-| `button.tokens.json` ✅ [example](../../packages/tokens/src/components/button.tokens.json) | Button, IconButton | `button.{primary,secondary,ghost,danger,disabled}.{background.*, foreground, border}`, `button.radius`, `.height.{sm,md,lg}`, `.padding-inline.*`, `.label.*`, `.gap` | Rule 1 (shape and weight differ by brand) and rule 2 (IconButton shares it) |
+| `button.tokens.json` (built) [example](../../packages/tokens/src/components/button.tokens.json) | Button, IconButton | `button.{primary,secondary,ghost,danger,disabled}.{background.*, foreground, border}`, `button.radius`, `.height.{sm,md,lg}`, `.padding-inline.*`, `.label.*`, `.gap` | Rule 1 (shape and weight differ by brand) and rule 2 (IconButton shares it) |
 | `control.tokens.json` (planned) | Input, Textarea, Select, Combobox, DatePicker, AmountInput | `control.height.{sm,md,lg}`, `control.padding-inline`, `control.radius`, `control.border-width`, `control.label.typography` | Rule 2: six components must always match |
 | `card.tokens.json` (planned) | Card, ListItem (grouped) | `card.padding`, `card.radius`, `card.elevation`, `card.border` | Rule 1: brands choose flat-with-border vs shadow cards |
 | `badge.tokens.json` (planned) | Badge, Tag | `badge.radius`, `badge.height`, `badge.padding-inline`, `badge.label` | Rule 1: square vs pill per brand |
-| `dialog.tokens.json` ✅ | Modal, Drawer | `dialog.radius`, `dialog.padding`, `dialog.max-width.{sm,md,lg}`, `dialog.scrim` | Rule 2 plus mobile bottom-sheet radius |
+| `dialog.tokens.json` (built) | Modal, Drawer | `dialog.radius`, `dialog.padding`, `dialog.max-width.{sm,md,lg}`, `dialog.scrim` | Rule 2 plus mobile bottom-sheet radius |
 | `nav.tokens.json` (planned) | Navigation, Sidebar, BottomNavigation | `nav.item.height`, `nav.item.radius`, `nav.indicator.thickness`, `nav.sidebar.width.{expanded,collapsed}` | Rule 2 |
 | `table.tokens.json` (planned) | Table | `table.row.height.{comfortable,compact}`, `table.cell.padding-inline`, `table.header.background` | Rule 3 |
 
@@ -121,7 +121,7 @@ Segments are omitted, never reordered. Rendered names are kebab-case dotted path
 
 **Avoiding ambiguous names:**
 
-| ❌ Don't | ✅ Do | Why |
+| Avoid | Use | Why |
 |---|---|---|
 | `color.primary` | `color.action.primary.default` or `color.text.primary` | "Primary" what? Text, action and brand are different decisions. |
 | `color.blue` in semantic | `color.feedback.info.solid` | Hue names belong only in primitives. |

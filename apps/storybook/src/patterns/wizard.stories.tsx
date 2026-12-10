@@ -4,12 +4,17 @@ import { expect, waitFor } from 'storybook/test';
 import { Alert, Button, Card, Field, Input, Stepper } from '@pongpakbn/ui';
 import { PatternPage, pick, useT } from './_shared.js';
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function Wizard() {
   const t = useT();
   const [step, setStep] = useState(0);
   const [v, setV] = useState({ name: '', email: '', city: '' });
   const [showError, setShowError] = useState(false);
+  const [errorAttempts, setErrorAttempts] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
   const first = useRef(true);
 
   const steps = [
@@ -17,40 +22,73 @@ function Wizard() {
     { id: 'where', label: t('ที่อยู่', 'Address') },
     { id: 'confirm', label: t('ยืนยัน', 'Review') },
   ];
-  const valid = [Boolean(v.name.trim() && v.email.includes('@')), Boolean(v.city.trim()), true];
+  const nameInvalid = !v.name.trim();
+  const emailInvalid = !EMAIL_RE.test(v.email.trim());
+  const cityInvalid = !v.city.trim();
+  const valid = [!nameInvalid && !emailInvalid, !cityInvalid, true];
 
   // Move focus to the step heading on every step change so screen-reader and keyboard users land
   // on the new content (not on the Next button that no longer means the same thing).
   useEffect(() => { if (first.current) { first.current = false; return; } heading.current?.focus(); }, [step]);
+  useEffect(() => { if (errorAttempts) alertRef.current?.focus(); }, [errorAttempts]);
 
-  const next = () => { if (!valid[step]) { setShowError(true); return; } setShowError(false); setStep((s) => s + 1); };
+  const next = () => {
+    if (!valid[step]) {
+      setShowError(true);
+      setErrorAttempts((n) => n + 1);
+      return;
+    }
+    setShowError(false);
+    setStep((s) => s + 1);
+  };
 
   return (
     <PatternPage title={t('สร้างบัญชีลูกค้า', 'New customer')}>
       <Stepper label={t('ขั้นตอน', 'Steps')} current={step} steps={steps} statusText={{ complete: t('เสร็จแล้ว', 'Completed'), current: t('ขั้นตอนปัจจุบัน', 'Current step') }} />
       <Card className="max-w-prose">
-        <div className="flex flex-col gap-stack-lg">
-          <h3 ref={heading} tabIndex={-1} className="text-heading-md text-text-primary outline-none">{t(`ขั้นตอนที่ ${step + 1} จาก ${steps.length}`, `Step ${step + 1} of ${steps.length}`)}: {steps[step]!.label}</h3>
-          {showError && <Alert role="alert" tone="danger" title={t('กรอกข้อมูลที่จำเป็นก่อนไปต่อ', 'Complete the required fields to continue')} />}
-          {step === 0 && (
-            <>
-              <Field label={t('ชื่อ', 'Name')} required><Input value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} autoComplete="name" /></Field>
-              <Field label={t('อีเมล', 'Email')} required><Input type="email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} autoComplete="email" /></Field>
-            </>
-          )}
-          {step === 1 && <Field label={t('เมือง', 'City')} required><Input value={v.city} onChange={(e) => setV({ ...v, city: e.target.value })} autoComplete="address-level2" /></Field>}
-          {step === 2 && (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-inline-md gap-y-stack-xs text-body-md">
-              <dt className="text-text-secondary">{t('ชื่อ', 'Name')}</dt><dd>{v.name}</dd>
-              <dt className="text-text-secondary">{t('อีเมล', 'Email')}</dt><dd>{v.email}</dd>
-              <dt className="text-text-secondary">{t('เมือง', 'City')}</dt><dd>{v.city}</dd>
-            </dl>
-          )}
-          <div className="flex flex-wrap justify-between gap-inline-sm border-t border-border-subtle pt-inset-md">
-            <Button variant="ghost" disabled={step === 0} onClick={() => { setShowError(false); setStep((s) => s - 1); }}>{t('ย้อนกลับ', 'Back')}</Button>
-            {step < steps.length - 1 ? <Button onClick={next}>{t('ถัดไป', 'Next')}</Button> : <Button>{t('สร้างบัญชี', 'Create customer')}</Button>}
+        {submitted ? (
+          <div className="flex flex-col gap-stack-lg">
+            <Alert role="status" tone="success" title={t('สร้างบัญชีลูกค้าแล้ว', 'Customer created')}>
+              {t(`เพิ่ม ${v.name} เรียบร้อยแล้ว`, `${v.name} has been added.`)}
+            </Alert>
+            <div className="flex justify-end">
+              <Button variant="secondary" onClick={() => { setSubmitted(false); setStep(0); setV({ name: '', email: '', city: '' }); setShowError(false); }}>
+                {t('สร้างรายการใหม่', 'Create another')}
+              </Button>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="flex flex-col gap-stack-lg">
+            <h3 ref={heading} tabIndex={-1} className="text-heading-md text-text-primary outline-none">{t(`ขั้นตอนที่ ${step + 1} จาก ${steps.length}`, `Step ${step + 1} of ${steps.length}`)}: {steps[step]!.label}</h3>
+            {showError && <Alert ref={alertRef} tabIndex={-1} role="alert" tone="danger" title={t('กรอกข้อมูลที่จำเป็นก่อนไปต่อ', 'Complete the required fields to continue')} />}
+            {step === 0 && (
+              <>
+                <Field label={t('ชื่อ', 'Name')} required error={showError && nameInvalid ? t('กรอกชื่อ', 'Enter a name') : undefined}>
+                  <Input value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} autoComplete="name" />
+                </Field>
+                <Field label={t('อีเมล', 'Email')} required error={showError && emailInvalid ? t('กรอกอีเมลให้ถูกต้อง เช่น name@example.com', 'Enter an email like name@example.com') : undefined}>
+                  <Input type="email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} autoComplete="email" />
+                </Field>
+              </>
+            )}
+            {step === 1 && (
+              <Field label={t('เมือง', 'City')} required error={showError && cityInvalid ? t('กรอกเมือง', 'Enter a city') : undefined}>
+                <Input value={v.city} onChange={(e) => setV({ ...v, city: e.target.value })} autoComplete="address-level2" />
+              </Field>
+            )}
+            {step === 2 && (
+              <dl className="grid grid-cols-[auto_1fr] gap-x-inline-md gap-y-stack-xs text-body-md">
+                <dt className="text-text-secondary">{t('ชื่อ', 'Name')}</dt><dd>{v.name}</dd>
+                <dt className="text-text-secondary">{t('อีเมล', 'Email')}</dt><dd>{v.email}</dd>
+                <dt className="text-text-secondary">{t('เมือง', 'City')}</dt><dd>{v.city}</dd>
+              </dl>
+            )}
+            <div className="flex flex-wrap justify-between gap-inline-sm border-t border-border-subtle pt-inset-md">
+              <Button variant="ghost" disabled={step === 0} onClick={() => { setShowError(false); setStep((s) => s - 1); }}>{t('ย้อนกลับ', 'Back')}</Button>
+              {step < steps.length - 1 ? <Button onClick={next}>{t('ถัดไป', 'Next')}</Button> : <Button onClick={() => setSubmitted(true)}>{t('สร้างบัญชี', 'Create customer')}</Button>}
+            </div>
+          </div>
+        )}
       </Card>
     </PatternPage>
   );

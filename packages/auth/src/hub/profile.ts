@@ -33,15 +33,16 @@ function reply(status: number, body: unknown, origin: string | null): Response {
   });
 }
 
-/** The caller's origin when it is a registered project origin (exact match, https), otherwise null. */
-function registeredOrigin(request: Request, clients: readonly AuthClient[]): string | null {
+/** The caller's origin when it is a registered project origin (exact match, https unless allowLocalhost), otherwise null. */
+function registeredOrigin(request: Request, clients: readonly AuthClient[], allowLocalhost: boolean): string | null {
   const origin = request.headers.get('origin');
   if (!origin) return null;
-  return clients.some((client) => matchReturnOrigin(origin, client.returnOrigins)) ? origin : null;
+  return clients.some((client) => matchReturnOrigin(origin, client.returnOrigins, { allowLocalhost })) ? origin : null;
 }
 
 export async function handleAvatarRequest(request: Request, deps: AvatarRequestDeps): Promise<Response> {
-  const origin = registeredOrigin(request, deps.clients);
+  const allowLocalhost = deps.config.allowLocalhost === true;
+  const origin = registeredOrigin(request, deps.clients, allowLocalhost);
 
   if (request.method === 'OPTIONS') {
     if (!origin) return new Response(null, { status: 403 });
@@ -72,7 +73,7 @@ export async function handleAvatarRequest(request: Request, deps: AvatarRequestD
 
   // The token must belong to a registered project, and that project must be the page that is calling.
   const client = findClientByClientId(deps.clients, claims.client_id);
-  if (!client || !matchReturnOrigin(origin, client.returnOrigins)) return reply(403, { error: 'forbidden' }, origin);
+  if (!client || !matchReturnOrigin(origin, client.returnOrigins, { allowLocalhost })) return reply(403, { error: 'forbidden' }, origin);
 
   const declared = Number(request.headers.get('content-length') ?? '0');
   if (declared > MAX_BODY_BYTES) return reply(413, { error: 'too_large' }, origin);

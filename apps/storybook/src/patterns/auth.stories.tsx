@@ -1,26 +1,29 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import { catAvatars, getCatAvatarSrc } from '@pongpakbn/cat-avatars';
+import { Button } from '@pongpakbn/ui';
 import {
+  AccountMenu as AuthAccountMenu,
   AccountPage,
   AuthI18nProvider,
   AuthLayout,
   ForgotPasswordForm,
   LoginForm,
+  ProfileDialog as AuthProfileDialog,
   RegisterForm,
   ResetPasswordForm,
   SignedOutNotice,
   translate,
   type AuthActionResult,
-} from '../../../../packages/auth/src/index.js';
+} from '@pongpakbn/auth';
 import { useT } from './_shared.js';
 
 // The shared sign-in screens, in the toolbar language. Server work is a stub; nothing here talks to a network.
 function Stage({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   const lang = useT()('th', 'en') as 'th' | 'en';
   return (
-    <AuthI18nProvider lang={lang} persist={false}>
+    <AuthI18nProvider key={lang} lang={lang} persist={false}>
       <div className={wide ? 'mx-auto w-full max-w-prose' : 'mx-auto w-full max-w-(--wds-size-dialog-sm)'}>{children}</div>
     </AuthI18nProvider>
   );
@@ -137,11 +140,11 @@ export const DeleteAccount: Story = {
   },
 };
 
-// Keeps AuthLayout covered so its theme toggle and language switch are checked with axe too.
+// Keeps AuthLayout covered so the full-page frame and backdrop are checked with axe too.
 function LayoutDemo() {
   const lang = useT()('th', 'en') as 'th' | 'en';
   return (
-    <AuthLayout lang={lang}>
+    <AuthLayout key={lang} lang={lang}>
       <LoginForm action={ok} />
     </AuthLayout>
   );
@@ -149,4 +152,75 @@ function LayoutDemo() {
 
 export const WithLayout: Story = {
   render: () => <LayoutDemo />,
+};
+
+export const AccountMenu: Story = {
+  render: () => (
+    <Stage>
+      <div className="flex justify-end">
+        <AuthAccountMenu
+          user={{ displayName: 'Max', username: 'max.b', email: 'max@example.test' }}
+          avatarSrc={getCatAvatarSrc('ginger')}
+          accountHref="#account"
+        />
+      </div>
+    </Stage>
+  ),
+  play: async ({ canvas, userEvent, globals }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Max/ }));
+    const menu = within(await within(document.body).findByRole('menu'));
+    await expect(menu.getByText('max@example.test')).toBeInTheDocument();
+    await expect(menu.getByRole('menuitem', { name: new RegExp(label(globals, 'auth.accountMenu.account')) })).toBeInTheDocument();
+    await expect(menu.getByRole('menuitem', { name: new RegExp(label(globals, 'auth.accountMenu.signOut')) })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(document.body).queryByRole('menu')).toBeNull());
+  },
+};
+
+function ProfileDialogDemo() {
+  const t = useT();
+  const lang = t('th', 'en') as 'th' | 'en';
+  const [open, setOpen] = useState(false);
+  const [user, setUser] = useState({ displayName: 'Max', username: 'max.b', avatar: 'ginger' });
+  const avatars = catAvatars.slice(0, 4).map((cat) => ({
+    id: cat.id,
+    name: cat.name,
+    description: lang === 'en' ? cat.description : cat.descriptionTh,
+    src: getCatAvatarSrc(cat.id),
+  }));
+
+  return (
+    <Stage>
+      <div className="flex items-center justify-between gap-inline-md rounded-container-md border border-border-subtle bg-surface-card p-inset-md">
+        <span className="text-body-md text-text-primary">{user.displayName}</span>
+        <Button variant="secondary" onClick={() => setOpen(true)}>
+          {label({ locale: lang }, 'auth.profileDialog.title')}
+        </Button>
+      </div>
+      <AuthProfileDialog
+        open={open}
+        onOpenChange={setOpen}
+        user={user}
+        avatars={avatars}
+        lang={lang}
+        accountHref="#account"
+        onSave={async (changes) => {
+          setUser((cur) => ({ ...cur, ...changes }));
+          return true;
+        }}
+      />
+    </Stage>
+  );
+}
+
+export const ProfileDialog: Story = {
+  render: () => <ProfileDialogDemo />,
+  play: async ({ canvas, userEvent, globals }) => {
+    await userEvent.click(canvas.getByRole('button', { name: label(globals, 'auth.profileDialog.title') }));
+    const dialog = within(await within(document.body).findByRole('dialog'));
+    await expect(dialog.getByRole('heading', { name: label(globals, 'auth.profileDialog.title') })).toBeInTheDocument();
+    const radios = dialog.getAllByRole('radio');
+    await userEvent.click(radios[1]!);
+    await expect(radios[1]).toBeChecked();
+  },
 };

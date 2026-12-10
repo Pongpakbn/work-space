@@ -11,12 +11,12 @@ import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from '@pongpakbn/icon
 import { cn } from '../lib/cn.js';
 import { useWdsI18n, type WdsLang } from '../i18n/provider.js';
 import { Button } from './button.js';
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger } from './dialog.js';
+import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from './dialog.js';
 import { Popover, PopoverContent, PopoverTrigger } from './popover.js';
 import { useField } from './field.js';
 import { Input } from './input.js';
 import {
-  addDays, addMonths, compare, daysInMonth, formatInput, fullDate, monthTitle, parseInput, parseISO, todayISO, toISO, weekday, weekdayNames, type YMD,
+  addDays, addMonths, compare, daysInMonth, formatInput, fullDate, monthTitle, parseInput, parseISO, parseMonthOrISO, todayISO, toISO, weekday, weekdayNames, type YMD,
 } from './date-utils.js';
 
 function useIsMobile() {
@@ -52,12 +52,32 @@ export interface CalendarProps {
 export function Calendar({ value, range, onSelect, min, max, defaultMonth, className, autoFocus }: CalendarProps) {
   const { lang, t } = useWdsI18n();
   const gridId = useId();
-  const initial = parseISO(value ?? range?.start ?? defaultMonth ?? todayISO())!;
+  const minYmd = parseISO(min);
+  const maxYmd = parseISO(max);
+  const clamp = (v: YMD): YMD => {
+    const iso = toISO(v);
+    if (minYmd && min && compare(iso, min) < 0) return minYmd;
+    if (maxYmd && max && compare(iso, max) > 0) return maxYmd;
+    return v;
+  };
+
+  const initial = clamp(parseISO(value) ?? parseISO(range?.start) ?? parseMonthOrISO(defaultMonth) ?? parseISO(todayISO())!);
   const [focus, setFocus] = useState<YMD>(initial);
   const hasFocus = useRef(false);
+  const moveFocus = useRef(false);
   const weekStart = lang === 'th' ? 0 : 1;
   const names = weekdayNames(lang, weekStart);
   const today = todayISO();
+
+  // Follow external value changes without stealing focus.
+  const lastValue = useRef(value);
+  useEffect(() => {
+    if (value !== lastValue.current) {
+      lastValue.current = value;
+      const parsed = parseISO(value);
+      if (parsed) setFocus(clamp(parsed));
+    }
+  }, [value, min, max]);
 
   const weeks = useMemo(() => {
     const first: YMD = { y: focus.y, m: focus.m, d: 1 };
@@ -68,19 +88,20 @@ export function Calendar({ value, range, onSelect, min, max, defaultMonth, class
   }, [focus.y, focus.m, weekStart]);
 
   const disabled = (iso: string) => Boolean((min && compare(iso, min) < 0) || (max && compare(iso, max) > 0));
-  const clamp = (v: YMD): YMD => {
-    const iso = toISO(v);
-    if (min && compare(iso, min) < 0) return parseISO(min)!;
-    if (max && compare(iso, max) > 0) return parseISO(max)!;
-    return v;
-  };
 
-  // Move DOM focus to the focused day after keyboard navigation (not on first mount unless asked).
+  // Move DOM focus to the focused day on initial autoFocus mount or after keyboard navigation in the grid.
   const gridRef = useRef<HTMLTableElement>(null);
   const mounted = useRef(false);
   useEffect(() => {
-    if (!mounted.current) { mounted.current = true; if (!autoFocus) return; }
-    if (autoFocus || hasFocus.current) gridRef.current?.querySelector<HTMLElement>(`[data-iso="${toISO(focus)}"]`)?.focus();
+    if (!mounted.current) {
+      mounted.current = true;
+      if (autoFocus) gridRef.current?.querySelector<HTMLElement>(`[data-iso="${toISO(focus)}"]`)?.focus();
+      return;
+    }
+    if (moveFocus.current || hasFocus.current) {
+      moveFocus.current = false;
+      gridRef.current?.querySelector<HTMLElement>(`[data-iso="${toISO(focus)}"]`)?.focus();
+    }
   }, [focus, autoFocus]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -90,7 +111,7 @@ export function Calendar({ value, range, onSelect, min, max, defaultMonth, class
       PageUp: addMonths(focus, e.shiftKey ? -12 : -1), PageDown: addMonths(focus, e.shiftKey ? 12 : 1),
     };
     const next = step[e.key];
-    if (next) { e.preventDefault(); setFocus(clamp(next)); }
+    if (next) { e.preventDefault(); moveFocus.current = true; setFocus(clamp(next)); }
   };
 
   const inRange = (iso: string) => range?.start && range.end && compare(iso, range.start) >= 0 && compare(iso, range.end) <= 0;
@@ -99,11 +120,19 @@ export function Calendar({ value, range, onSelect, min, max, defaultMonth, class
   return (
     <div data-slot="calendar" className={cn('flex w-full flex-col gap-stack-sm', className)}>
       <div className="flex items-center justify-between gap-inline-sm">
-        <Button variant="ghost" size="sm" aria-label={t.previousMonth} onClick={() => setFocus(clamp(addMonths(focus, -1)))}><ChevronLeftIcon size="sm" className="rtl:rotate-180" /></Button>
+        <Button variant="ghost" size="sm" aria-label={t.previousMonth} onClick={() => setFocus(clamp(addMonths(focus, -1)))}><ChevronLeftIcon size="sm" /></Button>
         <h3 id={`${gridId}-title`} aria-live="polite" className="text-label-lg text-text-primary">{title}</h3>
-        <Button variant="ghost" size="sm" aria-label={t.nextMonth} onClick={() => setFocus(clamp(addMonths(focus, 1)))}><ChevronRightIcon size="sm" className="rtl:rotate-180" /></Button>
+        <Button variant="ghost" size="sm" aria-label={t.nextMonth} onClick={() => setFocus(clamp(addMonths(focus, 1)))}><ChevronRightIcon size="sm" /></Button>
       </div>
-      <table ref={gridRef} role="grid" aria-labelledby={`${gridId}-title`} onKeyDown={onKeyDown} onFocus={() => { hasFocus.current = true; }} onBlur={() => { hasFocus.current = false; }} className="w-full border-collapse">
+      <table
+        ref={gridRef}
+        role="grid"
+        aria-labelledby={`${gridId}-title`}
+        onKeyDown={onKeyDown}
+        onFocus={() => { hasFocus.current = true; }}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hasFocus.current = false; }}
+        className="w-full border-collapse"
+      >
         <thead>
           <tr>{names.map((n) => <th key={n.long} scope="col" abbr={n.long} className="py-inset-xs text-center text-label-sm text-text-secondary">{n.short}</th>)}</tr>
         </thead>
@@ -167,7 +196,12 @@ function useDateText(iso: string | null | undefined, lang: WdsLang, min: string 
     setText(formatInput(parsed, lang));
     commit(parsed);
   };
-  return { text, bad, onChange: (v: string) => { editing.current = true; setText(v); setBad(false); }, onBlur: finish, onEnter: finish };
+  const sync = (nextIso: string | null) => {
+    editing.current = false;
+    setBad(false);
+    setText(formatInput(nextIso, lang));
+  };
+  return { text, bad, sync, onChange: (v: string) => { editing.current = true; setText(v); setBad(false); }, onBlur: finish, onEnter: finish };
 }
 
 interface CommonProps {
@@ -188,10 +222,9 @@ function Surface({ open, onOpenChange, trigger, children, title }: { open: boole
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerTrigger asChild>{trigger}</DrawerTrigger>
-        <DrawerContent side="bottom" aria-describedby={undefined}>
+        <DrawerContent side="bottom" hideCloseButton aria-describedby={undefined}>
           <DrawerTitle className="sr-only">{title}</DrawerTitle>
-          <DrawerDescription className="sr-only">{title}</DrawerDescription>
-          <div className="p-inset-md">{children}</div>
+          {children}
         </DrawerContent>
       </Drawer>
     );
@@ -252,7 +285,7 @@ export function DatePicker({ value, defaultValue = null, onValueChange, min, max
                 </button>
             }
           >
-            <Calendar value={current} min={min} max={max} autoFocus onSelect={(iso) => { set(iso); setOpen(false); }} />
+            <Calendar value={current} min={min} max={max} autoFocus onSelect={(iso) => { set(iso); input.sync(iso); setOpen(false); }} />
           </Surface>
         }
       />
@@ -274,13 +307,21 @@ export interface DateRangePickerProps extends Omit<CommonProps, 'aria-label'> {
   endLabel?: string;
 }
 
-export function DateRangePicker({ value, defaultValue = { start: null, end: null }, onValueChange, min, max, invalid, disabled, className, startLabel, endLabel }: DateRangePickerProps) {
+export function DateRangePicker({ value, defaultValue = { start: null, end: null }, onValueChange, min, max, invalid, disabled, required, name, id, className, startLabel, endLabel }: DateRangePickerProps) {
   const { lang, t } = useWdsI18n();
+  const field = useField();
+  const auto = useId();
+  const baseId = id ?? field?.id ?? auto;
+  const isInvalid = invalid ?? field?.invalid ?? false;
+  const isDisabled = disabled ?? field?.disabled ?? false;
+  const isRequired = required ?? field?.required ?? false;
+  const errId = `${baseId}-date-error`;
+
   const [inner, setInner] = useState<DateRange>(defaultValue);
   const current = value ?? inner;
   const [open, setOpen] = useState(false);
   const [picking, setPicking] = useState<'start' | 'end'>('start');
-  const set = (r: DateRange) => { if (!value) setInner(r); onValueChange?.(r); };
+  const set = (r: DateRange) => { if (value === undefined) setInner(r); onValueChange?.(r); };
 
   // Typing a start after the end (or an end before the start) swaps them rather than erroring.
   const normalize = (r: DateRange): DateRange => (r.start && r.end && compare(r.start, r.end) > 0 ? { start: r.end, end: r.start } : r);
@@ -288,16 +329,29 @@ export function DateRangePicker({ value, defaultValue = { start: null, end: null
   const end = useDateText(current.end, lang, min, max, (v) => set(normalize({ ...current, end: v })));
 
   const choose = (iso: string) => {
-    if (picking === 'start') { set({ start: iso, end: null }); setPicking('end'); }
-    else { set(normalize({ start: current.start, end: iso })); setPicking('start'); setOpen(false); }
+    if (picking === 'start') {
+      const next = { start: iso, end: null };
+      set(next);
+      start.sync(next.start);
+      end.sync(next.end);
+      setPicking('end');
+    } else {
+      const next = normalize({ start: current.start, end: iso });
+      set(next);
+      start.sync(next.start);
+      end.sync(next.end);
+      setPicking('start');
+      setOpen(false);
+    }
   };
 
   return (
     <div role="group" aria-label={`${startLabel ?? t.startDate} – ${endLabel ?? t.endDate}`} className={cn('flex flex-wrap items-center gap-inline-sm', className)}>
-      <Input inputMode="numeric" autoComplete="off" aria-label={startLabel ?? t.startDate} placeholder={t.dateFormatHint} value={start.text} invalid={invalid || start.bad} disabled={disabled} className="w-auto flex-1" onChange={(e) => start.onChange(e.target.value)} onBlur={start.onBlur} onKeyDown={(e) => { if (e.key === 'Enter') start.onEnter(); }} />
+      <Input id={baseId} inputMode="numeric" autoComplete="off" aria-label={startLabel ?? t.startDate} placeholder={t.dateFormatHint} value={start.text} invalid={isInvalid || start.bad} describedBy={start.bad ? errId : undefined} disabled={isDisabled} required={isRequired} className="w-auto flex-1" onChange={(e) => start.onChange(e.target.value)} onBlur={start.onBlur} onKeyDown={(e) => { if (e.key === 'Enter') start.onEnter(); }} />
       <span aria-hidden="true" className="text-text-secondary">–</span>
       <Input
-        inputMode="numeric" autoComplete="off" aria-label={endLabel ?? t.endDate} placeholder={t.dateFormatHint} value={end.text} invalid={invalid || end.bad} disabled={disabled} className="w-auto flex-1"
+        id={`${baseId}-end`}
+        inputMode="numeric" autoComplete="off" aria-label={endLabel ?? t.endDate} placeholder={t.dateFormatHint} value={end.text} invalid={isInvalid || end.bad} describedBy={end.bad ? errId : undefined} disabled={isDisabled} required={isRequired} className="w-auto flex-1"
         onChange={(e) => end.onChange(e.target.value)} onBlur={end.onBlur} onKeyDown={(e) => { if (e.key === 'Enter') end.onEnter(); }}
         suffix={
           <Surface
@@ -305,7 +359,7 @@ export function DateRangePicker({ value, defaultValue = { start: null, end: null
             onOpenChange={(o) => { setOpen(o); if (o) setPicking('start'); }}
             title={t.chooseDate}
             trigger={
-                <button type="button" disabled={disabled} aria-label={t.openCalendar} className="wds-focus-ring -me-(--wds-space-inline-xs) flex size-control-sm items-center justify-center rounded-control-sm text-text-secondary hover:text-text-primary pointer-coarse:size-touch-target">
+                <button type="button" disabled={isDisabled} aria-label={t.openCalendar} className="wds-focus-ring -me-(--wds-space-inline-xs) flex size-control-sm items-center justify-center rounded-control-sm text-text-secondary hover:text-text-primary pointer-coarse:size-touch-target">
                   <CalendarIcon size="sm" />
                 </button>
             }
@@ -314,7 +368,13 @@ export function DateRangePicker({ value, defaultValue = { start: null, end: null
           </Surface>
         }
       />
-      {(start.bad || end.bad) && <p role="alert" className="w-full text-caption text-feedback-danger-foreground">{t.dateInvalid}</p>}
+      {(start.bad || end.bad) && <p id={errId} role="alert" className="w-full text-caption text-feedback-danger-foreground">{t.dateInvalid}</p>}
+      {name && (
+        <>
+          <input type="hidden" name={`${name}-start`} value={current.start ?? ''} />
+          <input type="hidden" name={`${name}-end`} value={current.end ?? ''} />
+        </>
+      )}
     </div>
   );
 }

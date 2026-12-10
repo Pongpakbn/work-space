@@ -51,8 +51,8 @@ export function ListItem({ title, description, leading, meta, trailing, href, li
     <>
       {leading && <span className="flex shrink-0 items-center text-text-secondary [&>svg]:size-icon-md!">{leading}</span>}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-body-md text-text-primary">{title}</span>
-        {description && <span className="text-body-sm text-text-secondary">{description}</span>}
+        <span className={cn('truncate text-body-md', disabled ? 'text-disabled-foreground' : 'text-text-primary')}>{title}</span>
+        {description && <span className={cn('text-body-sm', disabled ? 'text-disabled-foreground' : 'text-text-secondary')}>{description}</span>}
       </span>
       {meta && <span className="shrink-0 text-body-sm text-text-secondary tabular-nums">{meta}</span>}
     </>
@@ -61,13 +61,24 @@ export function ListItem({ title, description, leading, meta, trailing, href, li
     row,
     'wds-focus-ring rounded-control-md transition-colors duration-fast hover:bg-interactive-hover active:bg-interactive-pressed',
     current && 'bg-interactive-selected text-interactive-selected-foreground hover:bg-interactive-selected-hover',
-    disabled && 'pointer-events-none text-disabled-foreground',
+    disabled && 'pointer-events-none cursor-not-allowed text-disabled-foreground hover:bg-transparent active:bg-transparent',
   );
 
   return (
     <li data-slot="list-item" className={className}>
       {href ? (
-        <NavLink as={linkAs} href={href} aria-current={current ? 'page' : undefined} aria-disabled={disabled || undefined} className={interactive}>
+        <NavLink
+          as={linkAs}
+          href={href}
+          aria-current={current ? 'page' : undefined}
+          aria-disabled={disabled || undefined}
+          tabIndex={disabled ? -1 : undefined}
+          onClick={(e) => {
+            if (disabled) { e.preventDefault(); return; }
+            onClick?.();
+          }}
+          className={interactive}
+        >
           {body}
           {(chevron ?? true) && <ChevronRightIcon size="sm" className="shrink-0 text-text-secondary" />}
         </NavLink>

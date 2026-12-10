@@ -52,9 +52,14 @@ const JWKS_MIN_REFETCH_MS = 30 * 1000;
 const JWKS_BACKOFF_BASE_MS = 1000;
 const JWKS_BACKOFF_MAX_MS = 60 * 1000;
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function decodeSegment<T>(segment: string): T | null {
   try {
-    return JSON.parse(new TextDecoder().decode(base64UrlDecode(segment))) as T;
+    const parsed: unknown = JSON.parse(new TextDecoder().decode(base64UrlDecode(segment)));
+    return isPlainObject(parsed) ? (parsed as T) : null;
   } catch {
     return null;
   }
@@ -138,7 +143,12 @@ export async function verifyJwt(token: string, options: JwtVerifyOptions): Promi
   if (cached.alg !== header.alg) return { valid: false, reason: 'algorithm' };
 
   const algorithm = header.alg === 'RS256' ? { name: 'RSASSA-PKCS1-v1_5' } : { name: 'ECDSA', hash: 'SHA-256' };
-  const signature = base64UrlDecode(parts[2]);
+  let signature: Uint8Array;
+  try {
+    signature = base64UrlDecode(parts[2]);
+  } catch {
+    return { valid: false, reason: 'malformed' };
+  }
   let verified = false;
   try {
     verified = await crypto.subtle.verify(algorithm, cached.key, signature as BufferSource, new TextEncoder().encode(`${parts[0]}.${parts[1]}`) as BufferSource);
@@ -157,7 +167,7 @@ export async function verifyJwt(token: string, options: JwtVerifyOptions): Promi
   if (options.clientId === null && claims.client_id) return { valid: false, reason: 'client' };
   if (typeof options.clientId === 'string' && claims.client_id !== options.clientId) return { valid: false, reason: 'client' };
   if (options.nonce && claims.nonce !== options.nonce) return { valid: false, reason: 'nonce' };
-  if (!claims.sub) return { valid: false, reason: 'subject' };
+  if (typeof claims.sub !== 'string' || claims.sub.length === 0) return { valid: false, reason: 'subject' };
   return { valid: true, claims };
 }
 

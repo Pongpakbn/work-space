@@ -162,10 +162,12 @@ const written = [];
 // is inherited. Declared only on :root, `--wds-button-primary-background-default:
 // var(--wds-color-action-primary-default)` would freeze to the default brand's blue, and a
 // [data-brand="brand-a"] scope would never see teal buttons. Found in the theme preview.
-const ALIAS_SCOPES = ':root, [data-brand], [data-theme], [data-density], [data-contrast]';
+const ALIAS_SCOPES = ':root, [data-brand], [data-theme], [data-density], [data-contrast], [lang]';
 const rootAll = new Map([...baseStatic, ...modalOf('default/light')]);
 const rootRaw = new Map([...rootAll].filter(([, d]) => !d.value.includes('var(')));
 const rootAliases = new Map([...rootAll].filter(([, d]) => d.value.includes('var(')));
+const densityReset = new Map([...densityDiff].map(([n]) => [n, baseStatic.get(n)]));
+const contrastReset = new Map([...contrastStatic].map(([n]) => [n, baseStatic.get(n)]));
 const baseCss =
   banner('base: default values for every public token, plus density/motion overlays') +
   layer(
@@ -173,7 +175,9 @@ const baseCss =
     `  /* aliases: re-resolved inside every theme scope (see build.mjs) */\n` +
     block(ALIAS_SCOPES, sortByName(rootAliases)) +
     block('[data-density="compact"]', sortByName(densityDiff)) +
+    block('[data-density="comfortable"]', sortByName(densityReset)) +
     block('[data-contrast="more"]', sortByName(contrastStatic)) +
+    block('[data-contrast="standard"]', sortByName(contrastReset)) +
     block('[data-motion="reduce"]', motionZero()) +
     `  @media (prefers-reduced-motion: reduce) {\n${block(':root:not([data-motion="full"])', motionZero()).replace(/^/gm, '  ')}  }\n`,
   );
@@ -270,6 +274,14 @@ const tailwindCompatCss =
   `  /* No reset: default utilities (bg-blue-600, p-4, rounded-lg, …) keep working. */\n\n` +
   themeBody();
 write('tailwind/theme-compat.css', tailwindCompatCss);
+
+// Single-import house-brand preset (base + mono + Thai locale + strict Tailwind theme).
+if (brandCss.mono) {
+  const monoPresetCss =
+    banner('house-brand preset (mono): base + mono + locale-th + strict Tailwind theme') +
+    [baseCss, brandCss.mono, localeCss, tailwindCss].join('\n');
+  write('preset/mono.css', monoPresetCss);
+}
 
 // ---------------------------------------------------------------------------
 // 5. TypeScript
@@ -378,7 +390,7 @@ function removeStale() {
 const kb = (rel) => (fs.statSync(path.join(DIST, rel)).size / 1024).toFixed(1);
 console.log(`@pongpakbn/tokens: built ${brands.length} brands × ${MODES.length} modes from ${publicTokens.length} public tokens`);
 console.log(`  brand-variable tokens: ${brandVariable.size}   locale-th overrides: ${localeDiff.size}`);
-for (const f of written.filter((f) => f.startsWith('css/') || f.startsWith('tailwind/') || f.startsWith('ts/'))) console.log(`  dist/${f.padEnd(28)} ${kb(f).padStart(6)} KB`);
+for (const f of written.filter((f) => f.startsWith('css/') || f.startsWith('tailwind/') || f.startsWith('preset/') || f.startsWith('ts/'))) console.log(`  dist/${f.padEnd(28)} ${kb(f).padStart(6)} KB`);
 console.log(`  dist/json/*.json, dist/native/{*.json, compose/*.kt, ios/*.swift}: ${written.filter((f) => /^(json|native)\//.test(f)).length} files`);
 
 function fail(list) {

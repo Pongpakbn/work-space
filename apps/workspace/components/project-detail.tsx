@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Alert, Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pongpakbn/ui';
 import { ExternalLinkIcon } from '@pongpakbn/icons';
-import { DriftTable, LinkList, day, driftLabel, driftTone } from './parts';
+import { DriftTable, LinkList, authBadge, complianceBadge, day, driftLabel, driftTone } from './parts';
 import { ProjectMark } from './project-mark';
 import { ProjectTabs } from './project-tabs';
 import { healthOf } from '@/lib/health';
@@ -13,7 +13,7 @@ export { sectionId };
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
     <section id={sectionId(title)} aria-label={title} className="flex scroll-mt-[6rem] flex-col gap-stack-sm">
-      <h3 className="m-0 text-heading-sm text-text-primary">{title}</h3>
+      <h2 className="m-0 text-heading-sm text-text-primary">{title}</h2>
       {note && <p className="m-0 text-caption text-text-secondary">{note}</p>}
       {children}
     </section>
@@ -36,7 +36,7 @@ function StatusCard({ title, note, children }: { title: string; note: string; ch
   return (
     <Card variant="outlined" padding="sm">
       <CardHeader>
-        <CardTitle as="h4" className="text-label-md text-text-secondary">{title}</CardTitle>
+        <CardTitle as="h3" className="text-label-md text-text-secondary">{title}</CardTitle>
       </CardHeader>
       <CardContent>{children}</CardContent>
       <CardDescription className="text-caption">{note}</CardDescription>
@@ -47,6 +47,8 @@ function StatusCard({ title, note, children }: { title: string; note: string; ch
 /** The Status tab: is the site answering, when was it last deployed, how far behind the design system is it. */
 function StatusSections({ project, titles }: { project: ProjectEntry; titles: string[] }) {
   const health = healthOf(project);
+  const auth = authBadge(project.auth);
+  const compliance = complianceBadge(project.compliance);
   const { overall, packages } = project.designSystem;
   const entries = Object.values(packages);
   const currentCount = entries.filter((p) => p.state === 'current').length;
@@ -70,6 +72,26 @@ function StatusSections({ project, titles }: { project: ProjectEntry; titles: st
             <div><Badge tone={driftTone[overall]}>{driftLabel[overall]}</Badge></div>
             <p className="m-0 text-body-sm text-text-primary tabular-nums">{entries.length ? `${currentCount} of ${entries.length} packages current` : 'No @pongpakbn/* package installed yet'}</p>
           </StatusCard>
+          {auth && (
+            <StatusCard title="Sign-in" note="Reported in the project's manifest.">
+              <div><Badge tone={auth.tone}>{auth.label}</Badge></div>
+              <p className="m-0 text-body-sm text-text-primary tabular-nums">
+                {project.auth?.packageVersion ? `@pongpakbn/auth ${project.auth.packageVersion}` : 'No @pongpakbn/auth version reported'}
+              </p>
+            </StatusCard>
+          )}
+          {compliance && (
+            <StatusCard title="Compliance" note="Automated lint, theme and no-emoji signals from the manifest.">
+              <div><Badge tone={compliance.tone}>{compliance.label}</Badge></div>
+              <p className="m-0 text-body-sm text-text-primary tabular-nums">
+                {[
+                  project.compliance?.eslintPlugin !== undefined ? `ESLint: ${project.compliance.eslintPlugin ? 'on' : 'off'}` : null,
+                  project.compliance?.stylelintConfig !== undefined ? `Stylelint: ${project.compliance.stylelintConfig ? 'on' : 'off'}` : null,
+                  project.compliance?.strictTheme !== undefined ? `Strict theme: ${project.compliance.strictTheme ? 'yes' : 'no'}` : null,
+                ].filter(Boolean).join(' · ') || 'No breakdown reported'}
+              </p>
+            </StatusCard>
+          )}
         </div>
         <p className="m-0 text-caption text-text-secondary">Last sync {day(project.lastSuccessAt)}.</p>
         {project.lastError && <p role="status" className="m-0 text-caption text-feedback-warning-foreground">Latest sync failed, showing the last good copy: {project.lastError}</p>}
@@ -135,18 +157,20 @@ function MaintainSections({ project, titles }: { project: ProjectEntry; titles: 
 
       {info.commands && info.commands.length > 0 && (
         <Section title={SECTION.commands} note="From the scripts in package.json, read at build time.">
-          <table className="w-full text-body-sm">
-            <caption className="sr-only">{project.name}: commands</caption>
-            <thead><tr><th scope="col" className={th}>Script</th><th scope="col" className={th}>Runs</th></tr></thead>
-            <tbody>
-              {info.commands.map((c) => (
-                <tr key={c.name} className="border-t border-border-subtle">
-                  <th scope="row" className="py-inset-xs text-start font-normal"><code>npm run {c.name}</code></th>
-                  <td className="py-inset-xs"><code>{c.command}</code></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-body-sm">
+              <caption className="sr-only">{project.name}: commands</caption>
+              <thead><tr><th scope="col" className={th}>Script</th><th scope="col" className={th}>Runs</th></tr></thead>
+              <tbody>
+                {info.commands.map((c) => (
+                  <tr key={c.name} className="border-t border-border-subtle">
+                    <th scope="row" className="py-inset-xs text-start font-normal"><code>npm run {c.name}</code></th>
+                    <td className="py-inset-xs"><code>{c.command}</code></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Section>
       )}
 
@@ -175,18 +199,20 @@ function MaintainSections({ project, titles }: { project: ProjectEntry; titles: 
 
       {info.envVars && info.envVars.length > 0 && (
         <Section title={SECTION.envVars} note="Names only, from .env.example. Values are never published here.">
-          <table className="w-full text-body-sm">
-            <caption className="sr-only">{project.name}: environment variable names</caption>
-            <thead><tr><th scope="col" className={th}>Name</th><th scope="col" className={th}>Note</th></tr></thead>
-            <tbody>
-              {info.envVars.map((v) => (
-                <tr key={v.name} className="border-t border-border-subtle">
-                  <th scope="row" className="py-inset-xs text-start font-normal"><code>{v.name}</code></th>
-                  <td lang={info.lang} className="py-inset-xs text-text-secondary">{v.note ?? ''}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-body-sm">
+              <caption className="sr-only">{project.name}: environment variable names</caption>
+              <thead><tr><th scope="col" className={th}>Name</th><th scope="col" className={th}>Note</th></tr></thead>
+              <tbody>
+                {info.envVars.map((v) => (
+                  <tr key={v.name} className="border-t border-border-subtle">
+                    <th scope="row" className="py-inset-xs text-start font-normal"><code>{v.name}</code></th>
+                    <td lang={info.lang} className="py-inset-xs text-text-secondary">{v.note ?? ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Section>
       )}
 
@@ -213,6 +239,8 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
   if (!project) return <Alert tone="warning" title="Project not found in the registry data">Run npm run registry:sync to regenerate this page.</Alert>;
   const info = project.project;
   const health = healthOf(project);
+  const auth = authBadge(project.auth);
+  const compliance = complianceBadge(project.compliance);
   const { overall } = project.designSystem;
 
   // Which sections exist decides each tab's "On this page" menu and which hash opens which tab, so a menu never links to a section that is not there.
@@ -232,10 +260,12 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
       <header className="flex flex-col gap-stack-sm">
         <div className="flex flex-wrap items-center gap-inline-md">
           <ProjectMark id={project.id} icon={project.icon} accent={project.accent} size="lg" />
-          <h2 className="m-0 text-heading-md text-text-primary">{project.name}</h2>
+          <h1 className="m-0 text-heading-md text-text-primary">{project.name}</h1>
           {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
           <Badge tone={health.tone}>{health.label}</Badge>
           <Badge tone={driftTone[overall]}>Design system: {driftLabel[overall]}</Badge>
+          {auth && <Badge tone={auth.tone}>Sign-in: {auth.label}</Badge>}
+          {compliance && <Badge tone={compliance.tone}>{compliance.label}</Badge>}
         </div>
         <p lang={info?.summary ? info.lang : undefined} className="m-0 max-w-prose text-body-md text-text-primary">{info?.summary ?? project.description}</p>
         <LinkList links={project.links} />

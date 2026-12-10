@@ -6,14 +6,17 @@ import { PatternPage, pick, useT } from './_shared.js';
 
 type FieldName = 'name' | 'email' | 'province';
 
+const INITIAL = { name: 'Atlas', email: 'team@example.com', province: '', plan: 'team', notify: true };
+
 function SettingsForm() {
   const t = useT();
-  const [v, setV] = useState({ name: 'Atlas', email: 'team@example.com', province: '', plan: 'team', notify: true });
+  const [v, setV] = useState(INITIAL);
   const [invalid, setInvalid] = useState<Partial<Record<FieldName, boolean>>>({});
   const [showSummary, setShowSummary] = useState(false);
   const [saving, setSaving] = useState(false);
   const [attempts, setAttempts] = useState(0);
   const summaryRef = useRef<HTMLDivElement>(null);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const messages: Record<FieldName, string> = {
     name: t('กรอกชื่อโปรเจกต์', 'Enter a project name'),
@@ -30,17 +33,32 @@ function SettingsForm() {
 
   // Focus the summary after it renders, on every failed submit.
   useEffect(() => { if (attempts) summaryRef.current?.focus(); }, [attempts]);
+  useEffect(() => () => { if (saveTimerRef.current) clearTimeout(saveTimerRef.current); }, []);
 
-  const submit = async (e: FormEvent) => {
+  const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     const next = check();
     setInvalid(next);
     if (Object.values(next).some(Boolean)) { setShowSummary(true); setAttempts((n) => n + 1); return; }
     setShowSummary(false);
     setSaving(true);
-    await new Promise((r) => setTimeout(r, 600));
+    saveTimerRef.current = setTimeout(() => {
+      saveTimerRef.current = null;
+      setSaving(false);
+      toast({ tone: 'success', title: t('บันทึกแล้ว', 'Saved'), description: t('การตั้งค่าโปรเจกต์ถูกบันทึกเรียบร้อย', 'Project settings were saved.') });
+    }, 600);
+  };
+
+  const reset = () => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    setV(INITIAL);
+    setInvalid({});
+    setShowSummary(false);
     setSaving(false);
-    toast({ tone: 'success', title: t('บันทึกแล้ว', 'Saved'), description: t('การตั้งค่าโปรเจกต์ถูกบันทึกเรียบร้อย', 'Project settings were saved.') });
   };
 
   return (
@@ -76,7 +94,7 @@ function SettingsForm() {
           <Switch label={t('แจ้งเตือนทางอีเมล', 'Email notifications')} description={t('สรุปกิจกรรมทุกเช้าวันจันทร์', 'Activity summary every Monday')} checked={v.notify} onCheckedChange={(notify) => setV({ ...v, notify })} />
 
           <div className="flex flex-wrap justify-end gap-inline-sm border-t border-border-subtle pt-inset-md">
-            <Button variant="ghost" type="reset" onClick={() => { setInvalid({}); setShowSummary(false); }}>{t('ยกเลิก', 'Cancel')}</Button>
+            <Button variant="ghost" type="button" onClick={reset}>{t('ยกเลิก', 'Cancel')}</Button>
             <Button type="submit" loading={saving} loadingLabel={t('กำลังบันทึก…', 'Saving…')}>{saving ? t('กำลังบันทึก…', 'Saving…') : t('บันทึก', 'Save')}</Button>
           </div>
         </form>

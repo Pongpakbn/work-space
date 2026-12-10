@@ -15,7 +15,7 @@ function SettingsPage() {
     <PatternPage title={t('ตั้งค่า', 'Settings')}>
       <section aria-labelledby="s-account" className="flex flex-col gap-stack-sm">
         <h3 id="s-account" className="text-label-lg text-text-secondary">{t('บัญชี', 'Account')}</h3>
-        <Card className="p-0">
+        <Card padding="none">
           <List aria-labelledby="s-account">
             <ListItem leading={<UserIcon />} title={t('โปรไฟล์', 'Profile')} description={t('ชื่อและรูปภาพ', 'Name and photo')} href="#profile" />
             <ListItem leading={<LockIcon />} title={t('ความปลอดภัย', 'Security')} meta={t('เปิดใช้ 2FA', '2FA on')} href="#security" />
@@ -25,7 +25,7 @@ function SettingsPage() {
 
       <section aria-labelledby="s-notify" className="flex flex-col gap-stack-sm">
         <h3 id="s-notify" className="text-label-lg text-text-secondary">{t('การแจ้งเตือน', 'Notifications')}</h3>
-        <Card className="p-0">
+        <Card padding="none">
           {/* Rows with a trailing Switch: the Switch is the only interactive element in the row. */}
           <List aria-labelledby="s-notify">
             <ListItem leading={<BellIcon />} title={t('แจ้งเตือนแบบพุช', 'Push notifications')} trailing={<Switch label={hidden(t('แจ้งเตือนแบบพุช', 'Push notifications'))} checked={prefs.push} onCheckedChange={toggle('push')} />} />
@@ -36,7 +36,7 @@ function SettingsPage() {
 
       <section aria-labelledby="s-look" className="flex flex-col gap-stack-sm">
         <h3 id="s-look" className="text-label-lg text-text-secondary">{t('การแสดงผล', 'Appearance')}</h3>
-        <Card className="p-0">
+        <Card padding="none">
           <List aria-labelledby="s-look">
             <ListItem leading={<MoonIcon />} title={t('โหมดมืด', 'Dark mode')} trailing={<Switch label={hidden(t('โหมดมืด', 'Dark mode'))} checked={prefs.dark} onCheckedChange={toggle('dark')} />} />
           </List>

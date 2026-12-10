@@ -1,0 +1,57 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "ignore": [
+    "**/dist/**",
+    "**/.next/**",
+    "**/storybook-static/**",
+    "packages/tokens/src/**",
+    "packages/brands/**"
+  ],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "tools/**/*.mjs"
+      ]
+    },
+    "packages/themes": {
+      "entry": ["src/index.ts"]
+    },
+    "packages/icons": {
+      "entry": ["src/index.ts", "scripts/generate.mjs"]
+    },
+    "packages/illustrations": {
+      "entry": ["src/index.ts", "src/waking-cat.tsx", "scripts/*.mjs"]
+    },
+    "packages/cat-avatars": {
+      "entry": ["src/index.ts", "scripts/*.mjs"]
+    },
+    "packages/ui": {
+      "entry": ["src/index.ts"]
+    },
+    "packages/auth": {
+      "entry": [
+        "src/index.ts",
+        "src/core/index.ts",
+        "src/config/index.ts",
+        "src/next/index.ts",
+        "src/browser/index.ts",
+        "src/hub/index.ts"
+      ]
+    },
+    "packages/eslint-plugin": {
+      "entry": ["src/index.js"]
+    },
+    "packages/stylelint-config": {
+      "entry": ["index.js"]
+    },
+    "apps/workspace": {
+      "entry": ["app/**/*.{ts,tsx}", "scripts/*.mjs"]
+    },
+    "apps/example": {
+      "entry": ["app/**/*.{ts,tsx}"]
+    },
+    "apps/storybook": {
+      "entry": [".storybook/*.{ts,tsx}", "src/**/*.{ts,tsx,mdx}"]
+    }
+  }
+}

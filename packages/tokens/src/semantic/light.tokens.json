@@ -53,7 +53,7 @@
         "hover":      { "$value": "{color.brand.neutral.100}" },
         "pressed":    { "$value": "{color.brand.neutral.200}" },
         "foreground": { "$value": "{color.brand.neutral.900}" },
-        "border":     { "$value": "{color.brand.neutral.300}" }
+        "border":     { "$value": "{color.brand.neutral.500}", "$description": "3:1 boundary contrast (WCAG 1.4.11) against card and canvas." }
       },
       "danger": {
         "default":    { "$value": "{color.red.600}" },

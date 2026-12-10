@@ -3,7 +3,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Alert, Button, Field, Input, Stack } from '@pongpakbn/ui';
 import { MailIcon } from '@pongpakbn/icons';
 import type { AuthFieldErrorKey, AuthFormErrorKey } from '../core/types.js';
-import { validateConfirmPassword, validateDisplayName, validateEmail, validateNewPassword, validateUsername } from '../core/validation.js';
+import { PASSWORD_MAX, PASSWORD_MIN, validateConfirmPassword, validateDisplayName, validateEmail, validateNewPassword, validateUsername } from '../core/validation.js';
 import { useAuthI18n } from '../i18n/provider.js';
 import { AuthCard } from './auth-card.js';
 import { ErrorSummary } from './error-summary.js';
@@ -69,13 +69,23 @@ export function RegisterForm({ project, mark, action, unavailable, signInHref = 
     }
     setSubmitting(true);
     setFormError(undefined);
-    const result = await action({
-      username: values.username.trim().toLowerCase(),
-      displayName: values.displayName.trim(),
-      email: values.email.trim().toLowerCase(),
-      password: values.password,
-      confirmPassword: values.confirmPassword,
-    });
+    let result: Awaited<ReturnType<typeof action>>;
+    try {
+      result = await action({
+        username: values.username.trim().toLowerCase(),
+        displayName: values.displayName.trim(),
+        email: values.email.trim().toLowerCase(),
+        password: values.password,
+        confirmPassword: values.confirmPassword,
+      });
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'digest' in error && String((error as { digest?: unknown }).digest).startsWith('NEXT_REDIRECT')) {
+        throw error;
+      }
+      setSubmitting(false);
+      setFormError('auth.error.network');
+      return;
+    }
     if (result.ok) {
       if (result.status === 'check-email') {
         setSubmitting(false);
@@ -86,8 +96,14 @@ export function RegisterForm({ project, mark, action, unavailable, signInHref = 
       return;
     }
     setSubmitting(false);
-    if (result.fieldErrors) setFieldErrors(result.fieldErrors as Partial<Record<FieldName, AuthFieldErrorKey>>);
+    if (result.fieldErrors) {
+      setFieldErrors(result.fieldErrors as Partial<Record<FieldName, AuthFieldErrorKey>>);
+      const invalidServer = (Object.keys(result.fieldErrors) as FieldName[]).filter((key) => result.fieldErrors?.[key]);
+      if (invalidServer.length >= 2) requestAnimationFrame(() => summary.current?.focus());
+      else if (invalidServer[0]) focusField(ids[invalidServer[0]]);
+    }
     if (result.error) setFormError(result.error);
+    else if (!result.fieldErrors || Object.values(result.fieldErrors).every((v) => !v)) setFormError('auth.error.generic');
   };
 
   if (sent) {
@@ -133,7 +149,7 @@ export function RegisterForm({ project, mark, action, unavailable, signInHref = 
           <Field id={ids.email} label={labels.email} hint={t('auth.register.email.hint')} error={fieldErrors.email ? t(fieldErrors.email) : undefined} required markOptional>
             <Input id={ids.email} name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} size="lg" value={values.email} readOnly={submitting} onChange={(event) => setValue('email', event.target.value)} onBlur={() => blur('email')} />
           </Field>
-          <PasswordField id={ids.password} name="password" label={labels.password} autoComplete="new-password" hint={t('auth.register.password.hint', { min: 8 })} value={values.password} readOnly={submitting} error={fieldErrors.password ? t(fieldErrors.password) : undefined} onChange={(value) => setValue('password', value)} onBlur={() => blur('password')} />
+          <PasswordField id={ids.password} name="password" label={labels.password} autoComplete="new-password" hint={t('auth.register.password.hint', { min: PASSWORD_MIN })} value={values.password} readOnly={submitting} error={fieldErrors.password ? t(fieldErrors.password, { min: PASSWORD_MIN, max: PASSWORD_MAX }) : undefined} onChange={(value) => setValue('password', value)} onBlur={() => blur('password')} />
           <PasswordField id={ids.confirmPassword} name="confirmPassword" label={labels.confirmPassword} autoComplete="new-password" value={values.confirmPassword} readOnly={submitting} error={fieldErrors.confirmPassword ? t(fieldErrors.confirmPassword) : undefined} onChange={(value) => setValue('confirmPassword', value)} onBlur={() => blur('confirmPassword')} />
         </Stack>
         <Button type="submit" variant="primary" size="lg" fullWidth loading={submitting} loadingLabel={t('auth.register.submitting')}>

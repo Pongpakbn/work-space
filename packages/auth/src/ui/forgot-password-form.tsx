@@ -46,39 +46,59 @@ export function ForgotPasswordForm({ project, mark, action, unavailable, backHre
     }
     setSubmitting(true);
     setFormError(undefined);
-    const result = await action({ email: email.trim().toLowerCase() });
+    let result: Awaited<ReturnType<typeof action>>;
+    try {
+      result = await action({ email: email.trim().toLowerCase() });
+    } catch {
+      setSubmitting(false);
+      setFormError('auth.error.network');
+      return;
+    }
     setSubmitting(false);
     if (result.ok) {
       setSent(true);
       setCooldown(60);
       setResent(false);
-    } else if (result.error) {
-      setFormError(result.error);
+    } else {
+      setFormError(result.error ?? 'auth.error.generic');
     }
   };
 
   const resend = async () => {
     if (cooldown > 0 || submitting) return;
     setSubmitting(true);
-    const result = await action({ email: email.trim().toLowerCase() });
+    setFormError(undefined);
+    let result: Awaited<ReturnType<typeof action>>;
+    try {
+      result = await action({ email: email.trim().toLowerCase() });
+    } catch {
+      setSubmitting(false);
+      setResent(false);
+      setFormError('auth.error.network');
+      return;
+    }
     setSubmitting(false);
     if (result.ok) {
       setCooldown(60);
       setResent(true);
+    } else {
+      setResent(false);
+      setFormError(result.error ?? 'auth.error.generic');
     }
   };
 
   if (sent) {
     return (
       <AuthCard title={t('auth.common.checkEmail.title')} icon={<MailIcon size="lg" />} focusTitle>
-        <p className="m-0 text-body-md text-text-primary" lang="en" dir="ltr" style={{ overflowWrap: 'anywhere' }}>{email}</p>
-        <p className="m-0 text-body-md text-text-secondary">{t('auth.forgot.sent.body', { email })}</p>
+        <p className="m-0 text-body-md text-text-primary" lang="en" dir="ltr" style={{ overflowWrap: 'anywhere' }}>{email.trim()}</p>
+        <p className="m-0 text-body-md text-text-secondary">{t('auth.forgot.sent.body', { email: email.trim() })}</p>
         <p className="m-0 text-body-sm text-text-secondary">{t('auth.forgot.sent.hint')}</p>
+        {formError && <Alert tone={formError === 'auth.error.unavailable' ? 'warning' : 'danger'} title={t(`${formError}.title`)} role="alert">{t(`${formError}.body`)}</Alert>}
         {resent && <Alert tone="success" title={t('auth.forgot.sent.resent')} role="status" />}
         <Button variant="secondary" size="lg" fullWidth onClick={resend} disabled={cooldown > 0} loading={submitting} loadingLabel={t('auth.forgot.submitting')}>
           {cooldown > 0 ? t('auth.common.resendCooldown', { seconds: cooldown }) : t('auth.forgot.sent.resend')}
         </Button>
-        <Button variant="link" onClick={() => { setSent(false); setCooldown(0); requestAnimationFrame(() => inputRef.current?.focus()); }}>
+        <Button variant="link" onClick={() => { setSent(false); setCooldown(0); setFormError(undefined); requestAnimationFrame(() => inputRef.current?.focus()); }}>
           {t('auth.forgot.sent.differentEmail')}
         </Button>
         <Button variant="link" asChild><a href={signInHref}>{t('auth.common.backToSignIn')}</a></Button>
@@ -92,6 +112,7 @@ export function ForgotPasswordForm({ project, mark, action, unavailable, backHre
         {formError && <Alert tone={formError === 'auth.error.unavailable' ? 'warning' : 'danger'} title={t(`${formError}.title`)} role="alert">{t(`${formError}.body`)}</Alert>}
         <Field id="forgot-email" label={t('auth.forgot.email.label')} error={error} required markOptional>
           <Input
+            ref={inputRef}
             id="forgot-email"
             name="email"
             type="email"

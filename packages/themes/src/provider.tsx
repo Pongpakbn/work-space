@@ -8,19 +8,26 @@ import { DEFAULT_COOKIES, writeCookie, type ContrastPreference, type CookieNames
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 const CONTRAST_QUERY = '(prefers-contrast: more)';
 
+function matchMediaSafe(query: string): MediaQueryList | null {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
+  return window.matchMedia(query);
+}
+
 function subscribeSystem(onChange: () => void) {
-  const mq = window.matchMedia(DARK_QUERY);
+  const mq = matchMediaSafe(DARK_QUERY);
+  if (!mq) return () => {};
   mq.addEventListener('change', onChange);
   return () => mq.removeEventListener('change', onChange);
 }
-const systemSnapshot = () => window.matchMedia(DARK_QUERY).matches;
+const systemSnapshot = () => matchMediaSafe(DARK_QUERY)?.matches ?? false;
 const serverSnapshot = () => false;
 function subscribeContrast(onChange: () => void) {
-  const mq = window.matchMedia(CONTRAST_QUERY);
+  const mq = matchMediaSafe(CONTRAST_QUERY);
+  if (!mq) return () => {};
   mq.addEventListener('change', onChange);
   return () => mq.removeEventListener('change', onChange);
 }
-const contrastSnapshot = () => window.matchMedia(CONTRAST_QUERY).matches;
+const contrastSnapshot = () => matchMediaSafe(CONTRAST_QUERY)?.matches ?? false;
 
 export interface ThemeContextValue {
   brand: string;
@@ -42,7 +49,7 @@ export interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 /** Nearest theme scope (provider root or a nested ThemeScope). */
-const ScopeContext = createContext<{ brand: string; mode: ResolvedMode } | null>(null);
+const ScopeContext = createContext<{ brand: string; mode: ResolvedMode; density: Density; contrast: ResolvedContrast } | null>(null);
 
 export interface ThemeProviderProps {
   /** Usually fixed per app and rendered by the server (see readTheme). */
@@ -93,7 +100,10 @@ export function ThemeProvider({ brand: initialBrand, mode: initialMode = 'system
     () => ({ brand, setBrand, mode, setMode, resolvedMode, density, setDensity, contrast, setContrast, resolvedContrast }),
     [brand, setBrand, mode, setMode, resolvedMode, density, setDensity, contrast, setContrast, resolvedContrast],
   );
-  const scope = useMemo(() => ({ brand, mode: resolvedMode }), [brand, resolvedMode]);
+  const scope = useMemo(
+    () => ({ brand, mode: resolvedMode, density, contrast: resolvedContrast }),
+    [brand, resolvedMode, density, resolvedContrast],
+  );
   return (
     <ThemeContext value={value}>
       <ScopeContext value={scope}>{children}</ScopeContext>
@@ -128,9 +138,15 @@ export function ThemeScope({ brand, mode, density, contrast, children, ...props 
   const b = brand ?? parent?.brand;
   const m = mode ?? parent?.mode;
   if (!b || !m) throw new Error('<ThemeScope> needs brand and mode, or an enclosing <ThemeProvider>/<ThemeScope> to inherit from.');
+  const d = density ?? parent?.density;
+  const c = contrast ?? parent?.contrast;
+  const nextScope = useMemo(
+    () => ({ brand: b, mode: m, density: d ?? 'comfortable', contrast: c ?? 'standard' }),
+    [b, m, d, c],
+  );
   return (
-    <div data-brand={b} data-theme={m} data-density={density} data-contrast={contrast} {...props}>
-      <ScopeContext value={{ brand: b, mode: m }}>{children}</ScopeContext>
+    <div data-brand={b} data-theme={m} data-density={d} data-contrast={c} {...props}>
+      <ScopeContext value={nextScope}>{children}</ScopeContext>
     </div>
   );
 }

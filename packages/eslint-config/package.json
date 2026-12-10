@@ -1,0 +1,38 @@
+{
+  "name": "@pongpakbn/eslint-config",
+  "version": "0.1.0",
+  "description": "Shared ESLint 9 flat config presets (base, next, library) combining @pongpakbn/eslint-plugin, naming conventions, and F/E-B/E boundary enforcement.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./base": "./src/base.js",
+    "./next": "./src/next.js",
+    "./library": "./src/library.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/config.test.js"
+  },
+  "dependencies": {
+    "@pongpakbn/eslint-plugin": "^0.2.0"
+  },
+  "peerDependencies": {
+    "eslint": "^9.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pongpakbn/work-space.git",
+    "directory": "packages/eslint-config"
+  }
+}

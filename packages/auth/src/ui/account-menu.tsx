@@ -17,13 +17,32 @@ export interface AccountMenuProps {
 export function AccountMenu({ user, avatarSrc, accountHref, logoutUrl = '/auth/logout', compact = false }: AccountMenuProps) {
   const { t } = useAuthI18n();
   const [failed, setFailed] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const name = user.displayName ?? user.username ?? user.email ?? '';
+  const triggerLabel = compact || !name ? t('auth.accountMenu.label', { name: name || t('auth.common.workspaceName') }) : undefined;
+
+  const handleSignOut = () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    setFailed(false);
+    signOut({ logoutUrl })
+      .then((ok) => {
+        if (!ok) {
+          setSigningOut(false);
+          setFailed(true);
+        }
+      })
+      .catch(() => {
+        setSigningOut(false);
+        setFailed(true);
+      });
+  };
 
   return (
     <div className="flex flex-col items-end gap-stack-xs">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" iconStart={avatarSrc ? <img src={avatarSrc} alt="" width={24} height={24} className="size-icon-lg rounded-pill" /> : <UserIcon size="sm" />} iconEnd={compact ? undefined : <ChevronDownIcon size="sm" />} aria-label={compact ? t('auth.accountMenu.label', { name }) : undefined}>
+          <Button variant="ghost" size="sm" iconStart={avatarSrc ? <img src={avatarSrc} alt="" width={24} height={24} className="size-icon-lg rounded-pill" /> : <UserIcon size="sm" />} iconEnd={compact ? undefined : <ChevronDownIcon size="sm" />} aria-label={triggerLabel}>
             {compact ? '' : name}
           </Button>
         </DropdownMenuTrigger>
@@ -39,9 +58,9 @@ export function AccountMenu({ user, avatarSrc, accountHref, logoutUrl = '/auth/l
               {t('auth.accountMenu.account')}
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem icon={<LogOutIcon size="sm" />} onSelect={() => { setFailed(false); signOut({ logoutUrl }).then((ok) => { if (!ok) setFailed(true); }); }}>
+          <DropdownMenuItem disabled={signingOut} icon={<LogOutIcon size="sm" />} onSelect={handleSignOut}>
             <span className="flex flex-col">
-              <span>{t('auth.accountMenu.signOut')}</span>
+              <span>{signingOut ? t('auth.logout.submitting') : t('auth.accountMenu.signOut')}</span>
               <span className="text-caption text-text-secondary">{t('auth.accountMenu.signOutHint')}</span>
             </span>
           </DropdownMenuItem>

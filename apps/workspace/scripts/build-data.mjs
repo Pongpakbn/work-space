@@ -81,6 +81,7 @@ const clients = [];
 if (existsSync(registryDir)) {
   for (const file of readdirSync(registryDir).filter((f) => f.endsWith('.json')).sort()) {
     const entry = JSON.parse(readFileSync(path.join(registryDir, file), 'utf8'));
+    if (entry.status === 'retired' || entry.status === 'proposed') continue;
     if (!entry.auth?.clientId) continue;
     clients.push({
       projectId: entry.id,

@@ -28,7 +28,7 @@ const read = (rel) => fs.readFileSync(path.join(DIST, rel), 'utf8');
 
 // 1. outputs -----------------------------------------------------------------
 const expected = [
-  'css/base.css', 'css/locale-th.css', 'css/all-brands.css', 'tailwind/theme.css', 'ts/index.js', 'ts/index.d.ts',
+  'css/base.css', 'css/locale-th.css', 'css/all-brands.css', 'tailwind/theme.css', 'tailwind/theme-compat.css', 'preset/mono.css', 'ts/index.js', 'ts/index.d.ts',
   ...brands.map((b) => `css/${b}.css`),
   ...brands.flatMap((b) => MODES.flatMap((m) => [`json/${b}.${m}.json`, `native/${b}.${m}.json`])),
 ];
@@ -74,7 +74,9 @@ for (const b of brands) for (const m of MODES) {
   const base = read('css/base.css');
   const rootOnly = base.slice(base.indexOf(':root {'), base.indexOf('}', base.indexOf(':root {')));
   check(!rootOnly.includes('var('), 'base.css declares var() aliases in the :root-only block (they would not follow theme scopes)');
-  check(base.includes(':root, [data-brand], [data-theme], [data-density], [data-contrast] {'), 'base.css has no alias block for theme scopes');
+  check(base.includes(':root, [data-brand], [data-theme], [data-density], [data-contrast], [lang] {'), 'base.css has no alias block for theme/locale scopes');
+  check(base.includes('[data-density="comfortable"] {'), 'base.css has no [data-density="comfortable"] reset block');
+  check(base.includes('[data-contrast="standard"] {'), 'base.css has no [data-contrast="standard"] reset block');
   for (const b of brands) for (const m of MODES) {
     const css = read(`css/${b}.css`);
     const sel = `[data-brand="${b}"][data-theme="${m}"] {`;
@@ -97,7 +99,7 @@ const spot = [
   ['css/brand-b.css', '[data-brand="brand-b"][data-theme="dark"]', '--wds-color-background-canvas', '#2e1065'],      // brand-b dark override
   ['css/brand-b.css', '[data-brand="brand-b"]', '--wds-button-radius', 'var(--wds-radius-pill)'],                     // component override
   ['css/brand-a.css', '[data-brand="brand-a"]', '--wds-radius-control-md', '0.25rem'],
-  ['css/base.css', ':root, [data-brand], [data-theme], [data-density], [data-contrast]', '--wds-button-primary-background-default', 'var(--wds-color-action-primary-default)'],
+  ['css/base.css', ':root, [data-brand], [data-theme], [data-density], [data-contrast], [lang]', '--wds-button-primary-background-default', 'var(--wds-color-action-primary-default)'],
   ['css/locale-th.css', ':lang(th)', '--wds-typography-body-md-line-height', '1.75'],
   ['css/locale-th.css', '[lang]:not(:lang(th))', '--wds-typography-body-md-line-height', '1.5'],
 ];
@@ -158,6 +160,21 @@ try {
   notes.push(`Tailwind: ${mustCompile.length} token utilities compile; ${mustNotCompile.length} default utilities blocked by the theme reset`);
   if (leaks.length) notes.push(`Tailwind: still compiles without a theme (must be caught by @pongpakbn/eslint-plugin): ${leaks.join(' ')}`);
   check(out.includes('var(--wds-color-surface-card)'), 'Tailwind utilities do not reference --wds-* vars');
+
+  // Verify tailwind/theme-compat.css keeps Tailwind defaults alongside WDS tokens.
+  fs.writeFileSync(path.join(TMP, 'compat.css'), `@import "tailwindcss" source(none);\n@import "../dist/css/all-brands.css";\n@import "../dist/tailwind/theme-compat.css";\n@source "./content.html";\n`);
+  execFileSync(process.execPath, [cliBin, '-i', path.join(TMP, 'compat.css'), '-o', path.join(TMP, 'out-compat.css')], { cwd: TMP, stdio: 'pipe' });
+  const compatOut = fs.readFileSync(path.join(TMP, 'out-compat.css'), 'utf8');
+  for (const c of ['bg-surface-card', 'bg-blue-600', 'p-4']) check(compatOut.includes(`.${esc(c)}`), `theme-compat.css did not generate .${c}`);
+
+  // Verify preset/mono.css bundles base + mono + locale-th + strict Tailwind theme.
+  fs.writeFileSync(path.join(TMP, 'preset.css'), `@import "tailwindcss" source(none);\n@import "../dist/preset/mono.css";\n@source "./content.html";\n`);
+  execFileSync(process.execPath, [cliBin, '-i', path.join(TMP, 'preset.css'), '-o', path.join(TMP, 'out-preset.css')], { cwd: TMP, stdio: 'pipe' });
+  const presetOut = fs.readFileSync(path.join(TMP, 'out-preset.css'), 'utf8');
+  check(presetOut.includes('[data-brand="mono"][data-theme="dark"]'), 'preset/mono.css is missing mono dark theme block');
+  check(presetOut.includes(':lang(th)'), 'preset/mono.css is missing Thai locale block');
+  check(presetOut.includes(`.${esc('bg-surface-card')}`), 'preset/mono.css did not generate .bg-surface-card');
+  check(!presetOut.includes(`.${esc('bg-blue-600')}`), 'preset/mono.css leaked default .bg-blue-600');
 } catch (e) {
   failures.push(`Tailwind compile failed:\n${e.stderr?.toString() || e.message}`);
 }

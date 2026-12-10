@@ -19,6 +19,8 @@
     "./tailwind": "./dist/tailwind/theme.css",
     "./tailwind/theme.css": "./dist/tailwind/theme.css",
     "./tailwind/theme-compat.css": "./dist/tailwind/theme-compat.css",
+    "./preset/mono.css": "./dist/preset/mono.css",
+    "./preset/*": "./dist/preset/*",
     "./json/*": "./dist/json/*",
     "./native/*": "./dist/native/*"
   },

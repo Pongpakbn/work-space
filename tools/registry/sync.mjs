@@ -5,6 +5,7 @@
 //   node tools/registry/sync.mjs --offline       no network: regenerate the Projects data from the snapshots
 //   node tools/registry/sync.mjs --check         PR gate: fetch and validate, write nothing, exit 1 on a problem
 //   options: --dev (allow http://localhost links)  --base <git ref> (default origin/main, for --check)
+//            --only-changed (with --check: only validate registrations added/modified vs --base)
 //
 // A failing project never fails a sync: the previous snapshot stays and the error is recorded on it (and
 // printed as a warning). Only --check fails, and only for a registration that is active or deprecated, or new
@@ -13,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { ROOT, REGISTRY, createValidators, iconNames, brandNames, currentVersions, checkManifest, buildProjectsFile, readAuthPolicy, authProblem } from './lib.mjs';
+import { ROOT, REGISTRY, createValidators, iconNames, brandNames, currentVersions, checkManifest, buildProjectsFile, readAuthPolicy, authProblem, readDesignPolicy, designProblem } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
@@ -21,10 +22,12 @@ const opt = (name, fallback) => (flag(name) ? args[args.indexOf(`--${name}`) + 1
 const offline = flag('offline');
 const check = flag('check');
 const dev = flag('dev');
+const onlyChanged = flag('only-changed');
 const base = opt('base', 'origin/main');
 
 const TIMEOUT_MS = 10_000;
 const MAX_BYTES = 64 * 1024;
+const MAX_STORYBOOK_BYTES = 2 * 1024 * 1024;
 const PROJECTS_DIR = path.join(REGISTRY, 'projects');
 const SNAPSHOT_DIR = path.join(REGISTRY, 'snapshot');
 const GENERATED = path.join(ROOT, 'apps/workspace/data/projects.generated.json');
@@ -37,7 +40,37 @@ const writeJson = (file, value) => fs.writeFileSync(file, `${JSON.stringify(valu
  * showed about the site: the HTTP status and how long the answer took. Any answer below 500 counts as reachable (the site
  * is up even if the manifest is missing); a timeout, a network error or a 5xx does not.
  */
-async function fetchJson(url, probe) {
+async function readBounded(res, maxBytes) {
+  const declared = Number(res.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    throw new Error(`response is ${declared} bytes (limit ${maxBytes})`);
+  }
+  if (!res.body) {
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length > maxBytes) throw new Error(`response is ${buf.length} bytes (limit ${maxBytes})`);
+    return buf;
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new Error(`response exceeds limit (${maxBytes} bytes)`);
+      }
+      chunks.push(Buffer.from(value));
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks, total);
+}
+
+async function fetchJson(url, probe, { maxBytes = MAX_BYTES } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   const started = performance.now();
@@ -46,8 +79,7 @@ async function fetchJson(url, probe) {
     if (probe) { probe.status = res.status; probe.ms = Math.round(performance.now() - started); probe.reachable = res.status < 500; }
     if (res.status >= 300 && res.status < 400) throw new Error(`redirected (${res.status}); the manifest must be served at the registered URL`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length > MAX_BYTES) throw new Error(`response is ${buf.length} bytes (limit ${MAX_BYTES})`);
+    const buf = await readBounded(res, maxBytes);
     return JSON.parse(buf.toString('utf8'));
   } catch (e) {
     throw new Error(e.name === 'AbortError' ? `timed out after ${TIMEOUT_MS / 1000}s` : e.message);
@@ -82,15 +114,20 @@ const entries = [];
 const changed = check ? changedRegistrations() : null;
 const added = check ? changedRegistrations({ addedOnly: true }) : null;
 const authPolicy = readAuthPolicy();
+const designPolicy = readDesignPolicy();
 
 for (const file of files) {
   const id = path.basename(file, '.json');
+  if (check && onlyChanged && changed !== null && !changed.has(id)) continue;
   const registration = readJson(path.join(PROJECTS_DIR, file));
   const snapshotFile = path.join(SNAPSHOT_DIR, `${id}.json`);
   let snapshot = fs.existsSync(snapshotFile) ? readJson(snapshotFile) : null;
 
   const regProblems = validators.registration(registration);
   if (registration.id !== id) regProblems.push(`id "${registration.id}" must equal the file name "${id}"`);
+  if (!dev && typeof registration.manifestUrl === 'string' && !registration.manifestUrl.startsWith('https://')) {
+    regProblems.push('manifestUrl must use https (use --dev for http://localhost)');
+  }
   if (regProblems.length) {
     fatal.push(`${id}: invalid registration: ${regProblems.join('; ')}`);
     continue;
@@ -100,9 +137,10 @@ for (const file of files) {
   // A project is held to the strict gate when it is live, or when this branch adds or changes it.
   const strict = registration.status !== 'proposed' || changed === null || changed.has(id);
   const report = (message) => (check && strict ? problems : warnings).push(`${id}: ${message}`);
+  const isNew = added?.has(id) ?? false;
 
   // Sign-in through the Workspace: an error fails --check (and only --check); a warning is printed in every mode.
-  const auth = authProblem(registration, { isNew: added?.has(id) ?? false, requiredFrom: authPolicy.requiredFrom });
+  const auth = authProblem(registration, { isNew, requiredFrom: authPolicy.requiredFrom });
   if (auth) (auth.level === 'error' && check ? problems : warnings).push(`${id}: ${auth.message}`);
 
   if (!offline) {
@@ -114,7 +152,12 @@ for (const file of files) {
       const found = schemaProblems.length ? schemaProblems : checkManifest(manifest, registration, facts, { dev });
       if (found.length) throw new Error(found.join('; '));
       const storybook = manifest.links?.storybook;
-      if (storybook) await fetchJson(new URL('index.json', storybook.endsWith('/') ? storybook : `${storybook}/`).href).catch((e) => { throw new Error(`links.storybook: index.json not reachable (${e.message})`); });
+      if (storybook) {
+        await fetchJson(new URL('index.json', storybook.endsWith('/') ? storybook : `${storybook}/`).href, null, { maxBytes: MAX_STORYBOOK_BYTES })
+          .catch((e) => { throw new Error(`links.storybook: index.json not reachable (${e.message})`); });
+      }
+      const design = designProblem(manifest, registration, { isNew, policy: designPolicy });
+      if (design) (design.level === 'error' && check ? problems : warnings).push(`${id}: ${design.message}`);
       snapshot = { manifest, lastSuccessAt: now, lastAttemptAt: now, lastError: null, lastCheck: { at: now, ...probe } };
     } catch (e) {
       error = e.message;

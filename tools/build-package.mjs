@@ -54,8 +54,9 @@ for (const d of fs.readdirSync(dist, { recursive: true }).map(String).sort((a, b
 
 const files = fs.readdirSync('dist', { recursive: true }).map(String).filter((f) => f.endsWith('.js'));
 const missing = files.filter((f) => {
-  const src = path.join('src', f.replace(/\.js$/, '.tsx'));
-  if (!fs.existsSync(src)) return false;
+  const base = path.join('src', f.replace(/\.js$/, ''));
+  const src = fs.existsSync(`${base}.tsx`) ? `${base}.tsx` : fs.existsSync(`${base}.ts`) ? `${base}.ts` : null;
+  if (!src) return false;
   const wants = /^['"]use client['"]/.test(fs.readFileSync(src, 'utf8'));
   return wants && !/^['"]use client['"]/.test(fs.readFileSync(path.join('dist', f), 'utf8'));
 });

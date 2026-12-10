@@ -1,8 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { cookieGetter, readTheme, themeScript } from './config.js';
 import { ThemeProvider, ThemeScope, useTheme } from './provider.js';
+import { ThemeScript } from './theme-script.js';
 
 // Controllable prefers-color-scheme.
 let dark = false;
@@ -21,9 +23,13 @@ beforeEach(() => {
   document.cookie.split(';').forEach((c) => (document.cookie = `${c.split('=')[0].trim()}=; max-age=0; path=/`));
   delete document.documentElement.dataset.theme;
   delete document.documentElement.dataset.brand;
+  delete document.documentElement.dataset.density;
+  delete document.documentElement.dataset.contrast;
+  document.documentElement.style.colorScheme = '';
 });
 afterEach(() => listeners.clear());
 const setSystemDark = (v: boolean) => { dark = v; listeners.forEach((cb) => cb()); };
+const setSystemMoreContrast = (v: boolean) => { moreContrast = v; listeners.forEach((cb) => cb()); };
 
 describe('readTheme (server)', () => {
   const get = (jar: Record<string, string>) => (n: string) => jar[n];
@@ -40,13 +46,18 @@ describe('readTheme (server)', () => {
     expect(readTheme(get({ 'wds-brand': 'brand-a' }), { defaultBrand: 'mono', fixedBrand: true }).brand).toBe('mono');
   });
 
-  it('parses a raw Cookie header', () => {
+  it('parses a raw Cookie header safely (including malformed encoding, missing =, and = in values)', () => {
     expect(cookieGetter('a=1; wds-theme=dark')('wds-theme')).toBe('dark');
+    expect(cookieGetter(null)('wds-theme')).toBeUndefined();
+    expect(cookieGetter('malformed; token=abc==; bad=%E0%A4%A; wds-brand=brand%2Da')('token')).toBe('abc==');
+    expect(cookieGetter('malformed; token=abc==; bad=%E0%A4%A; wds-brand=brand%2Da')('bad')).toBe('%E0%A4%A');
+    expect(cookieGetter('malformed; token=abc==; bad=%E0%A4%A; wds-brand=brand%2Da')('wds-brand')).toBe('brand-a');
+    expect(cookieGetter('malformed')('malforme')).toBeUndefined();
   });
 });
 
 describe('themeScript (no flash)', () => {
-  const run = () => new Function(themeScript())();
+  const run = (opts?: Parameters<typeof themeScript>[0]) => new Function(themeScript(opts))();
 
   it('applies an explicit cookie', () => {
     document.cookie = 'wds-theme=dark; path=/';
@@ -59,6 +70,33 @@ describe('themeScript (no flash)', () => {
     dark = true;
     run();
     expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
+  it('uses defaultMode/defaultContrast when cookie value is invalid', () => {
+    document.cookie = 'wds-theme=evil; path=/';
+    document.cookie = 'wds-contrast=loud; path=/';
+    dark = false;
+    moreContrast = false;
+    run({ defaultMode: 'dark', defaultContrast: 'more' });
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(document.documentElement.dataset.contrast).toBe('more');
+  });
+
+  it('escapes </script> tags and regex metacharacters in custom cookie names and decodes values', () => {
+    const script = themeScript({ cookies: { mode: '</script><script>alert(1)</script>', contrast: 'a.b+c' } });
+    expect(script).not.toContain('</script>');
+    expect(script).toContain('\\u003c/script\\u003e');
+
+    document.cookie = 'a.b+c=more; path=/';
+    document.cookie = 'axb+c=standard; path=/';
+    run({ cookies: { contrast: 'a.b+c' } });
+    expect(document.documentElement.dataset.contrast).toBe('more');
+  });
+
+  it('renders <ThemeScript> with nonce attribute', () => {
+    const html = renderToStaticMarkup(<ThemeScript nonce="test-nonce" defaultMode="dark" />);
+    expect(html).toContain('nonce="test-nonce"');
+    expect(html).toContain('data-theme');
   });
 
   it('never throws when matchMedia is unavailable', () => {
@@ -160,6 +198,31 @@ describe('density and contrast', () => {
     act(() => screen.getByText('system').click());
     expect(html.dataset.contrast).toBe('standard');
     expect(screen.getByText('compact:system:standard')).toBeInTheDocument();
+
+    act(() => setSystemMoreContrast(true));
+    expect(html.dataset.contrast).toBe('more');
+    expect(screen.getByText('compact:system:more')).toBeInTheDocument();
+  });
+
+  it('ThemeProvider sets colorScheme and survives missing matchMedia', () => {
+    window.matchMedia = undefined as unknown as typeof window.matchMedia;
+    render(<ThemeProvider brand="mono" mode="dark"><Controls2 /></ThemeProvider>);
+    expect(document.documentElement.style.colorScheme).toBe('dark');
+  });
+
+  it('ThemeScope inherits contrast and density from ThemeProvider and supports local reset', () => {
+    render(
+      <ThemeProvider brand="mono" mode="light" density="compact" contrast="more">
+        <ThemeScope mode="dark" data-testid="inherited">
+          <ThemeScope density="comfortable" contrast="standard" data-testid="reset" />
+        </ThemeScope>
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId('inherited')).toHaveAttribute('data-theme', 'dark');
+    expect(screen.getByTestId('inherited')).toHaveAttribute('data-density', 'compact');
+    expect(screen.getByTestId('inherited')).toHaveAttribute('data-contrast', 'more');
+    expect(screen.getByTestId('reset')).toHaveAttribute('data-density', 'comfortable');
+    expect(screen.getByTestId('reset')).toHaveAttribute('data-contrast', 'standard');
   });
 
   it('ThemeScope can set a local density and contrast', () => {

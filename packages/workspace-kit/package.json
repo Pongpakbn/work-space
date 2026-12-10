@@ -1,0 +1,36 @@
+{
+  "name": "@pongpakbn/workspace-kit",
+  "version": "0.1.0",
+  "description": "Zero-dependency Golden Path CLI for Workspace projects: wds-init, wds-manifest, wds-check, and wds-sync-rules.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "bin": {
+    "wds-init": "./bin/wds-init.mjs",
+    "wds-manifest": "./bin/wds-manifest.mjs",
+    "wds-check": "./bin/wds-check.mjs",
+    "wds-sync-rules": "./bin/wds-sync-rules.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/workspace-kit.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.10"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pongpakbn/work-space.git",
+    "directory": "packages/workspace-kit"
+  }
+}

@@ -46,12 +46,18 @@ export const brandNames = () =>
 /** Versions of the published @pongpakbn/* packages in this monorepo: the "current" a project is compared with. */
 export function currentVersions() {
   const out = {};
-  for (const dir of fs.readdirSync(path.join(ROOT, 'packages'), { withFileTypes: true })) {
-    const file = path.join(ROOT, 'packages', dir.name, 'package.json');
-    if (!dir.isDirectory() || !fs.existsSync(file)) continue;
-    const pkg = readJson(file);
-    if (pkg.name?.startsWith('@pongpakbn/') && !pkg.private) out[pkg.name] = pkg.version;
-  }
+  const scan = (baseDir) => {
+    if (!fs.existsSync(baseDir)) return;
+    for (const dir of fs.readdirSync(baseDir, { withFileTypes: true })) {
+      if (!dir.isDirectory()) continue;
+      const file = path.join(baseDir, dir.name, 'package.json');
+      if (!fs.existsSync(file)) continue;
+      const pkg = readJson(file);
+      if (pkg.name?.startsWith('@pongpakbn/') && !pkg.private) out[pkg.name] = pkg.version;
+    }
+  };
+  scan(path.join(ROOT, 'packages'));
+  scan(path.join(ROOT, 'packages/brands'));
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
 }
 
@@ -72,6 +78,10 @@ export function checkManifest(manifest, registration, facts, { dev = false } = {
   for (const [key, url] of Object.entries(manifest.links ?? {})) {
     if (!url.startsWith('https://') && !(dev && isLocal(url))) problems.push(`links.${key} must use https`);
     else if (originOf(url) !== origin) problems.push(`links.${key} must share the origin of manifestUrl (${origin})`);
+  }
+  if (manifest.healthUrl) {
+    if (!manifest.healthUrl.startsWith('https://') && !(dev && isLocal(manifest.healthUrl))) problems.push('healthUrl must use https');
+    else if (originOf(manifest.healthUrl) !== origin) problems.push(`healthUrl must share the origin of manifestUrl (${origin})`);
   }
   if (!facts.icons.includes(manifest.icon)) problems.push(`icon "${manifest.icon}" is not in @pongpakbn/icons`);
   const brand = manifest.brand ?? 'default';
@@ -106,9 +116,13 @@ export function looksSecret(text) {
   return SECRET_PATTERNS.filter(([re]) => re.test(text)).map(([, what]) => what);
 }
 
-/** A doc path is a plain relative path inside the repository: no scheme, no leading slash, no "..", no backslash. */
+/** A doc path is a plain relative path inside the repository: no scheme, no leading slash, no "." or "..", no backslash. */
 export const isRepoPath = (p) =>
-  !/^[a-z][a-z0-9+.-]*:/i.test(p) && !p.startsWith('/') && !p.includes('\\') && !p.split('/').includes('..') && /^[\w .()@+-]+(\/[\w .()@+-]+)*$/u.test(p);
+  !/^[a-z][a-z0-9+.-]*:/i.test(p) &&
+  !p.startsWith('/') &&
+  !p.includes('\\') &&
+  !p.split('/').some((seg) => seg === '.' || seg === '..') &&
+  /^[\w .()@+-]+(\/[\w .()@+-]+)*$/u.test(p);
 
 function projectStrings(project) {
   const out = [];
@@ -173,10 +187,10 @@ export function projectDrift(designSystem, current) {
 /** Active and deprecated projects are shown; proposed is validated but hidden; retired is gone. */
 export const isShown = (status) => status === 'active' || status === 'deprecated';
 
-/** Docs become links to the repository's default branch; without a repo they have no URL. */
+/** Docs become links to the repository's default branch; without an https repo they have no URL. */
 export function withDocUrls(project, repo) {
   if (!project.docs) return project;
-  const base = repo?.replace(/\/$/, '');
+  const base = typeof repo === 'string' && repo.startsWith('https://') ? repo.replace(/\/$/, '') : null;
   return { ...project, docs: project.docs.map((d) => ({ ...d, url: base ? `${base}/blob/HEAD/${d.path.split('/').map(encodeURIComponent).join('/')}` : null })) };
 }
 
@@ -211,10 +225,13 @@ export function buildProjectsFile(entries, current) {
         icon: m.icon,
         accent: m.accent ?? null,
         brand: m.brand ?? 'default',
-        links: { ...m.links, ...(registration.repo ? { repo: registration.repo } : {}) },
+        links: { ...m.links, ...(typeof registration.repo === 'string' && registration.repo.startsWith('https://') ? { repo: registration.repo } : {}) },
         pages: m.pages ?? [],
         project: m.project ? withDocUrls(m.project, registration.repo) : null,
         designSystem: projectDrift(m.designSystem, current),
+        auth: m.auth ?? null,
+        compliance: m.compliance ?? null,
+        healthUrl: m.healthUrl ?? null,
         builtAt: m.builtAt,
         commit: m.commit ?? null,
         lastSuccessAt: snapshot.lastSuccessAt,
@@ -231,8 +248,61 @@ export function readAuthPolicy() {
   const file = path.join(REGISTRY, 'auth-policy.json');
   const value = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
   const requiredFrom = value.requiredFrom ?? null;
-  if (requiredFrom !== null && !/^\d{4}-\d{2}-\d{2}$/.test(requiredFrom)) throw new Error(`registry/auth-policy.json: requiredFrom must be YYYY-MM-DD or null, got ${JSON.stringify(requiredFrom)}`);
+  if (requiredFrom !== null && (typeof requiredFrom !== 'string' || !isDate(requiredFrom))) {
+    throw new Error(`registry/auth-policy.json: requiredFrom must be a valid YYYY-MM-DD date or null, got ${JSON.stringify(requiredFrom)}`);
+  }
   return { requiredFrom };
+}
+
+/** The design-system adoption policy file: required packages, house brand, and enforcement cut-off date. */
+export function readDesignPolicy() {
+  const file = path.join(REGISTRY, 'design-policy.json');
+  const value = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  const requiredFrom = value.requiredFrom ?? null;
+  if (requiredFrom !== null && (typeof requiredFrom !== 'string' || !isDate(requiredFrom))) {
+    throw new Error(`registry/design-policy.json: requiredFrom must be a valid YYYY-MM-DD date or null, got ${JSON.stringify(requiredFrom)}`);
+  }
+  return {
+    requiredPackages: Array.isArray(value.requiredPackages) ? value.requiredPackages : ['@pongpakbn/tokens', '@pongpakbn/ui'],
+    requiredDevPackages: Array.isArray(value.requiredDevPackages) ? value.requiredDevPackages : ['@pongpakbn/eslint-plugin', '@pongpakbn/stylelint-config'],
+    defaultBrand: typeof value.defaultBrand === 'string' ? value.defaultBrand : 'mono',
+    requiredFrom,
+  };
+}
+
+/**
+ * Mirrors authProblem(): every new Workspace project must adopt the design system (required runtime + lint packages)
+ * and use the house brand (`mono`) unless registration.brandException is documented. Existing active projects warn
+ * until design-policy.json's requiredFrom cut-off, then fail registry:check.
+ */
+export function designProblem(manifest, registration, { isNew = false, policy = readDesignPolicy(), today = new Date().toISOString().slice(0, 10) } = {}) {
+  if (!isNew && registration.status !== 'active') return null;
+  const ds = manifest?.designSystem ?? {};
+  const compliance = manifest?.compliance ?? {};
+  const issues = [];
+
+  const missingRuntime = (policy.requiredPackages ?? []).filter((pkg) => !ds[pkg]);
+  if (missingRuntime.length) issues.push(`missing required design packages: ${missingRuntime.join(', ')}`);
+
+  const hasDevPkg = (pkg) => {
+    if (ds[pkg]) return true;
+    if (pkg === '@pongpakbn/eslint-plugin' && compliance.eslintPlugin === true) return true;
+    if (pkg === '@pongpakbn/stylelint-config' && compliance.stylelintConfig === true) return true;
+    return false;
+  };
+  const missingDev = (policy.requiredDevPackages ?? []).filter((pkg) => !hasDevPkg(pkg));
+  if (missingDev.length) issues.push(`missing required lint packages: ${missingDev.join(', ')}`);
+
+  const brand = manifest?.brand ?? 'default';
+  if (policy.defaultBrand && brand !== policy.defaultBrand && !registration.brandException) {
+    issues.push(`brand "${brand}" is not the house brand "${policy.defaultBrand}" (add brandException to registration if intentional)`);
+  }
+
+  if (issues.length === 0) return null;
+  const message = `design policy: ${issues.join('; ')} (docs/architecture/08-governance.md, 8.14)`;
+  if (isNew) return { level: 'error', message: `${message}; a new registration must adopt the design system before it can be added` };
+  if (policy.requiredFrom !== null && today >= policy.requiredFrom) return { level: 'error', message: `${message}; required since ${policy.requiredFrom}` };
+  return { level: 'warning', message: policy.requiredFrom ? `${message}; required from ${policy.requiredFrom}` : message };
 }
 
 /**

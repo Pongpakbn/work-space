@@ -144,4 +144,26 @@ describe('handleAvatarRequest display name', () => {
       expect(d.fetchMock).not.toHaveBeenCalled();
     }
   });
+
+  it('allows http localhost origins only when config.allowLocalhost is true', async () => {
+    const localClient = {
+      projectId: 'local',
+      name: 'Local',
+      clientId: 'client-local',
+      redirectUris: ['http://localhost:4000/auth/callback'],
+      returnOrigins: ['http://localhost:4000'],
+    };
+    const devConfig = defineHubAuth({ siteUrl: 'http://localhost:4320', issuerUrl: ISSUER, publishableKey: 'pub', serviceRoleKey: 'service-secret', allowLocalhost: true });
+    const allowed = await handleAvatarRequest(
+      post({ displayName: 'Max' }, { origin: 'http://localhost:4000', token: 'local' }),
+      deps({ config: devConfig, clients: [localClient], verify: async () => ({ sub: 'user-1', client_id: 'client-local' }) }),
+    );
+    expect(allowed.status).toBe(200);
+
+    const denied = await handleAvatarRequest(
+      post({ displayName: 'Max' }, { origin: 'http://localhost:4000', token: 'local' }),
+      deps({ clients: [localClient], verify: async () => ({ sub: 'user-1', client_id: 'client-local' }) }),
+    );
+    expect(denied.status).toBe(403);
+  });
 });

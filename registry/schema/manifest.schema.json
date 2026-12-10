@@ -298,6 +298,56 @@
     "commit": {
       "type": "string",
       "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "auth": {
+      "description": "How the project handles sign-in (emitted by wds-manifest).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "workspace",
+            "custom",
+            "none"
+          ]
+        },
+        "packageVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+        }
+      }
+    },
+    "compliance": {
+      "description": "Build-time design system compliance summary emitted by wds-manifest.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eslintPlugin": {
+          "type": "boolean"
+        },
+        "stylelintConfig": {
+          "type": "boolean"
+        },
+        "strictTheme": {
+          "type": "boolean"
+        },
+        "wdsAllowCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "emojiViolations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "healthUrl": {
+      "description": "Optional public health check endpoint on the same origin as manifestUrl.",
+      "$ref": "#/$defs/siteUrl"
     }
   },
   "$defs": {

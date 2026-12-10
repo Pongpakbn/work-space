@@ -22,7 +22,7 @@ export interface ComboboxOption {
   disabled?: boolean;
 }
 
-const heights = { sm: 'h-control-sm', md: 'min-h-control-md', lg: 'min-h-control-lg' } as const;
+const heights = { sm: 'min-h-control-sm', md: 'min-h-control-md', lg: 'min-h-control-lg' } as const;
 
 interface BaseProps {
   options: ComboboxOption[];
@@ -77,14 +77,22 @@ export function Combobox(props: ComboboxProps) {
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [editing, setEditing] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const composing = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const isOpen = open && !isDisabled;
 
   const byValue = useMemo(() => new Map(options.map((o) => [o.value, o])), [options]);
   // Labels of selected options that are not in the current (server) result set are remembered.
   const known = useRef(new Map<string, ComboboxOption>());
-  for (const o of options) known.current.set(o.value, o);
+  useEffect(() => {
+    for (const o of options) known.current.set(o.value, o);
+    const keep = new Set([...selected, ...options.map((o) => o.value)]);
+    for (const key of known.current.keys()) {
+      if (!keep.has(key)) known.current.delete(key);
+    }
+  }, [options, selected]);
   const labelOf = (v: string) => (byValue.get(v) ?? known.current.get(v))?.label ?? v;
 
   const visible = useMemo(() => {
@@ -95,6 +103,7 @@ export function Combobox(props: ComboboxProps) {
 
   const enabled = visible.filter((o) => !o.disabled);
   const activeValue = active && enabled.some((o) => o.value === active) ? active : (enabled[0]?.value ?? null);
+  const activeIndex = activeValue ? visible.findIndex((o) => o.value === activeValue) : -1;
 
   const commit = (next: string[]) => {
     if (!controlled) setInner(next);
@@ -102,16 +111,22 @@ export function Combobox(props: ComboboxProps) {
     else (props as ComboboxSingleProps).onValueChange?.(next[0] ?? null);
   };
 
+  const closeMenu = () => {
+    setOpen(false);
+    setEditing(false);
+    setQuery('');
+  };
+
   const choose = (value: string) => {
     if (multiple) {
       commit(selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value]);
       setQuery('');
+      setEditing(false);
       onSearch?.('');
       inputRef.current?.focus();
     } else {
       commit([value]);
-      setQuery('');
-      setOpen(false);
+      closeMenu();
     }
   };
 
@@ -128,26 +143,38 @@ export function Combobox(props: ComboboxProps) {
       case 'ArrowDown': e.preventDefault(); move(1); break;
       case 'ArrowUp': e.preventDefault(); move(-1); break;
       case 'Enter':
-        if (open && activeValue) { e.preventDefault(); choose(activeValue); }
+        if (isOpen && activeValue) { e.preventDefault(); choose(activeValue); }
         break;
       case 'Escape':
-        if (open) { e.preventDefault(); setOpen(false); } else if (query) { setQuery(''); onSearch?.(''); }
+        if (isOpen) { e.preventDefault(); closeMenu(); } else if (query) { setQuery(''); setEditing(false); onSearch?.(''); }
         break;
       case 'Backspace':
         if (multiple && !query && selected.length) commit(selected.slice(0, -1));
         break;
-      case 'Tab': setOpen(false); break;
+      case 'Tab': closeMenu(); break;
     }
   };
 
-  useEffect(() => { if (!open) setActive(null); }, [open]);
+  useEffect(() => {
+    if (!isOpen) {
+      setActive(null);
+      setEditing(false);
+      setQuery('');
+    }
+  }, [isOpen]);
 
-  // Single mode shows the chosen label in the input while it is not being edited.
-  const shown = !multiple && selected[0] && !open && !query ? labelOf(selected[0]) : query;
+  useEffect(() => {
+    if (isOpen && activeIndex >= 0) {
+      document.getElementById(`${listId}-opt-${activeIndex}`)?.scrollIntoView?.({ block: 'nearest' });
+    }
+  }, [isOpen, activeIndex, listId]);
+
+  // Single mode keeps showing the chosen label until the user starts typing.
+  const shown = !multiple && selected[0] && !editing ? labelOf(selected[0]) : query;
   const clearable = !multiple && selected.length > 0 && !isDisabled && !required;
 
   return (
-    <P.Root open={open && !isDisabled} onOpenChange={setOpen}>
+    <P.Root open={isOpen} onOpenChange={(o) => (o ? setOpen(true) : closeMenu())}>
       <P.Anchor asChild>
         <div
           data-slot="control"
@@ -162,10 +189,10 @@ export function Combobox(props: ComboboxProps) {
             ref={inputRef}
             id={inputId}
             role="combobox"
-            aria-expanded={open}
-            aria-controls={open ? listId : undefined}
+            aria-expanded={isOpen}
+            aria-controls={isOpen ? listId : undefined}
             aria-autocomplete="list"
-            aria-activedescendant={open && activeValue ? `${listId}-${activeValue}` : undefined}
+            aria-activedescendant={isOpen && activeIndex >= 0 ? `${listId}-opt-${activeIndex}` : undefined}
             aria-invalid={isInvalid || undefined}
             aria-describedby={field?.describedBy}
             aria-label={props['aria-label']}
@@ -174,7 +201,7 @@ export function Combobox(props: ComboboxProps) {
             disabled={isDisabled}
             value={shown}
             placeholder={multiple && selected.length ? undefined : (placeholder ?? t.searchPlaceholder)}
-            onChange={(e) => { setQuery(e.target.value); setOpen(true); onSearch?.(e.target.value); }}
+            onChange={(e) => { setEditing(true); setQuery(e.target.value); setOpen(true); onSearch?.(e.target.value); }}
             onFocus={(e) => { if (!multiple) e.currentTarget.select(); }}
             onClick={() => !isDisabled && setOpen(true)}
             onCompositionStart={() => { composing.current = true; }}
@@ -184,12 +211,16 @@ export function Combobox(props: ComboboxProps) {
           />
           {loading && <Spinner />}
           {clearable && (
-            <button type="button" aria-label={t.clearSelection} onClick={(e) => { e.stopPropagation(); commit([]); inputRef.current?.focus(); }} className="wds-focus-ring flex shrink-0 items-center rounded-control-sm text-text-secondary hover:text-text-primary pointer-coarse:min-h-touch-target">
+            <button type="button" aria-label={t.clearSelection} onClick={(e) => { e.stopPropagation(); commit([]); setQuery(''); setEditing(false); inputRef.current?.focus(); }} className="wds-focus-ring flex shrink-0 items-center rounded-control-sm text-text-secondary hover:text-text-primary pointer-coarse:min-h-touch-target">
               <XIcon size="sm" />
             </button>
           )}
           <ChevronDownIcon size="sm" aria-hidden="true" className="shrink-0 text-text-secondary" />
           {name && selected.map((v) => <input key={v} type="hidden" name={name} value={v} />)}
+          {/* Keep the live region mounted outside the portal so screen readers reliably announce initial results. */}
+          <p role="status" className="sr-only">
+            {isOpen ? (loading ? t.loading : visible.length ? format(t.resultsCount, { count: visible.length }) : (emptyText ?? t.noResults)) : ''}
+          </p>
         </div>
       </P.Anchor>
       <P.Portal>
@@ -203,13 +234,13 @@ export function Combobox(props: ComboboxProps) {
           onInteractOutside={(e) => { if ((e.target as Node) && inputRef.current?.parentElement?.contains(e.target as Node)) e.preventDefault(); }}
           className="wds-anim-pop z-dropdown max-h-(--radix-popover-content-available-height) w-(--radix-popover-trigger-width) overflow-y-auto rounded-container-sm border border-border-subtle bg-surface-overlay p-inset-xs text-text-primary shadow-overlay"
         >
-          <ul id={listId} role="listbox" aria-multiselectable={multiple || undefined} aria-label={props['aria-label'] ?? undefined} aria-labelledby={props['aria-label'] ? undefined : `${inputId}`} className="m-0 list-none p-0">
-            {visible.map((o) => {
+          <ul id={listId} role="listbox" aria-multiselectable={multiple || undefined} aria-label={props['aria-label'] ?? t.results} className="m-0 list-none p-0">
+            {visible.map((o, idx) => {
               const isSel = selected.includes(o.value);
               return (
                 <li
                   key={o.value}
-                  id={`${listId}-${o.value}`}
+                  id={`${listId}-opt-${idx}`}
                   role="option"
                   aria-selected={isSel}
                   aria-disabled={o.disabled || undefined}
@@ -227,8 +258,6 @@ export function Combobox(props: ComboboxProps) {
             })}
           </ul>
           {!visible.length && !loading && <p className="px-inline-md py-inset-sm text-body-sm text-text-secondary">{emptyText ?? t.noResults}</p>}
-          {/* Announces result count changes to screen readers without moving focus. */}
-          <p role="status" className="sr-only">{loading ? t.loading : visible.length ? format(t.resultsCount, { count: visible.length }) : (emptyText ?? t.noResults)}</p>
         </P.Content>
       </P.Portal>
     </P.Root>

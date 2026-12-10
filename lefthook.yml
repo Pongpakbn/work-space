@@ -1,0 +1,32 @@
+# Local git hooks (https://github.com/evilmartians/lefthook)
+# Install once: npx lefthook install
+
+pre-commit:
+  parallel: true
+  commands:
+    no-emoji:
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md,yml,yaml,html}"
+      run: |
+        node -e '
+          const fs = require("node:fs");
+          const re = /\p{Extended_Pictographic}/u;
+          let bad = 0;
+          for (const f of process.argv.slice(1)) {
+            if (f === "package-lock.json" || !fs.existsSync(f)) continue;
+            fs.readFileSync(f, "utf8").split(/\r?\n/).forEach((line, i) => {
+              if (re.test(line)) { console.error(`emoji violation: ${f}:${i + 1}`); bad++; }
+            });
+          }
+          if (bad) process.exit(1);
+        ' {staged_files}
+    token-lint:
+      glob: "{packages/tokens/src/**,packages/brands/**/tokens/**,tools/token-lint/**}"
+      run: npm run tokens:lint
+    registry-test:
+      glob: "{registry/**,tools/registry/**}"
+      run: npm run registry:test
+
+pre-push:
+  commands:
+    packages-test:
+      run: npm run packages:test

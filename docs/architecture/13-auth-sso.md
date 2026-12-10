@@ -85,25 +85,38 @@ uses its UI and core, and keeps hub-only server code inside `apps/workspace` (it
 
 | Entry point | Runs in | Contents |
 |---|---|---|
-| `@pongpakbn/auth` (core) | anywhere | `isAllowedRedirect(url, allowlist)`, `sanitizeNextPath(path)` (ported from vaultessed `src/lib/auth.ts`), PKCE and state helpers, `verifyAccessToken()` (JWKS via `jose`, cached; checks `iss`, `aud`, `exp`, `client_id`, `wds_projects`), types `WorkspaceUser`, `WorkspaceSession` |
-| `@pongpakbn/auth/next` | Next.js 16 server | `createWorkspaceAuth(config)` returns `{ proxy, handlers, getSession, requireUser, getAccessToken }`. `proxy` is composable with an existing proxy (vaultessed and riphsa keep their CSP nonce code). `handlers` = route handlers for `/auth/callback`, `/auth/logout`, `/auth/token`. Fails closed: production without config answers 503, like riphsa does today. A provider outage (key set or token endpoint unreachable) is a 503 that keeps the cookies, never a sign-out; only a token or refresh token the provider refuses ends the session. Sign-out refreshes an expired access token first and reports a failed revoke (502) instead of clearing cookies, so a session never stays alive in other projects unseen |
-| `@pongpakbn/auth/react` | client | `<WorkspaceSessionProvider user>` (fed by the server; no tokens in props), `useWorkspaceUser()`, `signOutHref()` |
-| `@pongpakbn/auth/supabase` | server and client | Only for projects whose data lives in the identity project (vaultessed today): `createServerDataClient()` and `createBrowserDataClient()` built with supabase-js's `accessToken` option, so PostgREST and RLS see the OAuth access token. The browser one gets its token from `/auth/token` and keeps it in memory only |
-| `@pongpakbn/auth/ui` | client | Presentational components built only from `@pongpakbn/ui`, `@pongpakbn/icons` and tokens; they take callbacks and state, never import Supabase, so Storybook and tests run without a backend: `AuthCard`, `LoginForm`, `RegisterForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `CheckEmailNotice`, `ConsentScreen`, `AccessDenied`, `SigningIn` (redirect interstitial), `AccountMenu`, `SignOutButton` |
+| `@pongpakbn/auth` | client / anywhere | Presentational UI components built only from `@pongpakbn/ui`, `@pongpakbn/icons`, `@pongpakbn/cat-avatars` and tokens (`AuthLayout`, `SignInScreen`, `RegisterScreen`, `ForgotPasswordScreen`, `ResetPasswordScreen`, `ConsentScreen`, `AccessDeniedScreen`, `SignedOutScreen`, `AccountScreen`, `AccountMenu`), `AuthI18nProvider`, shared types (`AuthUser`, `WorkspaceSession`, `RegisteredProject`) |
+| `@pongpakbn/auth/core` | anywhere | `isAllowedRedirect(url, allowlist)`, `sanitizeNextPath(path)`, PKCE and state helpers, cookie/policy helpers, `AuthConfigError` |
+| `@pongpakbn/auth/config` | server | `defineProjectAuth()`, `readProjectAuthEnv(process.env, projectId)`, `defineHubAuth()`, `readHubAuthEnv()` |
+| `@pongpakbn/auth/next` | Next.js 16 server | `createAuthRouteHandler(config)` (catch-all `/auth/[...action]` handler) and `createAuthRoutes(config)` (individual `login`, `callback`, `logout`, `token` handlers), `authProxy(request, config)` (composable with CSP middleware; `/wds-workspace.json` is always public), `applyAuthCookies()`, `getSession()`, `requireSession()`, `verifyJwt()` (JWKS cached; checks `iss`, `aud`, `exp`, `client_id`), `createAuthedFetch()`. Fails closed: production without config returns 503 |
+| `@pongpakbn/auth/browser` | client | Browser token/session helpers for apps calling authenticated APIs or Supabase data clients |
+| `@pongpakbn/auth/hub` | `apps/workspace` server | Hub-only Supabase OAuth consent, global logout, and session helpers |
 
-Dependencies: `jose`. Peers: `next@16`, `react@19`, `@supabase/supabase-js` (optional, only for `/supabase`), `@pongpakbn/ui`.
+Dependencies: `jose`. Peers: `@pongpakbn/themes`, `react@19`, `react-dom@19`.
 
 Project configuration (one object, read from env, validated at startup):
 
 ```ts
-// lib/auth.ts in a project
-export const auth = createWorkspaceAuth({
-  projectId: 'riphsa',                       // = registry id
-  access: 'members',                         // 'open' | 'members'; must match the registration
-  protect: { exact: ['/'], prefixes: ['/article', '/chat', '/review'] },
-  publicPaths: ['/api/health'],
-  // from env: WDS_AUTH_ISSUER, WDS_AUTH_CLIENT_ID, WDS_AUTH_CLIENT_SECRET, WDS_HUB_URL, NEXT_PUBLIC_APP_URL
-});
+// src/lib/auth.ts in a project
+import { defineProjectAuth, readProjectAuthEnv } from '@pongpakbn/auth/config';
+
+const env = readProjectAuthEnv(process.env, 'riphsa');
+export const authConfig = env
+  ? defineProjectAuth({
+      ...env,
+      protectedPaths: ['/'],
+      publicPaths: ['/api/health', '/wds-workspace.json'],
+    })
+  : null;
+```
+
+Catch-all route handler (`src/app/auth/[...action]/route.ts`):
+
+```ts
+import { createAuthRouteHandler } from '@pongpakbn/auth/next';
+import { authConfig } from '@/lib/auth';
+
+export const { GET, POST } = createAuthRouteHandler(authConfig);
 ```
 
 ## 13.6 Sign-in flow
@@ -257,16 +270,10 @@ Three checks, each exact:
    The client id is public; the secret never enters git. The redirect URIs here must equal those in Supabase; `registry:check`
    cannot read Supabase, so a mismatch shows up as an IdP error in the first sign-in (documented in the guide).
 2. **Supabase** (owner): create one confidential OAuth client per environment with exactly those URIs.
-3. **Project**: install `@pongpakbn/auth`, add `lib/auth.ts` (13.5), wire `proxy.ts` and the three route handlers, put
-   `AccountMenu` in the app header, remove any own login pages (keep their routes as 308 redirects to `/`).
-4. **Env** (names in `.env.example`, values in Vercel): `WDS_AUTH_ISSUER`, `WDS_AUTH_CLIENT_ID`, `WDS_AUTH_CLIENT_SECRET`
-   (server only), `WDS_HUB_URL`, `NEXT_PUBLIC_APP_URL`.
-5. **Manifest**: the manifest script adds `"auth": { "provider": "workspace" }` when `@pongpakbn/auth` is installed (version is
-   already read from `node_modules`). The Workspace shows a Sign-in state per project: Workspace / Own login / None.
-6. **Enforcement**: a registration a branch **adds** without an `auth` block fails `registry:check` at once. An existing
-   `active` registration without one is a warning until `requiredFrom` in `registry/auth-policy.json` (the owner sets it,
-   `null` until the cut-over is verified), and an error from that day on. That is how "every project must use this login"
-   is kept true. Rule: `authProblem` in `tools/registry/lib.mjs`.
+3. **Project**: install `@pongpakbn/auth`, add `src/lib/auth.ts` (13.5), wire `src/proxy.ts` (`authProxy` + `applyAuthCookies`) and the catch-all route handler `src/app/auth/[...action]/route.ts` (`createAuthRouteHandler`, or mount `createAuthRoutes` on individual routes), put `AccountMenu` in the app header, and remove any own login pages (keep their routes as 308 redirects to `/`). Ensure `/wds-workspace.json` stays public (never redirected by auth middleware).
+4. **Env** (names in `.env.example`, values in Vercel): `WDS_AUTH_APP_URL`, `WDS_AUTH_HUB_URL`, `WDS_AUTH_ISSUER_URL`, `WDS_AUTH_CLIENT_ID`, `WDS_AUTH_CLIENT_SECRET` (server only), and optionally `WDS_AUTH_ALLOWED_USER_IDS`. Run `node tools/registry/onboard.mjs --id <id> --url <https://...> --repo <https://...>` in `work-space` to provision the OAuth client, grant package access, and generate `registry/projects/<id>.json`.
+5. **Manifest**: `npx wds-manifest` (from `@pongpakbn/workspace-kit`) emits `"auth": { "provider": "workspace", "packageVersion": "..." }` and `"compliance": { ... }` automatically when `@pongpakbn/auth` is installed. The Workspace portal shows Sign-in and Design compliance per project.
+6. **Enforcement**: a registration a branch **adds** without an `auth` block fails `registry:check` at once. An existing `active` registration without one is a warning until `requiredFrom` in `registry/auth-policy.json` (active since `2026-12-10`), and an error from that day on. Design system adoption is similarly governed by `registry/design-policy.json` (`designProblem` in `tools/registry/lib.mjs`).
 7. Docs: a new section "Sign-in" in `docs/guides/joining-the-workspace.md` with these steps, a working reference (riphsa,
    the smallest), the checklist line, and the known problems (redirect mismatch, preview URLs, clock skew).
 

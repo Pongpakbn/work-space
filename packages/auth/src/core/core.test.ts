@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { authPolicy, hasAccess, isProtectedPath, matchesPath } from './policy.js';
 import { classifyAuthError, mapAuthError } from './errors.js';
+import { parseCookies, serializeCookie } from './cookies.js';
 import { createLoginTransaction, parseTransaction, serializeTransaction, transactionExpired } from './transaction.js';
 import { validateConfirmPassword, validateDisplayName, validateEmail, validateNewPassword, validateUsername } from './validation.js';
 
@@ -47,10 +48,28 @@ describe('auth error mapping', () => {
     expect(mapAuthError('Invalid login credentials')).toBe('auth.error.signIn.invalid');
     expect(mapAuthError('Email not confirmed')).toBe('auth.error.signIn.invalid');
     expect(mapAuthError('email rate limit exceeded')).toBe('auth.error.rateLimited');
+    expect(mapAuthError('rate_limited')).toBe('auth.error.rateLimited');
     expect(mapAuthError('Failed to fetch')).toBe('auth.error.network');
+    expect(mapAuthError('network')).toBe('auth.error.network');
+    expect(mapAuthError('unavailable')).toBe('auth.error.unavailable');
+    expect(mapAuthError('offline')).toBe('auth.error.offline');
     expect(mapAuthError('some internal detail')).toBe('auth.error.generic');
     expect(mapAuthError({ code: 'otp_expired', message: 'Token has expired' })).toBe('auth.error.generic');
     expect(classifyAuthError('Invalid login credentials')).toBe('invalid_credentials');
+  });
+});
+
+describe('cookies', () => {
+  it('returns a null-prototype map and keeps the first value for duplicate cookie names', () => {
+    const parsed = parseCookies('a=first; a=second; b=val%2Fue');
+    expect(Object.getPrototypeOf(parsed)).toBeNull();
+    expect(parsed.a).toBe('first');
+    expect(parsed.b).toBe('val/ue');
+  });
+
+  it('emits HttpOnly exactly once', () => {
+    const cookie = serializeCookie('__Host-wds-at', 'tok', { secure: true, maxAge: 60 });
+    expect(cookie.match(/HttpOnly/g)).toHaveLength(1);
   });
 });
 

@@ -1,7 +1,7 @@
 'use client';
 // Textarea — contract: docs/architecture/05 §Textarea. With maxLength + showCount, the visible counter
 // is linked via aria-describedby, and a polite live region speaks only at 80%, 90% and 100%.
-import { useId, useState, type ComponentProps } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentProps } from 'react';
 import { cn } from '../lib/cn.js';
 import { format, useWdsI18n } from '../i18n/provider.js';
 import { controlBox, useField } from './field.js';
@@ -23,6 +23,20 @@ export function Textarea({ showCount = false, maxLength, invalid, rows = 3, clas
   const counting = showCount && maxLength !== undefined;
   const crossed = counting ? THRESHOLDS.filter((th) => text.length >= Math.ceil(maxLength * th)).length : 0;
 
+  // Speak only when crossing a higher threshold (80%, 90%, 100%), not on every subsequent keystroke.
+  const prevCrossed = useRef(crossed);
+  const [liveMessage, setLiveMessage] = useState('');
+  useEffect(() => {
+    if (counting && crossed > prevCrossed.current) {
+      setLiveMessage(format(t.characterLimit, { remaining: Math.max(0, maxLength - text.length) }));
+    } else if (!counting || crossed === 0) {
+      setLiveMessage('');
+    }
+    prevCrossed.current = crossed;
+  }, [counting, crossed, maxLength, text.length, t.characterLimit]);
+
+  const ariaDescribedBy = [field?.describedBy, counting ? countId : undefined, props['aria-describedby']].filter(Boolean).join(' ') || undefined;
+
   return (
     <div className="flex flex-col gap-stack-xs">
       <textarea
@@ -34,15 +48,15 @@ export function Textarea({ showCount = false, maxLength, invalid, rows = 3, clas
         disabled={disabled ?? field?.disabled}
         required={required ?? field?.required}
         aria-invalid={isInvalid || undefined}
-        aria-describedby={[field?.describedBy, counting ? countId : undefined].filter(Boolean).join(' ') || undefined}
         onChange={(e) => {
           if (value === undefined) setInner(e.target.value);
           onChange?.(e);
         }}
         data-slot="control"
         data-invalid={isInvalid}
-        className={cn(controlBox, 'min-h-control-lg resize-y px-inline-md py-inset-xs text-body-md outline-none placeholder:text-control-placeholder', className)}
+        className={cn(controlBox, 'wds-focus-ring min-h-control-lg resize-y px-inline-md py-inset-xs text-body-md placeholder:text-control-placeholder', className)}
         {...props}
+        aria-describedby={ariaDescribedBy}
       />
       {counting && (
         <>
@@ -50,7 +64,7 @@ export function Textarea({ showCount = false, maxLength, invalid, rows = 3, clas
             {format(t.characterCount, { count: text.length, max: maxLength })}
           </p>
           <span aria-live="polite" className="sr-only">
-            {crossed > 0 ? format(t.characterLimit, { remaining: maxLength - text.length }) : ''}
+            {liveMessage}
           </span>
         </>
       )}

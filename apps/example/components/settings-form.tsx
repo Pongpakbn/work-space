@@ -18,12 +18,17 @@ export function SettingsForm({ t, lang }: { t: Messages['settings']; lang: Lang 
   const [summary, setSummary] = useState(false);
   const [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const summaryRef = useRef<HTMLDivElement>(null);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [failedSubmits, setFailedSubmits] = useState(0);
 
   // Move focus to the error summary after it renders (every failed submit).
   useEffect(() => {
     if (failedSubmits) summaryRef.current?.focus();
   }, [failedSubmits]);
+
+  useEffect(() => () => {
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+  }, []);
 
   const validate = (field?: FieldName): Errors => {
     const all: Errors = {
@@ -34,8 +39,15 @@ export function SettingsForm({ t, lang }: { t: Messages['settings']; lang: Lang 
     return field ? { ...errors, [field]: all[field] } : all;
   };
 
-  const onSubmit = async (e: FormEvent) => {
+  const onBlurField = (field: FieldName) => {
+    const next = validate(field);
+    setErrors(next);
+    if (!Object.values(next).some(Boolean)) setSummary(false);
+  };
+
+  const onSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (state === 'saving') return;
     const next = validate();
     setErrors(next);
     if (Object.values(next).some(Boolean)) {
@@ -46,8 +58,22 @@ export function SettingsForm({ t, lang }: { t: Messages['settings']; lang: Lang 
     }
     setSummary(false);
     setState('saving');
-    await new Promise((r) => setTimeout(r, 900));
-    setState('saved');
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => {
+      saveTimerRef.current = null;
+      setState('saved');
+    }, 900);
+  };
+
+  const onReset = () => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    setV(INITIAL);
+    setErrors({});
+    setSummary(false);
+    setState('idle');
   };
 
   const message: Record<FieldName, string> = { name: t.nameError, email: t.emailError, budget: t.budgetError };
@@ -70,7 +96,7 @@ export function SettingsForm({ t, lang }: { t: Messages['settings']; lang: Lang 
       {state === 'saved' && <Alert role="status" tone="success" title={t.savedTitle}>{t.savedBody}</Alert>}
 
       <Field id="settings-name" label={t.name} hint={t.nameHint} required error={errorFor('name')}>
-        <Input value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} onBlur={() => setErrors(validate('name'))} />
+        <Input value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} onBlur={() => onBlurField('name')} />
       </Field>
 
       <Field id="settings-email" label={t.email} required error={errorFor('email')}>
@@ -80,18 +106,18 @@ export function SettingsForm({ t, lang }: { t: Messages['settings']; lang: Lang 
           placeholder="name@example.com"
           value={v.email}
           onChange={(e) => setV({ ...v, email: e.target.value })}
-          onBlur={() => setErrors(validate('email'))}
+          onBlur={() => onBlurField('email')}
         />
       </Field>
 
       <Field id="settings-budget" label={t.budget} hint={t.budgetHint} error={errorFor('budget')}>
-        <AmountInput currency="THB" value={v.budget} onValueChange={({ value }) => setV({ ...v, budget: value })} onBlur={() => setErrors(validate('budget'))} />
+        <AmountInput currency="THB" value={v.budget} onValueChange={({ value }) => setV({ ...v, budget: value })} onBlur={() => onBlurField('budget')} />
       </Field>
 
       <Switch checked={v.notify} onCheckedChange={(notify) => setV({ ...v, notify })} label={t.notify} description={t.notifyHint} />
 
       <div className="flex flex-wrap justify-end gap-inline-sm border-t border-border-subtle pt-inset-md">
-        <Button variant="ghost" onClick={() => { setV(INITIAL); setErrors({}); setSummary(false); setState('idle'); }}>
+        <Button variant="ghost" onClick={onReset}>
           {t.reset}
         </Button>
         <Button type="submit" loading={state === 'saving'} loadingLabel={t.saving}>

@@ -34,17 +34,19 @@ export function usageTone(ratio: number, warnAt = 0.8, dangerAbove = 1): Progres
 
 export function UsageMeter({ value, max, label, labelHidden = false, warnAt = 0.8, dangerAbove = 1, tone, size = 'md', className }: UsageMeterProps) {
   const { locale } = useWdsI18n();
+  const safeMax = max > 0 ? max : 100;
   const ratio = max > 0 ? value / max : 0;
   const pct = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(ratio);
   const resolved = tone ?? usageTone(ratio, warnAt, dangerAbove);
+  const barValue = max > 0 ? Math.min(Math.max(value, 0), max) : 0;
   return (
     <div data-slot="usage-meter" data-tone={resolved} className={cn('flex flex-col gap-stack-xs', className)}>
       <div className="flex items-baseline justify-between gap-inline-sm">
         {labelHidden ? <span /> : <span aria-hidden="true" className="text-label-md text-text-secondary">{label}</span>}
-        {/* The true value, which may pass 100%; the bar itself is clamped. */}
-        <span className="text-label-md text-text-primary tabular-nums">{pct}</span>
+        {/* The true value, which may pass 100%; the bar itself is clamped and announces pct via aria-valuetext. */}
+        <span aria-hidden="true" className="text-label-md text-text-primary tabular-nums">{pct}</span>
       </div>
-      <Progress value={Math.min(Math.max(value, 0), max)} max={max} label={`${label} ${pct}`} labelHidden tone={resolved} size={size} />
+      <Progress value={barValue} max={safeMax} label={label} valueText={pct} labelHidden tone={resolved} size={size} />
     </div>
   );
 }

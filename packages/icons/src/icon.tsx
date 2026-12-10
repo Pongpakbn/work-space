@@ -25,6 +25,7 @@ const pascal = (s: string) => s.replace(/(^|-)(\w)/g, (_, __, c: string) => c.to
 export function createIcon(name: string, shapes: ReactNode, { directional = false }: { directional?: boolean } = {}) {
   function Icon({ size = 'md', label, style, strokeWidth = 1.75, ...props }: IconProps) {
     const dim = SIZE[size];
+    const named = Boolean(label || props['aria-label'] || props['aria-labelledby']);
     return (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -38,9 +39,9 @@ export function createIcon(name: string, shapes: ReactNode, { directional = fals
         data-slot="icon"
         data-icon={name}
         data-directional={directional || undefined}
-        role={label ? 'img' : undefined}
+        role={named ? 'img' : undefined}
         aria-label={label}
-        aria-hidden={label ? undefined : true}
+        aria-hidden={named ? undefined : true}
         style={{ width: dim, height: dim, flexShrink: 0, ...style }}
         {...props}
       >

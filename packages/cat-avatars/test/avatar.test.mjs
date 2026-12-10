@@ -47,6 +47,9 @@ test('named images, custom sizes, custom colors and DOM attributes survive SSR',
   assert.match(html, /class="profile"/);
   assert.match(html, /loading="lazy"/);
   assert.match(html, /data-user="42"/);
+  const ariaNamed = render({ 'aria-label': 'User profile' });
+  assert.match(ariaNamed, /aria-label="User profile"/);
+  assert.doesNotMatch(ariaNamed, /alt=""/);
 });
 
 test('asset URLs work under an app base path and a shared CDN without server filesystem URLs', () => {
@@ -90,5 +93,6 @@ test('the asset-copy command is portable, idempotent, and checks conflicts befor
     const resolved = fs.realpathSync(dir);
     if (!resolved.startsWith(fs.realpathSync(tempRoot) + path.sep)) throw new Error('Temporary cleanup escaped the test directory.');
     fs.rmSync(resolved, { recursive: true, force: true });
+    if (fs.existsSync(tempRoot) && fs.readdirSync(tempRoot).length === 0) fs.rmdirSync(tempRoot);
   }
 });

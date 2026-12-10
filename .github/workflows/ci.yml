@@ -36,16 +36,20 @@ jobs:
       - name: Build packages
         run: npm run packages:build
 
-      # 3. Unit tests: icons, themes, ui (jsdom + axe), eslint-plugin, stylelint-config. The browser tests run in the
+      # 3. Typecheck every workspace package that defines a typecheck script.
+      - name: Typecheck workspaces
+        run: npm run typecheck --workspaces --if-present
+
+      # 4. Unit tests: icons, themes, ui (jsdom + axe), eslint-plugin, stylelint-config. The browser tests run in the
       #    storybook job below.
       - name: Test packages
         run: npm run packages:test
 
-      # 4. The example app must still build against the packages.
+      # 5. The example app must still build against the packages.
       - name: Build example app
         run: npm run build --workspace @pongpakbn/example
 
-      # 5. The Workspace site (static export from the committed registry data, plus Storybook at /storybook/) must
+      # 6. The Workspace site (static export from the committed registry data, plus Storybook at /storybook/) must
       #    still build.
       - name: Build Workspace site
         run: npm run build --workspace @pongpakbn/workspace
@@ -97,9 +101,37 @@ jobs:
       - run: npm ci
       - name: Changeset present?
         run: |
-          changed=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'packages/*/src' 'packages/*/svg' 'packages/brands' ':!**/*.test.*' ':!**/*.stories.*' | head -1)
+          changed=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- \
+            'packages/*/src' 'packages/*/svg' 'packages/*/assets' 'packages/*/scripts' \
+            'packages/brands' 'packages/fonts/styles.css' 'packages/stylelint-config/index.js' \
+            'packages/illustrations/art/catalog.json' 'packages/tokens/build' \
+            ':!**/*.test.*' ':!**/*.stories.*' | head -1)
           if [ -n "$changed" ]; then
             npx changeset status --since=origin/${{ github.base_ref }}
           else
             echo "No published-package source changes; no changeset needed."
           fi
+
+  registry-check:
+    # Gate PRs that touch registry/ by validating changed/added registrations without failing on unrelated sites.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check changed registry files
+        run: |
+          changed=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'registry/' | head -1)
+          if [ -z "$changed" ]; then
+            echo "No registry changes; skipping registry:check."
+            exit 0
+          fi
+          npm ci --ignore-scripts
+          npm run registry:test
+          npm run registry:check -- --only-changed --base origin/${{ github.base_ref }}

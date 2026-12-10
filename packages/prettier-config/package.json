@@ -1,0 +1,38 @@
+{
+  "name": "@pongpakbn/prettier-config",
+  "version": "0.1.0",
+  "description": "Shared Prettier configuration for Workspace projects, with optional prettier-plugin-tailwindcss wiring.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/config.test.mjs"
+  },
+  "peerDependencies": {
+    "prettier": "^3.0.0",
+    "prettier-plugin-tailwindcss": "^0.6.0 || ^0.7.0"
+  },
+  "peerDependenciesMeta": {
+    "prettier": {
+      "optional": true
+    },
+    "prettier-plugin-tailwindcss": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pongpakbn/work-space.git",
+    "directory": "packages/prettier-config"
+  }
+}

@@ -5,7 +5,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Alert, Badge, Button, Card, Field, Input, List, ListItem, Modal, ModalBody, ModalClose, ModalContent, ModalDescription, ModalFooter, ModalHeader, ModalTitle, ModalTrigger, Stack } from '@pongpakbn/ui';
 import { ExternalLinkIcon } from '@pongpakbn/icons';
 import type { AuthFieldErrorKey, AuthFormErrorKey, AuthUser } from '../core/types.js';
-import { validateConfirmPassword, validateDisplayName, validateNewPassword, validateRequiredPassword } from '../core/validation.js';
+import { PASSWORD_MAX, PASSWORD_MIN, validateConfirmPassword, validateDisplayName, validateNewPassword, validateRequiredPassword } from '../core/validation.js';
 import { useAuthI18n } from '../i18n/provider.js';
 import { ErrorSummary } from './error-summary.js';
 import { AvatarGrid } from './avatar-grid.js';
@@ -84,14 +84,23 @@ function ProfileSection({ user, avatars, saveProfile }: Pick<AccountPageProps, '
     }
     setSaving(true);
     setFormError(undefined);
-    const result = await saveProfile({ displayName: displayName.trim(), ...(avatars && avatar ? { avatar } : {}) });
+    let result: AuthActionResult;
+    try {
+      result = await saveProfile({ displayName: displayName.trim(), ...(avatars && avatar ? { avatar } : {}) });
+    } catch {
+      setSaving(false);
+      setFormError('auth.error.network');
+      return;
+    }
     setSaving(false);
     if (result.ok) {
       setSaved(true);
       return;
     }
-    if (result.fieldErrors?.displayName) setError(result.fieldErrors.displayName);
-    else setFormError(result.error ?? 'auth.error.generic');
+    if (result.fieldErrors?.displayName) {
+      setError(result.fieldErrors.displayName);
+      focusField('account-display-name');
+    } else setFormError(result.error ?? 'auth.error.generic');
   };
 
   return (
@@ -118,7 +127,7 @@ function ProfileSection({ user, avatars, saveProfile }: Pick<AccountPageProps, '
           {user.email && (
             <div>
               <dt className="text-label-md text-text-secondary">{t('auth.account.email.label')}</dt>
-              <dd className="m-0 text-body-md text-text-primary" style={{ overflowWrap: 'anywhere' }}>{user.email}</dd>
+              <dd className="m-0 text-body-md text-text-primary" lang="en" dir="ltr" style={{ overflowWrap: 'anywhere' }}>{user.email}</dd>
             </div>
           )}
         </dl>
@@ -164,7 +173,14 @@ function PasswordSection({ changePassword }: Pick<AccountPageProps, 'changePassw
     }
     setSubmitting(true);
     setFormError(undefined);
-    const result = await changePassword(values);
+    let result: AuthActionResult;
+    try {
+      result = await changePassword(values);
+    } catch {
+      setSubmitting(false);
+      setFormError('auth.error.network');
+      return;
+    }
     setSubmitting(false);
     if (result.ok) {
       setValues({ currentPassword: '', password: '', confirmPassword: '' });
@@ -173,8 +189,9 @@ function PasswordSection({ changePassword }: Pick<AccountPageProps, 'changePassw
     }
     if (result.fieldErrors) {
       setErrors(result.fieldErrors as typeof next);
-      const first = (Object.keys(result.fieldErrors) as PasswordKey[]).find((key) => result.fieldErrors?.[key]);
-      if (first) focusField(ids[first]);
+      const invalidServer = (Object.keys(result.fieldErrors) as PasswordKey[]).filter((key) => result.fieldErrors?.[key]);
+      if (invalidServer.length >= 2) requestAnimationFrame(() => summary.current?.focus());
+      else if (invalidServer[0]) focusField(ids[invalidServer[0]]);
     } else setFormError(result.error ?? 'auth.error.generic');
   };
 
@@ -187,7 +204,7 @@ function PasswordSection({ changePassword }: Pick<AccountPageProps, 'changePassw
         {formError && <Alert tone="danger" title={t(`${formError}.title`)} role="alert">{t(`${formError}.body`)}</Alert>}
         <Stack gap="md">
           {(['currentPassword', 'password', 'confirmPassword'] as const).map((key) => (
-            <PasswordField key={key} id={ids[key]} name={key} label={labels[key]} autoComplete={key === 'currentPassword' ? 'current-password' : 'new-password'} value={values[key]} readOnly={submitting} error={errors[key] ? t(errors[key] as string) : undefined} onChange={set(key)} />
+            <PasswordField key={key} id={ids[key]} name={key} label={labels[key]} autoComplete={key === 'currentPassword' ? 'current-password' : 'new-password'} value={values[key]} readOnly={submitting} error={errors[key] ? t(errors[key] as string, { min: PASSWORD_MIN, max: PASSWORD_MAX }) : undefined} onChange={set(key)} />
           ))}
         </Stack>
         <div className="flex flex-col gap-stack-sm sm:flex-row sm:items-center sm:justify-end">
@@ -229,15 +246,24 @@ function DeleteSection({ user, deleteAccount, deletedHref = '/logged-out/?delete
     setDeleting(true);
     setFailed(false);
     setPasswordError(undefined);
-    const result = await deleteAccount({ email: email.trim().toLowerCase(), password });
+    let result: AuthActionResult;
+    try {
+      result = await deleteAccount({ email: email.trim().toLowerCase(), password });
+    } catch {
+      setDeleting(false);
+      setFailed(true);
+      return;
+    }
     if (result.ok) {
       if (onDeleted) onDeleted();
       else window.location.assign(deletedHref);
       return;
     }
     setDeleting(false);
-    if (result.fieldErrors?.password) setPasswordError(result.fieldErrors.password);
-    else setFailed(true);
+    if (result.fieldErrors?.password) {
+      setPasswordError(result.fieldErrors.password);
+      focusField('account-delete-password');
+    } else setFailed(true);
   };
 
   return (

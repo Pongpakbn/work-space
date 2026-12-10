@@ -46,7 +46,8 @@ export function Tag({ children, selected = false, onSelectedChange, onRemove, re
     );
   }
 
-  const label = removeLabel ?? (typeof children === 'string' ? children : '');
+  const label = (removeLabel ?? (typeof children === 'string' ? children : '')).trim();
+  const removeAriaLabel = label ? format(t.remove, { label }) : t.close;
   return (
     <span data-slot="tag" className={cn(base, sizes[size], tone, onRemove && 'pe-inset-xs', disabled && 'text-disabled-foreground', className)}>
       {icon}
@@ -54,7 +55,7 @@ export function Tag({ children, selected = false, onSelectedChange, onRemove, re
       {onRemove && (
         <button
           type="button"
-          aria-label={format(t.remove, { label })}
+          aria-label={removeAriaLabel}
           disabled={disabled}
           onClick={onRemove}
           className="wds-focus-ring -me-(--wds-space-inline-xs) inline-flex size-icon-lg items-center justify-center rounded-pill text-text-secondary hover:bg-interactive-hover hover:text-text-primary disabled:cursor-not-allowed"

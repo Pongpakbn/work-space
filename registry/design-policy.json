@@ -1,0 +1,13 @@
+{
+  "$comment": "Workspace design system enforcement (docs/architecture/08-governance.md, 11-workspace-registry.md). A NEW registration must install requiredPackages + requiredDevPackages and use defaultBrand (unless brandException is set on the registration). Existing active registrations warn until requiredFrom (YYYY-MM-DD), then fail registry:check.",
+  "requiredPackages": [
+    "@pongpakbn/tokens",
+    "@pongpakbn/ui"
+  ],
+  "requiredDevPackages": [
+    "@pongpakbn/eslint-plugin",
+    "@pongpakbn/stylelint-config"
+  ],
+  "defaultBrand": "mono",
+  "requiredFrom": null
+}

@@ -588,7 +588,7 @@ Trigger (header end)                         Menu (DropdownMenuContent align="en
 
 - Uses only semantic tokens (`surface.overlay`, `text.*`, `interactive.hover`, `focus.ring`, `action.primary.subtle`
   for initials). It is **not** wrapped in `data-brand="mono"`; it inherits the project's brand and theme.
-- Must pass axe in all four brands (`default`, `brand-a`, `brand-b`, `mono`) in light and dark, and in
+- Must pass axe in both brands (`default`, `mono`) in light and dark, and in
   `data-contrast="more"`. Stories for each (D4, G6).
 - Copy comes from the package's own th/en messages; the project passes `lang`.
 - Signed-out state (project public pages): `AccountMenu` renders a `Button variant="secondary" size="sm"

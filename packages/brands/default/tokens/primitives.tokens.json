@@ -1,33 +1,20 @@
 {
-  "$description": "Brand primitive file — DEFAULT brand. Fills the brand *slots* (color.brand.*, font.family.brand.*) that semantic tokens reference. This file defines the required slot set: every other brand must define exactly these keys (enforced by token-lint).",
+  "$description": "Brand primitive file - DEFAULT brand (Teal). Fills the brand *slots* (color.brand.*, font.family.brand.*) that semantic tokens reference. This file defines the required slot set: every other brand must define exactly these keys (enforced by token-lint).",
   "color": {
     "$type": "color",
     "brand": {
       "primary": {
-        "50":  { "$value": "{color.blue.50}" },
-        "100": { "$value": "{color.blue.100}" },
-        "200": { "$value": "{color.blue.200}" },
-        "300": { "$value": "{color.blue.300}" },
-        "400": { "$value": "{color.blue.400}" },
-        "500": { "$value": "{color.blue.500}" },
-        "600": { "$value": "{color.blue.600}" },
-        "700": { "$value": "{color.blue.700}" },
-        "800": { "$value": "{color.blue.800}" },
-        "900": { "$value": "{color.blue.900}" },
-        "950": { "$value": "{color.blue.950}" }
-      },
-      "accent": {
-        "50":  { "$value": "{color.violet.50}" },
-        "100": { "$value": "{color.violet.100}" },
-        "200": { "$value": "{color.violet.200}" },
-        "300": { "$value": "{color.violet.300}" },
-        "400": { "$value": "{color.violet.400}" },
-        "500": { "$value": "{color.violet.500}" },
-        "600": { "$value": "{color.violet.600}" },
-        "700": { "$value": "{color.violet.700}" },
-        "800": { "$value": "{color.violet.800}" },
-        "900": { "$value": "{color.violet.900}" },
-        "950": { "$value": "{color.violet.950}" }
+        "50":  { "$value": "{color.teal.50}" },
+        "100": { "$value": "{color.teal.100}" },
+        "200": { "$value": "{color.teal.200}" },
+        "300": { "$value": "{color.teal.300}" },
+        "400": { "$value": "{color.teal.400}" },
+        "500": { "$value": "{color.teal.500}" },
+        "600": { "$value": "{color.teal.600}" },
+        "700": { "$value": "{color.teal.700}" },
+        "800": { "$value": "{color.teal.800}" },
+        "900": { "$value": "{color.teal.900}" },
+        "950": { "$value": "{color.teal.950}" }
       },
       "neutral": {
         "0":   { "$value": "{color.white}" },

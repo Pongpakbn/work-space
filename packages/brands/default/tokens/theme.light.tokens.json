@@ -1,5 +1,5 @@
 {
-  "$description": "Brand theme mapping — BRAND A, LIGHT mode only. Why this file exists: teal-600 with white text is 3.7:1 (fails WCAG AA 4.5:1), so Brand A shifts its filled-action and focus steps one shade darker. Dark mode needs no override.",
+  "$description": "Brand theme mapping - DEFAULT (Teal), LIGHT. Primary interactive colors step to teal.700 so they pass WCAG AA (>= 4.5:1) and APCA (Lc -82) on light surfaces. Dark mode inherits teal.400 from the semantic layer.",
   "color": {
     "$type": "color",
     "action": {

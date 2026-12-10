@@ -1,5 +1,5 @@
 {
-  "$description": "Layer 3 — Button component tokens. Exist because brands legitimately differ on button shape (Brand B uses pill buttons) and because Button is the most frequently re-themed control. Every value references a SEMANTIC token; token-lint rejects primitive references here.",
+  "$description": "Layer 3 — Button component tokens. Exist because brands legitimately differ on button shape (a brand may use pill buttons) and because Button is the most frequently re-themed control. Every value references a SEMANTIC token; token-lint rejects primitive references here.",
   "button": {
     "primary": {
       "$type": "color",

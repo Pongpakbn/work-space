@@ -13,8 +13,6 @@ import type { Messages } from '@/lib/i18n';
 const BRANDS: { value: Brand; label: string }[] = [
   { value: 'mono', label: 'Mono' },
   { value: 'default', label: 'Default' },
-  { value: 'brand-a', label: 'Brand A' },
-  { value: 'brand-b', label: 'Brand B' },
 ];
 
 export function ThemeControls({ lang, t }: { lang: Lang; t: Messages['controls'] }) {

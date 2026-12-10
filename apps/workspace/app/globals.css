@@ -1,11 +1,9 @@
 @import "tailwindcss";
 
-/* 1. Token CSS: base first, then the brands, then locale. A product imports exactly ONE brand file; the Workspace imports all
-   four so the brand switcher in the header works without a reload. */
+/* 1. Token CSS: base first, then the brands, then locale. A product imports exactly ONE brand file; the Workspace imports both
+   brands (default, mono) so the brand switcher in the header works without a reload. */
 @import "@pongpakbn/tokens/css/base.css";
 @import "@pongpakbn/tokens/css/default.css";
-@import "@pongpakbn/tokens/css/brand-a.css";
-@import "@pongpakbn/tokens/css/brand-b.css";
 @import "@pongpakbn/tokens/css/mono.css";
 @import "@pongpakbn/tokens/css/locale-th.css";
 

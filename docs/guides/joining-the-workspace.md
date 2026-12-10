@@ -86,7 +86,7 @@ For new projects on the house brand (`mono`), use the single-import preset:
 @import "@pongpakbn/fonts/styles.css";
 ```
 
-If you need a different brand (`default`, `brand-a`, `brand-b`) or the migration compatibility theme (`theme-compat.css`), import the pieces explicitly in this order:
+If you need a different brand (`mono` is Refined Mono, the house brand; `default` is Teal) or the migration compatibility theme (`theme-compat.css`), import the pieces explicitly in this order:
 
 ```css
 @import "tailwindcss";

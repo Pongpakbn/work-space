@@ -13,14 +13,9 @@
     "*.css"
   ],
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.2.0",
-    "@fontsource/ibm-plex-sans": "^5.2.0",
-    "@fontsource/ibm-plex-sans-thai": "^5.2.0",
     "@fontsource/inter": "^5.2.0",
     "@fontsource/jetbrains-mono": "^5.2.0",
-    "@fontsource/noto-sans-thai": "^5.2.0",
-    "@fontsource/noto-sans-thai-looped": "^5.2.0",
-    "@fontsource/prompt": "^5.2.0"
+    "@fontsource/noto-sans-thai": "^5.2.0"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",

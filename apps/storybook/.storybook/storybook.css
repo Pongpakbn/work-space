@@ -4,8 +4,9 @@
 @import "@pongpakbn/tokens/css/all-brands.css";
 @import "@pongpakbn/tokens/tailwind/theme.css";
 
-/* @pongpakbn/ui SOURCE styles: its `@source "./"` scans packages/ui/src (components + stories). */
+/* @pongpakbn/ui and @pongpakbn/auth SOURCE styles: their `@source "./"` directives scan packages/{ui,auth}/src. */
 @import "../../../packages/ui/src/styles.css";
+@import "../../../packages/auth/src/styles.css";
 @source "../src";
 @source "./";  /* .storybook/preview.tsx (theme decorator + All-themes matrix) */
 

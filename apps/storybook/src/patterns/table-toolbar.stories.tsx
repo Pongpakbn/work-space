@@ -13,12 +13,17 @@ function TablePage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);
 
+  const remaining = useMemo(() => all.filter((p) => !removed.includes(p.id)), [all, removed]);
   const rows = useMemo(
-    () => all.filter((p) => !removed.includes(p.id) && (!status || p.status === status) && p.name.toLowerCase().includes(q.trim().toLowerCase())),
-    [all, q, status, removed],
+    () => remaining.filter((p) => (!status || p.status === status) && p.name.toLowerCase().includes(q.trim().toLowerCase())),
+    [remaining, q, status],
   );
+  const visibleSelected = useMemo(() => {
+    const visibleIds = new Set(rows.map((r) => r.id));
+    return selected.filter((id) => visibleIds.has(id));
+  }, [rows, selected]);
 
-  const columns: ColumnDef<Project, any>[] = [
+  const columns: ColumnDef<Project, unknown>[] = [
     { accessorKey: 'name', header: t('โปรเจกต์', 'Project') },
     { accessorKey: 'owner', header: t('ทีม', 'Team') },
     { accessorKey: 'statusLabel', header: t('สถานะ', 'Status') },
@@ -35,7 +40,7 @@ function TablePage() {
         getRowId={(r) => r.id}
         getRowLabel={(r) => r.name}
         selectable
-        selectedIds={selected}
+        selectedIds={visibleSelected}
         onSelectedIdsChange={setSelected}
         toolbar={
           <>
@@ -43,16 +48,16 @@ function TablePage() {
             <div role="group" aria-label={t('สถานะ', 'Status')} className="flex flex-wrap gap-inline-xs">
               {statuses.map(([s, label]) => <Tag key={s} selected={status === s} onSelectedChange={(on) => setStatus(on ? s : null)}>{label}</Tag>)}
             </div>
-            {selected.length > 0 && (
-              <Button variant="danger" size="sm" iconStart={<TrashIcon size="sm" />} onClick={() => { setRemoved((r) => [...r, ...selected]); setSelected([]); }}>
-                {t(`ลบ ${selected.length} รายการ`, `Delete ${selected.length}`)}
+            {visibleSelected.length > 0 && (
+              <Button variant="danger" size="sm" iconStart={<TrashIcon size="sm" />} onClick={() => { setRemoved((r) => [...r, ...visibleSelected]); setSelected([]); }}>
+                {t(`ลบ ${visibleSelected.length} รายการ`, `Delete ${visibleSelected.length}`)}
               </Button>
             )}
           </>
         }
         empty={<p className="text-center text-body-md text-text-secondary">{t('ไม่พบโปรเจกต์ที่ตรงกับตัวกรอง', 'No projects match these filters')}</p>}
       />
-      <p role="status" className="text-body-sm text-text-secondary">{t(`แสดง ${rows.length} จาก ${all.length} โปรเจกต์`, `Showing ${rows.length} of ${all.length} projects`)}</p>
+      <p role="status" className="text-body-sm text-text-secondary">{t(`แสดง ${rows.length} จาก ${remaining.length} โปรเจกต์`, `Showing ${rows.length} of ${remaining.length} projects`)}</p>
     </PatternPage>
   );
 }

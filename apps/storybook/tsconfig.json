@@ -17,11 +17,20 @@
       "@pongpakbn/ui": [
         "../../packages/ui/src/index.ts"
       ],
+      "@pongpakbn/auth": [
+        "../../packages/auth/src/index.ts"
+      ],
       "@pongpakbn/icons": [
         "../../packages/icons/src/index.ts"
       ],
       "@pongpakbn/themes": [
         "../../packages/themes/src/index.ts"
+      ],
+      "@pongpakbn/cat-avatars": [
+        "../../packages/cat-avatars/src/index.ts"
+      ],
+      "@pongpakbn/illustrations": [
+        "../../packages/illustrations/src/index.ts"
       ]
     }
   },

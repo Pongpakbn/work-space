@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { ChevronUpIcon } from '@pongpakbn/icons';
 import { LANG_COOKIE, parseLang } from '@/lib/theme';
 import { formatCurrency, formatDateTime, formatNumber, formatPercent, messages } from '@/lib/i18n';
 import { ThemeControls } from '@/components/theme-controls';
@@ -20,17 +21,24 @@ export default async function Page() {
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="wds-focus-ring sr-only focus:not-sr-only focus:fixed focus:top-inset-sm focus:left-inset-sm focus:z-tooltip focus:rounded-control-md focus:bg-surface-overlay focus:px-inset-md focus:py-inset-xs focus:text-label-md focus:text-text-primary focus:shadow-overlay"
+      >
+        {t.skipToContent}
+      </a>
+
       <header className="sticky top-0 z-sticky border-b border-nav-border bg-nav-background">
-        <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-stack-sm px-layout-gutter py-inset-sm">
+        <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-stack-sm px-layout-gutter py-inset-sm md:px-layout-gutter-wide">
           <div>
-            <p className="text-heading-sm text-text-primary">{t.appName}</p>
+            <h1 className="text-heading-sm text-text-primary">{t.appName}</h1>
             <p className="text-caption text-text-secondary">{t.tagline}</p>
           </div>
           <ThemeControls lang={lang} t={t.controls} />
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-content flex-col gap-stack-lg px-layout-gutter py-stack-lg md:px-layout-gutter-wide">
+      <main id="main-content" tabIndex={-1} className="mx-auto flex max-w-content flex-col gap-stack-lg px-layout-gutter py-stack-lg md:px-layout-gutter-wide">
         <p className="text-caption text-text-muted">
           {t.updated} {formatDateTime(new Date(), lang)}
         </p>
@@ -42,7 +50,11 @@ export default async function Page() {
               <p className="text-label-md text-text-secondary">{s.label}</p>
               <p className="text-heading-xl text-text-primary tabular-nums">{s.value}</p>
               <p className="text-caption text-text-secondary">
-                <span className="text-label-sm text-chart-positive">▲ {formatPercent(s.delta, lang, { delta: true })}</span> {t.stats.vsLast}
+                <span className="inline-flex items-center gap-inline-xs align-middle text-label-sm text-chart-positive">
+                  <ChevronUpIcon size="sm" aria-hidden="true" />
+                  {formatPercent(s.delta, lang, { delta: true })}
+                </span>{' '}
+                {t.stats.vsLast}
               </p>
             </Card>
           ))}
@@ -66,9 +78,9 @@ export default async function Page() {
             {/* Activity list */}
             <Card>
               <CardTitle>{t.activity.title}</CardTitle>
-              <ul className="flex flex-col">
+              <ul className="flex flex-col divide-y divide-border-subtle">
                 {t.activity.items.map((item) => (
-                  <li key={item.name} className="flex flex-wrap items-center justify-between gap-inline-sm border-b border-border-subtle py-inset-sm last:border-b-0">
+                  <li key={item.name} className="flex flex-wrap items-center justify-between gap-inline-sm py-inset-sm">
                     <span className="text-body-md text-text-primary">{item.name}</span>
                     <span className="flex items-center gap-inline-md">
                       <span className="text-body-sm text-text-secondary tabular-nums">{formatCurrency(item.amount, lang)}</span>
@@ -89,9 +101,11 @@ export default async function Page() {
             <SettingsForm t={t.settings} lang={lang} />
           </Card>
         </div>
-
-        <footer className="border-t border-border-subtle pt-inset-md text-caption text-text-muted">{t.footer}</footer>
       </main>
+
+      <footer className="mx-auto max-w-content px-layout-gutter pb-stack-lg md:px-layout-gutter-wide">
+        <div className="border-t border-border-subtle pt-inset-md text-caption text-text-muted">{t.footer}</div>
+      </footer>
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import type { Decorator, Preview } from '@storybook/react-vite';
 import { brands, modes, type Brand, type Mode } from '@pongpakbn/tokens';
 import { WdsProvider, type WdsLang } from '@pongpakbn/ui';
@@ -10,7 +10,13 @@ import './storybook.css';
 // Test runs set this per Vitest project (vitest.config.ts) so every story is tested in every theme.
 declare const __WDS_TEST_THEME__: string | undefined;
 const testTheme = typeof __WDS_TEST_THEME__ !== 'undefined' ? __WDS_TEST_THEME__ : undefined;
-const [initialBrand, initialMode, initialLocale = 'th'] = (testTheme ?? 'mono/light/th').split('/') as [Brand, Mode, WdsLang?];
+const [initialBrand, initialMode, initialLocale = 'th', initialDensity = 'comfortable', initialContrast = 'standard'] = (testTheme ?? 'mono/light/th').split('/') as [
+  Brand,
+  Mode,
+  WdsLang?,
+  Density?,
+  ResolvedContrast?,
+];
 
 const BRAND_LABEL: Record<string, string> = { mono: 'Mono', default: 'Default', 'brand-a': 'Brand A', 'brand-b': 'Brand B' };
 
@@ -19,14 +25,15 @@ const withTheme: Decorator = (Story, ctx) => {
     brand: Brand; mode: Mode; locale: WdsLang; layout: 'single' | 'matrix'; density?: Density; contrast?: ResolvedContrast;
   };
 
-  // Set on <html> too, so portalled content (Tooltip, Popover, Modal) gets the theme.
-  useEffect(() => {
+  // Set on <html> before paint, so portalled content (Tooltip, Popover, Modal) and native controls get the theme.
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.brand = brand;
     root.dataset.theme = mode;
     root.dataset.density = density;
     root.dataset.contrast = contrast;
     root.lang = locale;
+    root.style.colorScheme = mode;
   }, [brand, mode, locale, density, contrast]);
 
   if (layout === 'matrix' && ctx.viewMode !== 'docs') {
@@ -43,6 +50,7 @@ const withTheme: Decorator = (Story, ctx) => {
               mode={m}
               density={density}
               contrast={contrast}
+              lang={locale}
               aria-hidden={i > 0 || undefined}
               inert={i > 0 || undefined}
               className="flex flex-col gap-stack-sm rounded-container-md border border-border-subtle bg-background-canvas p-inset-md text-text-primary"
@@ -94,15 +102,31 @@ const preview: Preview = {
       toolbar: { title: 'Themes', icon: 'grid', dynamicTitle: true, items: [{ value: 'single', title: 'Current theme' }, { value: 'matrix', title: 'All themes' }] },
     },
   },
-  initialGlobals: { brand: initialBrand, mode: initialMode, locale: initialLocale, layout: 'single', density: 'comfortable', contrast: 'standard' },
+  initialGlobals: { brand: initialBrand, mode: initialMode, locale: initialLocale, layout: 'single', density: initialDensity, contrast: initialContrast },
   parameters: {
     layout: 'fullscreen',
     controls: { expanded: true, matchers: { color: /(background|color)$/i } },
     // 'error' = axe violations fail the story's test (in Storybook's test panel and in `npm run storybook:test`).
-    a11y: { test: 'error' },
+    // Enable WCAG 2.2 AA target-size (disabled by default in axe-core) alongside WCAG 2.1 AA checks.
+    a11y: {
+      test: 'error',
+      config: {
+        rules: [{ id: 'target-size', enabled: true }],
+      },
+    },
     options: {
       storySort: {
-        order: ['Introduction', 'Guides', ['Getting started', 'Theming & brands', 'Accessibility'], 'Foundations', ['Colors', 'Typography', 'Spacing, shape & elevation', 'Icons', 'Brands'], 'Patterns', ['App shell', 'Delete with confirm & undo', 'Form with error summary', 'List page states', 'Filters'], 'Components', ['Actions', 'Forms', 'Navigation', ['Navigation', 'Sidebar', 'Tabs'], 'Data display', 'Feedback', ['Alert', 'Toast', 'Progress', 'Skeleton', 'States'], 'Overlays', ['Modal', 'Drawer', 'Popover & Menu', 'Tooltip'], 'Layout']],
+        order: [
+          'Introduction',
+          'Guides',
+          ['Getting started', 'Theming & brands', 'Accessibility', 'Writing (voice & tone)'],
+          'Foundations',
+          ['Colors', 'Typography', 'Spacing, shape & elevation', 'Layers & motion', 'Icons', 'Illustrations', 'Brands'],
+          'Patterns',
+          ['App shell', 'Delete with confirm & undo', 'Form with error summary', 'List page states', 'Filters', 'Table toolbar', 'Settings list', 'Multi-step form', 'Sign in & sign up', 'Workspace sign-in'],
+          'Components',
+          ['Actions', 'Forms', 'Navigation', ['Navigation', 'Sidebar', 'Tabs'], 'Data display', 'Feedback', ['Alert', 'Toast', 'Progress', 'Skeleton', 'States'], 'Overlays', ['Modal', 'Drawer', 'Popover & Menu', 'Tooltip'], 'Layout'],
+        ],
       },
     },
   },

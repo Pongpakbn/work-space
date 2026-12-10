@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { EditIcon, MoreHorizontalIcon, TrashIcon } from '@pongpakbn/icons';
@@ -10,17 +10,23 @@ import { PatternPage, pick, useProjects, useT, type Project } from './_shared.js
 
 function DeleteFlow() {
   const t = useT();
-  const [projects, setProjects] = useState(useProjects());
-  const [pending, setPending] = useState<Project | null>(null);
+  const allProjects = useProjects();
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const lastPendingName = useRef('');
+
+  const projects = allProjects.filter((p) => !deletedIds.includes(p.id));
+  const pending = pendingId ? projects.find((p) => p.id === pendingId) ?? null : null;
+  if (pending) lastPendingName.current = pending.name;
+  const dialogName = pending?.name ?? lastPendingName.current;
 
   const remove = (p: Project) => {
-    const index = projects.findIndex((x) => x.id === p.id);
-    setProjects((cur) => cur.filter((x) => x.id !== p.id));
+    setDeletedIds((cur) => (cur.includes(p.id) ? cur : [...cur, p.id]));
     toast({
       title: t(`ลบ "${p.name}" แล้ว`, `Deleted "${p.name}"`),
       action: {
         label: t('เลิกทำ', 'Undo'),
-        onClick: () => setProjects((cur) => [...cur.slice(0, index), p, ...cur.slice(index)]),
+        onClick: () => setDeletedIds((cur) => cur.filter((id) => id !== p.id)),
       },
     });
   };
@@ -44,7 +50,7 @@ function DeleteFlow() {
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem icon={<EditIcon />}>{t('เปลี่ยนชื่อ', 'Rename')}</DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem destructive icon={<TrashIcon />} onSelect={() => setPending(p)}>{t('ลบโปรเจกต์', 'Delete project')}</DropdownMenuItem>
+                    <DropdownMenuItem destructive icon={<TrashIcon />} onSelect={() => setPendingId(p.id)}>{t('ลบโปรเจกต์', 'Delete project')}</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -53,15 +59,15 @@ function DeleteFlow() {
         ))}
       </ul>
 
-      <Modal open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
+      <Modal open={pending !== null} onOpenChange={(open) => !open && setPendingId(null)}>
         <ModalContent size="sm" dismissible={false}>
           <ModalHeader>
-            <ModalTitle>{t(`ลบ "${pending?.name}"?`, `Delete "${pending?.name}"?`)}</ModalTitle>
+            <ModalTitle>{t(`ลบ "${dialogName}"?`, `Delete "${dialogName}"?`)}</ModalTitle>
             <ModalDescription>{t('งานและไฟล์ทั้งหมดในโปรเจกต์นี้จะถูกลบ คุณเลิกทำได้ภายใน 10 วินาที', 'All tasks and files in this project will be deleted. You can undo for 10 seconds.')}</ModalDescription>
           </ModalHeader>
           <ModalFooter>
             <ModalClose asChild><Button variant="ghost">{t('ยกเลิก', 'Cancel')}</Button></ModalClose>
-            <Button variant="danger" onClick={() => { if (pending) remove(pending); setPending(null); }}>{t('ลบโปรเจกต์', 'Delete project')}</Button>
+            <Button variant="danger" onClick={() => { if (pending) remove(pending); setPendingId(null); }}>{t('ลบโปรเจกต์', 'Delete project')}</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>

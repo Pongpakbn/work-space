@@ -1,6 +1,6 @@
 // Foundations pages are generated from @pongpakbn/tokens' token list, so they can't drift from the build.
 // Values shown are read from the live CSS variables, so they follow the toolbar brand/mode.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { cssVar, tokens, vars } from '@pongpakbn/tokens';
 
@@ -8,17 +8,42 @@ const meta = { title: 'Foundations', parameters: { docs: { disable: true }, cont
 export default meta;
 type Story = StoryObj;
 
-/** Reads a computed custom property and re-reads when the theme attributes change. */
+// One shared observer on <html> watches every theme attribute (brand, mode, density, contrast, lang)
+// instead of mounting one subtree MutationObserver per token swatch.
+let themeVersion = 0;
+const themeListeners = new Set<() => void>();
+let rootObserver: MutationObserver | null = null;
+
+function subscribeThemeAttrs(listener: () => void) {
+  themeListeners.add(listener);
+  if (!rootObserver && typeof document !== 'undefined') {
+    rootObserver = new MutationObserver(() => {
+      themeVersion += 1;
+      for (const fn of themeListeners) fn();
+    });
+    rootObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-brand', 'data-theme', 'data-density', 'data-contrast', 'lang'],
+    });
+  }
+  return () => {
+    themeListeners.delete(listener);
+    if (themeListeners.size === 0 && rootObserver) {
+      rootObserver.disconnect();
+      rootObserver = null;
+    }
+  };
+}
+const getThemeVersion = () => themeVersion;
+
+/** Reads a computed custom property and re-reads when any theme attribute changes. */
 function useComputed(name: string) {
   const ref = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState('');
+  const version = useSyncExternalStore(subscribeThemeAttrs, getThemeVersion, getThemeVersion);
   useEffect(() => {
-    const read = () => ref.current && setValue(getComputedStyle(ref.current).getPropertyValue(name).trim());
-    read();
-    const mo = new MutationObserver(read);
-    mo.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-brand', 'data-theme', 'lang'] });
-    return () => mo.disconnect();
-  }, [name]);
+    if (ref.current) setValue(getComputedStyle(ref.current).getPropertyValue(name).trim());
+  }, [name, version]);
   return [ref, value] as const;
 }
 
@@ -47,9 +72,22 @@ function utilityFor(token: string) {
 function Swatch({ token }: { token: string }) {
   const [ref, value] = useComputed(toVar(token));
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const utility = utilityFor(token);
+
+  useEffect(() => () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, []);
+
   const copy = () => {
-    void navigator.clipboard?.writeText(utility).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+    void navigator.clipboard
+      ?.writeText(utility)
+      .then(() => {
+        setCopied(true);
+        if (timerRef.current) clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => setCopied(false), 1500);
+      })
+      .catch(() => {});
   };
   return (
     <div ref={ref} className="flex items-center gap-inline-sm rounded-control-md border border-border-subtle bg-surface-card p-inset-xs">
@@ -58,9 +96,12 @@ function Swatch({ token }: { token: string }) {
         <code className="truncate font-mono text-caption text-text-primary">{utility}</code>
         <code className="truncate font-mono text-caption text-text-secondary">{token} · {value}</code>
       </span>
-      <button type="button" onClick={copy} className="wds-focus-ring shrink-0 rounded-control-sm px-inline-xs text-caption text-text-secondary hover:bg-interactive-hover" aria-label={`Copy ${utility}`}>
+      <button type="button" onClick={copy} className="wds-focus-ring inline-flex h-control-sm shrink-0 items-center justify-center rounded-control-sm px-inline-sm text-caption text-text-secondary hover:bg-interactive-hover" aria-label={`Copy ${utility}`}>
         {copied ? 'Copied' : 'Copy'}
       </button>
+      <span className="sr-only" aria-live="polite">
+        {copied ? `Copied ${utility}` : ''}
+      </span>
     </div>
   );
 }
@@ -171,28 +212,31 @@ export const SpacingShapeElevation: Story = {
   ),
 };
 
-function TokenTable({ rows, unit }: { rows: { token: string; utility: string; note: string }[]; unit: string }) {
+function TokenTable({ caption, rows, unit }: { caption: string; rows: { token: string; utility: string; note: string }[]; unit: string }) {
   return (
-    <table className="w-full max-w-content border-collapse text-body-sm">
-      <thead>
-        <tr className="border-b border-border-subtle text-start text-label-md text-text-secondary">
-          <th scope="col" className="py-inset-xs text-start">Token</th>
-          <th scope="col" className="py-inset-xs text-start">Utility</th>
-          <th scope="col" className="py-inset-xs text-start">{unit}</th>
-          <th scope="col" className="py-inset-xs text-start">Use for</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r.token} className="border-b border-border-subtle">
-            <td className="py-inset-xs"><code className="font-mono text-caption">{r.token}</code></td>
-            <td className="py-inset-xs"><code className="font-mono text-caption">{r.utility}</code></td>
-            <td className="py-inset-xs"><TokenValue token={r.token} /></td>
-            <td className="py-inset-xs text-text-secondary">{r.note}</td>
+    <div className="overflow-x-auto">
+      <table className="w-full max-w-content border-collapse text-body-sm">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="border-b border-border-subtle text-start text-label-md text-text-secondary">
+            <th scope="col" className="py-inset-xs text-start">Token</th>
+            <th scope="col" className="py-inset-xs text-start">Utility</th>
+            <th scope="col" className="py-inset-xs text-start">{unit}</th>
+            <th scope="col" className="py-inset-xs text-start">Use for</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.token} className="border-b border-border-subtle">
+              <td className="py-inset-xs"><code className="font-mono text-caption">{r.token}</code></td>
+              <td className="py-inset-xs"><code className="font-mono text-caption">{r.utility}</code></td>
+              <td className="py-inset-xs"><TokenValue token={r.token} /></td>
+              <td className="py-inset-xs text-text-secondary">{r.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -227,10 +271,10 @@ export const LayersAndMotion: Story = {
   render: () => (
     <div className="flex flex-col gap-stack-xl">
       <Section title="Layers" description="Stacking order. Use the z-* utility; numeric z-index is blocked by lint, so a new layer means a new token, not a bigger number.">
-        <TokenTable unit="z-index" rows={tokens.filter((t) => t.startsWith('layer.')).map((t) => { const n = t.split('.')[1]!; return { token: t, utility: `z-${n}`, note: layerNotes[n] ?? '' }; })} />
+        <TokenTable caption="Layer tokens" unit="z-index" rows={tokens.filter((t) => t.startsWith('layer.')).map((t) => { const n = t.split('.')[1]!; return { token: t, utility: `z-${n}`, note: layerNotes[n] ?? '' }; })} />
       </Section>
       <Section title="Motion" description="Durations and easings. Animations run only when the user allows motion (motion-safe); with reduced motion they become instant.">
-        <TokenTable unit="Value" rows={tokens.filter((t) => t.startsWith('motion.')).map((t) => { const n = t.split('.')[2]!; const kind = t.split('.')[1]; return { token: t, utility: kind === 'duration' ? `duration-${n}` : `ease-${n}`, note: motionNotes[n] ?? '' }; })} />
+        <TokenTable caption="Motion tokens" unit="Value" rows={tokens.filter((t) => t.startsWith('motion.')).map((t) => { const n = t.split('.')[2]!; const kind = t.split('.')[1]; return { token: t, utility: kind === 'duration' ? `duration-${n}` : `ease-${n}`, note: motionNotes[n] ?? '' }; })} />
       </Section>
     </div>
   ),

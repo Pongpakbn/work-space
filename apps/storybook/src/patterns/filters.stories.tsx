@@ -4,12 +4,19 @@ import { expect, waitFor, within } from 'storybook/test';
 import { FilterIcon } from '@pongpakbn/icons';
 import {
   Badge, Button, Card, Checkbox, Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger,
-  Popover, PopoverContent, PopoverTrigger, Tag,
+  EmptyState, Popover, PopoverContent, PopoverTrigger, Tag,
 } from '@pongpakbn/ui';
 import { PatternPage, pick, useProjects, useT, type Status } from './_shared.js';
 
-interface Filters { status: Status[]; owners: string[] }
+type OwnerId = 'design' | 'marketing' | 'engineering' | 'sales';
+interface Filters { status: Status[]; owners: OwnerId[] }
 const EMPTY: Filters = { status: [], owners: [] };
+const PROJECT_OWNER_ID: Record<string, OwnerId> = {
+  atlas: 'design',
+  beacon: 'marketing',
+  comet: 'engineering',
+  delta: 'sales',
+};
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 function useOptions() {
@@ -20,15 +27,20 @@ function useOptions() {
     { value: 'danger', label: t('ติดปัญหา', 'Blocked') },
     { value: 'info', label: t('กำลังทำ', 'In progress') },
   ];
-  const owners = [t('ทีมออกแบบ', 'Design team'), t('ทีมการตลาด', 'Marketing'), t('ทีมวิศวกรรม', 'Engineering'), t('ทีมขาย', 'Sales')];
+  const owners: { id: OwnerId; label: string }[] = [
+    { id: 'design', label: t('ทีมออกแบบ', 'Design team') },
+    { id: 'marketing', label: t('ทีมการตลาด', 'Marketing') },
+    { id: 'engineering', label: t('ทีมวิศวกรรม', 'Engineering') },
+    { id: 'sales', label: t('ทีมขาย', 'Sales') },
+  ];
   return { statuses, owners };
 }
 
-function OwnerChecks({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+function OwnerChecks({ value, onChange }: { value: OwnerId[]; onChange: (v: OwnerId[]) => void }) {
   const { owners } = useOptions();
   return (
     <div className="flex flex-col gap-stack-sm">
-      {owners.map((o) => <Checkbox key={o} label={o} checked={value.includes(o)} onCheckedChange={() => onChange(toggle(value, o))} />)}
+      {owners.map((o) => <Checkbox key={o.id} label={o.label} checked={value.includes(o.id)} onCheckedChange={() => onChange(toggle(value, o.id))} />)}
     </div>
   );
 }
@@ -36,12 +48,16 @@ function OwnerChecks({ value, onChange }: { value: string[]; onChange: (v: strin
 function FilterPage({ layout }: { layout: 'desktop' | 'mobile' }) {
   const t = useT();
   const projects = useProjects();
-  const { statuses } = useOptions();
+  const { statuses, owners } = useOptions();
   const [applied, setApplied] = useState<Filters>(EMPTY);
   const [draft, setDraft] = useState<Filters>(EMPTY);
   const count = applied.status.length + applied.owners.length;
-  const shown = projects.filter((p) => (!applied.status.length || applied.status.includes(p.status)) && (!applied.owners.length || applied.owners.includes(p.owner)));
+  const shown = projects.filter((p) => {
+    const ownerId = PROJECT_OWNER_ID[p.id];
+    return (!applied.status.length || applied.status.includes(p.status)) && (!applied.owners.length || (ownerId !== undefined && applied.owners.includes(ownerId)));
+  });
   const label = (s: Status) => statuses.find((x) => x.value === s)!.label;
+  const ownerLabel = (id: OwnerId) => owners.find((x) => x.id === id)!.label;
 
   return (
     <PatternPage title={t('โปรเจกต์', 'Projects')}>
@@ -94,23 +110,35 @@ function FilterPage({ layout }: { layout: 'desktop' | 'mobile' }) {
           <span className="text-caption text-text-secondary">{t('ตัวกรองที่ใช้:', 'Active filters:')}</span>
           <ul className="flex list-none flex-wrap gap-inline-xs p-0">
             {applied.status.map((s) => <li key={s}><Tag size="sm" onRemove={() => setApplied({ ...applied, status: toggle(applied.status, s) })}>{label(s)}</Tag></li>)}
-            {applied.owners.map((o) => <li key={o}><Tag size="sm" onRemove={() => setApplied({ ...applied, owners: toggle(applied.owners, o) })}>{o}</Tag></li>)}
+            {applied.owners.map((o) => <li key={o}><Tag size="sm" onRemove={() => setApplied({ ...applied, owners: toggle(applied.owners, o) })}>{ownerLabel(o)}</Tag></li>)}
           </ul>
           <Button variant="link" size="sm" onClick={() => setApplied(EMPTY)}>{t('ล้างทั้งหมด', 'Clear all')}</Button>
         </div>
       )}
 
       <p role="status" className="text-caption text-text-secondary">{t(`${shown.length} รายการ`, `${shown.length} ${shown.length === 1 ? 'project' : 'projects'}`)}</p>
-      <ul className="flex list-none flex-col gap-stack-sm p-0">
-        {shown.map((p) => (
-          <li key={p.id}>
-            <Card padding="sm" className="flex-row items-center justify-between gap-inline-md">
-              <div className="flex min-w-0 flex-col"><span className="text-label-lg">{p.name}</span><span className="text-caption text-text-secondary">{p.owner}</span></div>
-              <Badge tone={p.status}>{p.statusLabel}</Badge>
-            </Card>
-          </li>
-        ))}
-      </ul>
+      {shown.length === 0 ? (
+        <Card variant="outlined">
+          <EmptyState
+            variant="no-results"
+            size="sm"
+            title={t('ไม่พบผลลัพธ์', 'No results')}
+            description={t('ลองเปลี่ยนหรือล้างตัวกรอง', 'Try changing or clearing your filters.')}
+            primaryAction={<Button variant="secondary" onClick={() => setApplied(EMPTY)}>{t('ล้างทั้งหมด', 'Clear all')}</Button>}
+          />
+        </Card>
+      ) : (
+        <ul className="flex list-none flex-col gap-stack-sm p-0">
+          {shown.map((p) => (
+            <li key={p.id}>
+              <Card padding="sm" className="flex-row items-center justify-between gap-inline-md">
+                <div className="flex min-w-0 flex-col"><span className="text-label-lg">{p.name}</span><span className="text-caption text-text-secondary">{p.owner}</span></div>
+                <Badge tone={p.status}>{p.statusLabel}</Badge>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
     </PatternPage>
   );
 }

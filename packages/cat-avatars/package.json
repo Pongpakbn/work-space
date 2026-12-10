@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/cat-avatars",
-  "version": "0.17.1",
+  "version": "0.17.2",
   "description": "Eight original color cat avatars for the Workspace Design System: a React 19 component with transparent WebP assets, stable cat IDs, accessible image labels, sizes and circle backgrounds.",
   "license": "UNLICENSED",
   "type": "module",

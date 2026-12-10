@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/auth",
-  "version": "0.19.1",
+  "version": "0.19.2",
   "description": "Workspace sign-in for every project: UI forms, PKCE/OAuth client helpers, redirect allow-lists and Next.js route protection.",
   "type": "module",
   "sideEffects": [
@@ -43,18 +43,18 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@pongpakbn/icons": "0.17.1",
-    "@pongpakbn/illustrations": "0.17.1",
-    "@pongpakbn/ui": "0.17.1"
+    "@pongpakbn/icons": "0.17.2",
+    "@pongpakbn/illustrations": "0.17.2",
+    "@pongpakbn/ui": "0.17.2"
   },
   "peerDependencies": {
-    "@pongpakbn/themes": "^0.17.1",
+    "@pongpakbn/themes": "^0.17.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@pongpakbn/themes": "0.17.1",
-    "@pongpakbn/tokens": "0.17.1",
+    "@pongpakbn/themes": "0.17.2",
+    "@pongpakbn/tokens": "0.17.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.10",

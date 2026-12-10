@@ -35,23 +35,23 @@ describe('readTheme (server)', () => {
   const get = (jar: Record<string, string>) => (n: string) => jar[n];
 
   it('reads brand + mode, renders "system" as light for SSR', () => {
-    expect(readTheme(get({ 'wds-brand': 'brand-a', 'wds-theme': 'dark' }), { defaultBrand: 'mono', brands: ['mono', 'brand-a'] }))
-      .toMatchObject({ brand: 'brand-a', mode: 'dark', ssrMode: 'dark' });
+    expect(readTheme(get({ 'wds-brand': 'default', 'wds-theme': 'dark' }), { defaultBrand: 'mono', brands: ['mono', 'default'] }))
+      .toMatchObject({ brand: 'default', mode: 'dark', ssrMode: 'dark' });
     expect(readTheme(get({}), { defaultBrand: 'mono' })).toMatchObject({ brand: 'mono', mode: 'system', ssrMode: 'light' });
   });
 
   it('rejects unknown brands and garbage modes; fixedBrand ignores the cookie', () => {
     expect(readTheme(get({ 'wds-brand': 'evil', 'wds-theme': 'neon' }), { defaultBrand: 'mono', brands: ['mono'] }))
       .toMatchObject({ brand: 'mono', mode: 'system', ssrMode: 'light' });
-    expect(readTheme(get({ 'wds-brand': 'brand-a' }), { defaultBrand: 'mono', fixedBrand: true }).brand).toBe('mono');
+    expect(readTheme(get({ 'wds-brand': 'default' }), { defaultBrand: 'mono', fixedBrand: true }).brand).toBe('mono');
   });
 
   it('parses a raw Cookie header safely (including malformed encoding, missing =, and = in values)', () => {
     expect(cookieGetter('a=1; wds-theme=dark')('wds-theme')).toBe('dark');
     expect(cookieGetter(null)('wds-theme')).toBeUndefined();
-    expect(cookieGetter('malformed; token=abc==; bad=%E0%A4%A; wds-brand=brand%2Da')('token')).toBe('abc==');
-    expect(cookieGetter('malformed; token=abc==; bad=%E0%A4%A; wds-brand=brand%2Da')('bad')).toBe('%E0%A4%A');
-    expect(cookieGetter('malformed; token=abc==; bad=%E0%A4%A; wds-brand=brand%2Da')('wds-brand')).toBe('brand-a');
+    expect(cookieGetter('malformed; token=abc==; bad=%E0%A4%A; wds-brand=defa%75lt')('token')).toBe('abc==');
+    expect(cookieGetter('malformed; token=abc==; bad=%E0%A4%A; wds-brand=defa%75lt')('bad')).toBe('%E0%A4%A');
+    expect(cookieGetter('malformed; token=abc==; bad=%E0%A4%A; wds-brand=defa%75lt')('wds-brand')).toBe('default');
     expect(cookieGetter('malformed')('malforme')).toBeUndefined();
   });
 });
@@ -112,7 +112,7 @@ function Controls() {
       <p>{`${brand}:${mode}:${resolvedMode}`}</p>
       <button onClick={() => setMode('dark')}>dark</button>
       <button onClick={() => setMode('system')}>system</button>
-      <button onClick={() => setBrand('brand-b')}>brand-b</button>
+      <button onClick={() => setBrand('default')}>default</button>
     </div>
   );
 }
@@ -134,9 +134,9 @@ describe('ThemeProvider', () => {
     expect(html.dataset.theme).toBe('dark');
     expect(screen.getByText('mono:system:dark')).toBeInTheDocument();
 
-    act(() => screen.getByText('brand-b').click());
-    expect(html.dataset.brand).toBe('brand-b');
-    expect(document.cookie).toContain('wds-brand=brand-b');
+    act(() => screen.getByText('default').click());
+    expect(html.dataset.brand).toBe('default');
+    expect(document.cookie).toContain('wds-brand=default');
   });
 
   it('useTheme outside a provider fails loudly', () => {
@@ -235,14 +235,14 @@ describe('density and contrast', () => {
 describe('ThemeScope', () => {
   it('always sets both attributes, inheriting brand from the provider', () => {
     render(
-      <ThemeProvider brand="brand-a" mode="light">
+      <ThemeProvider brand="default" mode="light">
         <ThemeScope mode="dark" data-testid="outer">
           <ThemeScope brand="mono" data-testid="inner" />
         </ThemeScope>
       </ThemeProvider>,
     );
     const outer = screen.getByTestId('outer');
-    expect(outer).toHaveAttribute('data-brand', 'brand-a');
+    expect(outer).toHaveAttribute('data-brand', 'default');
     expect(outer).toHaveAttribute('data-theme', 'dark');
     const inner = screen.getByTestId('inner');
     expect(inner).toHaveAttribute('data-brand', 'mono');

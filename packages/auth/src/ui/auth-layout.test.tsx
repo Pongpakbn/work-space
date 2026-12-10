@@ -10,7 +10,7 @@ afterEach(() => {
 
 describe('AuthLayout', () => {
   it('renders in the mono brand whatever brand the page uses', () => {
-    document.documentElement.dataset.brand = 'brand-a';
+    document.documentElement.dataset.brand = 'default';
     document.documentElement.dataset.theme = 'light';
     render(<AuthLayout lang="en"><p>form</p></AuthLayout>);
     const scope = screen.getByText('form').closest('[data-brand]');

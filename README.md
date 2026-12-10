@@ -37,7 +37,7 @@ packages/tokens/src/components/*.tokens.json     L3 button, dialog, card, badge,
 packages/tokens/build/cascade.mjs                 shared source order + layer rules (lint and build)
 packages/tokens/build/build.mjs                   Style Dictionary 5 build → dist/{css,tailwind,ts,json,native}
 packages/tokens/build/check-dist.mjs              verifies dist incl. real tsc + Tailwind v4 compile
-packages/brands/{default,brand-a,brand-b,mono}/tokens  brand slot files + theme mappings (mono = black-and-white)
+packages/brands/{default,mono}/tokens  brand slot files + theme mappings (mono = Refined Mono, default = Teal)
 packages/icons                                    @pongpakbn/icons: 89 original line icons, linted SVG source → React components (6 tests)
 packages/illustrations                            @pongpakbn/illustrations: 11 hand-drawn illustrations (Notionaly style), traced to currentColor SVG → React components, for EmptyState/ErrorState's illustration slot (4 tests)
 packages/cat-avatars                              @pongpakbn/cat-avatars: eight color cat profile avatars, shared React 19 component, optimized transparent WebP assets and asset-copy CLI
@@ -81,7 +81,7 @@ npm install
 npm run tokens
 ```
 
-The build emits 324 CSS variables across 8 complete theme blocks, with 0 primitives, plus `[data-density="compact"]` and `[data-contrast="more"]` overlays and a `theme-compat.css` for migrating existing pages. An app's token CSS (base + one brand + Thai) is 3.9 KB gzipped. Tailwind's default palette and scales don't compile against the generated theme. Details: [09 Build & DX](docs/architecture/09-build-and-dx.md).
+The build emits 324 CSS variables across 4 complete theme blocks, with 0 primitives, plus `[data-density="compact"]` and `[data-contrast="more"]` overlays and a `theme-compat.css` for migrating existing pages. An app's token CSS (base + one brand + Thai) is 3.9 KB gzipped. Tailwind's default palette and scales don't compile against the generated theme. Details: [09 Build & DX](docs/architecture/09-build-and-dx.md).
 
 Sample Next.js product app using the tokens (theme switching, Thai/English, accessible form). See [apps/example](apps/example/README.md):
 
@@ -91,7 +91,7 @@ npm run example:dev
 
 Then open http://localhost:4310.
 
-Current result: 4 brands × 2 modes = 8 themes, 266 primitive / 185 semantic / 40 component tokens per theme, **784 contrast checks plus 120 contrast-more checks, 0 failing**. Negative tests confirm it catches contrast failures (removing Brand A's light override fails at 3.74:1) and layer violations (a component token referencing a primitive).
+Current result: 2 brands (mono, default) × 2 modes = 4 themes, 266 primitive / 185 semantic / 40 component tokens per theme, **784 contrast checks plus 120 contrast-more checks, 0 failing**. Negative tests confirm it catches contrast failures (removing the default brand's light override fails the contrast check) and layer violations (a component token referencing a primitive).
 
 ## Using the packages in a product
 
@@ -152,7 +152,7 @@ Then redeploy (a variable applies only to deployments created after it). Without
 ```css
 @import "tailwindcss";
 @import "@pongpakbn/tokens/css/base.css";
-@import "@pongpakbn/tokens/css/<brand>.css";          /* default | brand-a | brand-b | mono */
+@import "@pongpakbn/tokens/css/<brand>.css";          /* mono | default */
 @import "@pongpakbn/tokens/css/locale-th.css";
 @import "@pongpakbn/tokens/tailwind/theme.css";        /* strict: only token utilities. Use theme-compat.css to migrate an app that still uses p-4 / bg-blue-600 */
 @import "@pongpakbn/ui/styles.css";

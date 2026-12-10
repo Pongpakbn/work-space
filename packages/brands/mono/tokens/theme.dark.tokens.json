@@ -1,11 +1,11 @@
 {
-  "$description": "Brand theme mapping — MONO, DARK. Near-black canvas, white primary actions with black text.",
+  "$description": "Brand theme mapping - MONO (Refined Mono), DARK. Near-black canvas, light primary actions with dark text. Chrome is monochrome and matches text.primary (neutral.100) to limit halation; feedback and chart colors keep their semantic hues.",
   "color": {
     "$type": "color",
     "text": {
-      "link":       { "$value": "{color.brand.primary.50}", "$description": "Links MUST be underlined in Mono." },
+      "link":       { "$value": "{color.brand.primary.100}", "$description": "Links MUST be underlined in Mono." },
       "link-hover": { "$value": "{color.brand.primary.300}" },
-      "brand":      { "$value": "{color.brand.primary.50}" }
+      "brand":      { "$value": "{color.brand.primary.100}" }
     },
     "background": {
       "brand-subtle": { "$value": "{color.brand.neutral.900}" }
@@ -22,25 +22,7 @@
         "pressed":           { "$value": "{color.brand.primary.300}" },
         "subtle":            { "$value": "{color.brand.primary.800}" },
         "subtle-hover":      { "$value": "{color.brand.primary.700}" },
-        "subtle-foreground": { "$value": "{color.brand.primary.50}" }
-      }
-    },
-    "feedback": {
-      "success": {
-        "background": { "$value": "{color.brand.neutral.900}" },
-        "border":     { "$value": "{color.brand.neutral.600}" },
-        "foreground": { "$value": "{color.brand.neutral.50}" },
-        "icon":       { "$value": "{color.brand.neutral.50}" },
-        "solid":      { "$value": "{color.brand.neutral.50}" },
-        "on-solid":   { "$value": "{color.brand.neutral.950}" }
-      },
-      "info": {
-        "background": { "$value": "{color.brand.neutral.900}" },
-        "border":     { "$value": "{color.brand.neutral.700}" },
-        "foreground": { "$value": "{color.brand.neutral.200}" },
-        "icon":       { "$value": "{color.brand.neutral.300}" },
-        "solid":      { "$value": "{color.brand.neutral.300}" },
-        "on-solid":   { "$value": "{color.brand.neutral.950}" }
+        "subtle-foreground": { "$value": "{color.brand.primary.100}" }
       }
     },
     "focus": {
@@ -51,19 +33,9 @@
       "checked":      { "$value": "{color.brand.primary.100}" }
     },
     "nav": {
-      "item-foreground-active": { "$value": "{color.brand.primary.50}" },
+      "item-foreground-active": { "$value": "{color.brand.primary.100}" },
       "item-background-active": { "$value": "{color.brand.neutral.700}" },
       "indicator":              { "$value": "{color.brand.primary.100}" }
-    },
-    "chart": {
-      "categorical": {
-        "1": { "$value": "{color.brand.neutral.50}" },
-        "2": { "$value": "{color.brand.neutral.400}" },
-        "3": { "$value": "{color.brand.neutral.200}" },
-        "4": { "$value": "{color.brand.neutral.500}" },
-        "5": { "$value": "{color.brand.neutral.300}" },
-        "6": { "$value": "{color.brand.neutral.100}" }
-      }
     }
   }
 }

@@ -93,12 +93,14 @@ const valueIn = (rel, selector, name) => {
   return start < 0 ? undefined : css.slice(start, css.indexOf('}', start)).match(new RegExp(`${name}:\\s*([^;]+);`))?.[1];
 };
 const spot = [
-  ['css/default.css', '[data-brand="default"][data-theme="light"]', '--wds-color-action-primary-default', '#2563eb'],
-  ['css/brand-a.css', '[data-brand="brand-a"][data-theme="light"]', '--wds-color-action-primary-default', '#0f766e'], // brand-a light override
-  ['css/brand-a.css', '[data-brand="brand-a"][data-theme="dark"]', '--wds-color-action-primary-default', '#2dd4bf'],
-  ['css/brand-b.css', '[data-brand="brand-b"][data-theme="dark"]', '--wds-color-background-canvas', '#2e1065'],      // brand-b dark override
-  ['css/brand-b.css', '[data-brand="brand-b"]', '--wds-button-radius', 'var(--wds-radius-pill)'],                     // component override
-  ['css/brand-a.css', '[data-brand="brand-a"]', '--wds-radius-control-md', '0.25rem'],
+  ['css/default.css', '[data-brand="default"][data-theme="light"]', '--wds-color-action-primary-default', '#0f766e'], // Teal light override (700)
+  ['css/default.css', '[data-brand="default"][data-theme="dark"]', '--wds-color-action-primary-default', '#2dd4bf'],  // Teal dark (400)
+  ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-action-primary-default', '#171717'],
+  ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-background-canvas', '#fafafa'],           // Refined Mono canvas
+  ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-feedback-success-solid', '#15803d'],      // semantic green kept
+  ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-chart-categorical-1', '#2563eb'],         // coloured chart kept
+  ['css/mono.css', '[data-brand="mono"][data-theme="dark"]', '--wds-color-action-primary-default', '#fafafa'],
+  ['css/mono.css', '[data-brand="mono"][data-theme="dark"]', '--wds-color-text-primary', '#f5f5f5'],                 // neutral.100 (less halation)
   ['css/base.css', ':root, [data-brand], [data-theme], [data-density], [data-contrast], [lang]', '--wds-button-primary-background-default', 'var(--wds-color-action-primary-default)'],
   ['css/locale-th.css', ':lang(th)', '--wds-typography-body-md-line-height', '1.75'],
   ['css/locale-th.css', '[lang]:not(:lang(th))', '--wds-typography-body-md-line-height', '1.5'],
@@ -122,7 +124,7 @@ import { vars, cssVar, type PublicToken, type ColorToken, type Brand } from '../
 const a: string = vars.color.chart.categorical[1];
 const b = cssVar('color.text.primary');
 const c: ColorToken = 'color.feedback.danger.background';
-const d: Brand = 'brand-b';
+const d: Brand = 'mono';
 const e: PublicToken = 'button.primary.background.hover';
 // @ts-expect-error primitives are not public tokens
 cssVar('color.blue.600');

@@ -2,11 +2,9 @@
 
 /* 1. Token CSS — base first, then brand(s), then locale. */
 @import "@pongpakbn/tokens/css/base.css";
-/* A real product imports exactly ONE brand file. This example imports all four so the
+/* A real product imports exactly ONE brand file. This example imports both brands (default, mono) so the
    brand switcher in the header works without a reload. */
 @import "@pongpakbn/tokens/css/default.css";
-@import "@pongpakbn/tokens/css/brand-a.css";
-@import "@pongpakbn/tokens/css/brand-b.css";
 @import "@pongpakbn/tokens/css/mono.css";
 @import "@pongpakbn/tokens/css/locale-th.css";
 

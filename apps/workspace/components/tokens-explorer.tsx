@@ -3,9 +3,9 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { SearchIcon } from '@pongpakbn/icons';
 import { Badge, EmptyState, Input, SegmentedControl } from '@pongpakbn/ui';
+import { BRAND_LABELS } from '@/lib/theme';
 import { contrastRows, groupColors, pixels, sectionsOf, show, themeId, typographyStyle, valueFor, type TokenEntry, type TokensData, type TypographyValue } from '@/lib/tokens';
 
-const BRAND_LABELS: Record<string, string> = { default: 'Default', 'brand-a': 'Brand A', 'brand-b': 'Brand B', mono: 'Mono' };
 
 function Section({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
   return (

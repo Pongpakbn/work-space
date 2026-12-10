@@ -16,19 +16,6 @@
         "900": { "$value": "{color.mono.900}" },
         "950": { "$value": "{color.mono.950}" }
       },
-      "accent": {
-        "50": { "$value": "{color.mono.50}" },
-        "100": { "$value": "{color.mono.100}" },
-        "200": { "$value": "{color.mono.200}" },
-        "300": { "$value": "{color.mono.300}" },
-        "400": { "$value": "{color.mono.400}" },
-        "500": { "$value": "{color.mono.500}" },
-        "600": { "$value": "{color.mono.600}" },
-        "700": { "$value": "{color.mono.700}" },
-        "800": { "$value": "{color.mono.800}" },
-        "900": { "$value": "{color.mono.900}" },
-        "950": { "$value": "{color.mono.950}" }
-      },
       "neutral": {
         "0": { "$value": "{color.white}" },
         "50": { "$value": "{color.mono.50}" },

@@ -10,11 +10,9 @@ import { ALLOWED, MODES, buildCascade, flatten, isPublic, listBrands, refsIn } f
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 
-test('listBrands lists default first and includes mono', () => {
+test('listBrands lists exactly the two brands, default first', () => {
   const brands = listBrands();
-  assert.equal(brands[0], 'default');
-  assert.ok(brands.includes('mono'));
-  assert.ok(brands.length >= 4);
+  assert.deepEqual(brands, ['default', 'mono']);
 });
 
 test('flatten does not inherit file-root $description, but inherits group $description below root', () => {

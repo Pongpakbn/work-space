@@ -30,7 +30,7 @@
       "800": { "$value": "#1e293b" },
       "900": { "$value": "#0f172a" },
       "950": { "$value": "#020617" },
-      "$description": "Blue-tinted neutral. Used by Brand A."
+      "$description": "Blue-tinted neutral."
     },
     "mono": {
       "50": { "$value": "#fafafa" },
@@ -38,7 +38,7 @@
       "200": { "$value": "#e5e5e5" },
       "300": { "$value": "#d4d4d4" },
       "400": { "$value": "#a3a3a3" },
-      "500": { "$value": "#737373" },
+      "500": { "$value": "#6b6b6b" },
       "600": { "$value": "#525252" },
       "700": { "$value": "#404040" },
       "800": { "$value": "#262626" },

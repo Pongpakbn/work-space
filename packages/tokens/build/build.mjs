@@ -161,7 +161,7 @@ const written = [];
 // A custom property's var() is resolved on the element that declares it and the *resolved* value
 // is inherited. Declared only on :root, `--wds-button-primary-background-default:
 // var(--wds-color-action-primary-default)` would freeze to the default brand's blue, and a
-// [data-brand="brand-a"] scope would never see teal buttons. Found in the theme preview.
+// [data-brand="default"] scope would never see teal buttons. Found in the theme preview.
 const ALIAS_SCOPES = ':root, [data-brand], [data-theme], [data-density], [data-contrast], [lang]';
 const rootAll = new Map([...baseStatic, ...modalOf('default/light')]);
 const rootRaw = new Map([...rootAll].filter(([, d]) => !d.value.includes('var(')));

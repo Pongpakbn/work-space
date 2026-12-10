@@ -14,7 +14,7 @@
     },
     "background": {
       "canvas":       { "$value": "{color.brand.neutral.950}" },
-      "subtle":       { "$value": "{color.brand.neutral.900}" },
+      "subtle":       { "$value": "{color.brand.neutral.800}" },
       "inverse":      { "$value": "{color.brand.neutral.50}" },
       "brand-subtle": { "$value": "{color.brand.primary.950}" }
     },

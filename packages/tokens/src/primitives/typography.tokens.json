@@ -15,6 +15,7 @@
       "$type": "dimension",
       "$description": "Step name = position in a ~1.2 modular scale anchored at 300 = 16px.",
       "100":  { "$value": "0.75rem",  "$description": "12px" },
+      "150":  { "$value": "0.8125rem", "$description": "13px - Thai small-text legibility floor" },
       "200":  { "$value": "0.875rem", "$description": "14px" },
       "300":  { "$value": "1rem",     "$description": "16px — body baseline; never go below 16px for form inputs (prevents iOS zoom)" },
       "400":  { "$value": "1.125rem", "$description": "18px" },

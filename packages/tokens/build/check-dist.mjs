@@ -95,7 +95,7 @@ const valueIn = (rel, selector, name) => {
 const spot = [
   ['css/default.css', '[data-brand="default"][data-theme="light"]', '--wds-color-action-primary-default', '#0f766e'], // Teal light override (700)
   ['css/default.css', '[data-brand="default"][data-theme="dark"]', '--wds-color-action-primary-default', '#2dd4bf'],  // Teal dark (400)
-  ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-action-primary-default', '#171717'],
+  ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-action-primary-default', '#17181c'],
   ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-background-canvas', '#fafafa'],           // Refined Mono canvas
   ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-feedback-success-solid', '#15803d'],      // semantic green kept
   ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-chart-categorical-1', '#2563eb'],         // coloured chart kept

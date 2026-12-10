@@ -13,8 +13,8 @@ const data: TokensData = {
   themes,
   tokens: [
     { name: 'button.height.md', kind: 'dimension', value: '2.5rem' },
-    { name: 'color.action.primary.default', kind: 'color', by: { 'default.light': '#2563eb', 'default.dark': '#60a5fa', 'mono.light': '#171717', 'mono.dark': '#fafafa' } },
-    { name: 'color.text.primary', kind: 'color', by: { 'default.light': '#111827', 'default.dark': '#f9fafb', 'mono.light': '#171717', 'mono.dark': '#fafafa' } },
+    { name: 'color.action.primary.default', kind: 'color', by: { 'default.light': '#2563eb', 'default.dark': '#60a5fa', 'mono.light': '#17181c', 'mono.dark': '#fafafa' } },
+    { name: 'color.text.primary', kind: 'color', by: { 'default.light': '#111827', 'default.dark': '#f9fafb', 'mono.light': '#17181c', 'mono.dark': '#fafafa' } },
     { name: 'color.text.secondary', kind: 'color', value: '#4b5563' },
     { name: 'elevation.raised', kind: 'shadow', value: '0px 1px 2px 0px rgba(0, 0, 0, 0.08)' },
     { name: 'layer.modal', kind: 'number', value: 400 },

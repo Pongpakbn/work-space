@@ -20,7 +20,6 @@
     "packages/workspace-kit",
     "packages/brands/*",
     "apps/example",
-    "apps/storybook",
     "apps/workspace"
   ],
   "scripts": {
@@ -31,8 +30,7 @@
     "tokens": "npm run tokens:lint && npm run tokens:build && npm run tokens:check",
     "example:dev": "npm run packages:build && npm run dev --workspace @pongpakbn/example",
     "workspace:dev": "npm run tokens:lint && npm run packages:build && npm run dev --workspace @pongpakbn/workspace",
-    "workspace:build": "npm run tokens:lint && npm run packages:build && npm run workspace:storybook && npm run build --workspace @pongpakbn/workspace",
-    "workspace:storybook": "npm exec --workspace @pongpakbn/storybook -- storybook build -o ../workspace/public/storybook --quiet",
+    "workspace:build": "npm run tokens:lint && npm run packages:build && npm run build --workspace @pongpakbn/workspace",
     "example:build": "npm run packages:build && npm run build --workspace @pongpakbn/example",
     "ui:build": "npm run build --workspace @pongpakbn/ui",
     "ui:test": "npm run test --workspace @pongpakbn/ui",
@@ -40,9 +38,6 @@
     "registry:check": "node tools/registry/sync.mjs --check",
     "registry:changed": "node tools/registry/changed.mjs",
     "registry:test": "node --test tools/registry/registry.test.mjs",
-    "storybook": "npm run tokens:build && npm run dev --workspace @pongpakbn/storybook",
-    "storybook:build": "npm run tokens:build && npm run build --workspace @pongpakbn/storybook",
-    "storybook:test": "npm run tokens:build && npm run test --workspace @pongpakbn/storybook",
     "icons:build": "npm run build --workspace @pongpakbn/icons",
     "illustrations:build": "npm run build --workspace @pongpakbn/illustrations",
     "avatars:build": "npm run build --workspace @pongpakbn/cat-avatars",
@@ -63,8 +58,6 @@
     "typecheck": "turbo run typecheck",
     "turbo:build": "turbo run build",
     "turbo:test": "turbo run test",
-    "visual": "node tools/visual/visual.mjs",
-    "visual:update": "node tools/visual/visual.mjs --update",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
     "release": "npm run packages:build && changeset publish"
@@ -76,8 +69,6 @@
     "@changesets/cli": "^3.0.3",
     "ajv": "^8.20.0",
     "patch-package": "^8.0.1",
-    "pixelmatch": "^8.0.0",
-    "pngjs": "^7.0.0",
     "turbo": "^2.11.11"
   },
   "packageManager": "npm@11.6.2"

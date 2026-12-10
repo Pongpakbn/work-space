@@ -78,14 +78,3 @@ Operational procedures for the central Workspace hub (`apps/workspace`), SSO (`@
   //npm.pkg.github.com/:_authToken=<classic-token-with-read:packages>
   ```
   Then trigger a new deployment (Vercel applies env var changes only to subsequent deployments).
-
----
-
-## 6. Visual regression failure after intentional token or component change
-
-**Symptom:** `visual.yml` fails in PR with pixel diffs uploaded in the `visual-diffs` artifact.
-
-**Resolution:**
-1. Download the `visual-diffs` artifact and inspect `*.actual.png` and `*.diff.png` to confirm the change is intentional.
-2. Do **not** generate baselines on macOS or Windows (font rasterisation differs from Ubuntu CI).
-3. In GitHub Actions -> **Visual regression** -> **Run workflow**, select the PR branch and set `update = true`. The workflow regenerates and commits Linux baselines to `tools/visual/baseline/`.

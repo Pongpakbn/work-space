@@ -52,7 +52,7 @@ export function Navigation({ brand, items, actions, collapse = 'lg', skipToId = 
     <header data-slot="navigation" className={cn('sticky top-0 z-sticky border-b border-nav-border bg-nav-background', className)}>
       <a
         href={`#${skipToId}`}
-        className="wds-focus-ring sr-only start-inset-sm top-inset-sm z-tooltip rounded-control-md bg-surface-overlay px-inline-md py-inset-xs text-label-md text-text-primary shadow-overlay focus:not-sr-only focus:absolute"
+        className="wds-focus-ring sr-only start-inset-sm top-inset-sm z-tooltip rounded-control-md bg-surface-overlay px-inline-md py-inset-xs text-label-md text-text-primary shadow-overlay focus:not-sr-only focus:absolute focus:inline-flex focus:min-h-control-sm focus:items-center"
       >
         {t.skipToContent}
       </a>

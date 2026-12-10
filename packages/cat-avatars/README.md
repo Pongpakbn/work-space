@@ -65,8 +65,7 @@ For a CDN use its real directory URL. `getCatAvatarSrc()` supplies the same URL 
 ## Workspace integration
 
 `apps/workspace` imports this package and automatically copies assets before dev/build using `npm run avatars:copy`.
-Try `/illustrations/#profile-colors`. Storybook has Playground, AllCats, Sizes, Backgrounds and BesideName stories;
-its static asset mapping also uses the package's own images. The eight-cat collection is the shared set; Marmalade's
+Try `/illustrations/#profile-colors` in `apps/workspace`. The eight-cat collection is the shared set; Marmalade's
 extra expressions remain separate design explorations.
 
 The approved art palette is part of the avatar artwork, not a brand's feedback or action colors. Product surfaces still

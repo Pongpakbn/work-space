@@ -47,6 +47,7 @@ export function FileDropzone({ id, accept, file, onFileChange, disabled, invalid
     'data-slot': 'file-dropzone',
     'data-dragging': dragging || undefined,
     'data-invalid': isInvalid || undefined,
+    'aria-disabled': isDisabled || undefined,
     onDragOver: (event: React.DragEvent) => { if (isDisabled) return; event.preventDefault(); setDragging(true); },
     onDragLeave: (event: React.DragEvent) => {
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
@@ -63,7 +64,7 @@ export function FileDropzone({ id, accept, file, onFileChange, disabled, invalid
       'wds-focus-ring-within',
       dragging ? 'border-action-primary-default bg-action-primary-subtle' : 'border-border-default bg-background-subtle hover:bg-interactive-hover',
       isInvalid && 'border-feedback-danger-border',
-      isDisabled && 'cursor-not-allowed opacity-60 hover:bg-background-subtle',
+      isDisabled && 'cursor-not-allowed text-disabled-foreground hover:bg-background-subtle',
       className,
     ),
   };
@@ -96,7 +97,7 @@ export function FileDropzone({ id, accept, file, onFileChange, disabled, invalid
       ) : (
         <>
           <UploadIcon size="lg" aria-hidden="true" className="text-text-secondary" />
-          <span className="text-label-md text-text-primary">{t.dropzoneIdle}</span>
+          <span className={cn('text-label-md', isDisabled ? 'text-disabled-foreground' : 'text-text-primary')}>{t.dropzoneIdle}</span>
           {hint && <span className="text-caption text-text-secondary">{hint}</span>}
         </>
       )}

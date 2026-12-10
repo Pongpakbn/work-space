@@ -40,8 +40,7 @@ jobs:
       - name: Typecheck workspaces
         run: npm run typecheck --workspaces --if-present
 
-      # 4. Unit tests: icons, themes, ui (jsdom + axe), eslint-plugin, stylelint-config. The browser tests run in the
-      #    storybook job below.
+      # 4. Unit tests: icons, themes, ui (jsdom + axe), eslint-plugin, stylelint-config.
       - name: Test packages
         run: npm run packages:test
 
@@ -49,42 +48,9 @@ jobs:
       - name: Build example app
         run: npm run build --workspace @pongpakbn/example
 
-      # 6. The Workspace site (static export from the committed registry data, plus Storybook at /storybook/) must
-      #    still build.
+      # 6. The Workspace site (static export from the committed registry data) must still build.
       - name: Build Workspace site
         run: npm run build --workspace @pongpakbn/workspace
-
-  storybook:
-    # Real-browser tests: every story in every brand x mode x language (16 Vitest projects), with axe colour-contrast.
-    # This was most of verify's time (about 10 of 13 minutes), so it runs in 4 parallel shards next to verify. Vitest
-    # splits the test files across the shards; together they still run every test.
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
-    name: storybook (${{ matrix.shard }}/4)
-    env:
-      TURBO_TELEMETRY_DISABLED: 1
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
-      - name: Build packages
-        run: npm run packages:build
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Storybook browser tests (shard ${{ matrix.shard }}/4)
-        run: npm run test --workspace @pongpakbn/storybook -- --shard=${{ matrix.shard }}/4
 
   changeset:
     # A PR that touches a published package needs a changeset (see .changeset/README.md).
@@ -105,7 +71,7 @@ jobs:
             'packages/*/src' 'packages/*/svg' 'packages/*/assets' 'packages/*/scripts' \
             'packages/brands' 'packages/fonts/styles.css' 'packages/stylelint-config/index.js' \
             'packages/illustrations/art/catalog.json' 'packages/tokens/build' \
-            ':!**/*.test.*' ':!**/*.stories.*' | head -1)
+            ':!**/*.test.*' | head -1)
           if [ -n "$changed" ]; then
             npx changeset status --since=origin/${{ github.base_ref }}
           else

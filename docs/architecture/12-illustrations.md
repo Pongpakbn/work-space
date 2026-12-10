@@ -70,9 +70,8 @@ for monochrome hand-drawn illustration in the Notion style. Every illustration m
 - **Original drawings only.** Match the style, never another illustration's composition.
 
 Dark mode: a single ink inverts, so the ink becomes light on the dark surface (as Notion does) rather than a bright "paper"
-card that glares on a dark page. To keep the solid masses (the collar) from becoming the brightest thing on the page, the ink
-uses the muted text colour in dark mode (`--wds-color-text-muted`, about 7.6:1 on a card in mono) and the primary text colour in
-light mode. The rule is the `.wds-illustration` class in `@pongpakbn/ui` styles.css, which every app already imports; each illustration carries the class.
+card that glares on a dark page. The ink uses the primary text colour (`--wds-color-text-primary`, a crisp off-white rather than
+pure white) in both modes, so line art stays legible on dark surfaces. The rule is the `.wds-illustration` class in `@pongpakbn/ui` styles.css, which every app already imports; each illustration carries the class.
 
 ## 12.3 How an illustration is made
 

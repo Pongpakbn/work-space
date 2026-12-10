@@ -112,10 +112,9 @@
   animation: wds-shimmer 1.6s linear infinite;
 }
 
-/* Illustrations (@pongpakbn/illustrations, docs 12 §12.2): one ink in the primary text colour; in dark mode the
-   muted text colour, so solid masses (hair, trousers) do not become the brightest thing once the ink inverts. */
+/* Illustrations (@pongpakbn/illustrations, docs 12 §12.2): one ink in the primary text colour in both modes. In dark
+   mode that is the crisp off-white primary text colour, so monochrome line art stays legible on dark surfaces. */
 .wds-illustration { color: var(--wds-color-text-primary); }
-[data-theme="dark"] .wds-illustration { color: var(--wds-color-text-muted); }
 
 /* Direction-implying icons (arrows, chevrons) mirror in RTL layouts (docs 07 §7.7). */
 [dir="rtl"] [data-directional] {

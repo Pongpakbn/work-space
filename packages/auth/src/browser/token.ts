@@ -24,14 +24,15 @@ export interface TokenCache {
 export function createTokenCache({ url = '/auth/token', fetch: fetchImpl = fetch, skewMs = 30_000 }: TokenCacheOptions = {}): TokenCache {
   let cached: TokenResponse | null = null;
   let inFlight: Promise<TokenResponse | null> | null = null;
+  let generation = 0;
 
-  const load = async (): Promise<TokenResponse | null> => {
+  const load = async (gen: number): Promise<TokenResponse | null> => {
     try {
       const response = await fetchImpl(url, { headers: { 'x-wds-auth': '1' }, credentials: 'same-origin', cache: 'no-store' });
       if (!response.ok) return null;
       const body = (await response.json()) as TokenResponse;
       if (!body.accessToken || typeof body.expiresAt !== 'number' || !body.user?.id) return null;
-      cached = body;
+      if (gen === generation) cached = body;
       return body;
     } catch {
       return null;
@@ -40,21 +41,32 @@ export function createTokenCache({ url = '/auth/token', fetch: fetchImpl = fetch
 
   const fresh = () => cached !== null && cached.expiresAt - skewMs > Date.now();
 
+  const fetchNext = () => {
+    if (!inFlight) {
+      const gen = generation;
+      const promise = load(gen).finally(() => {
+        if (inFlight === promise) inFlight = null;
+      });
+      inFlight = promise;
+    }
+    return inFlight;
+  };
+
   return {
     async getAccessToken() {
       if (fresh()) return cached!.accessToken;
-      if (!inFlight) inFlight = load().finally(() => { inFlight = null; });
-      const result = await inFlight;
+      const result = await fetchNext();
       return result?.accessToken ?? null;
     },
     async getUser() {
       if (fresh()) return cached!.user;
-      if (!inFlight) inFlight = load().finally(() => { inFlight = null; });
-      const result = await inFlight;
+      const result = await fetchNext();
       return result?.user ?? null;
     },
     clear() {
+      generation += 1;
       cached = null;
+      inFlight = null;
     },
   };
 }

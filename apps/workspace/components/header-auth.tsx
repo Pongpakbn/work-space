@@ -14,27 +14,34 @@ export function HeaderAuth() {
 
   useEffect(() => {
     let active = true;
-    fetch('/auth/session', { credentials: 'same-origin', cache: 'no-store' })
-      .then(async (response) => {
-        if (!active) return;
-        if (!response.ok) {
-          setState({ ready: true, user: null });
-          return;
-        }
-        const body = (await response.json()) as { user?: AuthUser };
-        setState({ ready: true, user: body.user ?? null });
-      })
-      .catch(() => { if (active) setState({ ready: true, user: null }); });
-    return () => { active = false; };
+    const load = () => {
+      fetch('/auth/session/', { credentials: 'same-origin', cache: 'no-store' })
+        .then(async (response) => {
+          if (!active) return;
+          if (!response.ok) {
+            setState({ ready: true, user: null });
+            return;
+          }
+          const body = (await response.json()) as { user?: AuthUser };
+          setState({ ready: true, user: body.user ?? null });
+        })
+        .catch(() => { if (active) setState({ ready: true, user: null }); });
+    };
+    load();
+    window.addEventListener('focus', load);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', load);
+    };
   }, []);
 
   if (!state.ready) return <span className="inline-block h-control-md w-[5.5rem]" aria-hidden="true" />;
   if (!state.user) {
     return (
       <Button variant="secondary" size="sm" asChild>
-        <a href="/login">Sign in</a>
+        <a href="/login/">Sign in</a>
       </Button>
     );
   }
-  return <AccountMenu user={state.user} avatarSrc={state.user.avatar && isCatAvatarId(state.user.avatar) ? getCatAvatarSrc(state.user.avatar) : undefined} accountHref="/account" compact logoutUrl="/auth/logout" />;
+  return <AccountMenu user={state.user} avatarSrc={state.user.avatar && isCatAvatarId(state.user.avatar) ? getCatAvatarSrc(state.user.avatar) : undefined} accountHref="/account/" compact logoutUrl="/auth/logout/" />;
 }

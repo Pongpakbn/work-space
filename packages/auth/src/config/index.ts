@@ -55,7 +55,7 @@ function parseOrigin(value: string, name: string, allowLocalhost: boolean, issue
     issues.push(`${name} must be an absolute URL`);
     return null;
   }
-  const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+  const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]';
   if (url.protocol !== 'https:' && !(allowLocalhost && local && url.protocol === 'http:')) {
     issues.push(`${name} must use https${allowLocalhost ? ' (http is allowed for localhost)' : ''}`);
     return null;
@@ -70,6 +70,9 @@ function parseOrigin(value: string, name: string, allowLocalhost: boolean, issue
 function hasValue(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
+
+/** Always kept public so SSO callbacks, registry manifests and health probes never 307-redirect to login. */
+export const DEFAULT_PUBLIC_PATHS: readonly string[] = Object.freeze(['/auth', '/wds-workspace.json', '/api/health']);
 
 export function defineProjectAuth(options: ProjectAuthOptions): ProjectAuthConfig {
   const issues: string[] = [];
@@ -99,6 +102,8 @@ export function defineProjectAuth(options: ProjectAuthOptions): ProjectAuthConfi
     throw new AuthConfigError(issues.length > 0 ? issues : ['configuration is incomplete']);
   }
 
+  const publicPaths = Array.from(new Set([...DEFAULT_PUBLIC_PATHS, ...(options.publicPaths ?? [])]));
+
   return Object.freeze({
     projectId: options.projectId,
     appUrl,
@@ -107,7 +112,7 @@ export function defineProjectAuth(options: ProjectAuthOptions): ProjectAuthConfi
     clientId: options.clientId,
     clientSecret: options.clientSecret,
     protectedPaths: Object.freeze([...protectedPaths]),
-    publicPaths: Object.freeze([...(options.publicPaths ?? [])]),
+    publicPaths: Object.freeze(publicPaths),
     access: Object.freeze(access) as AccessPolicy,
     browserToken: options.browserToken === true,
     accessTokenMinutes: options.accessTokenMinutes ?? 10,

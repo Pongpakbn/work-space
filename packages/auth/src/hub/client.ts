@@ -37,7 +37,7 @@ function classifyStatus(status: number, body: unknown): HubAuthErrorCode {
   if (text.includes('email not confirmed')) return 'email_not_confirmed';
   if (text.includes('invalid login credentials') || text.includes('invalid_grant')) return 'invalid_credentials';
   if (status === 429 || text.includes('rate limit')) return 'rate_limited';
-  if (text.includes('user already registered') || text.includes('already been registered')) return 'username_taken';
+  if ((text.includes('duplicate key') || text.includes('already exists')) && text.includes('username')) return 'username_taken';
   return 'generic';
 }
 
@@ -137,7 +137,14 @@ export async function registerAccount(input: {
     throw new HubAuthError('network');
   }
   const body = await parseJson(response);
-  if (!response.ok) throw new HubAuthError(classifyStatus(response.status, body));
+  if (!response.ok) {
+    const text = JSON.stringify(body ?? '').toLowerCase();
+    // Neutral response for an already-registered email avoids account enumeration and matches check-email copy.
+    if (text.includes('user already registered') || text.includes('already been registered')) {
+      return { needsConfirmation: true };
+    }
+    throw new HubAuthError(classifyStatus(response.status, body));
+  }
   const record = body as { access_token?: string; refresh_token?: string; expires_in?: number; user?: unknown };
   const user = toUser(record.user);
   if (record.access_token && user) {
@@ -294,6 +301,30 @@ export async function verifyEmailToken(input: {
       method: 'POST',
       headers: headers(input.config),
       body: JSON.stringify({ token_hash: input.tokenHash, type: input.type }),
+    });
+    if (!response.ok) return null;
+    const body = (await response.json()) as { access_token?: string; refresh_token?: string; expires_in?: number; user?: unknown };
+    const user = toUser(body.user);
+    if (!body.access_token || !user) return null;
+    return { accessToken: body.access_token, refreshToken: body.refresh_token, expiresIn: body.expires_in ?? 600, user };
+  } catch {
+    return null;
+  }
+}
+
+/** Refresh a hub session with its refresh token. Returns null when the refresh token is invalid or unreachable. */
+export async function refreshHubSession(input: {
+  refreshToken: string;
+  config: HubAuthConfig;
+  fetch?: typeof fetch;
+}): Promise<HubTokens | null> {
+  if (!input.refreshToken) return null;
+  const fetchImpl = input.fetch ?? fetch;
+  try {
+    const response = await fetchImpl(`${input.config.issuerUrl.replace(/\/$/, '')}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: headers(input.config),
+      body: JSON.stringify({ refresh_token: input.refreshToken }),
     });
     if (!response.ok) return null;
     const body = (await response.json()) as { access_token?: string; refresh_token?: string; expires_in?: number; user?: unknown };

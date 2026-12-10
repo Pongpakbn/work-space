@@ -23,7 +23,15 @@ export function AuthI18nProvider({ lang: initial = 'en', children, persist = tru
   const [lang, setLangState] = useState<AuthLang>(parseLang(initial));
 
   useEffect(() => {
+    setLangState(parseLang(initial));
+  }, [initial]);
+
+  useEffect(() => {
+    const previous = document.documentElement.lang;
     document.documentElement.lang = lang;
+    return () => {
+      document.documentElement.lang = previous;
+    };
   }, [lang]);
 
   const setLang = useCallback((next: AuthLang) => {

@@ -15,6 +15,19 @@ export interface ProjectInfo {
   docs?: { title: string; path: string; url: string | null }[];
 }
 
+export interface ProjectAuthInfo {
+  provider?: 'workspace' | 'custom' | 'none' | string;
+  packageVersion?: string | null;
+}
+
+export interface ProjectComplianceInfo {
+  eslintPlugin?: boolean;
+  stylelintConfig?: boolean;
+  strictTheme?: boolean;
+  wdsAllowCount?: number;
+  emojiViolations?: number;
+}
+
 export interface ProjectEntry {
   id: string;
   status: 'active' | 'deprecated';
@@ -28,6 +41,10 @@ export interface ProjectEntry {
   pages: { id: string; title: string; path: string }[];
   project: ProjectInfo | null;
   designSystem: { overall: Drift; packages: Record<string, { installed: string; current: string | null; state: Drift }> };
+  /** Optional Workspace sign-in adoption info emitted by newer manifests. */
+  auth?: ProjectAuthInfo | null;
+  /** Optional build-time compliance signals emitted by newer manifests. */
+  compliance?: ProjectComplianceInfo | null;
   builtAt: string;
   commit: string | null;
   lastSuccessAt: string;

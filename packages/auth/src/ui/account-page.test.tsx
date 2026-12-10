@@ -61,6 +61,7 @@ describe('AccountPage', () => {
     const { changePassword } = setup();
     await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
     expect(changePassword).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('data-slot', 'alert'));
     await userEvent.type(screen.getByLabelText('Current password'), 'old-password-1');
     await userEvent.type(screen.getByLabelText('New password'), 'a-long-new-password');
     await userEvent.type(screen.getByLabelText('Confirm new password'), 'a-long-new-password');
@@ -114,5 +115,28 @@ describe('AccountPage', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete account' }));
     expect(await within(dialog).findByText('That is not your current password.')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('interpolates min/max password length errors and recovers when actions reject', async () => {
+    setup({
+      saveProfile: async () => { throw new Error('offline'); },
+      deleteAccount: async () => { throw new Error('offline'); },
+    });
+    await userEvent.type(screen.getByLabelText('Current password'), 'old-password-1');
+    await userEvent.type(screen.getByLabelText('New password'), 'short');
+    await userEvent.type(screen.getByLabelText('Confirm new password'), 'short');
+    await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
+    expect(await screen.findByText('Use at least 8 characters.')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText("Couldn't reach the server")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete account permanently' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText('Account email'), 'max@example.test');
+    await userEvent.type(within(dialog).getByLabelText('Password'), 'old-password-1');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete account' }));
+    expect(await within(dialog).findByText(/The account could not be deleted/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeEnabled();
   });
 });

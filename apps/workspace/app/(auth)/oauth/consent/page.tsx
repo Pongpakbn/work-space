@@ -26,7 +26,7 @@ export default async function ConsentPage({ searchParams }: { searchParams: Prom
   }
 
   const session = await currentHubSession();
-  if (!session) redirect(`/login?authorization_id=${encodeURIComponent(authorizationId)}`);
+  if (!session) redirect(`/login/?authorization_id=${encodeURIComponent(authorizationId)}`);
 
   const details = await getAuthorizationDetails({ config: hubAuth, accessToken: session.accessToken, authorizationId });
   if (!details) {
@@ -36,7 +36,7 @@ export default async function ConsentPage({ searchParams }: { searchParams: Prom
         tone="danger"
         title={t(lang, 'auth.linkInvalid.title')}
         body={t(lang, 'auth.linkInvalid.body.session')}
-        actions={<a className="wds-focus-ring inline-flex h-control-lg items-center justify-center rounded-control-md bg-action-primary-default px-inline-lg text-label-md text-action-primary-foreground" href="/login">{t(lang, 'auth.common.signInAgain')}</a>}
+        actions={<a className="wds-focus-ring inline-flex h-control-lg items-center justify-center rounded-control-md bg-action-primary-default px-inline-lg text-label-md text-action-primary-foreground" href="/login/">{t(lang, 'auth.common.signInAgain')}</a>}
       />
     );
   }
@@ -66,6 +66,9 @@ export default async function ConsentPage({ searchParams }: { searchParams: Prom
       />
     );
   }
+
+  const verified = decideRedirect({ redirectUrl, clients: authClients, allowLocalhost: hubAuth.allowLocalhost });
+  if (!verified.approved) return redirectBlocked(lang);
 
   redirect(redirectUrl);
 }

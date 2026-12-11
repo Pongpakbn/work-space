@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { changePassword, updateDisplayName } from './client.js';
 import type { HubAuthConfig } from '../config/index.js';
 
@@ -128,6 +128,10 @@ describe('deleteAccount', () => {
 });
 
 describe('refreshHubSession', () => {
+  beforeEach(async () => {
+    (await import('./client.js')).clearHubRefreshCache();
+  });
+
   it('exchanges a hub refresh token for fresh tokens and user claims', async () => {
     const { refreshHubSession } = await import('./client.js');
     const fetchMock = vi.fn(async () => json({
@@ -152,6 +156,42 @@ describe('refreshHubSession', () => {
     const { refreshHubSession } = await import('./client.js');
     expect(await refreshHubSession({ refreshToken: '', config, fetch: vi.fn() as unknown as typeof fetch })).toBeNull();
     expect(await refreshHubSession({ refreshToken: 'bad', config, fetch: (async () => json({}, 400)) as unknown as typeof fetch })).toBeNull();
+  });
+});
+
+describe('refreshHubSession with concurrent callers', () => {
+  const tokenBody = { access_token: 'new-at', refresh_token: 'new-rt', expires_in: 600, user: { id: 'u1', email: 'max@example.test' } };
+
+  beforeEach(async () => {
+    (await import('./client.js')).clearHubRefreshCache();
+  });
+
+  it('sends one exchange to the provider for requests that carry the same refresh token at once', async () => {
+    const { refreshHubSession } = await import('./client.js');
+    const fetchMock = vi.fn(async () => json(tokenBody));
+    const results = await Promise.all([1, 2, 3].map(() => refreshHubSession({ refreshToken: 'rt-1', config, fetch: fetchMock as unknown as typeof fetch })));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(results.map((tokens) => tokens?.refreshToken)).toEqual(['new-rt', 'new-rt', 'new-rt']);
+  });
+
+  it('replays the finished exchange to a late request that still holds the spent token', async () => {
+    const { refreshHubSession } = await import('./client.js');
+    const fetchMock = vi.fn(async () => json(tokenBody));
+    await refreshHubSession({ refreshToken: 'rt-1', config, fetch: fetchMock as unknown as typeof fetch });
+    const late = await refreshHubSession({ refreshToken: 'rt-1', config, fetch: fetchMock as unknown as typeof fetch });
+    expect(late?.accessToken).toBe('new-at');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not replay a failure, and keeps different refresh tokens apart', async () => {
+    const { refreshHubSession } = await import('./client.js');
+    const failing = vi.fn(async () => json({}, 503));
+    expect(await refreshHubSession({ refreshToken: 'rt-1', config, fetch: failing as unknown as typeof fetch })).toBeNull();
+    const working = vi.fn(async () => json(tokenBody));
+    expect((await refreshHubSession({ refreshToken: 'rt-1', config, fetch: working as unknown as typeof fetch }))?.accessToken).toBe('new-at');
+    expect(working).toHaveBeenCalledTimes(1);
+    await refreshHubSession({ refreshToken: 'rt-other', config, fetch: working as unknown as typeof fetch });
+    expect(working).toHaveBeenCalledTimes(2);
   });
 });
 

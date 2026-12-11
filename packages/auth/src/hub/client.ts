@@ -288,10 +288,14 @@ export async function fetchHubUser(input: { accessToken: string; config: HubAuth
 
 export { usernameToEmail as resolveUsernameEmail };
 
-/** Exchange an email link's token_hash (confirmation or recovery) for a session. */
+/** The `type` values a Supabase email link can carry for a `token_hash` exchange. */
+export const EMAIL_LINK_TYPES = ['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'email'] as const;
+export type EmailLinkType = (typeof EMAIL_LINK_TYPES)[number];
+
+/** Exchange an email link's token_hash (confirmation, recovery, magic link, invite, email change) for a session. */
 export async function verifyEmailToken(input: {
   tokenHash: string;
-  type: 'signup' | 'recovery' | 'email';
+  type: EmailLinkType;
   config: HubAuthConfig;
   fetch?: typeof fetch;
 }): Promise<HubTokens | null> {
@@ -312,13 +316,53 @@ export async function verifyEmailToken(input: {
   }
 }
 
+// One refresh per refresh token, as on the project side (see next/refresh.ts). The provider rotates the refresh token on
+// use and treats a second use of the old one as theft, so requests that carry the same cookie at once (several tabs,
+// the catalogue header's /auth/session call, server components, prefetches) must share one exchange. A finished
+// exchange is replayed for a short while to requests that still hold the spent token.
+const HUB_REFRESH_REPLAY_MS = 30_000;
+const HUB_REFRESH_MAX_ENTRIES = 200;
+const hubRefreshes = new Map<string, { promise: Promise<HubTokens | null>; settledAt?: number }>();
+
+/** Test hook: forget in-flight and replayable hub refreshes. */
+export function clearHubRefreshCache(): void {
+  hubRefreshes.clear();
+}
+
 /** Refresh a hub session with its refresh token. Returns null when the refresh token is invalid or unreachable. */
-export async function refreshHubSession(input: {
+export function refreshHubSession(input: {
   refreshToken: string;
   config: HubAuthConfig;
   fetch?: typeof fetch;
 }): Promise<HubTokens | null> {
-  if (!input.refreshToken) return null;
+  if (!input.refreshToken) return Promise.resolve(null);
+  const now = Date.now();
+  for (const [key, entry] of hubRefreshes) {
+    if (entry.settledAt !== undefined && now - entry.settledAt > HUB_REFRESH_REPLAY_MS) hubRefreshes.delete(key);
+  }
+  for (const key of hubRefreshes.keys()) {
+    if (hubRefreshes.size <= HUB_REFRESH_MAX_ENTRIES) break;
+    hubRefreshes.delete(key);
+  }
+  const key = `${input.config.issuerUrl}\n${input.refreshToken}`;
+  const existing = hubRefreshes.get(key);
+  if (existing) return existing.promise;
+
+  const entry: { promise: Promise<HubTokens | null>; settledAt?: number } = { promise: exchangeHubRefreshToken(input) };
+  hubRefreshes.set(key, entry);
+  void entry.promise.then((tokens) => {
+    // A failure is not replayed: the next request tries again, so an outage does not stick.
+    if (tokens) entry.settledAt = Date.now();
+    else if (hubRefreshes.get(key) === entry) hubRefreshes.delete(key);
+  });
+  return entry.promise;
+}
+
+async function exchangeHubRefreshToken(input: {
+  refreshToken: string;
+  config: HubAuthConfig;
+  fetch?: typeof fetch;
+}): Promise<HubTokens | null> {
   const fetchImpl = input.fetch ?? fetch;
   try {
     const response = await fetchImpl(`${input.config.issuerUrl.replace(/\/$/, '')}/auth/v1/token?grant_type=refresh_token`, {

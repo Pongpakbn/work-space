@@ -11,7 +11,10 @@ export {
   resolveUsernameEmail,
   verifyEmailToken,
   refreshHubSession,
+  clearHubRefreshCache,
+  EMAIL_LINK_TYPES,
   HubAuthError,
+  type EmailLinkType,
   type HubTokens,
   type HubAuthErrorCode,
 } from './client.js';

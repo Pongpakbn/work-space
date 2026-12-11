@@ -206,7 +206,7 @@ export function buildManifest({ dir = process.cwd(), builtAt = new Date().toISOS
     ...(cfg.description ? { description: cfg.description } : {}),
     icon: cfg.icon ?? 'box',
     ...(cfg.accent !== undefined ? { accent: cfg.accent } : {}),
-    brand: cfg.brand ?? 'mono',
+    brand: cfg.brand ?? 'default',
     links: cfg.links,
     ...(cfg.healthUrl ? { healthUrl: cfg.healthUrl } : {}),
     designSystem,

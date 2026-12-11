@@ -1,7 +1,9 @@
-// Gallery for @pongpakbn/illustrations: the set in use (EmptyState and ErrorState with their illustration slot,
-// a welcome card, avatars) and on its own. Every illustration is one ink in currentColor, so it follows the brand
-// and light or dark mode with no extra work.
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ErrorState } from '@pongpakbn/ui';
+'use client';
+
+import { useState } from 'react';
+import { SearchIcon } from '@pongpakbn/icons';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ErrorState, Input, SegmentedControl, Tabs, TabsList, TabsTrigger } from '@pongpakbn/ui';
+import { CopyButton } from './copy-button';
 import { ProjectLogosGallery } from './project-logos-gallery';
 import { CatLoadingDemo } from './cat-loading-demo';
 import { ColorCatProfileDemo } from './color-cat-profile-demo';
@@ -20,13 +22,77 @@ import {
   illustrations,
 } from '@pongpakbn/illustrations';
 
+type Category = 'all' | 'logos' | 'cats' | 'loading' | 'in-use' | 'illustrations';
+type Surface = 'canvas' | 'subtle' | 'inverse';
+
+const CATEGORY_TABS: { id: Category; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'logos', label: 'Project logos' },
+  { id: 'cats', label: 'Cat avatars' },
+  { id: 'loading', label: 'Loading' },
+  { id: 'in-use', label: 'In use' },
+  { id: 'illustrations', label: 'Illustrations' },
+];
+
+/** Words a search matches for the hand-built sections, so "cat", "logo" or "empty" finds them too. */
+const KEYWORDS: Record<Exclude<Category, 'all' | 'illustrations'>, string> = {
+  logos: 'project logos workspace vaultessed riphsa clovork',
+  cats: 'cat avatars profile characters',
+  loading: 'loading cat waking up',
+  'in-use': 'in use empty state error state welcome card avatar doodles',
+};
+
+const SURFACE_CLASS: Record<Surface, string> = {
+  canvas: 'bg-background-canvas text-text-primary',
+  subtle: 'bg-surface-sunken text-text-primary',
+  inverse: 'bg-surface-inverse text-text-inverse',
+};
+
+/** "empty-box" is exported from @pongpakbn/illustrations as EmptyBoxIllustration. */
+export const importName = (name: string) => `${name.split('-').map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join('')}Illustration`;
+export const importLine = (name: string) => `import { ${importName(name)} } from '@pongpakbn/illustrations'`;
+
+function matchesQuery(text: string, query: string) {
+  const hay = text.toLowerCase();
+  return query.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+}
+
 export function IllustrationsGallery() {
+  const [category, setCategory] = useState<Category>('all');
+  const [query, setQuery] = useState('');
+  const [surface, setSurface] = useState<Surface>('canvas');
+  const q = query.trim();
+
+  const show = (id: Exclude<Category, 'all' | 'illustrations'>) => (category === 'all' || category === id) && (q === '' || matchesQuery(KEYWORDS[id], q));
+  const catalog = illustrationCatalog.filter((i) => matchesQuery(`${i.name} ${i.title} ${i.use} ${importName(i.name)}`, q));
+  const showIllustrations = (category === 'all' || category === 'illustrations') && catalog.length > 0;
+  const nothing = !show('logos') && !show('cats') && !show('loading') && !show('in-use') && !showIllustrations;
+
   return (
     <div className="flex flex-col gap-stack-xl">
-      <ProjectLogosGallery />
-      <ColorCatProfileDemo />
-      <CatLoadingDemo />
-      <section aria-labelledby="in-use" className="flex flex-col gap-stack-md">
+      <div className="sticky top-0 z-10 -mx-inset-sm flex flex-col gap-stack-sm border-b border-border-subtle bg-background-canvas/80 px-inset-sm py-inset-sm backdrop-blur" data-testid="gallery-toolbar">
+        <Tabs value={category} onValueChange={(v) => setCategory(v as Category)} variant="pill">
+          <TabsList aria-label="Category">
+            {CATEGORY_TABS.map((t) => <TabsTrigger key={t.id} value={t.id}>{t.label}</TabsTrigger>)}
+          </TabsList>
+        </Tabs>
+        <div className="flex flex-wrap items-end gap-inline-md">
+          <div className="min-w-[14rem] flex-1 sm:max-w-[24rem]">
+            <Input aria-label="Search illustrations" placeholder="Search, e.g. empty, cat, upload" prefix={<SearchIcon size="sm" aria-hidden="true" />} value={query} onChange={(e) => setQuery(e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-stack-xs">
+            <span className="text-label-sm text-text-secondary">Preview surface</span>
+            <SegmentedControl aria-label="Preview surface" size="sm" value={surface} onValueChange={setSurface} options={[{ value: 'canvas', label: 'Canvas' }, { value: 'subtle', label: 'Subtle' }, { value: 'inverse', label: 'Inverse' }]} />
+          </div>
+        </div>
+      </div>
+
+      {nothing && <EmptyState variant="no-results" title="No assets match" description={`Nothing matches "${q}" in this category. Try a shorter word, or pick All.`} />}
+
+      {show('logos') && <ProjectLogosGallery />}
+      {show('cats') && <ColorCatProfileDemo />}
+      {show('loading') && <CatLoadingDemo />}
+      {show('in-use') && <section aria-labelledby="in-use" className="flex flex-col gap-stack-md">
         <h2 id="in-use" className="m-0 text-heading-md text-text-primary">In use</h2>
         <p className="m-0 max-w-prose text-body-md text-text-secondary">
           <code>EmptyState</code> and <code>ErrorState</code> take an <code>illustration</code>, shown instead of the icon on page-level
@@ -56,35 +122,45 @@ export function IllustrationsGallery() {
           ))}
           <span className="text-body-sm text-text-secondary">Default avatar at three sizes</span>
         </div>
-      </section>
+      </section>}
 
-      <section aria-labelledby="all" className="flex flex-col gap-stack-md">
-        <h2 id="all" className="m-0 text-heading-md text-text-primary">All illustrations</h2>
-        {illustrationCategories.map((category) => {
-          const items = illustrationCatalog.filter((i) => i.category === category.id);
-          return (
-            <section key={category.id} aria-labelledby={`category-${category.id}`} className="flex flex-col gap-stack-sm">
-              <h3 id={`category-${category.id}`} className="m-0 text-heading-sm text-text-primary">
-                {category.title} <span className="text-body-md font-normal text-text-secondary">({items.length})</span>
-              </h3>
-              <div className="grid gap-stack-md sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((i) => {
-                  const Art = illustrations[i.name];
-                  return (
-                    <Card key={i.name}>
-                      <CardContent className="pt-stack-md"><div className="mx-auto w-full max-w-[15rem]"><Art /></div></CardContent>
-                      <CardHeader>
-                        <CardTitle as="h4">{i.title}</CardTitle>
-                        <CardDescription><code>{i.name}</code> · {i.use}</CardDescription>
-                      </CardHeader>
-                    </Card>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
-      </section>
+      {showIllustrations && (
+        <section aria-labelledby="all" className="flex flex-col gap-stack-md">
+          <h2 id="all" className="m-0 text-heading-md text-text-primary">All illustrations</h2>
+          {illustrationCategories.map((cat) => {
+            const items = catalog.filter((i) => i.category === cat.id);
+            if (items.length === 0) return null;
+            return (
+              <section key={cat.id} aria-labelledby={`category-${cat.id}`} className="flex flex-col gap-stack-sm">
+                <h3 id={`category-${cat.id}`} className="m-0 text-heading-sm text-text-primary">
+                  {cat.title} <span className="text-body-md font-normal text-text-secondary">({items.length})</span>
+                </h3>
+                <div className="grid gap-stack-md sm:grid-cols-2 lg:grid-cols-3">
+                  {items.map((i) => <AssetCard key={i.name} name={i.name} title={i.title} use={i.use} surface={surface} />)}
+                </div>
+              </section>
+            );
+          })}
+        </section>
+      )}
     </div>
+  );
+}
+
+function AssetCard({ name, title, use, surface }: { name: (typeof illustrationCatalog)[number]['name']; title: string; use: string; surface: Surface }) {
+  const Art = illustrations[name];
+  return (
+    <Card data-testid={`illustration-${name}`}>
+      <CardContent className="pt-stack-md">
+        <div data-surface={surface} className={`flex h-[13rem] items-center justify-center overflow-hidden rounded-container-sm border border-border-subtle p-inset-md ${SURFACE_CLASS[surface]}`}>
+          <div className="w-full max-w-[12rem]"><Art /></div>
+        </div>
+      </CardContent>
+      <CardHeader>
+        <CardTitle as="h4">{title}</CardTitle>
+        <CardDescription><code>{name}</code> · {use}</CardDescription>
+      </CardHeader>
+      <div className="px-inset-md pb-inset-md"><CopyButton text={importLine(name)} label={`Copy import for ${title}`}>Copy import</CopyButton></div>
+    </Card>
   );
 }

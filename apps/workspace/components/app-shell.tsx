@@ -95,6 +95,8 @@ function ThemeToggle() {
 
 function BrandSwitcher() {
   const { brand, setBrand } = useTheme();
+  // A single brand needs no switcher.
+  if (brands.length <= 1) return null;
   return (
     <Select
       size="sm"

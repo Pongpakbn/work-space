@@ -29,6 +29,7 @@ export const buttonVariants = cva(
         link: 'h-auto px-0 text-text-link underline underline-offset-2 hover:text-text-link-hover',
       },
       size: {
+        xs: 'h-7 px-inline-sm text-label-sm',
         sm: 'h-(--wds-button-height-sm) px-(--wds-button-padding-inline-sm) text-label-md',
         md: 'h-(--wds-button-height-md) px-(--wds-button-padding-inline-md) text-label-lg',
         lg: 'h-(--wds-button-height-lg) px-(--wds-button-padding-inline-lg) text-label-lg',

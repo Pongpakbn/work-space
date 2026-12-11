@@ -28,7 +28,7 @@ const read = (rel) => fs.readFileSync(path.join(DIST, rel), 'utf8');
 
 // 1. outputs -----------------------------------------------------------------
 const expected = [
-  'css/base.css', 'css/locale-th.css', 'css/all-brands.css', 'tailwind/theme.css', 'tailwind/theme-compat.css', 'preset/mono.css', 'ts/index.js', 'ts/index.d.ts',
+  'css/base.css', 'css/locale-th.css', 'css/all-brands.css', 'tailwind/theme.css', 'tailwind/theme-compat.css', 'preset/default.css', 'ts/index.js', 'ts/index.d.ts',
   ...brands.map((b) => `css/${b}.css`),
   ...brands.flatMap((b) => MODES.flatMap((m) => [`json/${b}.${m}.json`, `native/${b}.${m}.json`])),
 ];
@@ -93,14 +93,6 @@ const valueIn = (rel, selector, name) => {
   return start < 0 ? undefined : css.slice(start, css.indexOf('}', start)).match(new RegExp(`${name}:\\s*([^;]+);`))?.[1];
 };
 const spot = [
-  ['css/default.css', '[data-brand="default"][data-theme="light"]', '--wds-color-action-primary-default', '#0f766e'], // Teal light override (700)
-  ['css/default.css', '[data-brand="default"][data-theme="dark"]', '--wds-color-action-primary-default', '#2dd4bf'],  // Teal dark (400)
-  ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-action-primary-default', '#161719'],
-  ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-background-canvas', '#fafafa'],           // Refined Mono canvas
-  ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-feedback-success-solid', '#15803d'],      // semantic green kept
-  ['css/mono.css', '[data-brand="mono"][data-theme="light"]', '--wds-color-chart-categorical-1', '#2563eb'],         // coloured chart kept
-  ['css/mono.css', '[data-brand="mono"][data-theme="dark"]', '--wds-color-action-primary-default', '#e5e5e6'],
-  ['css/mono.css', '[data-brand="mono"][data-theme="dark"]', '--wds-color-text-primary', '#f7f8f8'],                 // neutral.100 (less halation)
   ['css/base.css', ':root, [data-brand], [data-theme], [data-density], [data-contrast], [lang]', '--wds-button-primary-background-default', 'var(--wds-color-action-primary-default)'],
   ['css/locale-th.css', ':lang(th)', '--wds-typography-body-md-line-height', '1.75'],
   ['css/locale-th.css', '[lang]:not(:lang(th))', '--wds-typography-body-md-line-height', '1.5'],
@@ -124,7 +116,7 @@ import { vars, cssVar, type PublicToken, type ColorToken, type Brand } from '../
 const a: string = vars.color.chart.categorical[1];
 const b = cssVar('color.text.primary');
 const c: ColorToken = 'color.feedback.danger.background';
-const d: Brand = 'mono';
+const d: Brand = 'default';
 const e: PublicToken = 'button.primary.background.hover';
 // @ts-expect-error primitives are not public tokens
 cssVar('color.blue.600');
@@ -169,14 +161,14 @@ try {
   const compatOut = fs.readFileSync(path.join(TMP, 'out-compat.css'), 'utf8');
   for (const c of ['bg-surface-card', 'bg-blue-600', 'p-4']) check(compatOut.includes(`.${esc(c)}`), `theme-compat.css did not generate .${c}`);
 
-  // Verify preset/mono.css bundles base + mono + locale-th + strict Tailwind theme.
-  fs.writeFileSync(path.join(TMP, 'preset.css'), `@import "tailwindcss" source(none);\n@import "../dist/preset/mono.css";\n@source "./content.html";\n`);
+  // Verify preset/default.css bundles base + default + locale-th + strict Tailwind theme.
+  fs.writeFileSync(path.join(TMP, 'preset.css'), `@import "tailwindcss" source(none);\n@import "../dist/preset/default.css";\n@source "./content.html";\n`);
   execFileSync(process.execPath, [cliBin, '-i', path.join(TMP, 'preset.css'), '-o', path.join(TMP, 'out-preset.css')], { cwd: TMP, stdio: 'pipe' });
   const presetOut = fs.readFileSync(path.join(TMP, 'out-preset.css'), 'utf8');
-  check(presetOut.includes('[data-brand="mono"][data-theme="dark"]'), 'preset/mono.css is missing mono dark theme block');
-  check(presetOut.includes(':lang(th)'), 'preset/mono.css is missing Thai locale block');
-  check(presetOut.includes(`.${esc('bg-surface-card')}`), 'preset/mono.css did not generate .bg-surface-card');
-  check(!presetOut.includes(`.${esc('bg-blue-600')}`), 'preset/mono.css leaked default .bg-blue-600');
+  check(presetOut.includes('[data-brand="default"][data-theme="dark"]'), 'preset/default.css is missing default dark theme block');
+  check(presetOut.includes(':lang(th)'), 'preset/default.css is missing Thai locale block');
+  check(presetOut.includes(`.${esc('bg-surface-card')}`), 'preset/default.css did not generate .bg-surface-card');
+  check(!presetOut.includes(`.${esc('bg-blue-600')}`), 'preset/default.css leaked default .bg-blue-600');
 } catch (e) {
   failures.push(`Tailwind compile failed:\n${e.stderr?.toString() || e.message}`);
 }

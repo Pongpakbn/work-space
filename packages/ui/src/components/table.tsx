@@ -27,7 +27,7 @@ export function Table({ caption, captionVisible = false, className, children, ..
 }
 
 export function TableHeader({ className, ...props }: ComponentProps<'thead'>) {
-  return <thead data-slot="table-header" className={cn('border-b border-(--wds-table-border-strong) bg-(--wds-table-header-background)', className)} {...props} />;
+  return <thead data-slot="table-header" className={cn('border-b border-(--wds-table-border-strong) bg-(--wds-table-header-background) font-medium', className)} {...props} />;
 }
 
 export function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
@@ -38,7 +38,7 @@ export function TableRow({ className, ...props }: ComponentProps<'tr'>) {
   return (
     <tr
       data-slot="table-row"
-      className={cn('h-(--wds-table-row-height) border-b border-(--wds-table-border) hover:bg-(--wds-table-row-hover) aria-selected:bg-(--wds-table-row-selected)', className)}
+      className={cn('h-(--wds-table-row-height) border-b transition-colors duration-fast border-(--wds-table-border) hover:bg-(--wds-table-row-hover) aria-selected:bg-(--wds-table-row-selected)', className)}
       {...props}
     />
   );
@@ -49,7 +49,7 @@ export function TableHead({ scope = 'col', className, ...props }: ComponentProps
     <th
       data-slot="table-head"
       scope={scope}
-      className={cn('px-(--wds-table-cell-padding-inline) py-inset-sm text-start text-label-md text-(--wds-table-header-foreground)', className)}
+      className={cn('px-(--wds-table-cell-padding-inline) py-inset-sm text-start text-label-md font-medium text-(--wds-table-header-foreground)', className)}
       {...props}
     />
   );

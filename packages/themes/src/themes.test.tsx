@@ -35,15 +35,15 @@ describe('readTheme (server)', () => {
   const get = (jar: Record<string, string>) => (n: string) => jar[n];
 
   it('reads brand + mode, renders "system" as light for SSR', () => {
-    expect(readTheme(get({ 'wds-brand': 'default', 'wds-theme': 'dark' }), { defaultBrand: 'mono', brands: ['mono', 'default'] }))
-      .toMatchObject({ brand: 'default', mode: 'dark', ssrMode: 'dark' });
-    expect(readTheme(get({}), { defaultBrand: 'mono' })).toMatchObject({ brand: 'mono', mode: 'system', ssrMode: 'light' });
+    expect(readTheme(get({ 'wds-brand': 'brand-b', 'wds-theme': 'dark' }), { defaultBrand: 'default', brands: ['default', 'brand-b'] }))
+      .toMatchObject({ brand: 'brand-b', mode: 'dark', ssrMode: 'dark' });
+    expect(readTheme(get({}), { defaultBrand: 'default' })).toMatchObject({ brand: 'default', mode: 'system', ssrMode: 'light' });
   });
 
   it('rejects unknown brands and garbage modes; fixedBrand ignores the cookie', () => {
-    expect(readTheme(get({ 'wds-brand': 'evil', 'wds-theme': 'neon' }), { defaultBrand: 'mono', brands: ['mono'] }))
-      .toMatchObject({ brand: 'mono', mode: 'system', ssrMode: 'light' });
-    expect(readTheme(get({ 'wds-brand': 'default' }), { defaultBrand: 'mono', fixedBrand: true }).brand).toBe('mono');
+    expect(readTheme(get({ 'wds-brand': 'evil', 'wds-theme': 'neon' }), { defaultBrand: 'default', brands: ['default'] }))
+      .toMatchObject({ brand: 'default', mode: 'system', ssrMode: 'light' });
+    expect(readTheme(get({ 'wds-brand': 'brand-b' }), { defaultBrand: 'default', fixedBrand: true }).brand).toBe('default');
   });
 
   it('parses a raw Cookie header safely (including malformed encoding, missing =, and = in values)', () => {
@@ -119,9 +119,9 @@ function Controls() {
 
 describe('ThemeProvider', () => {
   it('writes <html data-*> and cookies, follows the system while in "system"', () => {
-    render(<ThemeProvider brand="mono" mode="light"><Controls /></ThemeProvider>);
+    render(<ThemeProvider brand="default" mode="light"><Controls /></ThemeProvider>);
     const html = document.documentElement;
-    expect(html.dataset.brand).toBe('mono');
+    expect(html.dataset.brand).toBe('default');
     expect(html.dataset.theme).toBe('light');
 
     act(() => screen.getByText('dark').click());
@@ -132,7 +132,7 @@ describe('ThemeProvider', () => {
     expect(html.dataset.theme).toBe('light');
     act(() => setSystemDark(true));
     expect(html.dataset.theme).toBe('dark');
-    expect(screen.getByText('mono:system:dark')).toBeInTheDocument();
+    expect(screen.getByText('default:system:dark')).toBeInTheDocument();
 
     act(() => screen.getByText('default').click());
     expect(html.dataset.brand).toBe('default');
@@ -149,9 +149,9 @@ describe('density and contrast', () => {
   const get = (jar: Record<string, string>) => (n: string) => jar[n];
 
   it('readTheme reads them, ignores garbage, and renders "system" contrast as standard for SSR', () => {
-    expect(readTheme(get({ 'wds-density': 'compact', 'wds-contrast': 'more' }), { defaultBrand: 'mono' }))
+    expect(readTheme(get({ 'wds-density': 'compact', 'wds-contrast': 'more' }), { defaultBrand: 'default' }))
       .toMatchObject({ density: 'compact', contrast: 'more', ssrContrast: 'more' });
-    expect(readTheme(get({ 'wds-density': 'tiny', 'wds-contrast': 'loud' }), { defaultBrand: 'mono' }))
+    expect(readTheme(get({ 'wds-density': 'tiny', 'wds-contrast': 'loud' }), { defaultBrand: 'default' }))
       .toMatchObject({ density: 'comfortable', contrast: 'system', ssrContrast: 'standard' });
   });
 
@@ -182,7 +182,7 @@ describe('density and contrast', () => {
   }
 
   it('ThemeProvider sets data-density / data-contrast, persists cookies, and follows prefers-contrast', () => {
-    render(<ThemeProvider brand="mono" mode="light"><Controls2 /></ThemeProvider>);
+    render(<ThemeProvider brand="default" mode="light"><Controls2 /></ThemeProvider>);
     const html = document.documentElement;
     expect(html.dataset.density).toBe('comfortable');
     expect(html.dataset.contrast).toBe('standard');
@@ -206,13 +206,13 @@ describe('density and contrast', () => {
 
   it('ThemeProvider sets colorScheme and survives missing matchMedia', () => {
     window.matchMedia = undefined as unknown as typeof window.matchMedia;
-    render(<ThemeProvider brand="mono" mode="dark"><Controls2 /></ThemeProvider>);
+    render(<ThemeProvider brand="default" mode="dark"><Controls2 /></ThemeProvider>);
     expect(document.documentElement.style.colorScheme).toBe('dark');
   });
 
   it('ThemeScope inherits contrast and density from ThemeProvider and supports local reset', () => {
     render(
-      <ThemeProvider brand="mono" mode="light" density="compact" contrast="more">
+      <ThemeProvider brand="default" mode="light" density="compact" contrast="more">
         <ThemeScope mode="dark" data-testid="inherited">
           <ThemeScope density="comfortable" contrast="standard" data-testid="reset" />
         </ThemeScope>
@@ -226,7 +226,7 @@ describe('density and contrast', () => {
   });
 
   it('ThemeScope can set a local density and contrast', () => {
-    render(<ThemeScope brand="mono" mode="light" density="compact" contrast="more" data-testid="s" />);
+    render(<ThemeScope brand="default" mode="light" density="compact" contrast="more" data-testid="s" />);
     expect(screen.getByTestId('s')).toHaveAttribute('data-density', 'compact');
     expect(screen.getByTestId('s')).toHaveAttribute('data-contrast', 'more');
   });
@@ -237,7 +237,7 @@ describe('ThemeScope', () => {
     render(
       <ThemeProvider brand="default" mode="light">
         <ThemeScope mode="dark" data-testid="outer">
-          <ThemeScope brand="mono" data-testid="inner" />
+          <ThemeScope brand="default" data-testid="inner" />
         </ThemeScope>
       </ThemeProvider>,
     );
@@ -245,12 +245,12 @@ describe('ThemeScope', () => {
     expect(outer).toHaveAttribute('data-brand', 'default');
     expect(outer).toHaveAttribute('data-theme', 'dark');
     const inner = screen.getByTestId('inner');
-    expect(inner).toHaveAttribute('data-brand', 'mono');
+    expect(inner).toHaveAttribute('data-brand', 'default');
     expect(inner).toHaveAttribute('data-theme', 'dark'); // inherited from the nearest scope, not the root
   });
 
   it('works standalone with both props, and refuses to guess without them', () => {
-    render(<ThemeScope brand="mono" mode="dark" data-testid="s" />);
+    render(<ThemeScope brand="default" mode="dark" data-testid="s" />);
     expect(screen.getByTestId('s')).toHaveAttribute('data-theme', 'dark');
     vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => render(<ThemeScope mode="dark" />)).toThrow(/needs brand and mode/);

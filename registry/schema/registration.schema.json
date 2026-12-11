@@ -33,7 +33,7 @@
       "format": "date"
     },
     "brandException": {
-      "description": "Reviewed justification for using a brand other than the house brand (mono), per docs/architecture/08-governance.md 8.14.",
+      "description": "Reviewed justification for using a brand other than the house brand (default, ReUI), per docs/architecture/08-governance.md 8.14.",
       "type": "string",
       "minLength": 1,
       "maxLength": 200

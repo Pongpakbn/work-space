@@ -265,7 +265,7 @@ export function readDesignPolicy() {
   return {
     requiredPackages: Array.isArray(value.requiredPackages) ? value.requiredPackages : ['@pongpakbn/tokens', '@pongpakbn/ui'],
     requiredDevPackages: Array.isArray(value.requiredDevPackages) ? value.requiredDevPackages : ['@pongpakbn/eslint-plugin', '@pongpakbn/stylelint-config'],
-    defaultBrand: typeof value.defaultBrand === 'string' ? value.defaultBrand : 'mono',
+    defaultBrand: typeof value.defaultBrand === 'string' ? value.defaultBrand : 'default',
     requiredFrom,
   };
 }

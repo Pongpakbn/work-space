@@ -19,34 +19,34 @@ const openMaintain = () => userEvent.click(screen.getByRole('tab', { name: 'Main
 
 afterEach(() => { window.location.hash = ''; });
 
+const tiles = () => within(screen.getByRole('group', { name: 'Filter projects by status' })).getAllByRole('button').map((b) => [b.firstElementChild?.textContent, b.lastElementChild?.textContent]);
+
 describe('ProjectsHome', () => {
   it('counts projects by reachability and design-system state', () => {
     render(<ProjectsHome data={sample} />);
-    const totals = screen.getAllByRole('term').map((t) => [t.textContent, t.nextElementSibling?.textContent]);
-    expect(totals).toEqual([['Projects', '2'], ['Reachable', '1/2'], ['Current', '0'], ['Behind', '1'], ['Outdated', '1']]);
+    expect(tiles()).toEqual([['All', '2'], ['Reachable', '1/2'], ['Current', '0'], ['Behind', '1'], ['Outdated', '1']]);
   });
 
   it('counts a project without any @pongpakbn/* package as Not adopted, and only shows that tile when one exists', () => {
     render(<ProjectsHome data={{ current, projects: [full, notAdopted] }} />);
-    const totals = screen.getAllByRole('term').map((t) => [t.textContent, t.nextElementSibling?.textContent]);
-    expect(totals).toEqual([['Projects', '2'], ['Reachable', '2/2'], ['Current', '0'], ['Behind', '1'], ['Outdated', '0'], ['Not adopted', '1']]);
-    expect(within(screen.getByTestId('project-sample-timer')).getByText('Design system: Not adopted')).toBeInTheDocument();
+    expect(tiles()).toEqual([['All', '2'], ['Reachable', '2/2'], ['Current', '0'], ['Behind', '1'], ['Outdated', '0'], ['Not adopted', '1']]);
+    expect(within(screen.getByTestId('project-sample-timer')).getByText('Not adopted')).toBeInTheDocument();
   });
 
   it('shows a tile per project with its status badges, the last deploy, the sync error and a link to its page', async () => {
     const { container } = render(<ProjectsHome data={sample} />);
     const ledger = screen.getByTestId('project-sample-ledger');
     expect(within(ledger).getByText('Reachable')).toBeInTheDocument();
-    expect(within(ledger).getByText('Design system: Behind')).toBeInTheDocument();
-    expect(within(ledger).getByText('next 16.3.6')).toBeInTheDocument();
+    expect(within(ledger).getByText('Behind')).toBeInTheDocument();
+    expect(within(ledger).getByText(/Next\.js 16\.3\.6/)).toBeInTheDocument();
     expect(within(ledger).getByText(/Last deploy 2026-11-23/)).toBeInTheDocument();
     // next/link adds the trailing slash itself when the app config says trailingSlash, which a unit test has no config for.
     expect(within(ledger).getByRole('link', { name: 'Sample Ledger' }).getAttribute('href')).toMatch(/^\/projects\/sample-ledger\/?$/);
     const reader = screen.getByTestId('project-sample-reader');
     expect(within(reader).getByText('Deprecated')).toBeInTheDocument();
     expect(within(reader).getByText('Unreachable')).toBeInTheDocument();
-    expect(within(reader).getByText('Design system: Outdated')).toBeInTheDocument();
-    expect(within(reader).getByText('No project information yet.', { exact: false })).toBeInTheDocument();
+    expect(within(reader).getByText('Outdated')).toBeInTheDocument();
+    expect(within(reader).getByText('No project information yet', { exact: false })).toBeInTheDocument();
     expect(within(reader).getByText(/Latest sync failed, showing the last good copy: HTTP 503/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
@@ -76,15 +76,47 @@ describe('ProjectsHome', () => {
       compliance: { eslintPlugin: false, stylelintConfig: true, strictTheme: true, wdsAllowCount: 0, emojiViolations: 0 },
     };
     const { container } = render(<ProjectsHome data={{ current, projects: [withSignals, withIssues] }} />);
-    expect(within(screen.getByTestId('project-sample-ledger')).getByText('Sign-in: Workspace SSO')).toBeInTheDocument();
+    expect(within(screen.getByTestId('project-sample-ledger')).getByText('Workspace SSO')).toBeInTheDocument();
     expect(within(screen.getByTestId('project-sample-ledger')).getByText('Compliant')).toBeInTheDocument();
-    expect(within(screen.getByTestId('project-sample-reader')).getByText('Sign-in: Custom')).toBeInTheDocument();
+    expect(within(screen.getByTestId('project-sample-reader')).getByText('Custom')).toBeInTheDocument();
     expect(within(screen.getByTestId('project-sample-reader')).getByText('Compliance issues')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('radio', { name: 'List' }));
     expect(within(screen.getByTestId('row-sample-ledger')).getByText('Workspace SSO')).toBeInTheDocument();
     expect(within(screen.getByTestId('row-sample-reader')).getByText('Custom')).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('filters the projects by clicking a status tile, and clears with All', async () => {
+    render(<ProjectsHome data={sample} />);
+    const behind = screen.getByRole('button', { name: /Behind/ });
+    expect(behind).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(behind);
+    expect(behind).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('project-sample-ledger')).toBeInTheDocument();
+    expect(screen.queryByTestId('project-sample-reader')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Current/ }));
+    expect(screen.getByText('No projects in this state')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^Reachable/ }));
+    expect(screen.getByTestId('project-sample-ledger')).toBeInTheDocument();
+    expect(screen.queryByTestId('project-sample-reader')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^All/ }));
+    expect(screen.getByTestId('project-sample-reader')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Behind/ }));
+    await userEvent.click(screen.getByRole('radio', { name: 'List' }));
+    expect(screen.getByTestId('row-sample-ledger')).toBeInTheDocument();
+    expect(screen.queryByTestId('row-sample-reader')).not.toBeInTheDocument();
+  });
+
+  it('keeps the drift legend out of the way until asked for', async () => {
+    render(<ProjectsHome data={sample} />);
+    const toggle = screen.getByRole('button', { name: 'What the states mean' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByTestId('drift-legend')).not.toBeInTheDocument();
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(within(screen.getByTestId('drift-legend')).getByText('A lower major.')).toBeInTheDocument();
+    expect(screen.getByText('tokens 0.5.0')).toBeInTheDocument();
   });
 
   it('shows an empty state when nothing is registered yet', () => {
@@ -117,7 +149,7 @@ describe('ProjectDetail: Status tab', () => {
       compliance: { eslintPlugin: true, stylelintConfig: true, strictTheme: true, wdsAllowCount: 2, emojiViolations: 0 },
     };
     const { container } = render(<ProjectDetail project={withSignals} />);
-    expect(screen.getByText('Sign-in: Workspace SSO')).toBeInTheDocument();
+    expect(screen.getAllByText('Workspace SSO').length).toBeGreaterThan(0);
     expect(screen.getByText('@pongpakbn/auth 0.18.1')).toBeInTheDocument();
     expect(screen.getAllByText('Compliant (2 allow)').length).toBeGreaterThan(0);
     await expectNoAxeViolations(container);
@@ -143,6 +175,7 @@ describe('ProjectDetail: Status tab', () => {
     render(<ProjectDetail project={full} />);
     const links = within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link');
     expect(links.map((a) => a.textContent)).toEqual(['Health', 'Design system', 'Pages']);
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Projects/Sample Ledger');
     for (const link of links) expect(document.getElementById(link.getAttribute('href')!.slice(1)), link.textContent ?? '').not.toBeNull();
     expect(sectionId('Know before you touch it')).toBe('know-before-you-touch-it');
     expect(sectionId('Environment variables')).toBe('environment-variables');
@@ -182,6 +215,36 @@ describe('ProjectDetail: Maintain tab', () => {
     expect(screen.getByRole('heading', { name: 'Getting started' }).closest('[lang]')).toBeNull();
     expect(screen.getByText(/Clone the repository/).closest('[lang]')).not.toBeNull();
     expect(screen.getByText('Personal budgeting: expenses, income, bills and savings goals, with statement import.')).toHaveAttribute('lang', 'en-GB');
+  });
+
+  it('copies a script and an environment variable name with one click', async () => {
+    const user = userEvent.setup();
+    render(<ProjectDetail project={full} />);
+    await user.click(screen.getByRole('tab', { name: 'Maintain' }));
+    await user.click(screen.getByRole('button', { name: 'Copy npm run build' }));
+    expect(await navigator.clipboard.readText()).toBe('npm run build');
+    expect(await screen.findByText('Copied')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Copy DATABASE_URL' }));
+    expect(await navigator.clipboard.readText()).toBe('DATABASE_URL');
+  });
+
+  it('shows pages as link cards with their path and balances five status cards', async () => {
+    const withSignals = { ...full, auth: { provider: 'workspace' }, compliance: { eslintPlugin: true } };
+    render(<ProjectDetail project={withSignals} />);
+    const reports = screen.getByRole('link', { name: /Reports/ });
+    expect(reports).toHaveAttribute('href', 'https://ledger.example.dev/reports');
+    expect(within(reports).getByText('/reports')).toBeInTheDocument();
+    const cards = screen.getAllByRole('heading', { level: 3 }).map((h) => h.closest('[data-slot="card"]')!.className);
+    expect(cards).toHaveLength(5);
+    expect(cards.filter((c) => c.includes('md:col-span-2'))).toHaveLength(3);
+    expect(cards.filter((c) => c.includes('md:col-span-3'))).toHaveLength(2);
+  });
+
+  it('puts the header actions on the right', () => {
+    render(<ProjectDetail project={full} />);
+    expect(screen.getByRole('link', { name: /Open App/ })).toHaveAttribute('href', 'https://ledger.example.dev/');
+    expect(screen.getByRole('link', { name: /Repository/ })).toHaveAttribute('href', 'https://github.com/example/ledger');
+    expect(screen.queryByRole('link', { name: /^Docs/ })).not.toBeInTheDocument();
   });
 
   it('shows warning notes as alerts and the other notes as a calm list', async () => {

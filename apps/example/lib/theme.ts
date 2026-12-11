@@ -7,4 +7,4 @@ export const LANG_COOKIE = 'wds-lang';
 export const parseLang = (v?: string): Lang => (v === 'en' ? 'en' : 'th');
 
 /** Options shared by the server reader (layout.tsx). A real product would set fixedBrand: true. */
-export const THEME_OPTIONS = { defaultBrand: 'mono' as Brand, brands };
+export const THEME_OPTIONS = { defaultBrand: 'default' as Brand, brands };

@@ -45,7 +45,7 @@ export interface ThemeState<B extends string> {
 
 /**
  * Read the theme from cookies on the server.
- *   Next.js:  const jar = await cookies(); readTheme((n) => jar.get(n)?.value, { defaultBrand: 'mono' })
+ *   Next.js:  const jar = await cookies(); readTheme((n) => jar.get(n)?.value, { defaultBrand: 'default' })
  */
 export function readTheme<B extends string>(get: (name: string) => string | undefined, opts: ReadThemeOptions<B>): ThemeState<B> {
   const names = { ...DEFAULT_COOKIES, ...opts.cookies };

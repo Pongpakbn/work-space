@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
-import { Alert, Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pongpakbn/ui';
+import Link from 'next/link';
+import { Alert, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pongpakbn/ui';
 import { ExternalLinkIcon } from '@pongpakbn/icons';
-import { DriftTable, LinkList, authBadge, complianceBadge, day, driftLabel, driftTone } from './parts';
+import { CopyButton } from './copy-button';
+import { DriftTable, authBadge, complianceBadge, day, driftLabel, driftTone } from './parts';
 import { ProjectMark } from './project-mark';
 import { ProjectTabs } from './project-tabs';
 import { healthOf } from '@/lib/health';
@@ -20,21 +22,22 @@ function Section({ title, note, children }: { title: string; note?: string; chil
   );
 }
 
-function PageMenu({ titles }: { titles: string[] }) {
-  return (
-    <nav aria-label="On this page">
-      <ul className="m-0 flex list-none flex-wrap gap-x-inline-md gap-y-stack-xs p-0 text-body-sm">
-        {titles.map((s) => <li key={s}><a className="text-text-link underline" href={`#${sectionId(s)}`}>{s}</a></li>)}
-      </ul>
-    </nav>
-  );
+const th = 'px-inset-md py-inset-sm text-start font-normal text-text-secondary';
+const td = 'px-inset-md py-inset-sm';
+const rowCls = 'border-t border-border-subtle hover:bg-background-subtle';
+
+const SPAN: Record<number, string> = { 2: 'md:col-span-2', 3: 'md:col-span-3', 6: 'md:col-span-6' };
+/** Spans on a 6-column grid so the last row is always full: 3 cards fill a row, 4 make 2x2, 5 make 3 + 2, 1 or 2 fill the row. */
+function spanFor(index: number, total: number): string {
+  if (total === 4) return SPAN[3]!;
+  const lastRow = total % 3 || 3;
+  const inLast = index >= total - lastRow;
+  return SPAN[inLast ? 6 / lastRow : 2]!;
 }
 
-const th = 'py-inset-xs text-start font-normal text-text-secondary';
-
-function StatusCard({ title, note, children }: { title: string; note: string; children: ReactNode }) {
+function StatusCard({ title, note, children, className = '' }: { title: string; note: string; children: ReactNode; className?: string }) {
   return (
-    <Card variant="outlined" padding="sm">
+    <Card variant="outlined" padding="sm" className={className}>
       <CardHeader>
         <CardTitle as="h3" className="text-label-md text-text-secondary">{title}</CardTitle>
       </CardHeader>
@@ -45,7 +48,7 @@ function StatusCard({ title, note, children }: { title: string; note: string; ch
 }
 
 /** The Status tab: is the site answering, when was it last deployed, how far behind the design system is it. */
-function StatusSections({ project, titles }: { project: ProjectEntry; titles: string[] }) {
+function StatusSections({ project }: { project: ProjectEntry }) {
   const health = healthOf(project);
   const auth = authBadge(project.auth);
   const compliance = complianceBadge(project.compliance);
@@ -53,45 +56,56 @@ function StatusSections({ project, titles }: { project: ProjectEntry; titles: st
   const entries = Object.values(packages);
   const currentCount = entries.filter((p) => p.state === 'current').length;
   const deployed = new Date(project.builtAt);
+  const cards: { title: string; note: string; body: ReactNode }[] = [
+    {
+      title: 'Reachability',
+      note: health.checkedAt ? `Checked ${health.checkedAt} when the manifest was fetched. Not a live monitor.` : 'Made when the manifest is fetched.',
+      body: (<><div><Badge tone={health.tone}>{health.label}</Badge></div><p className="m-0 text-body-sm text-text-primary">{health.detail}</p></>),
+    },
+    {
+      title: 'Last deploy',
+      note: 'From the manifest the project built on that deploy.',
+      body: (
+        <>
+          <p className="m-0 text-heading-sm tabular-nums text-text-primary">{day(project.builtAt)}</p>
+          <p className="m-0 text-body-sm text-text-secondary tabular-nums">
+            {Number.isNaN(deployed.getTime()) ? '' : `${deployed.toISOString().slice(11, 16)} UTC`}{project.commit ? ` - commit ${project.commit.slice(0, 7)}` : ''}
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'Design system',
+      note: 'Installed versions against the versions in the design system repository.',
+      body: (<><div><Badge tone={driftTone[overall]}>{driftLabel[overall]}</Badge></div><p className="m-0 text-body-sm text-text-primary tabular-nums">{entries.length ? `${currentCount} of ${entries.length} packages current` : 'No @pongpakbn/* package installed yet'}</p></>),
+    },
+    ...(auth ? [{
+      title: 'Sign-in',
+      note: "Reported in the project's manifest.",
+      body: (<><div><Badge tone={auth.tone}>{auth.label}</Badge></div><p className="m-0 text-body-sm text-text-primary tabular-nums">{project.auth?.packageVersion ? `@pongpakbn/auth ${project.auth.packageVersion}` : 'No @pongpakbn/auth version reported'}</p></>),
+    }] : []),
+    ...(compliance ? [{
+      title: 'Compliance',
+      note: 'Automated lint, theme and no-emoji signals from the manifest.',
+      body: (
+        <>
+          <div><Badge tone={compliance.tone}>{compliance.label}</Badge></div>
+          <p className="m-0 text-body-sm text-text-primary tabular-nums">
+            {[
+              project.compliance?.eslintPlugin !== undefined ? `ESLint: ${project.compliance.eslintPlugin ? 'on' : 'off'}` : null,
+              project.compliance?.stylelintConfig !== undefined ? `Stylelint: ${project.compliance.stylelintConfig ? 'on' : 'off'}` : null,
+              project.compliance?.strictTheme !== undefined ? `Strict theme: ${project.compliance.strictTheme ? 'yes' : 'no'}` : null,
+            ].filter(Boolean).join(' · ') || 'No breakdown reported'}
+          </p>
+        </>
+      ),
+    }] : []),
+  ];
   return (
     <>
-      <PageMenu titles={titles} />
       <Section title={SECTION.health}>
-        <div className="grid gap-stack-sm md:grid-cols-3">
-          <StatusCard title="Reachability" note={health.checkedAt ? `Checked ${health.checkedAt} when the manifest was fetched. Not a live monitor.` : 'Made when the manifest is fetched.'}>
-            <div><Badge tone={health.tone}>{health.label}</Badge></div>
-            <p className="m-0 text-body-sm text-text-primary">{health.detail}</p>
-          </StatusCard>
-          <StatusCard title="Last deploy" note="From the manifest the project built on that deploy.">
-            <p className="m-0 text-heading-sm tabular-nums text-text-primary">{day(project.builtAt)}</p>
-            <p className="m-0 text-body-sm text-text-secondary tabular-nums">
-              {Number.isNaN(deployed.getTime()) ? '' : `${deployed.toISOString().slice(11, 16)} UTC`}{project.commit ? ` - commit ${project.commit.slice(0, 7)}` : ''}
-            </p>
-          </StatusCard>
-          <StatusCard title="Design system" note="Installed versions against the versions in the design system repository.">
-            <div><Badge tone={driftTone[overall]}>{driftLabel[overall]}</Badge></div>
-            <p className="m-0 text-body-sm text-text-primary tabular-nums">{entries.length ? `${currentCount} of ${entries.length} packages current` : 'No @pongpakbn/* package installed yet'}</p>
-          </StatusCard>
-          {auth && (
-            <StatusCard title="Sign-in" note="Reported in the project's manifest.">
-              <div><Badge tone={auth.tone}>{auth.label}</Badge></div>
-              <p className="m-0 text-body-sm text-text-primary tabular-nums">
-                {project.auth?.packageVersion ? `@pongpakbn/auth ${project.auth.packageVersion}` : 'No @pongpakbn/auth version reported'}
-              </p>
-            </StatusCard>
-          )}
-          {compliance && (
-            <StatusCard title="Compliance" note="Automated lint, theme and no-emoji signals from the manifest.">
-              <div><Badge tone={compliance.tone}>{compliance.label}</Badge></div>
-              <p className="m-0 text-body-sm text-text-primary tabular-nums">
-                {[
-                  project.compliance?.eslintPlugin !== undefined ? `ESLint: ${project.compliance.eslintPlugin ? 'on' : 'off'}` : null,
-                  project.compliance?.stylelintConfig !== undefined ? `Stylelint: ${project.compliance.stylelintConfig ? 'on' : 'off'}` : null,
-                  project.compliance?.strictTheme !== undefined ? `Strict theme: ${project.compliance.strictTheme ? 'yes' : 'no'}` : null,
-                ].filter(Boolean).join(' · ') || 'No breakdown reported'}
-              </p>
-            </StatusCard>
-          )}
+        <div className="grid gap-stack-sm md:grid-cols-6">
+          {cards.map((c, i) => <StatusCard key={c.title} title={c.title} note={c.note} className={spanFor(i, cards.length)}>{c.body}</StatusCard>)}
         </div>
         <p className="m-0 text-caption text-text-secondary">Last sync {day(project.lastSuccessAt)}.</p>
         {project.lastError && <p role="status" className="m-0 text-caption text-feedback-warning-foreground">Latest sync failed, showing the last good copy: {project.lastError}</p>}
@@ -103,11 +117,21 @@ function StatusSections({ project, titles }: { project: ProjectEntry; titles: st
 
       {project.pages.length > 0 && (
         <Section title={SECTION.pages}>
-          <ul className="m-0 flex list-none flex-wrap gap-x-inline-lg gap-y-stack-xs p-0 text-body-sm">
+          <ul className="m-0 grid list-none gap-stack-sm p-0 sm:grid-cols-2 lg:grid-cols-3">
             {project.pages.map((page) => (
               <li key={page.id}>
-                <a className="text-text-link underline" href={new URL(page.path, project.links.app).href} target="_blank" rel="noreferrer">{page.title}</a>
-                <span className="ms-inline-xs text-text-secondary">{page.path}</span>
+                <a
+                  className="wds-focus-ring flex items-center justify-between gap-inline-md rounded-container-sm border border-border-subtle bg-surface-card px-inset-md py-inset-sm no-underline transition-colors hover:border-border-strong hover:bg-background-subtle"
+                  href={new URL(page.path, project.links.app).href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-label-md text-text-primary">{page.title}</span>
+                    <span className="truncate font-(family-name:--wds-typography-family-mono) text-caption text-text-secondary">{page.path}</span>
+                  </span>
+                  <ExternalLinkIcon size="sm" aria-hidden="true" className="shrink-0 text-text-secondary" />
+                </a>
               </li>
             ))}
           </ul>
@@ -118,7 +142,7 @@ function StatusSections({ project, titles }: { project: ProjectEntry; titles: st
 }
 
 /** The Maintain tab: how to start on the project and keep it running. */
-function MaintainSections({ project, titles }: { project: ProjectEntry; titles: string[] }) {
+function MaintainSections({ project }: { project: ProjectEntry }) {
   const info = project.project;
   if (!info) {
     return (
@@ -129,8 +153,6 @@ function MaintainSections({ project, titles }: { project: ProjectEntry; titles: 
   }
   return (
     <>
-      <PageMenu titles={titles} />
-
       {info.gettingStarted && info.gettingStarted.length > 0 && (
         <Section title={SECTION.gettingStarted}>
           <ol lang={info.lang} className="m-0 flex list-decimal flex-col gap-stack-xs ps-inset-lg text-body-md">
@@ -157,20 +179,23 @@ function MaintainSections({ project, titles }: { project: ProjectEntry; titles: 
 
       {info.commands && info.commands.length > 0 && (
         <Section title={SECTION.commands} note="From the scripts in package.json, read at build time.">
-          <div className="overflow-x-auto">
-            <table className="w-full text-body-sm">
-              <caption className="sr-only">{project.name}: commands</caption>
-              <thead><tr><th scope="col" className={th}>Script</th><th scope="col" className={th}>Runs</th></tr></thead>
-              <tbody>
-                {info.commands.map((c) => (
-                  <tr key={c.name} className="border-t border-border-subtle">
-                    <th scope="row" className="py-inset-xs text-start font-normal"><code>npm run {c.name}</code></th>
-                    <td className="py-inset-xs"><code>{c.command}</code></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Card variant="outlined" padding="none" className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-body-sm">
+                <caption className="sr-only">{project.name}: commands</caption>
+                <thead><tr className="bg-background-subtle"><th scope="col" className={th}>Script</th><th scope="col" className={th}>Runs</th><th scope="col" className={`${th} w-0`}><span className="sr-only">Copy</span></th></tr></thead>
+                <tbody>
+                  {info.commands.map((c) => (
+                    <tr key={c.name} className={rowCls}>
+                      <th scope="row" className={`${td} text-start font-normal`}><code>npm run {c.name}</code></th>
+                      <td className={td}><code>{c.command}</code></td>
+                      <td className={td}><CopyButton text={`npm run ${c.name}`} label={`Copy npm run ${c.name}`} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
         </Section>
       )}
 
@@ -189,7 +214,7 @@ function MaintainSections({ project, titles }: { project: ProjectEntry; titles: 
               <li key={e.name} className="flex flex-wrap items-baseline gap-x-inline-sm">
                 <span className="text-label-md">{e.name}</span>
                 {e.host && <span className="text-text-secondary">{e.host}</span>}
-                {e.url && <a className="inline-flex items-center gap-inline-xs text-text-link underline" href={e.url} target="_blank" rel="noreferrer">{e.url.replace(/^https:\/\//, '')}<ExternalLinkIcon size="sm" aria-hidden="true" /></a>}
+                {e.url && <a className="wds-focus-ring inline-flex items-center gap-inline-xs rounded-control-sm text-text-link hover:underline" href={e.url} target="_blank" rel="noreferrer">{e.url.replace(/^https:\/\//, '')}<ExternalLinkIcon size="sm" aria-hidden="true" /></a>}
                 {e.notes && <span lang={info.lang} className="text-body-sm text-text-secondary">{e.notes}</span>}
               </li>
             ))}
@@ -199,20 +224,23 @@ function MaintainSections({ project, titles }: { project: ProjectEntry; titles: 
 
       {info.envVars && info.envVars.length > 0 && (
         <Section title={SECTION.envVars} note="Names only, from .env.example. Values are never published here.">
-          <div className="overflow-x-auto">
-            <table className="w-full text-body-sm">
-              <caption className="sr-only">{project.name}: environment variable names</caption>
-              <thead><tr><th scope="col" className={th}>Name</th><th scope="col" className={th}>Note</th></tr></thead>
-              <tbody>
-                {info.envVars.map((v) => (
-                  <tr key={v.name} className="border-t border-border-subtle">
-                    <th scope="row" className="py-inset-xs text-start font-normal"><code>{v.name}</code></th>
-                    <td lang={info.lang} className="py-inset-xs text-text-secondary">{v.note ?? ''}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Card variant="outlined" padding="none" className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-body-sm">
+                <caption className="sr-only">{project.name}: environment variable names</caption>
+                <thead><tr className="bg-background-subtle"><th scope="col" className={th}>Name</th><th scope="col" className={th}>Note</th><th scope="col" className={`${th} w-0`}><span className="sr-only">Copy</span></th></tr></thead>
+                <tbody>
+                  {info.envVars.map((v) => (
+                    <tr key={v.name} className={rowCls}>
+                      <th scope="row" className={`${td} text-start font-normal`}><code>{v.name}</code></th>
+                      <td lang={info.lang} className={`${td} text-text-secondary`}>{v.note ?? ''}</td>
+                      <td className={td}><CopyButton text={v.name} label={`Copy ${v.name}`} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
         </Section>
       )}
 
@@ -222,7 +250,7 @@ function MaintainSections({ project, titles }: { project: ProjectEntry; titles: 
             {info.docs.map((d) => (
               <li key={d.path} className="flex flex-wrap items-baseline gap-x-inline-sm">
                 {d.url
-                  ? <a className="inline-flex items-center gap-inline-xs text-text-link underline" href={d.url} target="_blank" rel="noreferrer">{d.title}<ExternalLinkIcon size="sm" aria-hidden="true" /></a>
+                  ? <a className="wds-focus-ring inline-flex items-center gap-inline-xs rounded-control-sm text-text-link hover:underline" href={d.url} target="_blank" rel="noreferrer">{d.title}<ExternalLinkIcon size="sm" aria-hidden="true" /></a>
                   : <span>{d.title}</span>}
                 <code className="text-caption text-text-secondary">{d.path}</code>
               </li>
@@ -241,7 +269,6 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
   const health = healthOf(project);
   const auth = authBadge(project.auth);
   const compliance = complianceBadge(project.compliance);
-  const { overall } = project.designSystem;
 
   // Which sections exist decides each tab's "On this page" menu and which hash opens which tab, so a menu never links to a section that is not there.
   const statusTitles = [SECTION.health, SECTION.designSystem, project.pages.length ? SECTION.pages : null].filter((s): s is string => s !== null);
@@ -255,27 +282,43 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
     info?.docs?.length ? SECTION.docs : null,
   ].filter((s): s is string => s !== null);
 
+  const actions: [string, string | undefined, string][] = [['Open App', project.links.app, 'App'], ['Repository', project.links.repo, 'Repository'], ['Docs', project.links.docs, 'Docs']];
   return (
     <div className="flex flex-col gap-stack-lg" data-testid={`project-detail-${project.id}`}>
-      <header className="flex flex-col gap-stack-sm">
-        <div className="flex flex-wrap items-center gap-inline-md">
-          <ProjectMark id={project.id} icon={project.icon} accent={project.accent} size="lg" />
-          <h1 className="m-0 text-heading-md text-text-primary">{project.name}</h1>
-          {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
-          <Badge tone={health.tone}>{health.label}</Badge>
-          <Badge tone={driftTone[overall]}>Design system: {driftLabel[overall]}</Badge>
-          {auth && <Badge tone={auth.tone}>Sign-in: {auth.label}</Badge>}
-          {compliance && <Badge tone={compliance.tone}>{compliance.label}</Badge>}
+      <header className="flex flex-col gap-stack-md">
+        <nav aria-label="Breadcrumb">
+          <ol className="m-0 flex list-none items-center gap-inline-xs p-0 text-body-sm text-text-secondary">
+            <li><Link href="/" className="wds-focus-ring rounded-control-sm text-text-secondary hover:text-text-primary hover:underline">Projects</Link></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="text-text-primary">{project.name}</li>
+          </ol>
+        </nav>
+        <div className="flex flex-wrap items-start justify-between gap-stack-md">
+          <div className="flex min-w-0 items-start gap-inline-md">
+            <ProjectMark id={project.id} icon={project.icon} accent={project.accent} size="lg" />
+            <div className="flex min-w-0 flex-col gap-stack-xs">
+              <div className="flex flex-wrap items-center gap-inline-sm">
+                <h1 className="m-0 text-heading-md text-text-primary">{project.name}</h1>
+                {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
+              </div>
+              <p lang={info?.summary ? info.lang : undefined} className="m-0 max-w-prose text-body-md text-text-secondary">{info?.summary ?? project.description}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-inline-sm">
+            {actions.filter(([, href]) => href).map(([label, href], i) => (
+              <Button key={label} asChild variant={i === 0 ? 'primary' : 'secondary'} size="sm">
+                <a href={href} target="_blank" rel="noreferrer">{label}<ExternalLinkIcon size="sm" aria-hidden="true" /></a>
+              </Button>
+            ))}
+          </div>
         </div>
-        <p lang={info?.summary ? info.lang : undefined} className="m-0 max-w-prose text-body-md text-text-primary">{info?.summary ?? project.description}</p>
-        <LinkList links={project.links} />
       </header>
 
       <ProjectTabs
-        status={<StatusSections project={project} titles={statusTitles} />}
-        maintain={<MaintainSections project={project} titles={maintainTitles} />}
-        statusIds={statusTitles.map(sectionId)}
-        maintainIds={maintainTitles.map(sectionId)}
+        status={<StatusSections project={project} />}
+        maintain={<MaintainSections project={project} />}
+        statusTitles={statusTitles}
+        maintainTitles={maintainTitles}
       />
     </div>
   );

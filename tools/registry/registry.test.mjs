@@ -4,14 +4,14 @@ import assert from 'node:assert/strict';
 import { createValidators, checkManifest, driftState, overallDrift, projectDrift, buildProjectsFile, iconNames, brandNames, currentVersions, looksSecret, isRepoPath, withDocUrls, readAuthPolicy, readDesignPolicy, designProblem } from './lib.mjs';
 
 const validators = createValidators();
-const facts = { icons: ['database', 'languages'], brands: ['default', 'mono'] };
+const facts = { icons: ['database', 'languages'], brands: ['default'] };
 const registration = { id: 'vaultessed', status: 'active', manifestUrl: 'https://vault.example.dev/wds-workspace.json', registeredAt: '2026-11-23' };
 const manifest = (over = {}) => ({
   manifestVersion: 1,
   id: 'vaultessed',
   name: 'Vaultessed',
   icon: 'database',
-  brand: 'mono',
+  brand: 'default',
   links: { app: 'https://vault.example.dev/' },
   designSystem: { '@pongpakbn/ui': '0.5.0' },
   pages: [{ id: 'overview', title: 'Overview', path: '/' }],
@@ -88,7 +88,7 @@ test('checkManifest: the real icon, brand, and package lists (including brand pa
   assert.ok(brandNames().includes('default'));
   const versions = currentVersions();
   assert.ok(Object.keys(versions).includes('@pongpakbn/ui'));
-  assert.ok(Object.keys(versions).includes('@pongpakbn/brand-mono'));
+  assert.ok(Object.keys(versions).includes('@pongpakbn/brand-default'));
 });
 
 test('driftState: current, behind, outdated and unknown', () => {
@@ -284,9 +284,9 @@ test('manifest schema & buildProjectsFile: optional auth, compliance, and health
 
 test('designProblem: enforces required packages and house brand on new registrations, warns on existing until cut-off', () => {
   const policy = readDesignPolicy();
-  assert.equal(policy.defaultBrand, 'mono');
+  assert.equal(policy.defaultBrand, 'default');
   const compliant = manifest({
-    brand: 'mono',
+    brand: 'default',
     designSystem: {
       '@pongpakbn/tokens': '0.16.0',
       '@pongpakbn/ui': '0.16.0',
@@ -298,8 +298,8 @@ test('designProblem: enforces required packages and house brand on new registrat
 
   // Missing packages on a new registration -> error
   assert.equal(designProblem(manifest({ designSystem: {} }), registration, { isNew: true, policy })?.level, 'error');
-  // Non-mono brand on a new registration without brandException -> error; with brandException -> ok
-  const nonMono = { ...compliant, brand: 'default' };
+  // Non-default brand on a new registration without brandException -> error; with brandException -> ok
+  const nonMono = { ...compliant, brand: 'pink' };
   assert.equal(designProblem(nonMono, registration, { isNew: true, policy })?.level, 'error');
   assert.equal(designProblem(nonMono, { ...registration, brandException: 'Client brand' }, { isNew: true, policy }), null);
 

@@ -6,7 +6,7 @@
     "description": "Language learning: read articles, chat, review and look up phrases.",
     "accent": 4,
     "icon": "languages",
-    "brand": "mono",
+    "brand": "default",
     "pages": [
       {
         "id": "home",

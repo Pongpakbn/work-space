@@ -3,7 +3,7 @@
   "color": {
     "$type": "color",
     "text": {
-      "primary":    { "$value": "{color.brand.neutral.900}" },
+      "primary":    { "$value": "{color.brand.neutral.950}" },
       "secondary":  { "$value": "{color.brand.neutral.600}" },
       "muted":      { "$value": "{color.brand.neutral.500}", "$description": "Meets 4.5:1 on canvas/card only. Never on background.subtle." },
       "disabled":   { "$value": "{color.brand.neutral.400}", "$description": "Exempt from contrast (WCAG 1.4.3 inactive components)." },
@@ -13,7 +13,7 @@
       "brand":      { "$value": "{color.brand.primary.700}" }
     },
     "background": {
-      "canvas":       { "$value": "{color.brand.neutral.50}",  "$description": "App/page background behind everything." },
+      "canvas":       { "$value": "{color.brand.neutral.0}",   "$description": "App/page background behind everything." },
       "subtle":       { "$value": "{color.brand.neutral.100}" },
       "inverse":      { "$value": "{color.brand.neutral.900}" },
       "brand-subtle": { "$value": "{color.brand.primary.50}" }
@@ -27,26 +27,26 @@
     },
     "border": {
       "subtle":  { "$value": "{color.brand.neutral.200}", "$description": "Decorative dividers. Not for control boundaries." },
-      "default": { "$value": "{color.brand.neutral.300}" },
+      "default": { "$value": "{color.brand.neutral.200}" },
       "strong":  { "$value": "{color.brand.neutral.500}", "$description": "3:1 against surfaces — use where the border is the only affordance." },
       "inverse": { "$value": "{color.brand.neutral.700}" }
     },
     "interactive": {
       "hover":               { "$value": "{color.alpha.black.4}", "$description": "Neutral state layer painted over any surface." },
       "pressed":             { "$value": "{color.alpha.black.8}" },
-      "selected":            { "$value": "{color.brand.primary.50}" },
-      "selected-hover":      { "$value": "{color.brand.primary.100}" },
-      "selected-foreground": { "$value": "{color.brand.primary.800}" }
+      "selected":            { "$value": "{color.brand.neutral.100}" },
+      "selected-hover":      { "$value": "{color.brand.neutral.200}" },
+      "selected-foreground": { "$value": "{color.brand.neutral.950}" }
     },
     "action": {
       "primary": {
-        "default":            { "$value": "{color.brand.primary.600}" },
-        "hover":              { "$value": "{color.brand.primary.700}" },
-        "pressed":            { "$value": "{color.brand.primary.800}" },
+        "default":            { "$value": "{color.brand.neutral.900}" },
+        "hover":              { "$value": "{color.brand.neutral.800}" },
+        "pressed":            { "$value": "{color.brand.neutral.700}" },
         "foreground":         { "$value": "{color.brand.neutral.0}" },
-        "subtle":             { "$value": "{color.brand.primary.50}" },
-        "subtle-hover":       { "$value": "{color.brand.primary.100}" },
-        "subtle-foreground":  { "$value": "{color.brand.primary.700}" }
+        "subtle":             { "$value": "{color.brand.neutral.100}" },
+        "subtle-hover":       { "$value": "{color.brand.neutral.200}" },
+        "subtle-foreground":  { "$value": "{color.brand.neutral.900}" }
       },
       "secondary": {
         "default":    { "$value": "{color.brand.neutral.0}" },
@@ -65,9 +65,9 @@
     "label": {
       "$description": "Categorical label colours that stay coloured in EVERY brand: feedback.* may be re-mapped per brand, so chips and tags that must keep their meaning (a memory status, a tag, a result) use label.* instead. Same four meanings as feedback, brand-independent. background+foreground = a soft chip; solid = a bar/dot mark.",
       "info": {
-        "background": { "$value": "{color.blue.100}" },
-        "foreground": { "$value": "{color.blue.800}" },
-        "solid":      { "$value": "{color.blue.600}" }
+        "background": { "$value": "{color.violet.100}" },
+        "foreground": { "$value": "{color.violet.800}" },
+        "solid":      { "$value": "{color.violet.600}" }
       },
       "warning": {
         "background": { "$value": "{color.amber.100}" },
@@ -75,9 +75,9 @@
         "solid":      { "$value": "{color.amber.700}" }
       },
       "success": {
-        "background": { "$value": "{color.green.100}" },
-        "foreground": { "$value": "{color.green.800}" },
-        "solid":      { "$value": "{color.green.700}" }
+        "background": { "$value": "{color.emerald.100}" },
+        "foreground": { "$value": "{color.emerald.800}" },
+        "solid":      { "$value": "{color.emerald.700}" }
       },
       "danger": {
         "background": { "$value": "{color.red.100}" },
@@ -87,35 +87,35 @@
     },
     "feedback": {
       "success": {
-        "background": { "$value": "{color.green.50}" },
-        "border":     { "$value": "{color.green.200}" },
-        "foreground": { "$value": "{color.green.800}" },
-        "icon":       { "$value": "{color.green.700}" },
-        "solid":      { "$value": "{color.green.700}" },
+        "background": { "$value": "{color.emerald.50}" },
+        "border":     { "$value": "{color.emerald.200}" },
+        "foreground": { "$value": "{color.emerald.800}" },
+        "icon":       { "$value": "{color.emerald.600}" },
+        "solid":      { "$value": "{color.emerald.700}" },
         "on-solid":   { "$value": "{color.white}" }
       },
       "warning": {
         "background": { "$value": "{color.amber.50}" },
         "border":     { "$value": "{color.amber.200}" },
-        "foreground": { "$value": "{color.amber.900}" },
+        "foreground": { "$value": "{color.amber.800}" },
         "icon":       { "$value": "{color.amber.700}" },
-        "solid":      { "$value": "{color.amber.400}" },
-        "on-solid":   { "$value": "{color.gray.950}" }
+        "solid":      { "$value": "{color.amber.600}" },
+        "on-solid":   { "$value": "{color.zinc.950}" }
       },
       "danger": {
         "background": { "$value": "{color.red.50}" },
         "border":     { "$value": "{color.red.200}" },
-        "foreground": { "$value": "{color.red.800}" },
+        "foreground": { "$value": "{color.red.700}" },
         "icon":       { "$value": "{color.red.600}" },
         "solid":      { "$value": "{color.red.600}" },
         "on-solid":   { "$value": "{color.white}" }
       },
       "info": {
-        "background": { "$value": "{color.blue.50}" },
-        "border":     { "$value": "{color.blue.200}" },
-        "foreground": { "$value": "{color.blue.800}" },
-        "icon":       { "$value": "{color.blue.600}" },
-        "solid":      { "$value": "{color.blue.600}" },
+        "background": { "$value": "{color.violet.50}" },
+        "border":     { "$value": "{color.violet.200}" },
+        "foreground": { "$value": "{color.violet.700}" },
+        "icon":       { "$value": "{color.violet.600}" },
+        "solid":      { "$value": "{color.violet.600}" },
         "on-solid":   { "$value": "{color.white}" }
       }
     },
@@ -145,23 +145,23 @@
       "thumb":              { "$value": "{color.brand.neutral.0}" }
     },
     "nav": {
-      "background":             { "$value": "{color.brand.neutral.0}" },
+      "background":             { "$value": "{color.brand.neutral.50}" },
       "border":                 { "$value": "{color.brand.neutral.200}" },
       "item-foreground":        { "$value": "{color.brand.neutral.600}" },
-      "item-foreground-active": { "$value": "{color.brand.primary.700}" },
-      "item-background-hover":  { "$value": "{color.alpha.black.4}" },
-      "item-background-active": { "$value": "{color.brand.primary.50}" },
+      "item-foreground-active": { "$value": "{color.brand.neutral.950}" },
+      "item-background-hover":  { "$value": "{color.brand.neutral.100}" },
+      "item-background-active": { "$value": "{color.brand.neutral.200}" },
       "indicator":              { "$value": "{color.brand.primary.600}" }
     },
     "chart": {
       "categorical": {
         "$description": "Max 6 series. Each meets 3:1 vs surface.card. Never rely on color alone: pair with legend/direct labels.",
         "1": { "$value": "{color.blue.600}" },
-        "2": { "$value": "{color.orange.600}" },
-        "3": { "$value": "{color.teal.600}" },
-        "4": { "$value": "{color.violet.600}" },
-        "5": { "$value": "{color.amber.700}" },
-        "6": { "$value": "{color.slate.500}" }
+        "2": { "$value": "{color.green.600}" },
+        "3": { "$value": "{color.amber.600}" },
+        "4": { "$value": "{color.red.600}" },
+        "5": { "$value": "{color.violet.600}" },
+        "6": { "$value": "{color.zinc.500}" }
       },
       "sequential": {
         "1": { "$value": "{color.brand.primary.100}" },

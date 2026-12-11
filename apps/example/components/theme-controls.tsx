@@ -4,20 +4,14 @@
 // no flash); language is the app's own cookie.
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Brand } from '@pongpakbn/tokens';
 import { useTheme, type ContrastPreference, type Density, type ModePreference } from '@pongpakbn/themes';
 import { SegmentedControl } from '@pongpakbn/ui';
 import { LANG_COOKIE, type Lang } from '@/lib/theme';
 import type { Messages } from '@/lib/i18n';
 
-const BRANDS: { value: Brand; label: string }[] = [
-  { value: 'mono', label: 'Mono' },
-  { value: 'default', label: 'Default' },
-];
-
 export function ThemeControls({ lang, t }: { lang: Lang; t: Messages['controls'] }) {
   const router = useRouter();
-  const { brand, setBrand, mode, setMode, density, setDensity, contrast, setContrast } = useTheme();
+  const { mode, setMode, density, setDensity, contrast, setContrast } = useTheme();
   const [, startTransition] = useTransition();
 
   const changeLang = (next: Lang) => {
@@ -28,15 +22,6 @@ export function ThemeControls({ lang, t }: { lang: Lang; t: Messages['controls']
 
   return (
     <div className="flex flex-wrap items-center gap-inline-sm">
-      <SegmentedControl<Brand>
-        aria-label={t.brand}
-        size="sm"
-        variant="solid"
-        pill
-        value={brand as Brand}
-        options={BRANDS}
-        onValueChange={setBrand}
-      />
       <SegmentedControl<ModePreference>
         aria-label={t.mode}
         size="sm"

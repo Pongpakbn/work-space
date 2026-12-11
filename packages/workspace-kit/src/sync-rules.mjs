@@ -18,7 +18,7 @@ This project follows the Central Workspace Engineering Standard. Keep this file 
 
 - Load the Workspace design preset in \`src/app/globals.css\`:
   - \`@import 'tailwindcss';\`
-  - \`@import '@pongpakbn/tokens/preset/mono.css';\`
+  - \`@import '@pongpakbn/tokens/preset/default.css';\`
   - \`@import '@pongpakbn/ui/styles.css';\`
   - \`@import '@pongpakbn/auth/styles.css';\`
 - Use semantic role tokens (\`bg-surface-card\`, \`text-text-primary\`, \`border-border-subtle\`) and \`@pongpakbn/ui\` components.
@@ -76,7 +76,7 @@ Read and follow [AGENTS.md](./AGENTS.md) for full Workspace engineering standard
 
 - **Icons, not emoji**: Never use Unicode emoji anywhere (UI, code, comments, docs, commit messages, copy). Use \`@pongpakbn/icons\` or plain text.
 - **Workspace SSO only**: Authenticate through \`@pongpakbn/auth\`; never add direct Supabase password/OTP sign-in calls.
-- **Design tokens only**: Use \`@pongpakbn/tokens/preset/mono.css\` and \`@pongpakbn/ui\` without arbitrary values, raw palette colors, or visual overrides.
+- **Design tokens only**: Use \`@pongpakbn/tokens/preset/default.css\` and \`@pongpakbn/ui\` without arbitrary values, raw palette colors, or visual overrides.
 - **Strict layering**: Client/UI code never imports \`server-only\`, \`**/server/**\`, or \`**/shared/db*\`.
 - **Naming**: \`kebab-case\` files/URLs, \`camelCase\` variables/functions, \`PascalCase\` components/types, \`UPPER_SNAKE_CASE\` env/constants, \`snake_case\` DB columns and \`AppErrorCode\` (mapped in \`server/repository.ts\`).
 - **API versioning**: Serve HTTP routes under \`/api/v1/...\` with \`createApiRoute\` and keep \`GET /api/health\` public.

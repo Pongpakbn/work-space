@@ -1,5 +1,12 @@
 # @pongpakbn/brand-default
 
+## 0.1.17
+
+### Patch Changes
+
+- Updated dependencies [6e78499]
+  - @pongpakbn/tokens@0.18.0
+
 ## 0.1.16
 
 ### Patch Changes

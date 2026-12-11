@@ -114,6 +114,34 @@ describe('hub /auth/callback Route Handler', () => {
   });
 });
 
+describe('hub /auth/callback email link types', () => {
+  const tokens = { accessToken: 'hub-at', refreshToken: 'hub-rt', expiresIn: 600, user: { id: 'u1', email: 'max@example.test' } };
+
+  beforeEach(() => {
+    mockVerifyEmailToken.mockReset();
+  });
+
+  it.each(['signup', 'invite', 'magiclink', 'email_change', 'email'])('verifies a %s link as that type and signs the person in', async (type) => {
+    mockVerifyEmailToken.mockResolvedValueOnce(tokens);
+    const res = await callbackGet(new Request(`https://hub.example.test/auth/callback/?token_hash=th-1&type=${type}`));
+    expect(mockVerifyEmailToken).toHaveBeenCalledWith(expect.objectContaining({ tokenHash: 'th-1', type }));
+    expect(res.headers.get('location')).toBe('/');
+    expect(res.headers.getSetCookie().join('\n')).toContain('__Host-wds-hub-at=hub-at');
+  });
+
+  it('treats a missing type as a signup confirmation', async () => {
+    mockVerifyEmailToken.mockResolvedValueOnce(tokens);
+    await callbackGet(new Request('https://hub.example.test/auth/callback/?token_hash=th-1'));
+    expect(mockVerifyEmailToken).toHaveBeenCalledWith(expect.objectContaining({ type: 'signup' }));
+  });
+
+  it('refuses a type it does not know without calling the provider', async () => {
+    const res = await callbackGet(new Request('https://hub.example.test/auth/callback/?token_hash=th-1&type=reauthentication'));
+    expect(res.headers.get('location')).toBe('/auth/error/?reason=confirm');
+    expect(mockVerifyEmailToken).not.toHaveBeenCalled();
+  });
+});
+
 describe('hub /auth/logout Route Handler', () => {
   beforeEach(() => {
     mockSignOutEverywhere.mockReset();

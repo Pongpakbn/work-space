@@ -250,13 +250,19 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
       const refreshToken = jar[cookie.refresh];
       // `?refresh=1`: swap in a fresh token even if this one is still valid (the profile changed, claims must follow).
       const forceRefresh = new URL(request.url).searchParams.get('refresh') === '1';
-      if (accessToken && !(forceRefresh && refreshToken)) {
+      // A forced refresh is only a request for newer claims: when it cannot be done, the access token that still
+      // verifies is a better answer than an error, so it is kept as the fallback.
+      let fallback: (() => Response) | null = null;
+      if (accessToken) {
         const current = await verifyAccessToken(config, accessToken, deps);
         if (current.status === 'valid') {
-          if (!hasAccess(userFromClaims(current.claims), config.access)) return json({ error: 'forbidden' }, 403);
-          return tokenJson(current.claims, accessToken);
+          const answer = () =>
+            hasAccess(userFromClaims(current.claims), config.access) ? tokenJson(current.claims, accessToken) : json({ error: 'forbidden' }, 403);
+          if (!(forceRefresh && refreshToken)) return answer();
+          fallback = answer;
+        } else if (current.status === 'unavailable') {
+          return json({ error: 'unavailable' }, 503);
         }
-        if (current.status === 'unavailable') return json({ error: 'unavailable' }, 503);
       }
       if (!refreshToken) return json({ error: 'unauthenticated' }, 401, clearAuthCookies(config));
 
@@ -279,6 +285,7 @@ export function createAuthRoutes(config: ProjectAuthConfig, deps: AuthRouteDeps 
       } catch (error) {
         // Do not clear the cookies: a parallel request may have just rotated them, and clearing here would wipe
         // the new pair. A session that is really gone is replaced when the person signs in again.
+        if (fallback) return fallback();
         if (refreshRejected(error)) return json({ error: 'unauthenticated' }, 401);
         return json({ error: 'unavailable' }, 503);
       }

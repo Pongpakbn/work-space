@@ -189,6 +189,20 @@ describe('project auth routes', () => {
       expect(response.status).toBe(200);
     });
 
+    it('?refresh=1 falls back to the valid access token when the refresh cannot be done', async () => {
+      const current = await sign(keys, makeClaims());
+      const request = () =>
+        new Request(`${APP}/auth/token?refresh=1`, { headers: { 'x-wds-auth': '1', 'sec-fetch-site': 'same-origin', cookie: cookieHeader({ [names.access]: current, [names.refresh]: 'rt-1' }) } });
+      const rejected = await createAuthRoutes(config, { fetch: provider(keys, { token: () => new Response('{}', { status: 400 }) }).fetch }).token(request());
+      expect(rejected.status).toBe(200);
+      expect(((await rejected.json()) as { accessToken: string }).accessToken).toBe(current);
+
+      clearRefreshCache();
+      const down = await createAuthRoutes(config, { fetch: provider(keys, { token: () => new Response('{}', { status: 503 }) }).fetch }).token(request());
+      expect(down.status).toBe(200);
+      expect(((await down.json()) as { accessToken: string }).accessToken).toBe(current);
+    });
+
     it('answers 503 without clearing cookies when the key set is unreachable', async () => {
       const token = await sign(keys, makeClaims());
       const fake = provider(keys, { token: () => tokenJson({}), jwks: () => new Response('down', { status: 503 }) });

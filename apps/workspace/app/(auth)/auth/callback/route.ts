@@ -1,9 +1,7 @@
-import { verifyEmailToken, createHubSessionCookies } from '@pongpakbn/auth/hub';
+import { verifyEmailToken, createHubSessionCookies, EMAIL_LINK_TYPES, type EmailLinkType } from '@pongpakbn/auth/hub';
 import { hubAuth } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
-
-type EmailType = 'signup' | 'recovery' | 'email';
 
 function redirectResponse(location: string, cookies: readonly string[] = []): Response {
   const headers = new Headers({ location, 'cache-control': 'no-store' });
@@ -17,10 +15,12 @@ export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const tokenHash = url.searchParams.get('token_hash') ?? '';
   const rawType = url.searchParams.get('type') ?? 'signup';
-  const type: EmailType = rawType === 'recovery' || rawType === 'email' ? rawType : 'signup';
-  const errorReason = type === 'recovery' ? 'reset' : 'confirm';
+  const errorReason = rawType === 'recovery' ? 'reset' : 'confirm';
+  // Every kind of email link is verified as what it is: a magic link or an invite must not be sent as a signup
+  // confirmation. A type we do not know is refused instead of guessed.
+  const type = EMAIL_LINK_TYPES.find((known): known is EmailLinkType => known === rawType);
 
-  if (!hubAuth || !tokenHash) return redirectResponse(`/auth/error/?reason=${errorReason}`);
+  if (!hubAuth || !tokenHash || !type) return redirectResponse(`/auth/error/?reason=${errorReason}`);
 
   const tokens = await verifyEmailToken({ tokenHash, type, config: hubAuth });
   if (!tokens) return redirectResponse(`/auth/error/?reason=${errorReason}`);

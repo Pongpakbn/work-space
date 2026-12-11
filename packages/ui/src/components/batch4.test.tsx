@@ -216,25 +216,16 @@ describe('Sidebar', () => {
     });
   });
 
-  it('one decorative indicator per sidebar follows the current item', async () => {
-    const Demo = () => {
-      const [page, setPage] = useState('/');
-      return (
-        <Sidebar collapsible={false}>
-          <SidebarGroup>
-            <SidebarItem label="ภาพรวม" icon={<svg />} onClick={() => setPage('/')} current={page === '/'} />
-            <SidebarItem label="โปรเจกต์" icon={<svg />} onClick={() => setPage('/projects')} current={page === '/projects'} />
-          </SidebarGroup>
-        </Sidebar>
-      );
-    };
-    const { container } = render(<Demo />);
-    const bars = container.querySelectorAll('[data-slot="sidebar-indicator"]');
-    expect(bars).toHaveLength(1);
-    expect(bars[0]).toHaveAttribute('aria-hidden', 'true');
-    await userEvent.click(screen.getByRole('button', { name: 'โปรเจกต์' }));
-    expect(screen.getByRole('button', { name: 'โปรเจกต์' })).toHaveAttribute('aria-current', 'page');
-    expect(container.querySelectorAll('[data-slot="sidebar-indicator"]')).toHaveLength(1); // same bar, moved
+  it('the current item has no indicator bar; it is marked by aria-current only', async () => {
+    const { container } = render(
+      <Sidebar collapsible={false}>
+        <SidebarGroup>
+          <SidebarItem label="ภาพรวม" icon={<svg />} onClick={() => {}} current />
+        </SidebarGroup>
+      </Sidebar>,
+    );
+    expect(container.querySelector('[data-slot="sidebar-indicator"]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'ภาพรวม' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('collapseBelow: rail below the breakpoint by CSS only, labels stay accessible', async () => {

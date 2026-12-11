@@ -6,7 +6,7 @@
     "description": "Speaking practice: review out loud, chat with AI, read daily articles.",
     "accent": 4,
     "icon": "languages",
-    "brand": "mono",
+    "brand": "default",
     "pages": [
       {
         "id": "home",

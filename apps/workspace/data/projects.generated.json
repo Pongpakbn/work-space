@@ -184,7 +184,7 @@
       "description": "Speaking practice: review out loud, chat with AI, read daily articles.",
       "icon": "languages",
       "accent": 4,
-      "brand": "mono",
+      "brand": "default",
       "links": {
         "app": "https://riphsa.vercel.app/",
         "repo": "https://github.com/Pongpakbn/riphsa"
@@ -513,7 +513,7 @@
       "description": "Personal finance: expenses, income, bills, budgets and savings goals.",
       "icon": "cards",
       "accent": 1,
-      "brand": "mono",
+      "brand": "default",
       "links": {
         "app": "https://vaultessed.vercel.app/",
         "repo": "https://github.com/Pongpakbn/vaultessed"

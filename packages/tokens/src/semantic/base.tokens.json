@@ -208,8 +208,8 @@
     "$type": "dimension",
     "control": {
       "sm": { "$value": "{radius.300}" },
-      "md": { "$value": "{radius.400}" },
-      "lg": { "$value": "{radius.400}" }
+      "md": { "$value": "{radius.500}" },
+      "lg": { "$value": "{radius.600}" }
     },
     "container": {
       "sm": { "$value": "{radius.400}" },

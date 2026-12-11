@@ -11,7 +11,7 @@ import { readTheme, ThemeProvider, ThemeScript } from '@pongpakbn/themes';
 
 export default async function RootLayout({ children }) {
   const jar = await cookies();
-  const theme = readTheme((n) => jar.get(n)?.value, { defaultBrand: 'mono', fixedBrand: true });
+  const theme = readTheme((n) => jar.get(n)?.value, { defaultBrand: 'default', fixedBrand: true });
   return (
     <html lang="th" data-brand={theme.brand} data-theme={theme.ssrMode} suppressHydrationWarning>
       <head><ThemeScript /></head>
@@ -42,7 +42,7 @@ Other frameworks: `readTheme(cookieGetter(request.headers.get('cookie')), …)`.
 ```tsx
 <ThemeScope mode="dark">            {/* inherits brand from the nearest scope */}
   <Sidebar />
-  <ThemeScope brand="mono">…</ThemeScope>
+  <ThemeScope brand="default">…</ThemeScope>
 </ThemeScope>
 ```
 

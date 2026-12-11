@@ -3,7 +3,7 @@
 // products on tablet/desktop (pair with Navigation's menu or BottomNavigation on mobile).
 // Collapses to an icon rail: labels stay for screen readers and show as tooltips. The rail can be
 // toggled (collapsible / collapsed) or follow the viewport (collapseBelow, CSS only, no layout shift).
-import { createContext, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import { createContext, use, useCallback, useEffect, useMemo, useState, useSyncExternalStore, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon, MenuIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
@@ -173,6 +173,18 @@ export function SidebarFrame({ variant = 'default', breakpoint = 'lg', scroll = 
   const drawerOpen = drawer && !isDesktop;
   const toggle = useCallback(() => (isDesktop ? setPreference(!collapsed) : setDrawer(true)), [isDesktop, setPreference, collapsed]);
   const closeDrawer = useCallback(() => setDrawer(false), []);
+  // Cmd/Ctrl+B toggles the sidebar, except while typing in a field.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'b' || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      e.preventDefault();
+      toggle();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [toggle]);
   const ctx: FrameCtx = useMemo(
     () => ({ variant, breakpoint, scroll, managed, collapsed, isDesktop, drawerOpen, toggle, closeDrawer }),
     [variant, breakpoint, scroll, managed, collapsed, isDesktop, drawerOpen, toggle, closeDrawer],
@@ -292,50 +304,6 @@ export function SidebarInsetHeader({ title, titleAs: Title = 'h1', trigger, clas
 type Ctx = { collapsed: boolean; collapseBelow?: SidebarBreakpoint; linkAs?: LinkComponent };
 const SidebarContext = createContext<Ctx>({ collapsed: false });
 
-/**
- * The current item's bar slides between items instead of each item drawing its own: the sidebar stays
- * mounted while the page changes, so the bar travels from the old item to the new one. It follows
- * aria-current (MutationObserver) and layout changes such as collapsing or showing at a breakpoint
- * (ResizeObserver). The first placement, and any placement after the list was hidden, is instant;
- * later moves use the motion tokens, so prefers-reduced-motion makes them instant too.
- */
-function useSlidingIndicator() {
-  const navRef = useRef<HTMLElement>(null);
-  const indicatorRef = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    const bar = indicatorRef.current;
-    if (!nav || !bar) return;
-    let placed = false;
-    const place = () => {
-      const item = nav.querySelector<HTMLElement>('[aria-current="page"]');
-      const box = item?.getBoundingClientRect();
-      if (!item || !box || box.height === 0) {
-        bar.style.opacity = '0';
-        placed = false; // hidden or nothing current: the next placement must not slide in from a stale spot
-        return;
-      }
-      const top = box.top - nav.getBoundingClientRect().top + nav.scrollTop + box.height / 4;
-      if (!placed) bar.style.transition = 'none';
-      bar.style.transform = `translateY(${top}px)`;
-      bar.style.height = `${box.height / 2}px`;
-      bar.style.opacity = '1';
-      if (!placed) {
-        void bar.offsetHeight; // commit the jump before transitions come back
-        bar.style.transition = '';
-        placed = true;
-      }
-    };
-    place();
-    const mutations = new MutationObserver(place);
-    mutations.observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current'] });
-    const resizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(place);
-    resizes?.observe(nav);
-    return () => { mutations.disconnect(); resizes?.disconnect(); };
-  }, []);
-  return { navRef, indicatorRef };
-}
-
 export interface SidebarProps {
   /** Accessible name of the landmark (default "เมนูหลัก" / "Main navigation"). */
   label?: string;
@@ -369,7 +337,6 @@ export function Sidebar({ label, header, action, footer, collapsible, collapsed:
   const setCollapsed = (v: boolean) => { if (controlled === undefined) setInner(v); onCollapsedChange?.(v); };
   const showToggle = (collapsible ?? !framed) && !inDrawer;
   const r = collapseBelow && !collapsed && !inDrawer ? RESPONSIVE[collapseBelow] : undefined;
-  const { navRef, indicatorRef } = useSlidingIndicator();
   // In an inset frame the sidebar sits on the frame's background: no border, no fill of its own.
   const inset = frame.variant === 'inset' && !inDrawer;
   const activeCollapseBelow = r ? collapseBelow : undefined;
@@ -397,9 +364,7 @@ export function Sidebar({ label, header, action, footer, collapsible, collapsed:
       <SidebarContext value={sidebarCtx}>
         {header && <div className={cn('flex min-h-control-lg items-center gap-inline-sm px-inline-xs text-heading-sm text-text-primary', collapsed && 'justify-center', r?.centerRail)}>{header}</div>}
         {action && !collapsed && <div className={cn('flex flex-col', r?.hideRail)}>{action}</div>}
-        <nav ref={navRef} aria-label={label ?? t.mainNavigation} className="relative flex min-h-0 flex-1 flex-col gap-stack-md overflow-y-auto">
-          {/* One indicator for the whole list: it slides to whichever item is current (see useSlidingIndicator). */}
-          <span ref={indicatorRef} aria-hidden="true" data-slot="sidebar-indicator" className="wds-nav-indicator" />
+        <nav aria-label={label ?? t.mainNavigation} className="relative flex min-h-0 flex-1 flex-col gap-stack-md overflow-y-auto">
           {children}
         </nav>
         {footer}
@@ -496,7 +461,7 @@ export function SidebarItem({ label, href, onClick, icon, current, badge, disabl
   const className = cn(
     'wds-focus-ring relative flex h-control-lg w-full items-center gap-inline-sm rounded-control-md px-inline-md text-start text-label-lg text-nav-item-foreground transition-colors duration-fast',
     'hover:bg-nav-item-background-hover hover:text-text-primary',
-    'aria-[current=page]:bg-nav-item-background-active aria-[current=page]:text-nav-item-foreground-active aria-[current=page]:wds-anim-nav-fill',
+    'aria-[current=page]:bg-nav-item-background-active aria-[current=page]:text-nav-item-foreground-active aria-[current=page]:wds-anim-nav-fill aria-[current=page]:font-medium',
     disabled && 'cursor-not-allowed text-text-disabled hover:bg-transparent hover:text-text-disabled',
     collapsed && 'justify-center px-0',
     r?.centerRail,

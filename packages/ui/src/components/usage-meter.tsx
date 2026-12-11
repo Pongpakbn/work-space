@@ -1,7 +1,7 @@
 'use client';
 // UsageMeter — how much of a limit is used (a budget, a quota, a plan). Unlike Progress it can go
 // past 100%: the bar stops at full while the text shows the true percentage ("112%"), and the tone
-// moves from success to warning to danger at thresholds. Built on Progress, so it keeps
+// moves from brand to warning to danger at thresholds. Built on Progress, so it keeps
 // role="progressbar" with a localized aria-valuetext; the label names it.
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
@@ -25,11 +25,11 @@ export interface UsageMeterProps {
   className?: string;
 }
 
-/** success under warnAt, warning from warnAt up to dangerAbove, danger above it. */
+/** brand (primary) under warnAt, warning from warnAt up to dangerAbove, danger above it. */
 export function usageTone(ratio: number, warnAt = 0.8, dangerAbove = 1): ProgressTone {
   if (ratio > dangerAbove) return 'danger';
   if (ratio >= warnAt) return 'warning';
-  return 'success';
+  return 'brand';
 }
 
 export function UsageMeter({ value, max, label, labelHidden = false, warnAt = 0.8, dangerAbove = 1, tone, size = 'md', className }: UsageMeterProps) {

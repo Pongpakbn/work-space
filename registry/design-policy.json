@@ -8,6 +8,6 @@
     "@pongpakbn/eslint-plugin",
     "@pongpakbn/stylelint-config"
   ],
-  "defaultBrand": "mono",
+  "defaultBrand": "default",
   "requiredFrom": null
 }

@@ -6,7 +6,7 @@
 // Card screens (sign-in and the other auth steps) get the faint two-cat background (AuthBackdrop); the account page
 // (width "page") does not.
 //
-// The sign-in screens are the Workspace's, not the host's: they always render in the mono brand, whichever brand the
+// The sign-in screens are the Workspace's, not the host's: they always render in the default brand, whichever brand the
 // page around them uses. Light or dark still follows <html data-theme>, so the visitor's mode carries over.
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { AuthI18nProvider, useAuthI18n } from '../i18n/provider.js';
@@ -23,7 +23,7 @@ export interface AuthLayoutProps {
 }
 
 /** The brand every auth screen renders in. The token CSS selects on data-brand and data-theme on the same element. */
-export const AUTH_BRAND = 'mono';
+export const AUTH_BRAND = 'default';
 
 type Mode = 'light' | 'dark';
 

@@ -90,7 +90,7 @@ describe('@pongpakbn/workspace-kit CLI integration', () => {
     }
 
     const globalsCss = fs.readFileSync(path.join(dir, 'src/app/globals.css'), 'utf8');
-    assert.match(globalsCss, /@pongpakbn\/tokens\/preset\/mono\.css/);
+    assert.match(globalsCss, /@pongpakbn\/tokens\/preset\/default\.css/);
 
     const authRoute = fs.readFileSync(path.join(dir, 'src/app/auth/[...auth]/route.ts'), 'utf8');
     assert.match(authRoute, /createAuthRouteHandler/);
@@ -128,7 +128,7 @@ describe('@pongpakbn/workspace-kit CLI integration', () => {
 
     assert.equal(manifest.manifestVersion, 1);
     assert.equal(manifest.id, 'ops-console');
-    assert.equal(manifest.brand, 'mono');
+    assert.equal(manifest.brand, 'default');
     assert.equal(manifest.auth.provider, 'workspace-sso');
     assert.equal(manifest.auth.packageVersion, '0.18.1');
     assert.deepEqual(manifest.compliance, {

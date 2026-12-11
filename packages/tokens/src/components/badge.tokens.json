@@ -1,7 +1,7 @@
 {
   "$description": "Layer 3 — Badge component tokens. Brands differ on badge shape (pill vs squared), so radius and padding are tokens. References semantic tokens only.",
   "badge": {
-    "radius":         { "$type": "dimension", "$value": "{radius.pill}" },
+    "radius":         { "$type": "dimension", "$value": "{radius.control.sm}" },
     "padding-inline": { "$type": "dimension", "$value": "{space.inline.sm}" },
     "height": {
       "$type": "dimension",

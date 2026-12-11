@@ -144,7 +144,7 @@ WDS_AUTH_CLIENT_SECRET=
         name: displayName,
         description: `${displayName} Workspace application`,
         icon: 'box',
-        brand: 'mono',
+        brand: 'default',
         links: {
           app: `${resolvedOrigin}/`,
         },
@@ -159,7 +159,7 @@ WDS_AUTH_CLIENT_SECRET=
     )}\n`,
 
     'src/app/globals.css': `@import 'tailwindcss';
-@import '@pongpakbn/tokens/preset/mono.css';
+@import '@pongpakbn/tokens/preset/default.css';
 @import '@pongpakbn/ui/styles.css';
 @import '@pongpakbn/auth/styles.css';
 `,
@@ -179,7 +179,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const jar = await cookies();
-  const theme = readTheme((name) => jar.get(name)?.value, { defaultBrand: 'mono' });
+  const theme = readTheme((name) => jar.get(name)?.value, { defaultBrand: 'default' });
 
   return (
     <html

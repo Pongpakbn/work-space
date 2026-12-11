@@ -275,12 +275,12 @@ const tailwindCompatCss =
   themeBody();
 write('tailwind/theme-compat.css', tailwindCompatCss);
 
-// Single-import house-brand preset (base + mono + Thai locale + strict Tailwind theme).
-if (brandCss.mono) {
-  const monoPresetCss =
-    banner('house-brand preset (mono): base + mono + locale-th + strict Tailwind theme') +
-    [baseCss, brandCss.mono, localeCss, tailwindCss].join('\n');
-  write('preset/mono.css', monoPresetCss);
+// Single-import preset (base + default brand + Thai locale + strict Tailwind theme).
+{
+  const presetCss =
+    banner('preset: base + default brand + locale-th + strict Tailwind theme') +
+    [baseCss, brandCss.default, localeCss, tailwindCss].join('\n');
+  write('preset/default.css', presetCss);
 }
 
 // ---------------------------------------------------------------------------

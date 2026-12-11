@@ -139,6 +139,15 @@ describe('SignedAmount', () => {
 });
 
 describe('UsageMeter', () => {
+  it('uses the brand fill under the warning threshold and a borderless subtle track', () => {
+    render(<UsageMeter label="Quota" value={20} max={100} />);
+    expect(document.querySelector('[data-slot="usage-meter"]')).toHaveAttribute('data-tone', 'brand');
+    const track = screen.getByRole('progressbar', { name: 'Quota' });
+    expect(track).toHaveClass('bg-background-subtle');
+    expect(track.className).not.toMatch(/ring|border|outline/);
+    expect(track.firstElementChild).toHaveClass('bg-action-primary-default');
+  });
+
   it('shows the true percentage past the limit while the bar stays full', async () => {
     const { container } = render(<UsageMeter label="อาหาร" value={1120} max={1000} />);
     expect(screen.getByText('112%')).toBeInTheDocument();
@@ -150,7 +159,7 @@ describe('UsageMeter', () => {
   });
 
   it('moves tone at the thresholds and draws nothing for negative use', () => {
-    expect(usageTone(0.5)).toBe('success');
+    expect(usageTone(0.5)).toBe('brand');
     expect(usageTone(0.8)).toBe('warning');
     expect(usageTone(1)).toBe('warning');
     expect(usageTone(1.01)).toBe('danger');

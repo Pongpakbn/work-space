@@ -50,7 +50,7 @@ const track = cva('items-center gap-inline-xs p-inline-xs', {
 const segment = cva(
   [
     'wds-focus-ring inline-flex min-w-0 items-center justify-center gap-inline-xs whitespace-nowrap text-label-md',
-    'transition-colors duration-fast ease-standard text-text-secondary hover:text-text-primary',
+    'transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard text-text-secondary hover:text-text-primary',
     'disabled:cursor-not-allowed disabled:text-disabled-foreground disabled:hover:text-disabled-foreground',
   ],
   {
@@ -60,7 +60,7 @@ const segment = cva(
       variant: {
         // The border carries the selection (1.4.11, 3:1 against the track): the fill is ~1.1-1.2:1 and the shadow is
       // invisible in dark mode. Every segment reserves the 1px so selecting one does not shift the others.
-      subtle: 'border border-transparent data-[state=on]:border-border-strong data-[state=on]:bg-surface-overlay data-[state=on]:text-text-primary data-[state=on]:shadow-raised',
+      subtle: 'border border-transparent data-[state=on]:border-border-strong data-[state=on]:bg-surface-card dark:data-[state=on]:bg-surface-overlay data-[state=on]:text-text-primary data-[state=on]:shadow-raised',
         solid:
           'data-[state=on]:bg-action-primary-default data-[state=on]:text-action-primary-foreground data-[state=on]:hover:text-action-primary-foreground',
       },

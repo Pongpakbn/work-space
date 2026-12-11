@@ -3,14 +3,14 @@
     "manifestVersion": 1,
     "id": "riphsa",
     "name": "RiPhSa",
-    "description": "Language learning: read articles, chat, review and look up phrases.",
+    "description": "Speaking practice: review out loud, chat with AI, read daily articles.",
     "accent": 4,
     "icon": "languages",
     "brand": "mono",
     "pages": [
       {
         "id": "home",
-        "title": "Home",
+        "title": "Practice",
         "path": "/"
       },
       {
@@ -33,15 +33,20 @@
       "app": "https://riphsa.vercel.app/"
     },
     "designSystem": {
-      "@pongpakbn/fonts": "0.10.0",
-      "@pongpakbn/icons": "0.10.0",
-      "@pongpakbn/illustrations": "0.10.0",
-      "@pongpakbn/tokens": "0.10.0",
-      "@pongpakbn/ui": "0.10.0"
+      "@pongpakbn/auth": "0.18.1",
+      "@pongpakbn/cat-avatars": "0.16.0",
+      "@pongpakbn/eslint-plugin": "0.2.0",
+      "@pongpakbn/fonts": "0.16.0",
+      "@pongpakbn/icons": "0.16.0",
+      "@pongpakbn/illustrations": "0.16.0",
+      "@pongpakbn/stylelint-config": "0.2.0",
+      "@pongpakbn/themes": "0.16.0",
+      "@pongpakbn/tokens": "0.16.0",
+      "@pongpakbn/ui": "0.16.0"
     },
     "project": {
       "lang": "th",
-      "summary": "แอปคลังประโยคและคำศัพท์สำหรับใช้ตอนคุยจริง: ค้นหา ฟังเสียง ทบทวนแบบ SRS อ่านบทความรายวัน คุยกับ AI และค้นออนไลน์ด้วย Gemini",
+      "summary": "แอปฝึกพูดภาษาประจำวัน: ซ้อมพูดการ์ดแบบ SRS คุยกับ AI อ่านบทความรายวัน และเก็บประโยคไว้ค้นกับฟังเสียงตอนคุยจริง",
       "stack": [
         {
           "name": "node",
@@ -49,7 +54,7 @@
         },
         {
           "name": "next",
-          "version": "16.4.6"
+          "version": "16.5.0"
         },
         {
           "name": "react",
@@ -61,15 +66,15 @@
         },
         {
           "name": "typescript",
-          "version": "^5"
+          "version": "^6"
         },
         {
           "name": "vitest",
-          "version": "^5.1.1"
+          "version": "^5.1.2"
         },
         {
           "name": "@playwright/test",
-          "version": "^1.65.1"
+          "version": "^1.65.2"
         },
         {
           "name": "drizzle-orm",
@@ -77,7 +82,7 @@
         },
         {
           "name": "@neondatabase/serverless",
-          "version": "^1.2.1"
+          "version": "^1.2.2"
         }
       ],
       "commands": [
@@ -95,7 +100,7 @@
         },
         {
           "name": "lint",
-          "command": "eslint"
+          "command": "eslint && stylelint \"app/**/*.css\""
         },
         {
           "name": "test",
@@ -141,7 +146,7 @@
       "gettingStarted": [
         "ใช้ Node 22 ขึ้นไป แล้ว clone repository",
         "ใส่ token แบบ classic ที่มีสิทธิ์ read:packages ใน ~/.npmrc (design system @pongpakbn/* ติดตั้งจาก GitHub Packages) แล้วรัน npm install",
-        "คัดลอก .env.example เป็น .env แล้วเติม DATABASE_URL (ของ Neon แบบ pooled) และ GEMINI_API_KEY หรือ APP_PASSWORD ถ้าต้องใช้ (ห้าม commit ไฟล์นี้)",
+        "คัดลอก .env.example เป็น .env แล้วเติม DATABASE_URL (ของ Neon แบบ pooled) และ GEMINI_API_KEY (ตัวแปร WDS_AUTH_* ใส่เมื่อจะทดสอบล็อกอินผ่าน Workspace จริง ไม่ใส่ตอน dev = ไม่ล็อก) (ห้าม commit ไฟล์นี้)",
         "รัน npm run db:push เพื่อสร้างตารางในฐานข้อมูลของเครื่องคุณ",
         "รัน npm run db:seed เพื่อโหลดคลังเริ่มต้นจาก scripts/data/ (คำสั่งนี้ล้างตารางก่อน ดูหมายเหตุด้านล่าง)",
         "รัน npm run dev แล้วเปิดแอป"
@@ -165,8 +170,25 @@
           "note": "Neon Postgres ใช้ pooled connection string (host มี -pooler) พร้อม sslmode=require อ่านเฉพาะใน lib/db/index.ts"
         },
         {
-          "name": "APP_PASSWORD",
-          "note": "ล็อกแอปด้วยรหัสผ่าน ถ้าไม่ตั้งแอปจะไม่ล็อก"
+          "name": "WDS_AUTH_APP_URL"
+        },
+        {
+          "name": "WDS_AUTH_HUB_URL"
+        },
+        {
+          "name": "WDS_AUTH_ISSUER_URL"
+        },
+        {
+          "name": "WDS_AUTH_CLIENT_ID",
+          "note": "OAuth client ของ riphsa ที่ Workspace (public) ตั้งคู่กับ WDS_AUTH_APP_URL, WDS_AUTH_HUB_URL, WDS_AUTH_ISSUER_URL"
+        },
+        {
+          "name": "WDS_AUTH_CLIENT_SECRET",
+          "note": "secret ของ OAuth client ฝั่งเซิร์ฟเวอร์เท่านั้น ห้าม commit และห้ามขึ้นต้นด้วย NEXT_PUBLIC_"
+        },
+        {
+          "name": "WDS_AUTH_ALLOWED_USER_IDS",
+          "note": "user id ที่เข้าแอปได้ คั่นด้วย comma ถ้าไม่ตั้งทุกบัญชี Workspace เข้าได้"
         },
         {
           "name": "GEMINI_API_KEY",
@@ -190,9 +212,9 @@
           "text": "UI ห้ามเรียก API หรือ DB ตรง ๆ business rules อยู่ใน lib/ เท่านั้น fetch() อยู่ใน lib/gemini-client.ts ที่เดียว DATABASE_URL อ่านเฉพาะใน lib/db/index.ts และ server action ที่เขียน DB ต้องเรียก assertAuthed() อ่านครบทั้ง 8 ข้อใน ARCHITECTURE_RULES.md ก่อนแตะโค้ด"
         },
         {
-          "title": "การล็อกด้วยรหัสผ่าน",
+          "title": "ล็อกอินผ่าน Workspace",
           "level": "info",
-          "text": "แอปล็อกด้วยรหัสผ่านเฉพาะเมื่อตั้ง APP_PASSWORD ไว้ ถ้าไม่ตั้งทุกหน้าเปิดได้โดยไม่ต้องล็อกอิน ตั้งค่านี้ใน environment variables ของ Vercel"
+          "text": "ล็อกอินด้วยบัญชี Workspace ผ่าน @pongpakbn/auth (proxy.ts ตรวจทุก request, lib/auth-guard.ts ตรวจใน server action) ตั้ง WDS_AUTH_* ใน environment variables ของ Vercel ถ้าไม่ตั้งบน production แอปตอบ 503 ไม่ปล่อยเปิด หน้า /login เดิม redirect ไป /auth/login"
         },
         {
           "title": "อย่าให้ lockfile เสียรายการ @emnapi",
@@ -231,21 +253,25 @@
           "path": "docs/FEATURE_TEMPLATE.md"
         },
         {
+          "title": "PLAN-speaking.md",
+          "path": "docs/PLAN-speaking.md"
+        },
+        {
           "title": "ux-brief-antigravity.md",
           "path": "docs/ux-brief-antigravity.md"
         }
       ]
     },
-    "builtAt": "2026-11-29T17:23:21.697Z",
-    "commit": "8dde2234d8bb"
+    "builtAt": "2026-12-07T17:27:28.197Z",
+    "commit": "b4d2ca18523f"
   },
-  "lastSuccessAt": "2026-12-02T15:21:45.410Z",
-  "lastAttemptAt": "2026-12-02T15:21:45.410Z",
+  "lastSuccessAt": "2026-12-11T09:29:40.497Z",
+  "lastAttemptAt": "2026-12-11T09:29:40.497Z",
   "lastError": null,
   "lastCheck": {
-    "at": "2026-12-02T15:21:45.410Z",
+    "at": "2026-12-11T09:29:40.497Z",
     "reachable": true,
     "status": 200,
-    "ms": 471
+    "ms": 208
   }
 }

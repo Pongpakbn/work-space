@@ -1,13 +1,22 @@
 {
   "current": {
-    "@pongpakbn/eslint-plugin": "0.2.0",
-    "@pongpakbn/fonts": "0.13.0",
-    "@pongpakbn/icons": "0.13.0",
-    "@pongpakbn/illustrations": "0.13.0",
-    "@pongpakbn/stylelint-config": "0.2.0",
-    "@pongpakbn/themes": "0.13.0",
-    "@pongpakbn/tokens": "0.13.0",
-    "@pongpakbn/ui": "0.13.0"
+    "@pongpakbn/app-core": "0.1.0",
+    "@pongpakbn/auth": "0.19.2",
+    "@pongpakbn/brand-default": "0.1.16",
+    "@pongpakbn/brand-mono": "0.1.16",
+    "@pongpakbn/cat-avatars": "0.17.2",
+    "@pongpakbn/eslint-config": "0.1.1",
+    "@pongpakbn/eslint-plugin": "0.3.0",
+    "@pongpakbn/fonts": "0.17.2",
+    "@pongpakbn/icons": "0.17.2",
+    "@pongpakbn/illustrations": "0.17.2",
+    "@pongpakbn/prettier-config": "0.1.0",
+    "@pongpakbn/stylelint-config": "0.2.1",
+    "@pongpakbn/themes": "0.17.2",
+    "@pongpakbn/tokens": "0.17.2",
+    "@pongpakbn/tsconfig": "0.1.0",
+    "@pongpakbn/ui": "0.17.2",
+    "@pongpakbn/workspace-kit": "0.1.0"
   },
   "projects": [
     {
@@ -154,22 +163,25 @@
         "packages": {},
         "overall": "none"
       },
-      "builtAt": "2026-11-29T11:56:25.942Z",
-      "commit": "db6c45c365f9",
-      "lastSuccessAt": "2026-12-02T15:21:45.410Z",
+      "auth": null,
+      "compliance": null,
+      "healthUrl": null,
+      "builtAt": "2026-12-08T13:09:20.006Z",
+      "commit": "f573f3866e0d",
+      "lastSuccessAt": "2026-12-11T09:29:40.497Z",
       "lastError": null,
       "health": {
-        "at": "2026-12-02T15:21:45.410Z",
+        "at": "2026-12-11T09:29:40.497Z",
         "reachable": true,
         "status": 200,
-        "ms": 465
+        "ms": 236
       }
     },
     {
       "id": "riphsa",
       "status": "active",
       "name": "RiPhSa",
-      "description": "Language learning: read articles, chat, review and look up phrases.",
+      "description": "Speaking practice: review out loud, chat with AI, read daily articles.",
       "icon": "languages",
       "accent": 4,
       "brand": "mono",
@@ -180,7 +192,7 @@
       "pages": [
         {
           "id": "home",
-          "title": "Home",
+          "title": "Practice",
           "path": "/"
         },
         {
@@ -201,7 +213,7 @@
       ],
       "project": {
         "lang": "th",
-        "summary": "แอปคลังประโยคและคำศัพท์สำหรับใช้ตอนคุยจริง: ค้นหา ฟังเสียง ทบทวนแบบ SRS อ่านบทความรายวัน คุยกับ AI และค้นออนไลน์ด้วย Gemini",
+        "summary": "แอปฝึกพูดภาษาประจำวัน: ซ้อมพูดการ์ดแบบ SRS คุยกับ AI อ่านบทความรายวัน และเก็บประโยคไว้ค้นกับฟังเสียงตอนคุยจริง",
         "stack": [
           {
             "name": "node",
@@ -209,7 +221,7 @@
           },
           {
             "name": "next",
-            "version": "16.4.6"
+            "version": "16.5.0"
           },
           {
             "name": "react",
@@ -221,15 +233,15 @@
           },
           {
             "name": "typescript",
-            "version": "^5"
+            "version": "^6"
           },
           {
             "name": "vitest",
-            "version": "^5.1.1"
+            "version": "^5.1.2"
           },
           {
             "name": "@playwright/test",
-            "version": "^1.65.1"
+            "version": "^1.65.2"
           },
           {
             "name": "drizzle-orm",
@@ -237,7 +249,7 @@
           },
           {
             "name": "@neondatabase/serverless",
-            "version": "^1.2.1"
+            "version": "^1.2.2"
           }
         ],
         "commands": [
@@ -255,7 +267,7 @@
           },
           {
             "name": "lint",
-            "command": "eslint"
+            "command": "eslint && stylelint \"app/**/*.css\""
           },
           {
             "name": "test",
@@ -301,7 +313,7 @@
         "gettingStarted": [
           "ใช้ Node 22 ขึ้นไป แล้ว clone repository",
           "ใส่ token แบบ classic ที่มีสิทธิ์ read:packages ใน ~/.npmrc (design system @pongpakbn/* ติดตั้งจาก GitHub Packages) แล้วรัน npm install",
-          "คัดลอก .env.example เป็น .env แล้วเติม DATABASE_URL (ของ Neon แบบ pooled) และ GEMINI_API_KEY หรือ APP_PASSWORD ถ้าต้องใช้ (ห้าม commit ไฟล์นี้)",
+          "คัดลอก .env.example เป็น .env แล้วเติม DATABASE_URL (ของ Neon แบบ pooled) และ GEMINI_API_KEY (ตัวแปร WDS_AUTH_* ใส่เมื่อจะทดสอบล็อกอินผ่าน Workspace จริง ไม่ใส่ตอน dev = ไม่ล็อก) (ห้าม commit ไฟล์นี้)",
           "รัน npm run db:push เพื่อสร้างตารางในฐานข้อมูลของเครื่องคุณ",
           "รัน npm run db:seed เพื่อโหลดคลังเริ่มต้นจาก scripts/data/ (คำสั่งนี้ล้างตารางก่อน ดูหมายเหตุด้านล่าง)",
           "รัน npm run dev แล้วเปิดแอป"
@@ -325,8 +337,25 @@
             "note": "Neon Postgres ใช้ pooled connection string (host มี -pooler) พร้อม sslmode=require อ่านเฉพาะใน lib/db/index.ts"
           },
           {
-            "name": "APP_PASSWORD",
-            "note": "ล็อกแอปด้วยรหัสผ่าน ถ้าไม่ตั้งแอปจะไม่ล็อก"
+            "name": "WDS_AUTH_APP_URL"
+          },
+          {
+            "name": "WDS_AUTH_HUB_URL"
+          },
+          {
+            "name": "WDS_AUTH_ISSUER_URL"
+          },
+          {
+            "name": "WDS_AUTH_CLIENT_ID",
+            "note": "OAuth client ของ riphsa ที่ Workspace (public) ตั้งคู่กับ WDS_AUTH_APP_URL, WDS_AUTH_HUB_URL, WDS_AUTH_ISSUER_URL"
+          },
+          {
+            "name": "WDS_AUTH_CLIENT_SECRET",
+            "note": "secret ของ OAuth client ฝั่งเซิร์ฟเวอร์เท่านั้น ห้าม commit และห้ามขึ้นต้นด้วย NEXT_PUBLIC_"
+          },
+          {
+            "name": "WDS_AUTH_ALLOWED_USER_IDS",
+            "note": "user id ที่เข้าแอปได้ คั่นด้วย comma ถ้าไม่ตั้งทุกบัญชี Workspace เข้าได้"
           },
           {
             "name": "GEMINI_API_KEY",
@@ -350,9 +379,9 @@
             "text": "UI ห้ามเรียก API หรือ DB ตรง ๆ business rules อยู่ใน lib/ เท่านั้น fetch() อยู่ใน lib/gemini-client.ts ที่เดียว DATABASE_URL อ่านเฉพาะใน lib/db/index.ts และ server action ที่เขียน DB ต้องเรียก assertAuthed() อ่านครบทั้ง 8 ข้อใน ARCHITECTURE_RULES.md ก่อนแตะโค้ด"
           },
           {
-            "title": "การล็อกด้วยรหัสผ่าน",
+            "title": "ล็อกอินผ่าน Workspace",
             "level": "info",
-            "text": "แอปล็อกด้วยรหัสผ่านเฉพาะเมื่อตั้ง APP_PASSWORD ไว้ ถ้าไม่ตั้งทุกหน้าเปิดได้โดยไม่ต้องล็อกอิน ตั้งค่านี้ใน environment variables ของ Vercel"
+            "text": "ล็อกอินด้วยบัญชี Workspace ผ่าน @pongpakbn/auth (proxy.ts ตรวจทุก request, lib/auth-guard.ts ตรวจใน server action) ตั้ง WDS_AUTH_* ใน environment variables ของ Vercel ถ้าไม่ตั้งบน production แอปตอบ 503 ไม่ปล่อยเปิด หน้า /login เดิม redirect ไป /auth/login"
           },
           {
             "title": "อย่าให้ lockfile เสียรายการ @emnapi",
@@ -397,6 +426,11 @@
             "url": "https://github.com/Pongpakbn/riphsa/blob/HEAD/docs/FEATURE_TEMPLATE.md"
           },
           {
+            "title": "PLAN-speaking.md",
+            "path": "docs/PLAN-speaking.md",
+            "url": "https://github.com/Pongpakbn/riphsa/blob/HEAD/docs/PLAN-speaking.md"
+          },
+          {
             "title": "ux-brief-antigravity.md",
             "path": "docs/ux-brief-antigravity.md",
             "url": "https://github.com/Pongpakbn/riphsa/blob/HEAD/docs/ux-brief-antigravity.md"
@@ -405,43 +439,71 @@
       },
       "designSystem": {
         "packages": {
+          "@pongpakbn/auth": {
+            "installed": "0.18.1",
+            "current": "0.19.2",
+            "state": "behind"
+          },
+          "@pongpakbn/cat-avatars": {
+            "installed": "0.16.0",
+            "current": "0.17.2",
+            "state": "behind"
+          },
+          "@pongpakbn/eslint-plugin": {
+            "installed": "0.2.0",
+            "current": "0.3.0",
+            "state": "behind"
+          },
           "@pongpakbn/fonts": {
-            "installed": "0.10.0",
-            "current": "0.13.0",
+            "installed": "0.16.0",
+            "current": "0.17.2",
             "state": "behind"
           },
           "@pongpakbn/icons": {
-            "installed": "0.10.0",
-            "current": "0.13.0",
+            "installed": "0.16.0",
+            "current": "0.17.2",
             "state": "behind"
           },
           "@pongpakbn/illustrations": {
-            "installed": "0.10.0",
-            "current": "0.13.0",
+            "installed": "0.16.0",
+            "current": "0.17.2",
+            "state": "behind"
+          },
+          "@pongpakbn/stylelint-config": {
+            "installed": "0.2.0",
+            "current": "0.2.1",
+            "state": "behind"
+          },
+          "@pongpakbn/themes": {
+            "installed": "0.16.0",
+            "current": "0.17.2",
             "state": "behind"
           },
           "@pongpakbn/tokens": {
-            "installed": "0.10.0",
-            "current": "0.13.0",
+            "installed": "0.16.0",
+            "current": "0.17.2",
             "state": "behind"
           },
           "@pongpakbn/ui": {
-            "installed": "0.10.0",
-            "current": "0.13.0",
+            "installed": "0.16.0",
+            "current": "0.17.2",
             "state": "behind"
           }
         },
         "overall": "behind"
       },
-      "builtAt": "2026-11-29T17:23:21.697Z",
-      "commit": "8dde2234d8bb",
-      "lastSuccessAt": "2026-12-02T15:21:45.410Z",
+      "auth": null,
+      "compliance": null,
+      "healthUrl": null,
+      "builtAt": "2026-12-07T17:27:28.197Z",
+      "commit": "b4d2ca18523f",
+      "lastSuccessAt": "2026-12-11T09:29:40.497Z",
       "lastError": null,
       "health": {
-        "at": "2026-12-02T15:21:45.410Z",
+        "at": "2026-12-11T09:29:40.497Z",
         "reachable": true,
         "status": 200,
-        "ms": 471
+        "ms": 208
       }
     },
     {
@@ -732,51 +794,54 @@
         "packages": {
           "@pongpakbn/eslint-plugin": {
             "installed": "0.2.0",
-            "current": "0.2.0",
-            "state": "current"
+            "current": "0.3.0",
+            "state": "behind"
           },
           "@pongpakbn/fonts": {
             "installed": "0.13.0",
-            "current": "0.13.0",
-            "state": "current"
+            "current": "0.17.2",
+            "state": "behind"
           },
           "@pongpakbn/icons": {
             "installed": "0.13.0",
-            "current": "0.13.0",
-            "state": "current"
+            "current": "0.17.2",
+            "state": "behind"
           },
           "@pongpakbn/illustrations": {
             "installed": "0.13.0",
-            "current": "0.13.0",
-            "state": "current"
+            "current": "0.17.2",
+            "state": "behind"
           },
           "@pongpakbn/stylelint-config": {
             "installed": "0.2.0",
-            "current": "0.2.0",
-            "state": "current"
+            "current": "0.2.1",
+            "state": "behind"
           },
           "@pongpakbn/tokens": {
             "installed": "0.13.0",
-            "current": "0.13.0",
-            "state": "current"
+            "current": "0.17.2",
+            "state": "behind"
           },
           "@pongpakbn/ui": {
             "installed": "0.13.0",
-            "current": "0.13.0",
-            "state": "current"
+            "current": "0.17.2",
+            "state": "behind"
           }
         },
-        "overall": "current"
+        "overall": "behind"
       },
+      "auth": null,
+      "compliance": null,
+      "healthUrl": null,
       "builtAt": "2026-12-02T14:05:07.923Z",
       "commit": "3746f37c2398",
       "lastSuccessAt": "2026-12-02T15:21:45.410Z",
-      "lastError": null,
+      "lastError": "redirected (307); the manifest must be served at the registered URL",
       "health": {
-        "at": "2026-12-02T15:21:45.410Z",
+        "at": "2026-12-11T09:29:40.497Z",
         "reachable": true,
-        "status": 200,
-        "ms": 1034
+        "status": 307,
+        "ms": 837
       }
     }
   ]

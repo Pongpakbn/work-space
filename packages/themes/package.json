@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/themes",
-  "version": "0.17.2",
+  "version": "0.18.0",
   "description": "Runtime theming for @pongpakbn/tokens: ThemeProvider, useTheme, ThemeScope, no-flash ThemeScript, server cookie reader.",
   "type": "module",
   "sideEffects": false,

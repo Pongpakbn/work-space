@@ -1,6 +1,6 @@
 {
   "name": "@pongpakbn/workspace-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency Golden Path CLI for Workspace projects: wds-init, wds-manifest, wds-check, and wds-sync-rules.",
   "type": "module",
   "main": "./src/index.mjs",

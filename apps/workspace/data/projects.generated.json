@@ -1,22 +1,21 @@
 {
   "current": {
     "@pongpakbn/app-core": "0.1.0",
-    "@pongpakbn/auth": "0.19.2",
-    "@pongpakbn/brand-default": "0.1.16",
-    "@pongpakbn/brand-mono": "0.1.16",
-    "@pongpakbn/cat-avatars": "0.17.2",
+    "@pongpakbn/auth": "0.19.3",
+    "@pongpakbn/brand-default": "0.1.17",
+    "@pongpakbn/cat-avatars": "0.18.0",
     "@pongpakbn/eslint-config": "0.1.1",
     "@pongpakbn/eslint-plugin": "0.3.0",
-    "@pongpakbn/fonts": "0.17.2",
-    "@pongpakbn/icons": "0.17.2",
-    "@pongpakbn/illustrations": "0.17.2",
+    "@pongpakbn/fonts": "0.18.0",
+    "@pongpakbn/icons": "0.18.0",
+    "@pongpakbn/illustrations": "0.18.0",
     "@pongpakbn/prettier-config": "0.1.0",
     "@pongpakbn/stylelint-config": "0.2.1",
-    "@pongpakbn/themes": "0.17.2",
-    "@pongpakbn/tokens": "0.17.2",
+    "@pongpakbn/themes": "0.18.0",
+    "@pongpakbn/tokens": "0.18.0",
     "@pongpakbn/tsconfig": "0.1.0",
-    "@pongpakbn/ui": "0.17.2",
-    "@pongpakbn/workspace-kit": "0.1.0"
+    "@pongpakbn/ui": "0.18.0",
+    "@pongpakbn/workspace-kit": "0.1.1"
   },
   "projects": [
     {
@@ -168,13 +167,13 @@
       "healthUrl": null,
       "builtAt": "2026-12-08T13:09:20.006Z",
       "commit": "f573f3866e0d",
-      "lastSuccessAt": "2026-12-11T09:29:40.497Z",
+      "lastSuccessAt": "2026-12-12T09:58:11.854Z",
       "lastError": null,
       "health": {
-        "at": "2026-12-11T09:29:40.497Z",
+        "at": "2026-12-12T09:58:11.854Z",
         "reachable": true,
         "status": 200,
-        "ms": 236
+        "ms": 316
       }
     },
     {
@@ -441,12 +440,12 @@
         "packages": {
           "@pongpakbn/auth": {
             "installed": "0.18.1",
-            "current": "0.19.2",
+            "current": "0.19.3",
             "state": "behind"
           },
           "@pongpakbn/cat-avatars": {
             "installed": "0.16.0",
-            "current": "0.17.2",
+            "current": "0.18.0",
             "state": "behind"
           },
           "@pongpakbn/eslint-plugin": {
@@ -456,17 +455,17 @@
           },
           "@pongpakbn/fonts": {
             "installed": "0.16.0",
-            "current": "0.17.2",
+            "current": "0.18.0",
             "state": "behind"
           },
           "@pongpakbn/icons": {
             "installed": "0.16.0",
-            "current": "0.17.2",
+            "current": "0.18.0",
             "state": "behind"
           },
           "@pongpakbn/illustrations": {
             "installed": "0.16.0",
-            "current": "0.17.2",
+            "current": "0.18.0",
             "state": "behind"
           },
           "@pongpakbn/stylelint-config": {
@@ -476,17 +475,17 @@
           },
           "@pongpakbn/themes": {
             "installed": "0.16.0",
-            "current": "0.17.2",
+            "current": "0.18.0",
             "state": "behind"
           },
           "@pongpakbn/tokens": {
             "installed": "0.16.0",
-            "current": "0.17.2",
+            "current": "0.18.0",
             "state": "behind"
           },
           "@pongpakbn/ui": {
             "installed": "0.16.0",
-            "current": "0.17.2",
+            "current": "0.18.0",
             "state": "behind"
           }
         },
@@ -498,12 +497,12 @@
       "builtAt": "2026-12-07T17:27:28.197Z",
       "commit": "b4d2ca18523f",
       "lastSuccessAt": "2026-12-11T09:29:40.497Z",
-      "lastError": null,
+      "lastError": "brand \"mono\" is not in packages/brands",
       "health": {
-        "at": "2026-12-11T09:29:40.497Z",
+        "at": "2026-12-12T09:58:11.854Z",
         "reachable": true,
         "status": 200,
-        "ms": 208
+        "ms": 440
       }
     },
     {
@@ -799,17 +798,17 @@
           },
           "@pongpakbn/fonts": {
             "installed": "0.13.0",
-            "current": "0.17.2",
+            "current": "0.18.0",
             "state": "behind"
           },
           "@pongpakbn/icons": {
             "installed": "0.13.0",
-            "current": "0.17.2",
+            "current": "0.18.0",
             "state": "behind"
           },
           "@pongpakbn/illustrations": {
             "installed": "0.13.0",
-            "current": "0.17.2",
+            "current": "0.18.0",
             "state": "behind"
           },
           "@pongpakbn/stylelint-config": {
@@ -819,12 +818,12 @@
           },
           "@pongpakbn/tokens": {
             "installed": "0.13.0",
-            "current": "0.17.2",
+            "current": "0.18.0",
             "state": "behind"
           },
           "@pongpakbn/ui": {
             "installed": "0.13.0",
-            "current": "0.17.2",
+            "current": "0.18.0",
             "state": "behind"
           }
         },
@@ -836,12 +835,12 @@
       "builtAt": "2026-12-02T14:05:07.923Z",
       "commit": "3746f37c2398",
       "lastSuccessAt": "2026-12-02T15:21:45.410Z",
-      "lastError": "redirected (307); the manifest must be served at the registered URL",
+      "lastError": "brand \"mono\" is not in packages/brands",
       "health": {
-        "at": "2026-12-11T09:29:40.497Z",
+        "at": "2026-12-12T09:58:11.854Z",
         "reachable": true,
-        "status": 307,
-        "ms": 837
+        "status": 200,
+        "ms": 957
       }
     }
   ]

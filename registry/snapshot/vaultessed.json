@@ -276,12 +276,12 @@
     "commit": "3746f37c2398"
   },
   "lastSuccessAt": "2026-12-02T15:21:45.410Z",
-  "lastAttemptAt": "2026-12-11T09:29:40.497Z",
-  "lastError": "redirected (307); the manifest must be served at the registered URL",
+  "lastAttemptAt": "2026-12-12T09:58:11.854Z",
+  "lastError": "brand \"mono\" is not in packages/brands",
   "lastCheck": {
-    "at": "2026-12-11T09:29:40.497Z",
+    "at": "2026-12-12T09:58:11.854Z",
     "reachable": true,
-    "status": 307,
-    "ms": 837
+    "status": 200,
+    "ms": 957
   }
 }

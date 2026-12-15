@@ -1,5 +1,18 @@
 # @pongpakbn/ui
 
+## 0.21.0
+
+### Minor Changes
+
+- da6c82f: Badge: new `emphasis="tint"` (pale background, no border, vivid label; contrast checked) and a new `progress` tone (blue, for in-flight work such as "In Progress"). Tokens: `color.feedback.progress.*` and `color.label.progress.*` in light and dark.
+
+### Patch Changes
+
+- 423a11d: Breadcrumb: ancestors no longer cap at a third of the list width, which cut short labels (for example "รายการ" shown as "ราย…") when the breadcrumb sat in a shrink-wrapped header slot.
+- Updated dependencies [da6c82f]
+  - @pongpakbn/tokens@0.21.0
+  - @pongpakbn/icons@0.21.0
+
 ## 0.20.0
 
 ### Minor Changes

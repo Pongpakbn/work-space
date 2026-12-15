@@ -85,7 +85,7 @@ export function DriftTable({ project }: { project: ProjectEntry }) {
               <th scope="row" className="px-inset-md py-inset-sm text-start font-normal">{name}</th>
               <td className="px-inset-md py-inset-sm tabular-nums">{p.installed}</td>
               <td className="px-inset-md py-inset-sm tabular-nums">{p.current ?? 'none'}</td>
-              <td className="px-inset-md py-inset-sm"><Badge tone={driftTone[p.state]}>{driftLabel[p.state]}</Badge></td>
+              <td className="px-inset-md py-inset-sm"><Badge tone={driftTone[p.state]} emphasis="tint">{driftLabel[p.state]}</Badge></td>
             </tr>
           ))}
         </tbody>

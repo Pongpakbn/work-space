@@ -83,6 +83,11 @@
         "background": { "$value": "{color.red.100}" },
         "foreground": { "$value": "{color.red.800}" },
         "solid":      { "$value": "{color.red.600}" }
+      },
+      "progress": {
+        "background": { "$value": "{color.blue.100}" },
+        "foreground": { "$value": "{color.blue.700}" },
+        "solid":      { "$value": "{color.blue.600}" }
       }
     },
     "feedback": {
@@ -116,6 +121,14 @@
         "foreground": { "$value": "{color.violet.700}" },
         "icon":       { "$value": "{color.violet.600}" },
         "solid":      { "$value": "{color.violet.600}" },
+        "on-solid":   { "$value": "{color.white}" }
+      },
+      "progress": {
+        "background": { "$value": "{color.blue.50}" },
+        "border":     { "$value": "{color.blue.200}" },
+        "foreground": { "$value": "{color.blue.700}" },
+        "icon":       { "$value": "{color.blue.600}" },
+        "solid":      { "$value": "{color.blue.700}" },
         "on-solid":   { "$value": "{color.white}" }
       }
     },

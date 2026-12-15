@@ -1,5 +1,15 @@
 # @pongpakbn/auth
 
+## 0.19.5
+
+### Patch Changes
+
+- Updated dependencies [4f88261]
+  - @pongpakbn/ui@0.20.0
+  - @pongpakbn/icons@0.20.0
+  - @pongpakbn/illustrations@0.20.0
+  - @pongpakbn/themes@0.20.0
+
 ## 0.19.4
 
 ### Patch Changes

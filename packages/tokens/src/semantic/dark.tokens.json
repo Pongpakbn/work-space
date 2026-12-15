@@ -22,7 +22,7 @@
       "card":    { "$value": "{color.brand.neutral.900}" },
       "raised":  { "$value": "{color.brand.neutral.800}" },
       "sunken":  { "$value": "{color.brand.neutral.800}" },
-      "overlay": { "$value": "{color.brand.neutral.900}" },
+      "overlay": { "$value": "{color.brand.neutral.800}", "$description": "Popovers, menus, select lists, dialogs: one step above card (900) so they separate from it in dark mode." },
       "inverse": { "$value": "{color.brand.neutral.50}" }
     },
     "border": {

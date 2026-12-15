@@ -10,6 +10,7 @@
       "md": { "$value": "{size.dialog.md}" },
       "lg": { "$value": "{size.dialog.lg}" }
     },
+    "max-height": { "$type": "dimension", "$value": "90svh", "$description": "Tallest a Modal grows; its body scrolls beyond this while the header and footer stay put." },
     "drawer-width": { "$type": "dimension", "$value": "{size.drawer}" },
     "drawer-size": {
       "$type": "dimension",

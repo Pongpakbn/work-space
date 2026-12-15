@@ -1,5 +1,14 @@
 # @pongpakbn/auth
 
+## 0.19.7
+
+### Patch Changes
+
+- @pongpakbn/ui@0.22.0
+  - @pongpakbn/icons@0.22.0
+  - @pongpakbn/illustrations@0.22.0
+  - @pongpakbn/themes@0.22.0
+
 ## 0.19.6
 
 ### Patch Changes

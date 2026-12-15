@@ -335,3 +335,12 @@ describe('Calendar fixedWeeks', () => {
     expect(rows(false)).toBeLessThan(6);
   });
 });
+
+describe('Modal height and body scroll', () => {
+  it('caps a Modal at the dialog max-height token and lets only the body scroll, with room for focus rings', async () => {
+    const { Modal, ModalContent, ModalTitle, ModalBody } = await import('./dialog.js');
+    render(<Modal open><ModalContent aria-describedby={undefined}><ModalTitle>ฟอร์ม</ModalTitle><ModalBody>เนื้อหา</ModalBody></ModalContent></Modal>);
+    expect(screen.getByRole('dialog')).toHaveClass('max-h-(--wds-dialog-max-height)');
+    expect(screen.getByText('เนื้อหา')).toHaveClass('overflow-y-auto', 'p-inset-xs', '-m-inset-xs');
+  });
+});

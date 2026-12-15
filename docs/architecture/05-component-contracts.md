@@ -374,7 +374,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Purpose | Side or bottom panel for secondary tasks, filters, mobile menus, bottom sheets. |
 | API | `side: 'left' \| 'right' \| 'bottom' \| 'top'`, `open`/`onOpenChange`, `size: 'sm' \| 'md' \| 'lg'` (width of a left/right drawer: 400 / 560 / 768px from `dialog.drawer-size.*`; default `sm`), `dirty` + `onDiscard` (also on `ModalContent`: while `dirty`, Esc, an outside click and the built-in close button open a "Discard unsaved changes?" confirmation with Keep editing / Discard; `onDiscard` runs after the user confirms. A Cancel button you draw yourself is not intercepted, so it should decide for itself), `modal` (default true), `snapPoints?` (bottom sheet), `Drawer.Header/Title/Body/Footer` |
 | Accessibility | As Modal (non-modal variant: no focus trap, `role="region"` + label). Bottom sheet has a visible drag handle *and* a close button (drag is never the only way to close). |
-| Tokens | As Modal; `dialog.*` |
+| Tokens | As Modal; `dialog.*`. A Modal is at most `dialog.max-height` (90svh) tall: its `ModalBody` scrolls while the header and footer stay put, and the body has a small padding so focus rings of fields at its edge are not clipped. In dark mode `surface.overlay` is one step lighter than `surface.card` so menus, select lists and dialogs separate from cards. |
 | Product may / may not | May use for filters and details. May not use a non-modal drawer that covers primary content on mobile. |
 
 ### Popover

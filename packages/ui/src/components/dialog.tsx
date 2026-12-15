@@ -107,7 +107,7 @@ export function ModalContent({ size = 'md', dismissible = true, hideCloseButton,
           role={dismissible ? 'dialog' : 'alertdialog'}
           onEscapeKeyDown={(e) => { if (!dismissible) e.preventDefault(); else guard.intercept(e); onEscapeKeyDown?.(e); }}
           onInteractOutside={(e) => { if (!dismissible) e.preventDefault(); else guard.intercept(e); onInteractOutside?.(e); }}
-          className={cn('wds-anim-pop relative z-modal w-full rounded-(--wds-dialog-radius)', surface, modalSize[size], className)}
+          className={cn('wds-anim-pop relative z-modal w-full rounded-(--wds-dialog-radius)', size !== 'fullscreen' && 'max-h-(--wds-dialog-max-height)', surface, modalSize[size], className)}
           {...props}
         >
           {children}
@@ -175,7 +175,7 @@ export function DialogDescription({ className, ...props }: ComponentProps<typeof
   return <D.Description className={cn('text-body-sm text-text-secondary', className)} {...props} />;
 }
 export function DialogBody({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="dialog-body" className={cn('min-h-0 flex-1 text-body-md', className)} {...props} />;
+  return <div data-slot="dialog-body" className={cn('-m-inset-xs min-h-0 flex-1 overflow-y-auto p-inset-xs text-body-md', className)} {...props} />;
 }
 export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
   return <div data-slot="dialog-footer" className={cn('mt-auto flex flex-wrap items-center justify-end gap-inline-sm', className)} {...props} />;

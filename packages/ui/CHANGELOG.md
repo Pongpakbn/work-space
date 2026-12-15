@@ -1,5 +1,13 @@
 # @pongpakbn/ui
 
+## 0.22.0
+
+### Patch Changes
+
+- Updated dependencies [1df9d1a]
+  - @pongpakbn/tokens@0.22.0
+  - @pongpakbn/icons@0.22.0
+
 ## 0.21.0
 
 ### Minor Changes

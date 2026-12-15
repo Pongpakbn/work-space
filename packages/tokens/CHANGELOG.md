@@ -1,5 +1,11 @@
 # @pongpakbn/tokens
 
+## 0.21.0
+
+### Minor Changes
+
+- da6c82f: Badge: new `emphasis="tint"` (pale background, no border, vivid label; contrast checked) and a new `progress` tone (blue, for in-flight work such as "In Progress"). Tokens: `color.feedback.progress.*` and `color.label.progress.*` in light and dark.
+
 ## 0.20.0
 
 ### Minor Changes

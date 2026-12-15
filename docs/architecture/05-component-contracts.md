@@ -225,10 +225,10 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | Non-interactive status or count indicator. |
-| API | `tone: 'neutral' \| 'brand' \| 'success' \| 'warning' \| 'danger' \| 'info'`, `emphasis: 'subtle' \| 'solid'`, `icon?`, `children` (short text or number), `max?` (count cap → "99+") |
+| API | `tone: 'neutral' \| 'brand' \| 'success' \| 'warning' \| 'danger' \| 'info' \| 'progress'`, `emphasis: 'subtle' \| 'tint' \| 'solid' \| 'outline'`, `dot?`, `icon?`, `children` (short text or number), `max?` (count cap → "99+") |
 | Sizes | `sm` 20px, `md` 24px |
 | Accessibility | Plain text (not `role=status`). Counts on icons need context: `<IconButton label="Notifications, 3 unread">`. Tone is never conveyed by color alone (text or icon required). |
-| Semantic tokens | `feedback.{tone}.background/foreground/border` (subtle), `feedback.{tone}.solid/on-solid` (solid), `action.primary.subtle/*` (brand) |
+| Semantic tokens | `feedback.{tone}.background/foreground/border` (subtle), `feedback.{tone}.background` + `solid` (tint: no border, vivid label; warning, danger and neutral use `foreground`/`text-secondary` to keep 4.5:1), `progress` = in-flight work (blue), `feedback.{tone}.solid/on-solid` (solid), `action.primary.subtle/*` (brand) |
 | Component tokens | `badge.*` (shared with Tag) |
 | Product may / may not | May map domain statuses to tones in a product helper (`statusToTone()`). May not invent new tones or colors. |
 

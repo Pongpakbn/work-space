@@ -60,7 +60,7 @@ function StatusSections({ project }: { project: ProjectEntry }) {
     {
       title: 'Reachability',
       note: health.checkedAt ? `Checked ${health.checkedAt} when the manifest was fetched. Not a live monitor.` : 'Made when the manifest is fetched.',
-      body: (<><div><Badge tone={health.tone}>{health.label}</Badge></div><p className="m-0 text-body-sm text-text-primary">{health.detail}</p></>),
+      body: (<><div><Badge tone={health.tone} emphasis="tint">{health.label}</Badge></div><p className="m-0 text-body-sm text-text-primary">{health.detail}</p></>),
     },
     {
       title: 'Last deploy',
@@ -77,19 +77,19 @@ function StatusSections({ project }: { project: ProjectEntry }) {
     {
       title: 'Design system',
       note: 'Installed versions against the versions in the design system repository.',
-      body: (<><div><Badge tone={driftTone[overall]}>{driftLabel[overall]}</Badge></div><p className="m-0 text-body-sm text-text-primary tabular-nums">{entries.length ? `${currentCount} of ${entries.length} packages current` : 'No @pongpakbn/* package installed yet'}</p></>),
+      body: (<><div><Badge tone={driftTone[overall]} emphasis="tint">{driftLabel[overall]}</Badge></div><p className="m-0 text-body-sm text-text-primary tabular-nums">{entries.length ? `${currentCount} of ${entries.length} packages current` : 'No @pongpakbn/* package installed yet'}</p></>),
     },
     ...(auth ? [{
       title: 'Sign-in',
       note: "Reported in the project's manifest.",
-      body: (<><div><Badge tone={auth.tone}>{auth.label}</Badge></div><p className="m-0 text-body-sm text-text-primary tabular-nums">{project.auth?.packageVersion ? `@pongpakbn/auth ${project.auth.packageVersion}` : 'No @pongpakbn/auth version reported'}</p></>),
+      body: (<><div><Badge tone={auth.tone} emphasis="tint">{auth.label}</Badge></div><p className="m-0 text-body-sm text-text-primary tabular-nums">{project.auth?.packageVersion ? `@pongpakbn/auth ${project.auth.packageVersion}` : 'No @pongpakbn/auth version reported'}</p></>),
     }] : []),
     ...(compliance ? [{
       title: 'Compliance',
       note: 'Automated lint, theme and no-emoji signals from the manifest.',
       body: (
         <>
-          <div><Badge tone={compliance.tone}>{compliance.label}</Badge></div>
+          <div><Badge tone={compliance.tone} emphasis="tint">{compliance.label}</Badge></div>
           <p className="m-0 text-body-sm text-text-primary tabular-nums">
             {[
               project.compliance?.eslintPlugin !== undefined ? `ESLint: ${project.compliance.eslintPlugin ? 'on' : 'off'}` : null,
@@ -299,7 +299,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry | undefined }
             <div className="flex min-w-0 flex-col gap-stack-xs">
               <div className="flex flex-wrap items-center gap-inline-sm">
                 <h1 className="m-0 text-heading-md text-text-primary">{project.name}</h1>
-                {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
+                {project.status === 'deprecated' && <Badge tone="warning" emphasis="tint">Deprecated</Badge>}
               </div>
               <p lang={info?.summary ? info.lang : undefined} className="m-0 max-w-prose text-body-md text-text-secondary">{info?.summary ?? project.description}</p>
             </div>

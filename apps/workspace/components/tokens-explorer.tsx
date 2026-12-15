@@ -249,7 +249,7 @@ export function TokensExplorer({ data }: { data: TokensData }) {
                       <td className={`py-inset-xs ${mono}`}>{r.bg}</td>
                       <td className="py-inset-xs tabular-nums">{r.min}</td>
                       <td className="py-inset-xs tabular-nums">{r.ratio.toFixed(2)}</td>
-                      <td className="py-inset-xs"><Badge tone={r.pass ? 'success' : 'danger'}>{r.pass ? 'Pass' : 'Fail'}</Badge></td>
+                      <td className="py-inset-xs"><Badge tone={r.pass ? 'success' : 'danger'} emphasis="tint">{r.pass ? 'Pass' : 'Fail'}</Badge></td>
                     </tr>
                     );
                   })}

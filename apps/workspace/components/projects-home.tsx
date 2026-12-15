@@ -107,7 +107,7 @@ function Tile({ project }: { project: ProjectEntry }) {
             <span className="inline-flex items-center gap-inline-xs text-caption text-text-secondary"><StatusLabel tone={health.tone}>{health.label}</StatusLabel></span>
           </div>
           <div className="relative z-10 flex items-center gap-inline-xs">
-            {project.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
+            {project.status === 'deprecated' && <Badge tone="warning" emphasis="tint">Deprecated</Badge>}
             {app && <a href={app} target="_blank" rel="noreferrer" aria-label={`${project.name} app`} className="wds-focus-ring inline-flex items-center gap-[2px] rounded-control-sm px-inset-xs text-caption text-text-link hover:underline">App<ExternalLinkIcon size="sm" aria-hidden="true" /></a>}
             {repo && <a href={repo} target="_blank" rel="noreferrer" aria-label={`${project.name} repository`} className="wds-focus-ring inline-flex items-center gap-[2px] rounded-control-sm px-inset-xs text-caption text-text-link hover:underline">Repository<ExternalLinkIcon size="sm" aria-hidden="true" /></a>}
           </div>
@@ -160,7 +160,7 @@ function List({ projects }: { projects: ProjectEntry[] }) {
                   <span className="inline-flex items-center gap-inline-sm">
                     <ProjectMark id={p.id} icon={p.icon} accent={p.accent} size="sm" />
                     <Link href={projectHref(p.id)} className="wds-focus-ring rounded-control-sm text-label-md text-text-primary hover:text-text-link hover:underline">{p.name}</Link>
-                    {p.status === 'deprecated' && <Badge tone="warning">Deprecated</Badge>}
+                    {p.status === 'deprecated' && <Badge tone="warning" emphasis="tint">Deprecated</Badge>}
                   </span>
                 </TableCell>
                 <TableCell><StatusLabel tone={health.tone}>{health.label}</StatusLabel></TableCell>

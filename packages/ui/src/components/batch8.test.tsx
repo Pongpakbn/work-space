@@ -8,6 +8,7 @@ import { renderToString } from 'react-dom/server';
 import { WdsProvider } from '../i18n/provider.js';
 import { expectNoAxeViolations } from '../test/axe.js';
 import { Breadcrumb } from './breadcrumb.js';
+import { Badge } from './badge.js';
 import { Drawer, DrawerContent, DrawerTitle } from './dialog.js';
 import { ThemeToggle } from './theme-toggle.js';
 import { Disclosure } from './disclosure.js';
@@ -349,5 +350,22 @@ describe('Breadcrumb ancestors', () => {
   it('do not cap their width by a share of the list, so a short label is never cut inside a narrow header', () => {
     render(<Breadcrumb items={[{ label: 'รายการ', href: '/a' }, { label: 'รายจ่าย' }]} />);
     expect(screen.getByRole('link', { name: 'รายการ' }).closest('li')!.className).not.toMatch(/max-w|shrink-0/);
+  });
+});
+
+describe('Badge tint + progress tone', () => {
+  it('tint has no visible border and uses the progress tokens', () => {
+    render(<Badge tone="progress" emphasis="tint">In Progress</Badge>);
+    const el = screen.getByText('In Progress');
+    expect(el.className).toMatch(/border-transparent/);
+    expect(el.className).toMatch(/bg-feedback-progress-background/);
+    expect(el.className).toMatch(/text-feedback-progress-solid/);
+    expect(el.querySelector('span')).toBeNull();
+  });
+  it('subtle progress keeps its tone border and a dot can be added', () => {
+    render(<Badge tone="progress" dot>Working</Badge>);
+    const el = screen.getByText('Working');
+    expect(el.className).toMatch(/border-feedback-progress-border/);
+    expect(el.querySelector('span')).not.toBeNull();
   });
 });

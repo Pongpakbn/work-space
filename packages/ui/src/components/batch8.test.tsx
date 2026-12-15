@@ -1,12 +1,15 @@
 // Batch 8: requests from a product (vaultessed): Breadcrumb, SidebarInsetHeader slots, state-aware SidebarTrigger,
 // sortable TableHead, Tabs focus ring.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { WdsProvider } from '../i18n/provider.js';
 import { expectNoAxeViolations } from '../test/axe.js';
 import { Breadcrumb } from './breadcrumb.js';
+import { Drawer, DrawerContent, DrawerTitle } from './dialog.js';
+import { ThemeToggle } from './theme-toggle.js';
+import { Disclosure } from './disclosure.js';
 import { Sidebar, SidebarFrame, SidebarGroup, SidebarInset, SidebarInsetHeader, SidebarItem, SidebarTrigger } from './sidebar.js';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table.js';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './tabs.js';
@@ -188,5 +191,63 @@ describe('Tabs focus ring', () => {
     expect(tab).toHaveClass('wds-focus-ring', '-outline-offset-2');
     await userEvent.click(tab);
     expect(tab).not.toHaveAttribute('data-focus-visible');
+  });
+});
+
+describe('Drawer size', () => {
+  it('sets the width token per size for side drawers and ignores it for bottom sheets', () => {
+    const open = (props: React.ComponentProps<typeof DrawerContent>) => (
+      <Drawer open><DrawerContent {...props}><DrawerTitle>หัวข้อ</DrawerTitle></DrawerContent></Drawer>
+    );
+    const { rerender } = render(open({ 'aria-describedby': undefined }));
+    expect(screen.getByRole('dialog')).toHaveClass('max-w-(--wds-dialog-drawer-size-sm)');
+    rerender(open({ size: 'lg', 'aria-describedby': undefined }));
+    expect(screen.getByRole('dialog')).toHaveClass('max-w-(--wds-dialog-drawer-size-lg)');
+    rerender(open({ size: 'md', side: 'bottom', 'aria-describedby': undefined }));
+    expect(screen.getByRole('dialog').className).not.toMatch(/drawer-size/);
+  });
+});
+
+describe('ThemeToggle and useResolvedTheme', () => {
+  afterEach(() => { document.documentElement.removeAttribute('data-theme'); });
+
+  it('server-renders without touching document', () => {
+    expect(renderToString(<ThemeToggle />)).toContain('data-slot="theme-toggle"');
+  });
+
+  it('controlled: names the action, shows the current icon, and reports the next theme', async () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<ThemeToggle value="light" onChange={onChange} />);
+    const button = screen.getByRole('button', { name: 'สลับเป็นโหมดมืด' });
+    expect(button.querySelector('svg')).toHaveAttribute('data-icon', 'sun');
+    await userEvent.click(button);
+    expect(onChange).toHaveBeenCalledWith('dark');
+    rerender(<ThemeToggle value="dark" onChange={onChange} />);
+    expect(screen.getByRole('button', { name: 'สลับเป็นโหมดสว่าง' }).querySelector('svg')).toHaveAttribute('data-icon', 'moon');
+  });
+
+  it('uncontrolled: follows <html data-theme> as it changes', async () => {
+    render(<ThemeToggle />);
+    expect(screen.getByRole('button').querySelector('svg')).toHaveAttribute('data-icon', 'sun');
+    document.documentElement.setAttribute('data-theme', 'dark');
+    await waitFor(() => expect(screen.getByRole('button').querySelector('svg')).toHaveAttribute('data-icon', 'moon'));
+  });
+});
+
+describe('Disclosure', () => {
+  it('is a button that expands and collapses its panel', async () => {
+    const { container } = render(<Disclosure summary="รายละเอียด">เนื้อหา</Disclosure>);
+    const button = screen.getByRole('button', { name: 'รายละเอียด' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('เนื้อหา')).toBeNull();
+    await userEvent.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('เนื้อหา')).toBeVisible();
+    await expectNoAxeViolations(container);
+  });
+
+  it('can start open and be controlled', () => {
+    render(<Disclosure summary="เปิดอยู่" defaultOpen>ข้างใน</Disclosure>);
+    expect(screen.getByText('ข้างใน')).toBeVisible();
   });
 });

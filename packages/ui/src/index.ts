@@ -14,6 +14,8 @@ export { Checkbox, type CheckboxProps } from './components/checkbox.js';
 export { Switch, type SwitchProps } from './components/switch.js';
 export { Slider, type SliderProps } from './components/slider.js';
 export { Kbd } from './components/kbd.js';
+export { ThemeToggle, useResolvedTheme, type ThemeToggleProps, type ResolvedTheme } from './components/theme-toggle.js';
+export { Disclosure, type DisclosureProps } from './components/disclosure.js';
 export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem } from './components/breadcrumb.js';
 export { Tabs, TabsList, TabsTrigger, TabsContent, type TabsProps } from './components/tabs.js';
 export { SegmentedControl, SegmentedNav, type SegmentedControlProps, type SegmentedControlOption, type SegmentedNavProps, type SegmentedNavItem } from './components/segmented-control.js';

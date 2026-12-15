@@ -293,6 +293,22 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Component tokens | `nav.item.height`, `nav.item.radius`, `nav.indicator.thickness` |
 | Product may / may not | May supply items, brand logo (from brand package), actions. May not add a second top bar style. |
 
+### ThemeToggle
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Flip between light and dark. |
+| API | `<ThemeToggle value? onChange? label? />` (an `IconButton`, ghost by default). `value` is `'light' \| 'dark'`; `onChange` gets the theme to switch to (wire it to `useTheme().setMode` from `@pongpakbn/themes`). Without `value` it follows `useResolvedTheme()`, which reads `<html data-theme>` with `useSyncExternalStore` + `MutationObserver`, renders `light` on the server and never throws during SSR. |
+| Accessibility | The name describes the action ("Switch to dark mode"), so the button is not a pressed toggle. The icon (sun in light, moon in dark) is decorative. |
+
+### Disclosure
+
+| Aspect | Contract |
+|---|---|
+| Purpose | One section that opens and closes; several in a row make an accordion. |
+| API | `<Disclosure summary defaultOpen? open? onOpenChange? disabled?>children</Disclosure>` (Radix Collapsible). |
+| Accessibility | A real button with `aria-expanded` controlling the panel; the chevron is decorative. Prefer it over a hand-styled `<details>`. |
+
 ### Breadcrumb
 
 | Aspect | Contract |
@@ -316,7 +332,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Implemented API | `Sidebar` (`label`, `header`, `action` primary-action slot hidden in the rail, `footer`, `collapsible`/`collapsed`/`defaultCollapsed`/`onCollapsedChange`, `collapseBelow: 'md' \| 'lg' \| 'xl'`, `linkAs`), `SidebarBrand` (`icon` (drawn on the primary tile) or `logo` (the product's own artwork, light and dark, without the tile), and `name`: the product mark and name for `header`, in the same place and size in every workspace product), `SidebarGroup` (`label`, `className` for layout such as `mt-auto`), `SidebarItem` (`label`, `icon`, `href` or `onClick` (no `href` = a button), `current`, `badge` (a dot on the icon in the rail), `disabled`, `title`). A page beside a fixed sidebar offsets by `--wds-nav-sidebar-rail-width` / `--wds-nav-sidebar-width`. App frame (Inset Content, used by every workspace product): `SidebarFrame` (`variant: 'default' | 'inset'`, `breakpoint: 'md' | 'lg' | 'xl'` default `lg`, `scroll: 'panel' | 'document'` default `panel`, `sidebar`, `storageKey`, `autoCollapseBelow` default `xl`, `drawerTitle`, `drawerDescription`) + `SidebarInset` + `SidebarInsetHeader` (`title`, `titleAs`, `trigger`, `leading` after the trigger for a Breadcrumb, actions as children, `trailing` after them, `divider` default true) + `SidebarTrigger` (icon follows the state: panel-left-close while the sidebar or drawer is shown, panel-left-open while hidden; `icon` or `iconOpen` / `iconClosed` replace it) + `useSidebarFrame()`. Inset: sidebar on `background.subtle` without its border, content a `radius.container.lg` panel with `shadow.raised` and a `space.inset.sm` gap, from the breakpoint up; with `sidebar` the frame owns the rail, the phone drawer and the collapse state. No full-width top bar: the header is the top of the panel. Variables for viewport-locked pages: `--wds-sidebar-inset-height`, `--wds-sidebar-inset-header-height`, `--wds-sidebar-inset-gap`. Scroll listeners go on `[data-slot="sidebar-inset"]` with `scroll=panel`. | 'inset'`, `insetFrom: 'md' | 'lg' | 'xl'`, default `lg`) + `SidebarInset`. Inset (Inset Content): sidebar on `background.subtle` without its border, content a `radius.container.lg` panel with `shadow.raised` and an `space.inset.sm` gap, from the breakpoint up. `scroll: 'panel' | 'document'` (default `panel`: the panel is viewport-high and scrolls itself, so its corners always show; scroll listeners go on `[data-slot="sidebar-inset"]` there). `--wds-sidebar-inset-height` (content area height) and `--wds-sidebar-inset-gap` for pages locked to the visible height. |
 | Accessibility | `<nav aria-label>` is the only landmark (no `<aside>` wrapper, which would add an unnamed complementary landmark; caught by axe), `aria-current`, collapse toggle labelled with `aria-expanded`. In the collapsed rail every item has a tooltip **and** an `aria-label`. Keyboard: Tab through items. Groups are disclosure buttons. |
 | Semantic tokens | `nav.*`, `border.subtle`, `surface.card` |
-| Component tokens | `nav.sidebar.width.{expanded: 16rem, collapsed: 3.5rem}`, `nav.item.*` |
+| Component tokens | `nav.sidebar.width.{expanded: 16rem, collapsed: 3.5rem}`, `nav.item.*`, `nav.sidebar-group-gap` (space between groups; defaults to `space.stack.md`, set it on the sidebar to tighten, e.g. `0.75rem` for unlabelled groups) |
 | Product may / may not | May configure groups and items, and put it in a dark `ThemeScope`. May not exceed 2 nesting levels. |
 
 ### BottomNavigation
@@ -348,7 +364,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | Side or bottom panel for secondary tasks, filters, mobile menus, bottom sheets. |
-| API | `side: 'left' \| 'right' \| 'bottom' \| 'top'`, `open`/`onOpenChange`, `size`, `modal` (default true), `snapPoints?` (bottom sheet), `Drawer.Header/Title/Body/Footer` |
+| API | `side: 'left' \| 'right' \| 'bottom' \| 'top'`, `open`/`onOpenChange`, `size: 'sm' \| 'md' \| 'lg'` (width of a left/right drawer: 400 / 560 / 768px from `dialog.drawer-size.*`; default `sm`), `modal` (default true), `snapPoints?` (bottom sheet), `Drawer.Header/Title/Body/Footer` |
 | Accessibility | As Modal (non-modal variant: no focus trap, `role="region"` + label). Bottom sheet has a visible drag handle *and* a close button (drag is never the only way to close). |
 | Tokens | As Modal; `dialog.*` |
 | Product may / may not | May use for filters and details. May not use a non-modal drawer that covers primary content on mobile. |

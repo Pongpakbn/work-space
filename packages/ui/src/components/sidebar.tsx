@@ -382,7 +382,7 @@ export function Sidebar({ label, header, action, footer, collapsible, collapsed:
       <SidebarContext value={sidebarCtx}>
         {header && <div className={cn('flex min-h-control-lg items-center gap-inline-sm px-inline-xs text-heading-sm text-text-primary', collapsed && 'justify-center', r?.centerRail)}>{header}</div>}
         {action && !collapsed && <div className={cn('flex flex-col', r?.hideRail)}>{action}</div>}
-        <nav aria-label={label ?? t.mainNavigation} className="relative flex min-h-0 flex-1 flex-col gap-stack-md overflow-y-auto">
+        <nav aria-label={label ?? t.mainNavigation} className="relative flex min-h-0 flex-1 flex-col gap-(--wds-nav-sidebar-group-gap) overflow-y-auto">
           {children}
         </nav>
         {footer}

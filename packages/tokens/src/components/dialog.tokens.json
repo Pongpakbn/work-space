@@ -11,6 +11,13 @@
       "lg": { "$value": "{size.dialog.lg}" }
     },
     "drawer-width": { "$type": "dimension", "$value": "{size.drawer}" },
+    "drawer-size": {
+      "$type": "dimension",
+      "$description": "Drawer width by size prop (side drawers). sm is the default.",
+      "sm": { "$value": "{size.drawer}" },
+      "md": { "$value": "{size.dialog.md}" },
+      "lg": { "$value": "{size.dialog.lg}" }
+    },
     "scrim":        { "$type": "color", "$value": "{color.overlay.scrim}" },
     "surface":      { "$type": "color", "$value": "{color.surface.overlay}" },
     "elevation":    { "$type": "shadow", "$value": "{elevation.modal}" }

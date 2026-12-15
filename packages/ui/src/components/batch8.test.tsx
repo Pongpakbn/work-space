@@ -344,3 +344,10 @@ describe('Modal height and body scroll', () => {
     expect(screen.getByText('เนื้อหา')).toHaveClass('overflow-y-auto', 'p-inset-xs', '-m-inset-xs');
   });
 });
+
+describe('Breadcrumb ancestors', () => {
+  it('do not cap their width by a share of the list, so a short label is never cut inside a narrow header', () => {
+    render(<Breadcrumb items={[{ label: 'รายการ', href: '/a' }, { label: 'รายจ่าย' }]} />);
+    expect(screen.getByRole('link', { name: 'รายการ' }).closest('li')!.className).not.toMatch(/max-w|shrink-0/);
+  });
+});

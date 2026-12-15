@@ -91,7 +91,7 @@ export function Select({ value, defaultValue, onValueChange, placeholder, option
         {...common}
         data-slot="control"
         data-invalid={isInvalid}
-        className={cn(controlBox, 'wds-focus-ring justify-between px-inline-md text-start text-body-md data-[placeholder]:text-control-placeholder', heights[size], className)}
+        className={cn(controlBox, 'wds-focus-ring justify-between px-inline-md text-start text-body-md data-[placeholder]:text-control-placeholder disabled:data-[placeholder]:text-disabled-foreground', heights[size], className)}
       >
         <span className="min-w-0 truncate"><S.Value placeholder={placeholder ?? t.selectPlaceholder} /></span>
         <S.Icon asChild>

@@ -4,8 +4,10 @@ import { createIcon } from './icon.js';
 
 export const AlertCircleIcon = /* @__PURE__ */ createIcon('alert-circle', <><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.25v.5" /></>);
 export const AlertTriangleIcon = /* @__PURE__ */ createIcon('alert-triangle', <><path d="M10.3 4.2a2 2 0 0 1 3.4 0l7.1 12.3a2 2 0 0 1-1.7 3H4.9a2 2 0 0 1-1.7-3z" /><path d="M12 9.5v4M12 16.75v.5" /></>);
+export const ArrowDownIcon = /* @__PURE__ */ createIcon('arrow-down', <><path d="M12 5v14M19 12l-7 7-7-7" /></>);
 export const ArrowLeftIcon = /* @__PURE__ */ createIcon('arrow-left', <><path d="M19 12H5M11 6l-6 6 6 6" /></>, { directional: true });
 export const ArrowRightIcon = /* @__PURE__ */ createIcon('arrow-right', <><path d="M5 12h14M13 6l6 6-6 6" /></>, { directional: true });
+export const ArrowUpIcon = /* @__PURE__ */ createIcon('arrow-up', <><path d="M12 19V5M5 12l7-7 7 7" /></>);
 export const BedDoubleIcon = /* @__PURE__ */ createIcon('bed-double', <><path d="M3.5 19V6M3.5 14.5h17V19M20.5 14.5v-3A2.5 2.5 0 0 0 18 9h-7v5.5" /><circle cx="7.25" cy="11.5" r="1.75" /></>);
 export const BellIcon = /* @__PURE__ */ createIcon('bell', <><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></>);
 export const BookOpenIcon = /* @__PURE__ */ createIcon('book-open', <><path d="M3.75 5.5c2.9-.6 5.6-.1 8.25 1.5v12c-2.65-1.6-5.35-2.1-8.25-1.5z" /><path d="M20.25 5.5c-2.9-.6-5.6-.1-8.25 1.5v12c2.65-1.6 5.35-2.1 8.25-1.5z" /></>);
@@ -20,6 +22,7 @@ export const ChevronDownIcon = /* @__PURE__ */ createIcon('chevron-down', <><pat
 export const ChevronLeftIcon = /* @__PURE__ */ createIcon('chevron-left', <><path d="M15 6l-6 6 6 6" /></>, { directional: true });
 export const ChevronRightIcon = /* @__PURE__ */ createIcon('chevron-right', <><path d="M9 6l6 6-6 6" /></>, { directional: true });
 export const ChevronUpIcon = /* @__PURE__ */ createIcon('chevron-up', <><path d="M6 15l6-6 6 6" /></>);
+export const ChevronsUpDownIcon = /* @__PURE__ */ createIcon('chevrons-up-down', <><path d="M7 15l5 5 5-5M7 9l5-5 5 5" /></>);
 export const ClockIcon = /* @__PURE__ */ createIcon('clock', <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>);
 export const CloudOffIcon = /* @__PURE__ */ createIcon('cloud-off', <><path d="M7 18.5h9.5a3.75 3.75 0 0 0 1.2-7.3A5.5 5.5 0 0 0 7.6 9.4 4.6 4.6 0 0 0 7 18.5z" /><path d="M4 4l16 16" /></>);
 export const CloudSunIcon = /* @__PURE__ */ createIcon('cloud-sun', <><path d="M8 19h8.5a3.5 3.5 0 0 0 .5-6.97A5 5 0 0 0 7.5 13.1 3 3 0 0 0 8 19z" /><path d="M12 3.5V5M5 6.4l1.1 1.1M19 6.4l-1.1 1.1M3.5 12.5H5" /></>);
@@ -63,6 +66,8 @@ export const MoonIcon = /* @__PURE__ */ createIcon('moon', <><path d="M19.5 14.5
 export const MoreHorizontalIcon = /* @__PURE__ */ createIcon('more-horizontal', <><circle cx="5.5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="18.5" cy="12" r="1" /></>);
 export const MoreVerticalIcon = /* @__PURE__ */ createIcon('more-vertical', <><circle cx="12" cy="5.5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="12" cy="18.5" r="1" /></>);
 export const NewspaperIcon = /* @__PURE__ */ createIcon('newspaper', <><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M7 9h6M7 12.5h10M7 16h10M16 8.5h1" /></>);
+export const PanelLeftCloseIcon = /* @__PURE__ */ createIcon('panel-left-close', <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M16 15l-3-3 3-3" /></>, { directional: true });
+export const PanelLeftOpenIcon = /* @__PURE__ */ createIcon('panel-left-open', <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M14 9l3 3-3 3" /></>, { directional: true });
 export const PhoneIcon = /* @__PURE__ */ createIcon('phone', <><path d="M5 4.5h3.5L10 9l-2 1.5a11 11 0 0 0 5.5 5.5L15 14l4.5 1.5V19a1.5 1.5 0 0 1-1.5 1.5A15 15 0 0 1 3.5 6 1.5 1.5 0 0 1 5 4.5z" /></>);
 export const PlaneIcon = /* @__PURE__ */ createIcon('plane', <><path d="M12 3a1.5 1.5 0 0 1 1.5 1.5V9.5L21 14v2l-7.5-2.2v3.7l2 1.5V21l-3.5-1-3.5 1v-2l2-1.5v-3.7L3 16v-2l7.5-4.5V4.5A1.5 1.5 0 0 1 12 3z" /></>);
 export const PlayIcon = /* @__PURE__ */ createIcon('play', <><path d="M8 5.75v12.5a.75.75 0 0 0 1.15.63l10-6.25a.75.75 0 0 0 0-1.26l-10-6.25A.75.75 0 0 0 8 5.75z" /></>);
@@ -97,8 +102,10 @@ export const XIcon = /* @__PURE__ */ createIcon('x', <><path d="M6 6l12 12M18 6L
 export const iconNames = [
   "alert-circle",
   "alert-triangle",
+  "arrow-down",
   "arrow-left",
   "arrow-right",
+  "arrow-up",
   "bed-double",
   "bell",
   "book-open",
@@ -113,6 +120,7 @@ export const iconNames = [
   "chevron-left",
   "chevron-right",
   "chevron-up",
+  "chevrons-up-down",
   "clock",
   "cloud-off",
   "cloud-sun",
@@ -156,6 +164,8 @@ export const iconNames = [
   "more-horizontal",
   "more-vertical",
   "newspaper",
+  "panel-left-close",
+  "panel-left-open",
   "phone",
   "plane",
   "play",
@@ -192,8 +202,10 @@ export type IconName = (typeof iconNames)[number];
 export const icons = {
   'alert-circle': AlertCircleIcon,
   'alert-triangle': AlertTriangleIcon,
+  'arrow-down': ArrowDownIcon,
   'arrow-left': ArrowLeftIcon,
   'arrow-right': ArrowRightIcon,
+  'arrow-up': ArrowUpIcon,
   'bed-double': BedDoubleIcon,
   'bell': BellIcon,
   'book-open': BookOpenIcon,
@@ -208,6 +220,7 @@ export const icons = {
   'chevron-left': ChevronLeftIcon,
   'chevron-right': ChevronRightIcon,
   'chevron-up': ChevronUpIcon,
+  'chevrons-up-down': ChevronsUpDownIcon,
   'clock': ClockIcon,
   'cloud-off': CloudOffIcon,
   'cloud-sun': CloudSunIcon,
@@ -251,6 +264,8 @@ export const icons = {
   'more-horizontal': MoreHorizontalIcon,
   'more-vertical': MoreVerticalIcon,
   'newspaper': NewspaperIcon,
+  'panel-left-close': PanelLeftCloseIcon,
+  'panel-left-open': PanelLeftOpenIcon,
   'phone': PhoneIcon,
   'plane': PlaneIcon,
   'play': PlayIcon,

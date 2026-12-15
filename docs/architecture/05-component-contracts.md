@@ -261,7 +261,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | Display and compare structured data. Built headless on TanStack Table. |
-| API | Primitives (`Table` with a required `caption` and `captionVisible?`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`: token-styled semantic parts for lists that need their own row markup such as row click, per-row state or a custom phone layout; a clickable row must also contain a real button or link) plus `DataTable` with `columns`, `data`, `sorting`, `onSortingChange`, `selection?`, `pagination?` or `virtualize?`, `stickyHeader?`, `emptyState`, `loading` (skeleton rows), `density` |
+| API | Primitives (`Table` with a required `caption` and `captionVisible?`, `TableHeader`, `TableBody`, `TableRow`, `TableHead` (`sortDirection: 'none' \| 'asc' \| 'desc'` + `onSort` make the header a sort button with `aria-sort`, an up/down icon and a screen-reader hint; without `onSort` it only shows the state), `TableCell`: token-styled semantic parts for lists that need their own row markup such as row click, per-row state or a custom phone layout; a clickable row must also contain a real button or link) plus `DataTable` with `columns`, `data`, `sorting`, `onSortingChange`, `selection?`, `pagination?` or `virtualize?`, `stickyHeader?`, `emptyState`, `loading` (skeleton rows), `density` |
 | Variants | `plain`, `striped`, `bordered` |
 | States | loading, empty, error, row hover, row selected, sorted column |
 | Accessibility | Real `<table>` semantics, with `<caption>` required (visible or visually hidden). Sortable headers are buttons with `aria-sort`. Selection checkboxes are labelled "Select row {name}". Numeric columns are right-aligned with `tabular-nums`. **Mobile:** below `md`, `DataTable` switches to a stacked ListItem layout or horizontal scroll with a sticky first column, configured per column with `priority`. |
@@ -276,7 +276,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Purpose | Switch between views of the same context, without navigation. |
 | API | `value`/`defaultValue`/`onValueChange`, `variant: 'underline' \| 'pill'`, `fitted?`, `Tabs.List`, `Tabs.Trigger` (`value`, `icon?`, `badge?`, `disabled`), `Tabs.Content`; `activationMode: 'automatic' \| 'manual'` |
 | States | inactive, hover, active, focus, disabled |
-| Accessibility | Radix Tabs (tablist/tab/tabpanel), arrow-key roving. Overflow scrolls horizontally with fade edges on mobile and never wraps. For URL-addressable sections, use Navigation (links), not Tabs. |
+| Accessibility | Radix Tabs (tablist/tab/tabpanel), arrow-key roving. The focus ring shows on keyboard focus only (`:focus-visible`) and is drawn inside the trigger (negative offset), because the scrolling list would clip an outside ring. Overflow scrolls horizontally with fade edges on mobile and never wraps. For URL-addressable sections, use Navigation (links), not Tabs. |
 | Semantic tokens | `nav.item-foreground/item-foreground-active/indicator`, `interactive.hover`, `action.primary.subtle` (pill), `border.subtle` |
 | Component tokens | none (uses `nav.indicator.thickness`) |
 | Product may / may not | May set labels and icons. May not use Tabs for steps in a flow (use a Stepper pattern). |
@@ -293,6 +293,43 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Component tokens | `nav.item.height`, `nav.item.radius`, `nav.indicator.thickness` |
 | Product may / may not | May supply items, brand logo (from brand package), actions. May not add a second top bar style. |
 
+### ThemeToggle
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Flip between light and dark. |
+| API | `<ThemeToggle value? onChange? label? />` (an `IconButton`, ghost by default). `value` is `'light' \| 'dark'`; `onChange` gets the theme to switch to (wire it to `useTheme().setMode` from `@pongpakbn/themes`). Without `value` it follows `useResolvedTheme()`, which reads `<html data-theme>` with `useSyncExternalStore` + `MutationObserver`, renders `light` on the server and never throws during SSR. |
+| Accessibility | The name describes the action ("Switch to dark mode"), so the button is not a pressed toggle. The icon (sun in light, moon in dark) is decorative. |
+
+### DataTableToolbar
+
+| Aspect | Contract |
+|---|---|
+| Purpose | The same tools above every table: search, filters, actions. |
+| API | `<DataTableToolbar search={{ value, onChange, label, placeholder? }} filters={[{ id, label, value, onChange, options, placeholder? }]} actions? label? />`. Holds no state: the product owns the values and filters the rows (or asks the server). Works with `DataTable` and `Table` primitives. |
+| Accessibility | `role="search"` named "Table tools"; the field and each dropdown have an accessible name; the clear button appears only when there is text. Sorting stays on the column headers (`DataTable`, or `TableHead` `sortDirection`). |
+
+### Disclosure
+
+| Aspect | Contract |
+|---|---|
+| Purpose | One section that opens and closes; several in a row make an accordion. |
+| API | `<Disclosure summary defaultOpen? open? onOpenChange? disabled?>children</Disclosure>` (Radix Collapsible). |
+| Accessibility | A real button with `aria-expanded` controlling the panel; the chevron is decorative. Prefer it over a hand-styled `<details>`. |
+
+### Breadcrumb
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Show where the current page sits among its parents, with a way back up. |
+| API | `<Breadcrumb items={[{ label, href? }]} linkAs? label? />`. `items` run from the outermost page to the current one; `linkAs` is the router link (as on `Sidebar`). Client component (reads the language for the landmark name). |
+| States | link (default, hover, focus), plain ancestor (no `href`), current page (last item). Long labels truncate. |
+| Accessibility | `<nav aria-label>` (default "Breadcrumb" / "เส้นทางหน้า") with an ordered list; the last item is `aria-current="page"` and never a link; separators are `aria-hidden` and mirror in RTL. |
+| Semantic tokens | `text.primary` (current), `text.secondary` (ancestors), `text.muted` (separator) |
+| Component tokens | none |
+| Usage rules | Build it from **real pages only** (a top-level page from the sidebar, then its sub-pages); never menu group labels, and do not always start with the app's home page. Show it from **two levels up**: a single level duplicates the page title and the sidebar. The last item is the current page; for an unknown page fall back to the nearest known parent. Typical place: `SidebarInsetHeader` `leading`. |
+| Product may / may not | May build the `items` list from its routes. May not put a menu group label or a decorative home crumb in it. |
+
 ### Sidebar
 
 | Aspect | Contract |
@@ -300,10 +337,10 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Purpose | Persistent vertical navigation for app-style products (desktop/tablet). |
 | API | `collapsible: 'icon' \| 'offcanvas' \| 'none'`, `open`/`onOpenChange`, `Sidebar.Header`, `Sidebar.Group` (`label`, collapsible), `Sidebar.Item` (`icon`, `label`, `href`, `active`, `badge`), `Sidebar.Footer`. Persisted state via cookie. |
 | States | expanded, collapsed (icon rail, labels as tooltips), responsive rail (`collapseBelow`: rail below a breakpoint, full from it up, CSS only), mobile off-canvas (Drawer). Items: default, hover, current (one indicator bar in `nav.indicator` per sidebar that slides to the current item, background fades in, icon pops once; motion tokens, so reduced motion is instant), disabled |
-| Implemented API | `Sidebar` (`label`, `header`, `action` primary-action slot hidden in the rail, `footer`, `collapsible`/`collapsed`/`defaultCollapsed`/`onCollapsedChange`, `collapseBelow: 'md' \| 'lg' \| 'xl'`, `linkAs`), `SidebarBrand` (`icon` (drawn on the primary tile) or `logo` (the product's own artwork, light and dark, without the tile), and `name`: the product mark and name for `header`, in the same place and size in every workspace product), `SidebarGroup` (`label`, `className` for layout such as `mt-auto`), `SidebarItem` (`label`, `icon`, `href` or `onClick` (no `href` = a button), `current`, `badge` (a dot on the icon in the rail), `disabled`, `title`). A page beside a fixed sidebar offsets by `--wds-nav-sidebar-rail-width` / `--wds-nav-sidebar-width`. App frame (Inset Content, used by every workspace product): `SidebarFrame` (`variant: 'default' | 'inset'`, `breakpoint: 'md' | 'lg' | 'xl'` default `lg`, `scroll: 'panel' | 'document'` default `panel`, `sidebar`, `storageKey`, `autoCollapseBelow` default `xl`, `drawerTitle`, `drawerDescription`) + `SidebarInset` + `SidebarInsetHeader` (`title`, `titleAs`, `trigger`, actions as children) + `SidebarTrigger` + `useSidebarFrame()`. Inset: sidebar on `background.subtle` without its border, content a `radius.container.lg` panel with `shadow.raised` and a `space.inset.sm` gap, from the breakpoint up; with `sidebar` the frame owns the rail, the phone drawer and the collapse state. No full-width top bar: the header is the top of the panel. Variables for viewport-locked pages: `--wds-sidebar-inset-height`, `--wds-sidebar-inset-header-height`, `--wds-sidebar-inset-gap`. Scroll listeners go on `[data-slot="sidebar-inset"]` with `scroll=panel`. | 'inset'`, `insetFrom: 'md' | 'lg' | 'xl'`, default `lg`) + `SidebarInset`. Inset (Inset Content): sidebar on `background.subtle` without its border, content a `radius.container.lg` panel with `shadow.raised` and an `space.inset.sm` gap, from the breakpoint up. `scroll: 'panel' | 'document'` (default `panel`: the panel is viewport-high and scrolls itself, so its corners always show; scroll listeners go on `[data-slot="sidebar-inset"]` there). `--wds-sidebar-inset-height` (content area height) and `--wds-sidebar-inset-gap` for pages locked to the visible height. |
+| Implemented API | `Sidebar` (`label`, `header`, `action` primary-action slot hidden in the rail, `footer`, `collapsible`/`collapsed`/`defaultCollapsed`/`onCollapsedChange`, `collapseBelow: 'md' \| 'lg' \| 'xl'`, `linkAs`), `SidebarBrand` (`icon` (drawn on the primary tile) or `logo` (the product's own artwork, light and dark, without the tile), and `name`: the product mark and name for `header`, in the same place and size in every workspace product), `SidebarGroup` (`label`, `className` for layout such as `mt-auto`), `SidebarItem` (`label`, `icon`, `href` or `onClick` (no `href` = a button), `current`, `badge` (a dot on the icon in the rail), `disabled`, `title`). A page beside a fixed sidebar offsets by `--wds-nav-sidebar-rail-width` / `--wds-nav-sidebar-width`. App frame (Inset Content, used by every workspace product): `SidebarFrame` (`variant: 'default' | 'inset'`, `breakpoint: 'md' | 'lg' | 'xl'` default `lg`, `scroll: 'panel' | 'document'` default `panel`, `sidebar`, `storageKey`, `autoCollapseBelow` default `xl`, `drawerTitle`, `drawerDescription`) + `SidebarInset` + `SidebarInsetHeader` (`title`, `titleAs`, `trigger`, `leading` after the trigger for a Breadcrumb, actions as children, `trailing` after them, `divider` default true) + `SidebarTrigger` (icon follows the state: panel-left-close while the sidebar or drawer is shown, panel-left-open while hidden; `icon` or `iconOpen` / `iconClosed` replace it) + `useSidebarFrame()`. Inset: sidebar on `background.subtle` without its border, content a `radius.container.lg` panel with `shadow.raised` and a `space.inset.sm` gap, from the breakpoint up; with `sidebar` the frame owns the rail, the phone drawer and the collapse state. No full-width top bar: the header is the top of the panel. Variables for viewport-locked pages: `--wds-sidebar-inset-height`, `--wds-sidebar-inset-header-height`, `--wds-sidebar-inset-gap`. Scroll listeners go on `[data-slot="sidebar-inset"]` with `scroll=panel`. | 'inset'`, `insetFrom: 'md' | 'lg' | 'xl'`, default `lg`) + `SidebarInset`. Inset (Inset Content): sidebar on `background.subtle` without its border, content a `radius.container.lg` panel with `shadow.raised` and an `space.inset.sm` gap, from the breakpoint up. `scroll: 'panel' | 'document'` (default `panel`: the panel is viewport-high and scrolls itself, so its corners always show; scroll listeners go on `[data-slot="sidebar-inset"]` there). `--wds-sidebar-inset-height` (content area height) and `--wds-sidebar-inset-gap` for pages locked to the visible height. |
 | Accessibility | `<nav aria-label>` is the only landmark (no `<aside>` wrapper, which would add an unnamed complementary landmark; caught by axe), `aria-current`, collapse toggle labelled with `aria-expanded`. In the collapsed rail every item has a tooltip **and** an `aria-label`. Keyboard: Tab through items. Groups are disclosure buttons. |
 | Semantic tokens | `nav.*`, `border.subtle`, `surface.card` |
-| Component tokens | `nav.sidebar.width.{expanded: 16rem, collapsed: 3.5rem}`, `nav.item.*` |
+| Component tokens | `nav.sidebar.width.{expanded: 16rem, collapsed: 3.5rem}`, `nav.item.*`, `nav.sidebar-group-gap` (space between groups; defaults to `space.stack.md`, set it on the sidebar to tighten, e.g. `0.75rem` for unlabelled groups) |
 | Product may / may not | May configure groups and items, and put it in a dark `ThemeScope`. May not exceed 2 nesting levels. |
 
 ### BottomNavigation
@@ -335,7 +372,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | Side or bottom panel for secondary tasks, filters, mobile menus, bottom sheets. |
-| API | `side: 'left' \| 'right' \| 'bottom' \| 'top'`, `open`/`onOpenChange`, `size`, `modal` (default true), `snapPoints?` (bottom sheet), `Drawer.Header/Title/Body/Footer` |
+| API | `side: 'left' \| 'right' \| 'bottom' \| 'top'`, `open`/`onOpenChange`, `size: 'sm' \| 'md' \| 'lg'` (width of a left/right drawer: 400 / 560 / 768px from `dialog.drawer-size.*`; default `sm`), `dirty` + `onDiscard` (also on `ModalContent`: while `dirty`, Esc, an outside click and the built-in close button open a "Discard unsaved changes?" confirmation with Keep editing / Discard; `onDiscard` runs after the user confirms. A Cancel button you draw yourself is not intercepted, so it should decide for itself), `modal` (default true), `snapPoints?` (bottom sheet), `Drawer.Header/Title/Body/Footer` |
 | Accessibility | As Modal (non-modal variant: no focus trap, `role="region"` + label). Bottom sheet has a visible drag handle *and* a close button (drag is never the only way to close). |
 | Tokens | As Modal; `dialog.*` |
 | Product may / may not | May use for filters and details. May not use a non-modal drawer that covers primary content on mobile. |

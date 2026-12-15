@@ -4,7 +4,7 @@
 // Collapses to an icon rail: labels stay for screen readers and show as tooltips. The rail can be
 // toggled (collapsible / collapsed) or follow the viewport (collapseBelow, CSS only, no layout shift).
 import { createContext, use, useCallback, useEffect, useMemo, useState, useSyncExternalStore, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
-import { ChevronLeftIcon, ChevronRightIcon, MenuIcon } from '@pongpakbn/icons';
+import { ChevronLeftIcon, ChevronRightIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
 import { IconButton } from './icon-button.js';
@@ -252,19 +252,29 @@ export interface SidebarTriggerProps {
   /** Overrides the automatic name (expand / collapse the sidebar, or open the menu below the breakpoint). */
   label?: string;
   className?: string;
+  /** One icon for every state (overrides `iconOpen` and `iconClosed`). */
+  icon?: ReactNode;
+  /** Icon while the sidebar is shown (expanded, or the drawer open). Default: panel-left-close. */
+  iconOpen?: ReactNode;
+  /** Icon while the sidebar is hidden (collapsed rail, or the drawer closed). Default: panel-left-open. */
+  iconClosed?: ReactNode;
 }
 
-/** The menu button of a frame-managed sidebar: collapses or expands it from the breakpoint up, opens the drawer below. */
-export function SidebarTrigger({ label, className }: SidebarTriggerProps) {
+/**
+ * The button of a frame-managed sidebar: collapses or expands it from the breakpoint up, opens the drawer below.
+ * Its icon follows the state (panel-left-close while the sidebar is shown, panel-left-open while it is hidden).
+ */
+export function SidebarTrigger({ label, className, icon, iconOpen, iconClosed }: SidebarTriggerProps) {
   const { t } = useWdsI18n();
   const f = use(SidebarFrameContext);
+  const shown = f.isDesktop ? !f.collapsed : f.drawerOpen;
   return (
     <IconButton
       data-slot="sidebar-trigger"
       label={label ?? (f.isDesktop ? (f.collapsed ? t.expandSidebar : t.collapseSidebar) : t.openMenu)}
-      icon={<MenuIcon />}
+      icon={icon ?? (shown ? (iconOpen ?? <PanelLeftCloseIcon />) : (iconClosed ?? <PanelLeftOpenIcon />))}
       variant="ghost"
-      aria-expanded={f.isDesktop ? !f.collapsed : f.drawerOpen}
+      aria-expanded={shown}
       onClick={f.toggle}
       className={className}
     />
@@ -278,6 +288,12 @@ export interface SidebarInsetHeaderProps extends Omit<HTMLAttributes<HTMLElement
   titleAs?: 'h1' | 'h2' | 'p' | 'div';
   /** Show SidebarTrigger first (default: when the frame manages the sidebar). */
   trigger?: boolean;
+  /** Start side, after the trigger and before the title: a Breadcrumb, for example. Give it `min-w-0` to let it shrink. */
+  leading?: ReactNode;
+  /** Draw the line under the header (default true). `false` removes it, e.g. on a phone where the page has its own heading. */
+  divider?: boolean;
+  /** End side, after `children`: the last actions (a theme toggle, an account menu). */
+  trailing?: ReactNode;
 }
 
 /**
@@ -285,18 +301,20 @@ export interface SidebarInsetHeaderProps extends Omit<HTMLAttributes<HTMLElement
  * SidebarTrigger and the title on the start side and `children` (search, actions) pushed to the end. Its height is
  * `--wds-sidebar-inset-header-height`.
  */
-export function SidebarInsetHeader({ title, titleAs: Title = 'h1', trigger, className, children, ...props }: SidebarInsetHeaderProps) {
+export function SidebarInsetHeader({ title, titleAs: Title = 'h1', trigger, leading, trailing, divider = true, className, children, ...props }: SidebarInsetHeaderProps) {
   const f = use(SidebarFrameContext);
   return (
     <header
       data-slot="sidebar-inset-header"
-      className={cn('sticky top-0 z-sticky flex h-(--wds-sidebar-inset-header-height) shrink-0 items-center gap-inline-sm border-b border-border-subtle bg-background-canvas px-inset-sm md:px-inset-md', className)}
+      className={cn('sticky top-0 z-sticky flex h-(--wds-sidebar-inset-header-height) shrink-0 items-center gap-inline-sm bg-background-canvas px-inset-sm md:px-inset-md', divider && 'border-b border-border-subtle', className)}
       {...props}
     >
       {(trigger ?? f.managed) && <SidebarTrigger />}
+      {leading}
       {title != null && <Title className="m-0 min-w-0 truncate text-heading-sm text-text-primary">{title}</Title>}
       {/* Actions: end-aligned in the remaining width; a child with flex-1 (a search field) takes that width. */}
       <div className="flex min-w-0 flex-1 items-center justify-end gap-inline-sm">{children}</div>
+      {trailing}
     </header>
   );
 }
@@ -364,7 +382,7 @@ export function Sidebar({ label, header, action, footer, collapsible, collapsed:
       <SidebarContext value={sidebarCtx}>
         {header && <div className={cn('flex min-h-control-lg items-center gap-inline-sm px-inline-xs text-heading-sm text-text-primary', collapsed && 'justify-center', r?.centerRail)}>{header}</div>}
         {action && !collapsed && <div className={cn('flex flex-col', r?.hideRail)}>{action}</div>}
-        <nav aria-label={label ?? t.mainNavigation} className="relative flex min-h-0 flex-1 flex-col gap-stack-md overflow-y-auto">
+        <nav aria-label={label ?? t.mainNavigation} className="relative flex min-h-0 flex-1 flex-col gap-(--wds-nav-sidebar-group-gap) overflow-y-auto">
           {children}
         </nav>
         {footer}

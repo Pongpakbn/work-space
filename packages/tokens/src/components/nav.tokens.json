@@ -2,6 +2,7 @@
   "$description": "Layer 3 — navigation component tokens (Sidebar, Navigation, BottomNavigation).",
   "nav": {
     "sidebar-width": { "$type": "dimension", "$value": "{size.sidebar}", "$description": "Expanded Sidebar width. The collapsed width is derived from control size and spacing." },
+    "sidebar-group-gap": { "$type": "dimension", "$value": "{space.stack.md}", "$description": "Space between menu groups (and between unlabelled blocks). Set it on the sidebar (e.g. 0.75rem) to tighten." },
     "item-radius":   { "$type": "dimension", "$value": "{radius.control.md}" },
     "item-height":   { "$type": "dimension", "$value": "{size.control.md}" }
   }

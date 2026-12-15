@@ -3,10 +3,14 @@
 // layout). For sorting, selection, pagination and the built-in phone layout use DataTable instead.
 // Server-component safe (no hooks, no directive).
 //   - `caption` is required (visible with captionVisible, otherwise visually hidden but still read).
+//   - A sortable column: give TableHead `sortDirection` (+ `onSort`); it draws the up/down icon, aria-sort and a real button.
 //   - A clickable row is a convenience for pointer users only: also give the row a real control
 //     (button or link) that does the same thing, so keyboard and screen-reader users can reach it.
 import type { ComponentProps } from 'react';
 import { cn } from '../lib/cn.js';
+import { TableSortButton, type TableSortDirection } from './table-sort-button.js';
+
+export type { TableSortDirection };
 
 export interface TableProps extends ComponentProps<'table'> {
   /** Required: names the table for assistive tech. */
@@ -44,14 +48,25 @@ export function TableRow({ className, ...props }: ComponentProps<'tr'>) {
   );
 }
 
-export function TableHead({ scope = 'col', className, ...props }: ComponentProps<'th'>) {
+export interface TableHeadProps extends ComponentProps<'th'> {
+  /** Marks the column as sortable and shows its state: `none` (sortable, not sorted), `asc` or `desc`. Sets `aria-sort`. */
+  sortDirection?: TableSortDirection;
+  /** Makes the header a button that asks to sort this column (the parent decides the next direction). Needs `sortDirection`. */
+  onSort?: () => void;
+}
+
+export function TableHead({ scope = 'col', sortDirection, onSort, className, children, ...props }: TableHeadProps) {
+  const ariaSort = sortDirection === 'asc' ? 'ascending' : sortDirection === 'desc' ? 'descending' : sortDirection === 'none' ? 'none' : undefined;
   return (
     <th
       data-slot="table-head"
       scope={scope}
+      aria-sort={ariaSort}
       className={cn('px-(--wds-table-cell-padding-inline) py-inset-sm text-start text-label-md font-medium text-(--wds-table-header-foreground)', className)}
       {...props}
-    />
+    >
+      {sortDirection && onSort ? <TableSortButton direction={sortDirection} onSort={onSort}>{children}</TableSortButton> : children}
+    </th>
   );
 }
 

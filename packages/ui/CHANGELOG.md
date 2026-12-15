@@ -1,5 +1,28 @@
 # @pongpakbn/ui
 
+## 0.19.0
+
+### Minor Changes
+
+- 5306173: Add `Breadcrumb` (`items`, `linkAs`, `label`): a named `nav` with an ordered list, the last item `aria-current="page"` and not a link, truncating labels, and a localized landmark name.
+- 5306173: Add `DataTableToolbar` (search with a clear button, named filter dropdowns, actions slot) and `fixedWeeks` on `Calendar`, `DatePicker` and `DateRangePicker` to always draw six week rows.
+- 5306173: `ModalContent` and `DrawerContent` accept `dirty` and `onDiscard`: while `dirty`, Esc, an outside click and the built-in close button ask "Discard unsaved changes?" first.
+- 5306173: `DrawerContent` accepts `size` (`sm` 400px default, `md` 560px, `lg` 768px) for left/right drawers, backed by new `dialog.drawer-size.*` tokens.
+- 5306173: `SidebarInsetHeader` gains `leading` (after the trigger, for a Breadcrumb), `trailing` (after the actions) and `divider`. `SidebarTrigger` now changes its icon with the state (panel-left-close while the sidebar or drawer is shown, panel-left-open while hidden; it was always the menu icon) and accepts `icon`, `iconOpen` and `iconClosed`.
+- 5306173: `TableHead` accepts `sortDirection` (`none`, `asc`, `desc`) and `onSort`: it sets `aria-sort`, draws the up/down icon and becomes a keyboard-operable button with a screen-reader hint. `Table` stays server-component safe.
+- 5306173: Add `ThemeToggle` (sun/moon `IconButton`, controlled with `value`/`onChange`) and `useResolvedTheme()` (SSR-safe), and `Disclosure` (Radix Collapsible with a chevron).
+
+### Patch Changes
+
+- 5306173: A disabled `Select` showing its placeholder now uses the disabled text color instead of the placeholder color. Add the `nav.sidebar-group-gap` token (default `space.stack.md`, so no visual change) so a product can tighten the space between Sidebar groups without a CSS override.
+- 5306173: Tabs: draw the keyboard focus ring inside the trigger (negative outline offset) so the scrolling tab list no longer clips it. The ring still shows only for `:focus-visible`.
+- Updated dependencies [5306173]
+- Updated dependencies [5306173]
+- Updated dependencies [5306173]
+- Updated dependencies [5306173]
+  - @pongpakbn/icons@0.19.0
+  - @pongpakbn/tokens@0.19.0
+
 ## 0.18.0
 
 ### Minor Changes

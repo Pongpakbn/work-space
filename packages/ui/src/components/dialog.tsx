@@ -2,23 +2,71 @@
 // Modal + Drawer — contracts: docs/architecture/05 §Modal, §Drawer. Both on Radix Dialog:
 // focus trap, focus returns to the trigger, Esc closes, background inert, scroll locked.
 // Shared dialog.* component tokens keep them visually identical (radius, padding, scrim, elevation).
-import type { ComponentProps } from 'react';
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Dialog as D } from 'radix-ui';
 import { XIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
 import { IconButton } from './icon-button.js';
+import { Button } from './button.js';
 
 const surface =
   'flex flex-col gap-(--wds-dialog-gap) bg-(--wds-dialog-surface) p-(--wds-dialog-padding) text-text-primary shadow-(--wds-dialog-elevation) outline-none';
 
-function CloseButton() {
+function CloseButton({ onBeforeClose }: { onBeforeClose?: (e: { preventDefault(): void }) => void }) {
   const { t } = useWdsI18n();
   return (
     <D.Close asChild>
-      <IconButton label={t.close} icon={<XIcon />} size="sm" tooltip={false} className="absolute end-inset-md top-inset-md" />
+      <IconButton label={t.close} icon={<XIcon />} size="sm" tooltip={false} onClick={onBeforeClose} className="absolute end-inset-md top-inset-md" />
     </D.Close>
   );
+}
+
+/** Unsaved-changes guard shared by Modal and Drawer: while `dirty`, Esc, an outside click and the built-in close button ask first. */
+interface DiscardGuardProps {
+  /** The content holds unsaved changes: closing with Esc, an outside click or the close button asks before discarding. */
+  dirty?: boolean;
+  /** Called after the user confirms discarding, just before the dialog closes. */
+  onDiscard?: () => void;
+}
+
+function useDiscardGuard({ dirty, onDiscard }: DiscardGuardProps) {
+  const { t } = useWdsI18n();
+  const [asking, setAsking] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const intercept = (e: { preventDefault(): void }) => {
+    if (!dirty) return;
+    e.preventDefault();
+    setAsking(true);
+  };
+  const node: ReactNode = (
+    <>
+      <D.Close ref={closeRef} hidden tabIndex={-1} aria-hidden="true" />
+      {dirty && (
+        <D.Root open={asking} onOpenChange={setAsking}>
+          <D.Portal>
+            <D.Overlay className="wds-anim-fade fixed inset-0 z-modal grid place-items-center bg-(--wds-dialog-scrim) p-layout-gutter">
+              <D.Content
+                data-slot="discard-confirm"
+                role="alertdialog"
+                aria-describedby="wds-discard-description"
+                onEscapeKeyDown={(e) => e.stopPropagation()}
+                onInteractOutside={(e) => e.preventDefault()}
+                className={cn('wds-anim-pop relative z-modal w-full rounded-(--wds-dialog-radius) max-w-(--wds-dialog-max-width-sm)', surface)}
+              >
+                <DialogHeader><DialogTitle>{t.discardTitle}</DialogTitle><DialogDescription id="wds-discard-description">{t.discardDescription}</DialogDescription></DialogHeader>
+                <DialogFooter>
+                  <Button variant="secondary" onClick={() => setAsking(false)}>{t.keepEditing}</Button>
+                  <Button variant="danger" onClick={() => { setAsking(false); onDiscard?.(); closeRef.current?.click(); }}>{t.discardChanges}</Button>
+                </DialogFooter>
+              </D.Content>
+            </D.Overlay>
+          </D.Portal>
+        </D.Root>
+      )}
+    </>
+  );
+  return { intercept, node };
 }
 
 // ── Modal ────────────────────────────────────────────────────────────────────
@@ -27,7 +75,7 @@ export const Modal = D.Root;
 export const ModalTrigger = D.Trigger;
 export const ModalClose = D.Close;
 
-export interface ModalContentProps extends ComponentProps<typeof D.Content> {
+export interface ModalContentProps extends ComponentProps<typeof D.Content>, DiscardGuardProps {
   size?: 'sm' | 'md' | 'lg' | 'fullscreen';
   /** false = Esc and outside clicks don't close it (use for confirmations); role becomes alertdialog. */
   dismissible?: boolean;
@@ -41,7 +89,8 @@ const modalSize = {
   fullscreen: 'h-full max-w-none rounded-none',
 } as const;
 
-export function ModalContent({ size = 'md', dismissible = true, hideCloseButton, className, children, onEscapeKeyDown, onInteractOutside, ...props }: ModalContentProps) {
+export function ModalContent({ size = 'md', dismissible = true, hideCloseButton, dirty, onDiscard, className, children, onEscapeKeyDown, onInteractOutside, ...props }: ModalContentProps) {
+  const guard = useDiscardGuard({ dirty, onDiscard });
   return (
     <D.Portal>
       {/* The scrim is also the scroll container, so tall dialogs scroll on small screens. It holds the dialog, so it sits on
@@ -56,13 +105,14 @@ export function ModalContent({ size = 'md', dismissible = true, hideCloseButton,
         <D.Content
           data-slot="modal"
           role={dismissible ? 'dialog' : 'alertdialog'}
-          onEscapeKeyDown={(e) => { if (!dismissible) e.preventDefault(); onEscapeKeyDown?.(e); }}
-          onInteractOutside={(e) => { if (!dismissible) e.preventDefault(); onInteractOutside?.(e); }}
+          onEscapeKeyDown={(e) => { if (!dismissible) e.preventDefault(); else guard.intercept(e); onEscapeKeyDown?.(e); }}
+          onInteractOutside={(e) => { if (!dismissible) e.preventDefault(); else guard.intercept(e); onInteractOutside?.(e); }}
           className={cn('wds-anim-pop relative z-modal w-full rounded-(--wds-dialog-radius)', surface, modalSize[size], className)}
           {...props}
         >
           {children}
-          {!hideCloseButton && dismissible && <CloseButton />}
+          {!hideCloseButton && dismissible && <CloseButton onBeforeClose={guard.intercept} />}
+          {guard.node}
         </D.Content>
       </D.Overlay>
     </D.Portal>
@@ -75,7 +125,7 @@ export const Drawer = D.Root;
 export const DrawerTrigger = D.Trigger;
 export const DrawerClose = D.Close;
 
-export interface DrawerContentProps extends ComponentProps<typeof D.Content> {
+export interface DrawerContentProps extends ComponentProps<typeof D.Content>, DiscardGuardProps {
   /** bottom = mobile bottom sheet (drag handle is visual only; the close button is always present unless hidden). */
   side?: 'right' | 'left' | 'bottom' | 'top';
   /** Width of a left/right drawer: sm 400px (default), md 560px, lg 768px. Ignored for top/bottom sheets. */
@@ -98,14 +148,16 @@ const drawerWidth = {
   lg: 'max-w-(--wds-dialog-drawer-size-lg)',
 } as const;
 
-export function DrawerContent({ side = 'right', size = 'sm', hideCloseButton, className, children, ...props }: DrawerContentProps) {
+export function DrawerContent({ side = 'right', size = 'sm', hideCloseButton, dirty, onDiscard, className, children, onEscapeKeyDown, onInteractOutside, ...props }: DrawerContentProps) {
+  const guard = useDiscardGuard({ dirty, onDiscard });
   return (
     <D.Portal>
       <D.Overlay className="wds-anim-fade fixed inset-0 z-overlay bg-(--wds-dialog-scrim)" />
-      <D.Content data-slot="drawer" data-side={side} className={cn('fixed z-modal overflow-y-auto', surface, (side === 'left' || side === 'right') && drawerWidth[size], drawerSide[side], className)} {...props}>
+      <D.Content data-slot="drawer" data-side={side} onEscapeKeyDown={(e) => { guard.intercept(e); onEscapeKeyDown?.(e); }} onInteractOutside={(e) => { guard.intercept(e); onInteractOutside?.(e); }} className={cn('fixed z-modal overflow-y-auto', surface, (side === 'left' || side === 'right') && drawerWidth[size], drawerSide[side], className)} {...props}>
         {side === 'bottom' && <div aria-hidden="true" className="mx-auto -mt-inset-xs h-(--wds-space-inline-xs) w-control-lg shrink-0 rounded-pill bg-border-default" />}
         {children}
-        {!hideCloseButton && <CloseButton />}
+        {!hideCloseButton && <CloseButton onBeforeClose={guard.intercept} />}
+        {guard.node}
       </D.Content>
     </D.Portal>
   );

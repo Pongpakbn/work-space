@@ -301,6 +301,14 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | API | `<ThemeToggle value? onChange? label? />` (an `IconButton`, ghost by default). `value` is `'light' \| 'dark'`; `onChange` gets the theme to switch to (wire it to `useTheme().setMode` from `@pongpakbn/themes`). Without `value` it follows `useResolvedTheme()`, which reads `<html data-theme>` with `useSyncExternalStore` + `MutationObserver`, renders `light` on the server and never throws during SSR. |
 | Accessibility | The name describes the action ("Switch to dark mode"), so the button is not a pressed toggle. The icon (sun in light, moon in dark) is decorative. |
 
+### DataTableToolbar
+
+| Aspect | Contract |
+|---|---|
+| Purpose | The same tools above every table: search, filters, actions. |
+| API | `<DataTableToolbar search={{ value, onChange, label, placeholder? }} filters={[{ id, label, value, onChange, options, placeholder? }]} actions? label? />`. Holds no state: the product owns the values and filters the rows (or asks the server). Works with `DataTable` and `Table` primitives. |
+| Accessibility | `role="search"` named "Table tools"; the field and each dropdown have an accessible name; the clear button appears only when there is text. Sorting stays on the column headers (`DataTable`, or `TableHead` `sortDirection`). |
+
 ### Disclosure
 
 | Aspect | Contract |
@@ -364,7 +372,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | Side or bottom panel for secondary tasks, filters, mobile menus, bottom sheets. |
-| API | `side: 'left' \| 'right' \| 'bottom' \| 'top'`, `open`/`onOpenChange`, `size: 'sm' \| 'md' \| 'lg'` (width of a left/right drawer: 400 / 560 / 768px from `dialog.drawer-size.*`; default `sm`), `modal` (default true), `snapPoints?` (bottom sheet), `Drawer.Header/Title/Body/Footer` |
+| API | `side: 'left' \| 'right' \| 'bottom' \| 'top'`, `open`/`onOpenChange`, `size: 'sm' \| 'md' \| 'lg'` (width of a left/right drawer: 400 / 560 / 768px from `dialog.drawer-size.*`; default `sm`), `dirty` + `onDiscard` (also on `ModalContent`: while `dirty`, Esc, an outside click and the built-in close button open a "Discard unsaved changes?" confirmation with Keep editing / Discard; `onDiscard` runs after the user confirms. A Cancel button you draw yourself is not intercepted, so it should decide for itself), `modal` (default true), `snapPoints?` (bottom sheet), `Drawer.Header/Title/Body/Footer` |
 | Accessibility | As Modal (non-modal variant: no focus trap, `role="region"` + label). Bottom sheet has a visible drag handle *and* a close button (drag is never the only way to close). |
 | Tokens | As Modal; `dialog.*` |
 | Product may / may not | May use for filters and details. May not use a non-modal drawer that covers primary content on mobile. |

@@ -1,6 +1,7 @@
 // Batch 8: requests from a product (vaultessed): Breadcrumb, SidebarInsetHeader slots, state-aware SidebarTrigger,
 // sortable TableHead, Tabs focus ring.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as React from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
@@ -10,6 +11,8 @@ import { Breadcrumb } from './breadcrumb.js';
 import { Drawer, DrawerContent, DrawerTitle } from './dialog.js';
 import { ThemeToggle } from './theme-toggle.js';
 import { Disclosure } from './disclosure.js';
+import { Calendar } from './date-picker.js';
+import { DataTableToolbar } from './data-table-toolbar.js';
 import { Sidebar, SidebarFrame, SidebarGroup, SidebarInset, SidebarInsetHeader, SidebarItem, SidebarTrigger } from './sidebar.js';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table.js';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './tabs.js';
@@ -249,5 +252,86 @@ describe('Disclosure', () => {
   it('can start open and be controlled', () => {
     render(<Disclosure summary="เปิดอยู่" defaultOpen>ข้างใน</Disclosure>);
     expect(screen.getByText('ข้างใน')).toBeVisible();
+  });
+});
+
+describe('unsaved-changes guard (dirty)', () => {
+  const App = ({ dirty, onDiscard, onOpenChange }: { dirty: boolean; onDiscard?: () => void; onOpenChange?: (o: boolean) => void }) => {
+    const [open, setOpen] = React.useState(true);
+    return (
+      <Drawer open={open} onOpenChange={(o) => { setOpen(o); onOpenChange?.(o); }}>
+        <DrawerContent dirty={dirty} onDiscard={onDiscard} aria-describedby={undefined}><DrawerTitle>แก้ไข</DrawerTitle></DrawerContent>
+      </Drawer>
+    );
+  };
+
+  it('not dirty: Esc and the close button close without asking', async () => {
+    render(<App dirty={false} />);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it.each(['Esc', 'close button'])('dirty: %s asks first, "keep editing" leaves it open', async (how) => {
+    const onOpenChange = vi.fn();
+    render(<App dirty onOpenChange={onOpenChange} />);
+    if (how === 'Esc') await userEvent.keyboard('{Escape}'); else await userEvent.click(screen.getByRole('button', { name: 'ปิด' }));
+    const confirm = await screen.findByRole('alertdialog', { name: 'ทิ้งการเปลี่ยนแปลงที่ยังไม่บันทึก?' });
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await userEvent.click(within(confirm).getByRole('button', { name: 'แก้ไขต่อ' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect(screen.getByRole('dialog', { name: 'แก้ไข' })).toBeInTheDocument();
+  });
+
+  it('dirty: confirming discards, calls onDiscard and closes', async () => {
+    const onDiscard = vi.fn();
+    render(<App dirty onDiscard={onDiscard} />);
+    await userEvent.click(screen.getByRole('button', { name: 'ปิด' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'ทิ้งการเปลี่ยนแปลง' }));
+    expect(onDiscard).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+});
+
+describe('DataTableToolbar', () => {
+  const opts = [{ value: 'all', label: 'ทั้งหมด' }, { value: 'paid', label: 'จ่ายแล้ว' }];
+  it('search with a clear button, named filters, and actions; clear only shows with text', async () => {
+    const onSearch = vi.fn();
+    const onFilter = vi.fn();
+    const { container, rerender } = render(
+      <DataTableToolbar
+        search={{ value: '', onChange: onSearch, label: 'ค้นหารายการ' }}
+        filters={[{ id: 'status', label: 'สถานะ', value: 'all', onChange: onFilter, options: opts }]}
+        actions={<button type="button">เพิ่ม</button>}
+      />,
+    );
+    expect(screen.getByRole('search', { name: 'เครื่องมือตาราง' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'ล้างคำค้นหา' })).toBeNull();
+    expect(screen.getByRole('combobox', { name: 'สถานะ' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'เพิ่ม' })).toBeInTheDocument();
+    await userEvent.type(screen.getByRole('textbox', { name: 'ค้นหารายการ' }), 'ก');
+    expect(onSearch).toHaveBeenCalledWith('ก');
+    rerender(<DataTableToolbar search={{ value: 'ก', onChange: onSearch, label: 'ค้นหารายการ' }} />);
+    await userEvent.click(screen.getByRole('button', { name: 'ล้างคำค้นหา' }));
+    expect(onSearch).toHaveBeenLastCalledWith('');
+    await expectNoAxeViolations(container);
+  });
+
+  it('renders only what it is given', () => {
+    const { container } = render(<DataTableToolbar actions={<span>x</span>} />);
+    expect(container.querySelector('input')).toBeNull();
+  });
+});
+
+describe('Calendar fixedWeeks', () => {
+  it('draws six week rows in every month when asked, otherwise only the weeks the month needs', () => {
+    // February 2026 starts on a Sunday-first Thai week boundary: 4 or 5 rows without fixedWeeks.
+    const rows = (fixed: boolean) => {
+      const { container, unmount } = render(<Calendar defaultMonth="2026-02" onSelect={() => {}} fixedWeeks={fixed} />);
+      const n = container.querySelectorAll('tbody tr').length;
+      unmount();
+      return n;
+    };
+    expect(rows(true)).toBe(6);
+    expect(rows(false)).toBeLessThan(6);
   });
 });

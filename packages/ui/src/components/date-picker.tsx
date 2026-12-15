@@ -47,9 +47,11 @@ export interface CalendarProps {
   className?: string;
   /** Focus the grid on mount (when it opens in a popover). */
   autoFocus?: boolean;
+  /** Always draw six week rows, so the calendar keeps its height from month to month (a popover does not jump). */
+  fixedWeeks?: boolean;
 }
 
-export function Calendar({ value, range, onSelect, min, max, defaultMonth, className, autoFocus }: CalendarProps) {
+export function Calendar({ value, range, onSelect, min, max, defaultMonth, className, autoFocus, fixedWeeks }: CalendarProps) {
   const { lang, t } = useWdsI18n();
   const gridId = useId();
   const minYmd = parseISO(min);
@@ -82,10 +84,10 @@ export function Calendar({ value, range, onSelect, min, max, defaultMonth, class
   const weeks = useMemo(() => {
     const first: YMD = { y: focus.y, m: focus.m, d: 1 };
     const lead = (weekday(first) - weekStart + 7) % 7;
-    const total = Math.ceil((lead + daysInMonth(focus.y, focus.m)) / 7) * 7;
+    const total = fixedWeeks ? 42 : Math.ceil((lead + daysInMonth(focus.y, focus.m)) / 7) * 7;
     const days = Array.from({ length: total }, (_, i) => addDays(first, i - lead));
     return Array.from({ length: total / 7 }, (_, w) => days.slice(w * 7, w * 7 + 7));
-  }, [focus.y, focus.m, weekStart]);
+  }, [focus.y, focus.m, weekStart, fixedWeeks]);
 
   const disabled = (iso: string) => Boolean((min && compare(iso, min) < 0) || (max && compare(iso, max) > 0));
 
@@ -205,6 +207,8 @@ function useDateText(iso: string | null | undefined, lang: WdsLang, min: string 
 }
 
 interface CommonProps {
+  /** Keep the calendar six weeks tall in every month. */
+  fixedWeeks?: boolean;
   min?: string;
   max?: string;
   invalid?: boolean;
@@ -247,7 +251,7 @@ export interface DatePickerProps extends CommonProps {
   onValueChange?: (value: string | null) => void;
 }
 
-export function DatePicker({ value, defaultValue = null, onValueChange, min, max, invalid, disabled, required, name, id, className, ...aria }: DatePickerProps) {
+export function DatePicker({ value, defaultValue = null, onValueChange, min, max, fixedWeeks, invalid, disabled, required, name, id, className, ...aria }: DatePickerProps) {
   const { lang, t } = useWdsI18n();
   const field = useField();
   const auto = useId();
@@ -285,7 +289,7 @@ export function DatePicker({ value, defaultValue = null, onValueChange, min, max
                 </button>
             }
           >
-            <Calendar value={current} min={min} max={max} autoFocus onSelect={(iso) => { set(iso); input.sync(iso); setOpen(false); }} />
+            <Calendar value={current} min={min} max={max} fixedWeeks={fixedWeeks} autoFocus onSelect={(iso) => { set(iso); input.sync(iso); setOpen(false); }} />
           </Surface>
         }
       />
@@ -307,7 +311,7 @@ export interface DateRangePickerProps extends Omit<CommonProps, 'aria-label'> {
   endLabel?: string;
 }
 
-export function DateRangePicker({ value, defaultValue = { start: null, end: null }, onValueChange, min, max, invalid, disabled, required, name, id, className, startLabel, endLabel }: DateRangePickerProps) {
+export function DateRangePicker({ value, defaultValue = { start: null, end: null }, onValueChange, min, max, fixedWeeks, invalid, disabled, required, name, id, className, startLabel, endLabel }: DateRangePickerProps) {
   const { lang, t } = useWdsI18n();
   const field = useField();
   const auto = useId();
@@ -364,7 +368,7 @@ export function DateRangePicker({ value, defaultValue = { start: null, end: null
                 </button>
             }
           >
-            <Calendar range={current} min={min} max={max} autoFocus onSelect={choose} />
+            <Calendar range={current} min={min} max={max} fixedWeeks={fixedWeeks} autoFocus onSelect={choose} />
           </Surface>
         }
       />

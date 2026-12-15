@@ -1,5 +1,17 @@
 # @pongpakbn/ui
 
+## 0.20.0
+
+### Minor Changes
+
+- 4f88261: Modal is capped at the new `dialog.max-height` token (90svh) and only its body scrolls, with padding so focus rings are not clipped. In dark mode `color.surface.overlay` moves from neutral 900 to 800 so select lists, menus and dialogs stand apart from cards.
+
+### Patch Changes
+
+- Updated dependencies [4f88261]
+  - @pongpakbn/tokens@0.20.0
+  - @pongpakbn/icons@0.20.0
+
 ## 0.19.0
 
 ### Minor Changes

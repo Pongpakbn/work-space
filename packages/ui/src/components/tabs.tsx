@@ -34,7 +34,8 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof T.Tri
     <T.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        'wds-focus-ring inline-flex shrink-0 items-center gap-inline-xs text-label-lg text-nav-item-foreground transition-colors duration-fast hover:text-text-primary',
+        // Ring drawn inside the trigger (negative offset): TabsList scrolls (overflow clips), so an outside ring was cut off.
+        'wds-focus-ring -outline-offset-2 inline-flex shrink-0 items-center gap-inline-xs text-label-lg text-nav-item-foreground transition-colors duration-fast hover:text-text-primary',
         'disabled:cursor-not-allowed disabled:text-disabled-foreground',
         // underline
         'group-data-[variant=underline]/tabs:-mb-px group-data-[variant=underline]/tabs:border-b-2 group-data-[variant=underline]/tabs:border-transparent group-data-[variant=underline]/tabs:pb-inset-xs',

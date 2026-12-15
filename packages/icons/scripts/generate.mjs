@@ -22,7 +22,7 @@ const check = process.argv.includes('--check');
 const TAGS = new Set(['path', 'circle', 'rect', 'line', 'polyline', 'ellipse']);
 const ATTRS = new Set(['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'width', 'height', 'points']);
 // Icons that point in a reading direction; mirrored under dir="rtl" (see @pongpakbn/ui styles.css).
-const DIRECTIONAL = new Set(['arrow-left', 'arrow-right', 'chevron-left', 'chevron-right', 'log-in', 'log-out', 'external-link', 'undo-2']);
+const DIRECTIONAL = new Set(['arrow-left', 'arrow-right', 'chevron-left', 'chevron-right', 'log-in', 'log-out', 'external-link', 'undo-2', 'panel-left-close', 'panel-left-open']);
 
 const errors = [];
 const pascal = (s) => s.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase());

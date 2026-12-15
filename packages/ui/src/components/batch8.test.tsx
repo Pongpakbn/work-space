@@ -1,0 +1,192 @@
+// Batch 8: requests from a product (vaultessed): Breadcrumb, SidebarInsetHeader slots, state-aware SidebarTrigger,
+// sortable TableHead, Tabs focus ring.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
+import { WdsProvider } from '../i18n/provider.js';
+import { expectNoAxeViolations } from '../test/axe.js';
+import { Breadcrumb } from './breadcrumb.js';
+import { Sidebar, SidebarFrame, SidebarGroup, SidebarInset, SidebarInsetHeader, SidebarItem, SidebarTrigger } from './sidebar.js';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table.js';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from './tabs.js';
+
+describe('Breadcrumb', () => {
+  const items = [{ label: 'บัตร', href: '/cards' }, { label: 'ธนาคาร', href: '/cards/bank' }, { label: 'บัตรเดบิต' }];
+
+  it('is a named nav with an ordered list; the last item is the current page and not a link', async () => {
+    const { container } = render(<Breadcrumb items={items} />);
+    const nav = screen.getByRole('navigation', { name: 'เส้นทางหน้า' });
+    expect(within(nav).getAllByRole('listitem').filter((li) => li.getAttribute('aria-hidden') !== 'true')).toHaveLength(3);
+    expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/cards', '/cards/bank']);
+    const current = screen.getByText('บัตรเดบิต');
+    expect(current).toHaveAttribute('aria-current', 'page');
+    expect(current.closest('a')).toBeNull();
+    await expectNoAxeViolations(container);
+  });
+
+  it('hides the separators from assistive tech, names itself in English, and accepts a custom label', () => {
+    const { container, rerender } = render(<WdsProvider lang="en"><Breadcrumb items={items} /></WdsProvider>);
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument();
+    expect(container.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(2);
+    rerender(<WdsProvider lang="en"><Breadcrumb items={items} label="You are here" /></WdsProvider>);
+    expect(screen.getByRole('navigation', { name: 'You are here' })).toBeInTheDocument();
+  });
+
+  it('renders ancestors without href as plain text, ignores href on the last item, and renders nothing when empty', () => {
+    const { container, rerender } = render(<Breadcrumb items={[{ label: 'หมวด' }, { label: 'หน้านี้', href: '/x' }]} />);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText('หน้านี้')).toHaveAttribute('aria-current', 'page');
+    rerender(<Breadcrumb items={[]} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('uses linkAs for the links and truncates long labels', () => {
+    const Link = ({ href, children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => <a href={href} data-router="1" {...rest}>{children}</a>;
+    render(<Breadcrumb items={items} linkAs={Link} />);
+    expect(screen.getAllByRole('link').every((a) => a.getAttribute('data-router') === '1')).toBe(true);
+    expect(screen.getByText('บัตรเดบิต')).toHaveClass('truncate');
+  });
+
+  it('is server-renderable', () => {
+    expect(renderToString(<Breadcrumb items={items} />)).toContain('aria-current="page"');
+  });
+});
+
+describe('SidebarInsetHeader slots and SidebarTrigger icons', () => {
+  const realMatchMedia = window.matchMedia;
+  const setViewport = (desktop: boolean) => {
+    window.matchMedia = ((query: string) => ({
+      matches: desktop && query.includes('min-width'), media: query, onchange: null,
+      addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+  };
+  afterEach(() => { window.matchMedia = realMatchMedia; window.localStorage.clear(); });
+
+  const App = ({ trigger }: { trigger?: React.ReactNode }) => (
+    <SidebarFrame variant="inset" storageKey="batch8:collapsed" sidebar={<Sidebar><SidebarGroup><SidebarItem label="ภาพรวม" icon={<svg />} onClick={() => {}} current /></SidebarGroup></Sidebar>}>
+      <SidebarInset>
+        <SidebarInsetHeader
+          leading={<span data-testid="leading">เส้นทาง</span>}
+          trailing={<span data-testid="trailing">บัญชี</span>}
+        >
+          <button type="button">ค้นหา</button>
+        </SidebarInsetHeader>
+        {trigger}
+      </SidebarInset>
+    </SidebarFrame>
+  );
+
+  it('places leading after the trigger and trailing after the children', () => {
+    setViewport(true);
+    const { container } = render(<App />);
+    const header = container.querySelector('[data-slot="sidebar-inset-header"]')!;
+    const order = [...header.querySelectorAll('[data-slot="sidebar-trigger"], [data-testid="leading"], button:not([data-slot="sidebar-trigger"]), [data-testid="trailing"]')].map((n) => n.getAttribute('data-slot') ?? n.getAttribute('data-testid') ?? n.textContent);
+    expect(order).toEqual(['sidebar-trigger', 'leading', 'ค้นหา', 'trailing']);
+  });
+
+  it('divider={false} drops the line under the header', () => {
+    setViewport(true);
+    const { container, rerender } = render(<SidebarFrame><SidebarInset><SidebarInsetHeader title="x" /></SidebarInset></SidebarFrame>);
+    const header = () => container.querySelector('[data-slot="sidebar-inset-header"]')!;
+    expect(header()).toHaveClass('border-b');
+    rerender(<SidebarFrame><SidebarInset><SidebarInsetHeader title="x" divider={false} /></SidebarInset></SidebarFrame>);
+    expect(header()).not.toHaveClass('border-b');
+  });
+
+  it('desktop: the icon is panel-left-close while expanded and panel-left-open once collapsed', async () => {
+    setViewport(true);
+    const { container } = render(<App />);
+    const trigger = () => container.querySelector('[data-slot="sidebar-inset-header"] [data-slot="sidebar-trigger"]')!;
+    expect(trigger().querySelector('svg')).toHaveAttribute('data-icon', 'panel-left-close');
+    await userEvent.click(trigger());
+    expect(trigger().querySelector('svg')).toHaveAttribute('data-icon', 'panel-left-open');
+  });
+
+  it('below the breakpoint: panel-left-open while the drawer is closed, panel-left-close while it is open', async () => {
+    setViewport(false);
+    const { container } = render(<App />);
+    const trigger = () => container.querySelector('[data-slot="sidebar-inset-header"] [data-slot="sidebar-trigger"]')!;
+    expect(trigger().querySelector('svg')).toHaveAttribute('data-icon', 'panel-left-open');
+    await userEvent.click(trigger());
+    await screen.findByRole('dialog');
+    expect(trigger().querySelector('svg')).toHaveAttribute('data-icon', 'panel-left-close');
+  });
+
+  it('icon, iconOpen and iconClosed replace the defaults', async () => {
+    setViewport(true);
+    const { rerender } = render(
+      <SidebarFrame sidebar={<Sidebar><SidebarGroup><SidebarItem label="x" icon={<svg />} onClick={() => {}} /></SidebarGroup></Sidebar>}>
+        <SidebarTrigger iconOpen={<i data-testid="open" />} iconClosed={<i data-testid="closed" />} />
+      </SidebarFrame>,
+    );
+    expect(screen.getByTestId('open')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'ย่อแถบเมนู' }));
+    expect(screen.getByTestId('closed')).toBeInTheDocument();
+    rerender(
+      <SidebarFrame sidebar={<Sidebar><SidebarGroup><SidebarItem label="x" icon={<svg />} onClick={() => {}} /></SidebarGroup></Sidebar>}>
+        <SidebarTrigger icon={<i data-testid="one" />} />
+      </SidebarFrame>,
+    );
+    expect(screen.getByTestId('one')).toBeInTheDocument();
+  });
+});
+
+describe('sortable TableHead', () => {
+  const Sample = ({ direction, onSort }: { direction: 'asc' | 'desc' | 'none'; onSort?: () => void }) => (
+    <Table caption="รายการ">
+      <TableHeader>
+        <TableRow>
+          <TableHead sortDirection={direction} onSort={onSort}>วันที่</TableHead>
+          <TableHead>หมายเหตุ</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody><TableRow><TableCell>1</TableCell><TableCell>x</TableCell></TableRow></TableBody>
+    </Table>
+  );
+
+  it.each([['none', 'none', 'chevrons-up-down'], ['asc', 'ascending', 'arrow-up'], ['desc', 'descending', 'arrow-down']] as const)('%s: aria-sort=%s and the %s icon', async (direction, ariaSort, icon) => {
+    const { container } = render(<Sample direction={direction} onSort={() => {}} />);
+    const th = screen.getByRole('columnheader', { name: /วันที่/ });
+    expect(th).toHaveAttribute('aria-sort', ariaSort);
+    expect(th.querySelector('svg')).toHaveAttribute('data-icon', icon);
+    expect(th.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('columnheader', { name: 'หมายเหตุ' })).not.toHaveAttribute('aria-sort');
+    await expectNoAxeViolations(container);
+  });
+
+  it('the header is a keyboard-operable button with a screen-reader hint, and onSort fires', async () => {
+    const onSort = vi.fn();
+    render(<Sample direction="none" onSort={onSort} />);
+    const button = screen.getByRole('button', { name: 'วันที่ เรียงลำดับ' });
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.click(button);
+    expect(onSort).toHaveBeenCalledTimes(2);
+  });
+
+  it('without onSort the state is shown but the header is not a button', () => {
+    render(<Sample direction="asc" />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByRole('columnheader', { name: 'วันที่' })).toHaveAttribute('aria-sort', 'ascending');
+  });
+
+  it('Table stays server-renderable with sortable headers', () => {
+    expect(renderToString(<Sample direction="asc" />)).toContain('aria-sort="ascending"');
+  });
+});
+
+describe('Tabs focus ring', () => {
+  it('draws the ring inside the trigger so the scrolling list cannot clip it', async () => {
+    render(
+      <Tabs defaultValue="a">
+        <TabsList><TabsTrigger value="a">หนึ่ง</TabsTrigger><TabsTrigger value="b">สอง</TabsTrigger></TabsList>
+        <TabsContent value="a">ก</TabsContent><TabsContent value="b">ข</TabsContent>
+      </Tabs>,
+    );
+    const tab = screen.getByRole('tab', { name: 'หนึ่ง' });
+    expect(tab).toHaveClass('wds-focus-ring', '-outline-offset-2');
+    await userEvent.click(tab);
+    expect(tab).not.toHaveAttribute('data-focus-visible');
+  });
+});

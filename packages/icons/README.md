@@ -1,6 +1,6 @@
 # @pongpakbn/icons
 
-89 original line icons on a 24px grid with a 1.75px stroke, colored by `currentColor` and sized by the `size.icon.*` tokens. Server-component safe.
+96 original line icons on a 24px grid with a 1.75px stroke, colored by `currentColor` and sized by the `size.icon.*` tokens. Server-component safe.
 
 ```tsx
 import { SearchIcon, AlertCircleIcon } from '@pongpakbn/icons';
@@ -12,7 +12,7 @@ import { SearchIcon, AlertCircleIcon } from '@pongpakbn/icons';
 
 - **Size** comes from `--wds-size-icon-*` through inline styles, with px fallbacks, so icons work without Tailwind scanning this package. To size from CSS instead, use an important utility (`[&_svg]:size-icon-sm!`), as `IconButton` does.
 - **Color** is always `currentColor`. Set it on the parent with a text utility (`text-feedback-danger-icon`).
-- **RTL:** direction-implying icons (arrows, chevrons, log-out, external-link) carry `data-directional` and mirror under `dir="rtl"` (rule in `@pongpakbn/ui/styles.css`).
+- **RTL:** direction-implying icons (arrows, chevrons, panel-left toggles, log-out, external-link) carry `data-directional` and mirror under `dir="rtl"` (rule in `@pongpakbn/ui/styles.css`).
 - **Catalog:** see the SVG sources in `svg/` or generated exports in `src/icons.generated.tsx`.
 
 ## Adding an icon

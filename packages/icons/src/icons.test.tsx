@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { CheckIcon, ChevronRightIcon, LogInIcon, Undo2Icon, iconNames, icons } from './index.js';
+import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, CheckIcon, ChevronRightIcon, LogInIcon, Undo2Icon, iconNames, icons } from './index.js';
 
 describe('@pongpakbn/icons', () => {
   it('ships every generated icon and the source files are in sync', () => {
@@ -48,6 +48,18 @@ describe('@pongpakbn/icons', () => {
     expect(render(<LogInIcon />).container.querySelector('svg')).toHaveAttribute('data-directional', 'true');
     expect(render(<Undo2Icon />).container.querySelector('svg')).toHaveAttribute('data-directional', 'true');
     expect(render(<CheckIcon />).container.querySelector('svg')).not.toHaveAttribute('data-directional');
+  });
+
+  it('ships the sort, panel-toggle and up-down icons; panel toggles mirror in RTL, arrows do not', () => {
+    for (const [Icon, name] of [[ArrowUpIcon, 'arrow-up'], [ArrowDownIcon, 'arrow-down'], [ChevronsUpDownIcon, 'chevrons-up-down'], [PanelLeftCloseIcon, 'panel-left-close'], [PanelLeftOpenIcon, 'panel-left-open']] as const) {
+      expect(iconNames).toContain(name);
+      const { container, unmount } = render(<Icon />);
+      const svg = container.querySelector('svg')!;
+      expect(svg).toHaveAttribute('data-icon', name);
+      if (name.startsWith('panel-left')) expect(svg).toHaveAttribute('data-directional', 'true');
+      else expect(svg).not.toHaveAttribute('data-directional');
+      unmount();
+    }
   });
 
   it('is server-renderable', () => {

@@ -138,7 +138,7 @@
       "border":     { "$value": "{color.brand.neutral.200}" }
     },
     "focus": {
-      "ring":        { "$value": "{color.brand.primary.600}" },
+      "ring":        { "$value": "{color.brand.neutral.600}" },
       "ring-offset": { "$value": "{color.brand.neutral.0}" }
     },
     "overlay": {
@@ -150,7 +150,7 @@
       "border":             { "$value": "{color.brand.neutral.500}", "$description": "3:1 boundary contrast (WCAG 1.4.11) — inputs have no other affordance." },
       "border-hover":       { "$value": "{color.brand.neutral.700}" },
       "border-soft":        { "$value": "{color.brand.neutral.300}", "$description": "Opt-in soft boundary (data-control-border=\"soft\"), about 1.5:1: below WCAG 1.4.11 (3:1). Only for products that accept that; the default is border (3:1)." },
-      "border-focus":       { "$value": "{color.brand.primary.600}" },
+      "border-focus":       { "$value": "{color.brand.neutral.600}" },
       "border-invalid":     { "$value": "{color.red.600}" },
       "checked":            { "$value": "{color.brand.primary.600}" },
       "checked-foreground": { "$value": "{color.brand.neutral.0}" },
@@ -165,7 +165,7 @@
       "item-foreground-active": { "$value": "{color.brand.neutral.950}" },
       "item-background-hover":  { "$value": "{color.brand.neutral.100}" },
       "item-background-active": { "$value": "{color.brand.neutral.200}" },
-      "indicator":              { "$value": "{color.brand.primary.600}" }
+      "indicator":              { "$value": "{color.brand.neutral.950}" }
     },
     "chart": {
       "categorical": {

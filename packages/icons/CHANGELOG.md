@@ -1,5 +1,11 @@
 # @pongpakbn/icons
 
+## 0.19.0
+
+### Minor Changes
+
+- 5306173: Add `ArrowUpIcon`, `ArrowDownIcon`, `ChevronsUpDownIcon`, `PanelLeftCloseIcon` and `PanelLeftOpenIcon`. The two panel icons are directional and mirror under `dir="rtl"`.
+
 ## 0.18.0
 
 No changes in this release.

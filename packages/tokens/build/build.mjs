@@ -168,6 +168,26 @@ const rootRaw = new Map([...rootAll].filter(([, d]) => !d.value.includes('var(')
 const rootAliases = new Map([...rootAll].filter(([, d]) => d.value.includes('var(')));
 const densityReset = new Map([...densityDiff].map(([n]) => [n, baseStatic.get(n)]));
 const contrastReset = new Map([...contrastStatic].map(([n]) => [n, baseStatic.get(n)]));
+// Soft control border (opt-in, data-control-border="soft"): control boundaries use color.control.border-soft
+// (about 1.5:1, below WCAG 1.4.11). Every alias that resolves to a repointed token is re-declared in the same block,
+// because a var() is resolved where it is declared. Never applied under data-contrast="more".
+const softTargets = new Map([['--wds-color-control-border', 'var(--wds-color-control-border-soft)'], ['--wds-color-action-secondary-border', 'var(--wds-color-control-border-soft)']]);
+const softBlock = new Map([...softTargets].map(([name, value]) => [name, { value }]));
+for (let grew = true; grew;) {
+  grew = false;
+  for (const [name, d] of rootAliases) {
+    const ref = d.value.match(/^var\((--[\w-]+)\)$/)?.[1];
+    if (ref && softBlock.has(ref) && !softBlock.has(name)) { softBlock.set(name, { value: d.value }); grew = true; }
+  }
+}
+const SOFT = '[data-control-border="soft"][data-control-border="soft"]:not([data-contrast="more"])';
+
+// Density by pointer (default behavior): precise pointers (mouse, trackpad) get 36/32px controls, touch keeps
+// 40px md and raises sm from 32 to 40px. Compact density and any explicit data-density="compact" still win.
+const POINTER_SCOPE = ':root:not([data-density="compact"]), [data-density="comfortable"]';
+const pointerCss =
+  `  @media (pointer: fine) {\n    ${POINTER_SCOPE} {\n      --wds-size-control-md: 2.25rem;\n      --wds-size-control-sm: 2rem;\n    }\n  }\n` +
+  `  @media (pointer: coarse) {\n    ${POINTER_SCOPE} {\n      --wds-size-control-sm: 2.5rem;\n    }\n  }\n`;
 const baseCss =
   banner('base: default values for every public token, plus density/motion overlays') +
   layer(
@@ -178,6 +198,8 @@ const baseCss =
     block('[data-density="comfortable"]', sortByName(densityReset)) +
     block('[data-contrast="more"]', sortByName(contrastStatic)) +
     block('[data-contrast="standard"]', sortByName(contrastReset)) +
+    block(SOFT, sortByName(softBlock)) +
+    pointerCss +
     block('[data-motion="reduce"]', motionZero()) +
     `  @media (prefers-reduced-motion: reduce) {\n${block(':root:not([data-motion="full"])', motionZero()).replace(/^/gm, '  ')}  }\n`,
   );

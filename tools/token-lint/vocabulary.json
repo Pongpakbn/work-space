@@ -11,6 +11,7 @@
     "border",
     "border-focus",
     "border-hover",
+    "border-soft",
     "border-invalid",
     "border-strong",
     "border-width",

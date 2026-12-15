@@ -136,6 +136,7 @@
       "background-hover":   { "$value": "{color.brand.neutral.900}" },
       "border":             { "$value": "{color.brand.neutral.500}" },
       "border-hover":       { "$value": "{color.brand.neutral.400}" },
+      "border-soft":        { "$value": "{color.brand.neutral.700}", "$description": "Opt-in soft boundary (data-control-border=\"soft\"). Below 3:1 on purpose; see light." },
       "border-focus":       { "$value": "{color.brand.primary.400}" },
       "border-invalid":     { "$value": "{color.red.400}" },
       "checked":            { "$value": "{color.brand.primary.400}" },

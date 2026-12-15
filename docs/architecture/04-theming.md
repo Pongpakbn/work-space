@@ -7,9 +7,14 @@
 | Brand | `data-brand` | `default`, `brand-a`, `brand-b`, … | brand slots → all semantic colors, fonts, radius, component overrides | `brands/<brand>/tokens/*` |
 | Color mode | `data-theme` | `light`, `dark` (resolved; never `system` in the DOM) | color + elevation | `semantic/{light,dark}` + `brands/<b>/theme.{mode}` |
 | Contrast | `data-contrast` | `standard` (default), `more` | subset: text.secondary/muted, borders, control borders, focus ring width | `semantic/contrast-more.{mode}` |
-| Density | `data-density` | `comfortable` (default), `compact` | `space.inset/stack/inline`, `size.control`, table row height | `semantic/density-compact` |
+| Density | `data-density` | `comfortable` (default), `compact`; the default also follows the pointer (see below) | `space.inset/stack/inline`, `size.control`, table row height | `semantic/density-compact` |
+| Control border | `data-control-border` | `strong` (default, ≥ 3:1), `soft` | `color.control.border` and `color.action.secondary.border` | `color.control.border-soft` in `semantic/{light,dark}` |
 | Platform | build target | `web`, `mobile-web`, `native` | *not* a runtime attribute. Mobile-web = web + breakpoints. Native = separate build output | Style Dictionary platform |
 | Locale | `lang` | `th`, `en` | typography line-height and letter-spacing | `semantic/locale-th` → `:lang(th)` |
+
+**Density follows the pointer (default).** Without any attribute, `size.control.md` is 36px and `sm` 32px on a precise pointer (`@media (pointer: fine)`: mouse, trackpad) and md 40px / sm 40px on touch (`pointer: coarse`; sm is raised from 32px). `data-density="compact"` wins over this (md 36px, sm 28px everywhere); `data-density="comfortable"` re-applies the pointer rule. Controls shorter than 44px on touch still meet WCAG 2.5.8 (24px minimum); keep `size.touch-target` hit areas on dense touch toolbars.
+
+**Control border: strong by default, soft by choice.** `color.control.border` is 3:1 against card and canvas (WCAG 1.4.11). A product that wants the lighter look sets `data-control-border="soft"` on `<html>` or a scope: control and secondary-button borders use `color.control.border-soft` (about 1.5:1 in light mode), which is **below 1.4.11**. The product accepts that and should keep another cue (a filled field background, a visible focus ring). Soft never applies under `data-contrast="more"`, so the high-contrast overlay always wins. Set it on the same element as `data-contrast`, or on a descendant scope.
 
 **How brand themes work:** a brand fills the slots, and semantic tokens point at slots, so a brand with good slot values needs **no other files**. Brand theme mapping files exist for the cases where the default *decision* doesn't suit the brand's palette (Brand A's teal needs a darker step for AA) or personality (Brand B's pill buttons and violet dark canvas).
 

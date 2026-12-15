@@ -182,8 +182,8 @@
   "size": {
     "$type": "dimension",
     "control": {
-      "sm": { "$value": "{size.800}", "$description": "32px — dense desktop toolbars only; pair with a 44px hit area on touch." },
-      "md": { "$value": "{size.1000}", "$description": "40px — default." },
+      "sm": { "$value": "{size.800}", "$description": "32px (40px on a touch pointer: the base value is 32px, `@media (pointer: coarse)` raises it). Dense toolbars; keep a 44px hit area on touch." },
+      "md": { "$value": "{size.1000}", "$description": "40px base. Under `@media (pointer: fine)` (mouse, trackpad) it is 36px; touch keeps 40px. `data-density=\"compact\"` sets 36px everywhere." },
       "lg": { "$value": "{size.1200}", "$description": "48px — primary mobile actions." }
     },
     "icon": {

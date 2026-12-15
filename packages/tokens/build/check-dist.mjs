@@ -102,6 +102,18 @@ for (const [file, sel, name, want] of spot) {
   check(got === want, `${file} ${sel} ${name}: expected ${want}, got ${got}`);
 }
 
+// 5b. pointer density and the soft control border ---------------------------------
+{
+  const base = read('css/base.css');
+  check(/@media \(pointer: fine\)[^{]*\{[^{]*\{[^}]*--wds-size-control-md: 2\.25rem;[^}]*--wds-size-control-sm: 2rem;/.test(base), 'base.css: pointer: fine must set control md 2.25rem and sm 2rem');
+  check(/@media \(pointer: coarse\)[^{]*\{[^{]*\{[^}]*--wds-size-control-sm: 2\.5rem;/.test(base), 'base.css: pointer: coarse must set control sm 2.5rem');
+  check(/--wds-size-control-md: 2\.5rem;/.test(base), 'base.css: :root keeps control md at 2.5rem for pointers that are neither fine nor coarse');
+  const soft = base.match(/\[data-control-border="soft"\][^{]*\{([^}]*)\}/)?.[1] ?? '';
+  check(soft.includes('--wds-color-control-border: var(--wds-color-control-border-soft)'), 'base.css: soft border block must repoint color.control.border');
+  check(soft.includes('--wds-button-secondary-border:'), 'base.css: soft border block must re-declare dependent aliases');
+  check(/:not\(\[data-contrast="more"\]\)/.test(base), 'base.css: soft border must not apply under data-contrast="more"');
+}
+
 // 6. TypeScript ----------------------------------------------------------------
 const ts = await import(pathToFileURL(path.join(DIST, 'ts/index.js')).href);
 check(ts.vars.color.text.primary === 'var(--wds-color-text-primary)', 'ts vars.color.text.primary');

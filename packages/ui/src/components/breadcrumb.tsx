@@ -40,7 +40,7 @@ export function Breadcrumb({ items, linkAs, label, className, ...props }: Breadc
                 <ChevronRightIcon size="sm" />
               </li>
             )}
-            <li className={cn('flex min-w-0 items-center', i < last && 'shrink-0 max-w-1/3')}>
+            <li className="flex min-w-0 items-center">
               {i === last ? (
                 <span aria-current="page" className={cn(textBase, 'font-medium text-text-primary')}>{item.label}</span>
               ) : item.href !== undefined ? (

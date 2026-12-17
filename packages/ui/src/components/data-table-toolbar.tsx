@@ -93,7 +93,7 @@ export function DataTableToolbar({ search, filters, actions, activeFilters, onRe
           </Button>
         )}
         {hasFilters && (
-          <div id={panelId} data-slot="data-table-toolbar-filters" className={cn('flex-wrap items-center gap-inline-sm', folded ? (open ? 'flex w-full sm:w-auto' : 'hidden sm:flex') : 'flex')}>
+          <div id={panelId} data-slot="data-table-toolbar-filters" className={cn(folded ? (open ? 'flex w-full flex-wrap items-center gap-inline-sm sm:contents' : 'hidden sm:contents') : 'contents')}>
             {filters.map((f) => (
               <Select key={f.id} aria-label={f.label} value={f.value} onValueChange={f.onChange} options={f.options} placeholder={f.placeholder ?? f.label} />
             ))}

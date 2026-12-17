@@ -1,5 +1,13 @@
 # @pongpakbn/ui
 
+## 0.23.2
+
+### Patch Changes
+
+- 1ea690f: `DataTableToolbar`: each filter dropdown has a set width from `sm` up (12rem) instead of filling the row, so the filters sit in line with the search field; on phones they stay full width.
+- @pongpakbn/icons@0.23.2
+  - @pongpakbn/tokens@0.23.2
+
 ## 0.23.1
 
 ### Patch Changes

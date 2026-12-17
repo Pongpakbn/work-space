@@ -208,11 +208,32 @@ export function DialogCancel({ variant = 'ghost', type = 'button', onClick, ...p
   );
 }
 
+/**
+ * A form inside a dialog or drawer: the fields scroll, the footer stays put below them. Put it directly inside
+ * ModalContent / DrawerContent after the header. The footer is a prop (not a child) because it sits outside the
+ * scroll area yet inside the <form>, so its submit button still submits. `disabled` locks every field and button
+ * at once (a fieldset wraps both), which is how a form locks itself while saving.
+ */
+export function DialogForm({ footer, disabled, children, className, ...props }: Omit<ComponentProps<'form'>, 'children'> & { footer: ReactNode; disabled?: boolean; children: ReactNode }) {
+  return (
+    <form data-slot="dialog-form" className={cn('flex min-h-0 flex-1 flex-col gap-(--wds-dialog-gap)', className)} {...props}>
+      {/* display: contents: a fieldset does not pass its own height to a flex child inside it, so the
+          scroll area would grow to its full content and push the footer out of the dialog. */}
+      <fieldset disabled={disabled} className="contents">
+        <DialogBody className="flex flex-col gap-(--wds-dialog-gap) overscroll-contain">{children}</DialogBody>
+        {footer}
+      </fieldset>
+    </form>
+  );
+}
+
 export const ModalHeader = DialogHeader;
 export const ModalTitle = DialogTitle;
 export const ModalDescription = DialogDescription;
 export const ModalBody = DialogBody;
 export const ModalFooter = DialogFooter;
+export const ModalForm = DialogForm;
+export const DrawerForm = DialogForm;
 export const ModalCancel = DialogCancel;
 export const DrawerCancel = DialogCancel;
 export const DrawerHeader = DialogHeader;

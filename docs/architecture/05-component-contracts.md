@@ -355,6 +355,44 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Component tokens | `nav.item.*`, `nav.indicator.*` |
 | Product may / may not | May choose destinations and icons. May not use more than 5 items or mix with a Sidebar on the same breakpoint. |
 
+### StatCard / StatGrid
+
+| Aspect | Contract |
+|---|---|
+| Purpose | The summary-number card of an overview page, and the row that lays several out. |
+| API | `<StatCard label value hint? icon? badge? tone?: 'default' \| 'inverse' loading? />`, `<StatGrid columns?: 2 \| 3 \| 4 aria-label? />`. Extra attributes go to the root element. |
+| States | default, inverse (the one hero card of a view), loading (skeletons in the same lines) |
+| Accessibility | The icon tile is `aria-hidden`; the label names the card. `StatGrid` is a `<section>`: give it `aria-label` to make it a landmark. |
+| Semantic tokens | `card.*` component tokens, `surface.inverse`, `text.inverse`, `text.secondary`, `background.subtle` |
+| Product may / may not | May put any node in `value`/`hint`. May not use more than one `inverse` card per view. |
+
+### PageHeader
+
+| Aspect | Contract |
+|---|---|
+| Purpose | The heading of a page: the page's h1, a description, the main action, a back link, and a sub-section switch. |
+| API | `<PageHeader title description? action? back?={{ href, label, as? }} tabs? />`. `back.as` is your router's link component. |
+| Accessibility | Renders `<header>` with the page `<h1>`; the back link is a real link with a touch-size target; tabs sit under the title row. |
+| Product may / may not | May put one primary action in `action`. May not render a second h1 on the page. |
+
+### ConfirmDialog
+
+| Aspect | Contract |
+|---|---|
+| Purpose | A yes/no decision (delete, discard, leave) in a small dialog. |
+| API | `<ConfirmDialog open onOpenChange title description confirmLabel? cancelLabel? busyLabel? tone?: 'default' \| 'danger' errorMessage? onConfirm />`. `onConfirm` may be async. |
+| States | idle, running (locked: no second submit, no dismiss, Cancel disabled), failed (stays open with a danger Alert, retry allowed) |
+| Accessibility | Modal focus trap and return; title and description are the dialog's name and description; the error is `role="alert"`. |
+| Product may / may not | May add content between the description and the buttons through `children`. May not close it from `onConfirm` itself: it closes when `onConfirm` resolves. |
+
+### ModalForm / DrawerForm
+
+| Aspect | Contract |
+|---|---|
+| Purpose | A form inside a dialog or drawer where the fields scroll and the footer stays put. |
+| API | `<ModalForm footer={<ModalFooter>…</ModalFooter>} disabled? …formProps>fields</ModalForm>` placed after the header. The footer is a prop so it sits outside the scroll area yet inside the `<form>`. |
+| Accessibility | `disabled` wraps fields and footer in one `<fieldset disabled>`, so everything locks together while saving. |
+
 ### Modal (Dialog)
 
 | Aspect | Contract |

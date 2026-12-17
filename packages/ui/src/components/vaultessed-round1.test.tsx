@@ -49,6 +49,7 @@ describe('DataTableToolbar active filters and folding', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     const panel = container.querySelector('[data-slot="data-table-toolbar-filters"]')!;
     expect(panel).toHaveClass('hidden');
+    expect(panel).toHaveClass('sm:contents');
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(panel).not.toHaveClass('hidden');

@@ -150,7 +150,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | Toggle an independent option, or select items in a list. |
-| API | `checked: boolean \| 'indeterminate'`, `defaultChecked`, `onCheckedChange`, `label` (or children), `description?`, `disabled`, `invalid`, `required`, `name`, `value` |
+| API | `checked: boolean \| 'indeterminate'`, `defaultChecked`, `onCheckedChange`, `label` (or children), `labelHidden?` (keep the name for assistive tech, do not draw it: a box inside a table row), `description?`, `disabled`, `invalid`, `required`, `name`, `value` |
 | Sizes | Box 16px (sm) / 20px (md). Whole label row is clickable, ≥44px row height on touch. |
 | States | unchecked, checked, indeterminate, hover, focus, disabled, invalid |
 | Accessibility | Radix Checkbox (`role="checkbox"`, `aria-checked="mixed"` for indeterminate). Groups use `<fieldset><legend>` via `CheckboxGroup`. |
@@ -306,7 +306,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | The same tools above every table: search, filters, actions. |
-| API | `<DataTableToolbar search={{ value, onChange, label, placeholder? }} filters={[{ id, label, value, onChange, options, placeholder? }]} actions? label? />`. Holds no state: the product owns the values and filters the rows (or asks the server). Works with `DataTable` and `Table` primitives. |
+| API | `<DataTableToolbar search={{ value, onChange, label, placeholder? }} filters={[{ id, label, value, onChange, options, placeholder? }]} actions? activeFilters? onResetFilters? foldFilters? label? />`. `activeFilters` (`{ id, label, onRemove }[]`) shows as removable tags under the toolbar with a "Clear all filters" button when `onResetFilters` is given; `foldFilters` folds the dropdowns behind a "Filters" button (with the active count) below `sm`. Holds no state: the product owns the values and filters the rows (or asks the server). Works with `DataTable` and `Table` primitives. |
 | Accessibility | `role="search"` named "Table tools"; the field and each dropdown have an accessible name; the clear button appears only when there is text. Sorting stays on the column headers (`DataTable`, or `TableHead` `sortDirection`). |
 
 ### Disclosure
@@ -355,12 +355,50 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Component tokens | `nav.item.*`, `nav.indicator.*` |
 | Product may / may not | May choose destinations and icons. May not use more than 5 items or mix with a Sidebar on the same breakpoint. |
 
+### StatCard / StatGrid
+
+| Aspect | Contract |
+|---|---|
+| Purpose | The summary-number card of an overview page, and the row that lays several out. |
+| API | `<StatCard label value hint? icon? badge? tone?: 'default' \| 'inverse' loading? />`, `<StatGrid columns?: 2 \| 3 \| 4 aria-label? />`. Extra attributes go to the root element. |
+| States | default, inverse (the one hero card of a view), loading (skeletons in the same lines) |
+| Accessibility | The icon tile is `aria-hidden`; the label names the card. `StatGrid` is a `<section>`: give it `aria-label` to make it a landmark. |
+| Semantic tokens | `card.*` component tokens, `surface.inverse`, `text.inverse`, `text.secondary`, `background.subtle` |
+| Product may / may not | May put any node in `value`/`hint`. May not use more than one `inverse` card per view. |
+
+### PageHeader
+
+| Aspect | Contract |
+|---|---|
+| Purpose | The heading of a page: the page's h1, a description, the main action, a back link, and a sub-section switch. |
+| API | `<PageHeader title description? action? back?={{ href, label, as? }} tabs? />`. `back.as` is your router's link component. |
+| Accessibility | Renders `<header>` with the page `<h1>`; the back link is a real link with a touch-size target; tabs sit under the title row. |
+| Product may / may not | May put one primary action in `action`. May not render a second h1 on the page. |
+
+### ConfirmDialog
+
+| Aspect | Contract |
+|---|---|
+| Purpose | A yes/no decision (delete, discard, leave) in a small dialog. |
+| API | `<ConfirmDialog open onOpenChange title description confirmLabel? cancelLabel? busyLabel? tone?: 'default' \| 'danger' errorMessage? onConfirm />`. `onConfirm` may be async. |
+| States | idle, running (locked: no second submit, no dismiss, Cancel disabled), failed (stays open with a danger Alert, retry allowed) |
+| Accessibility | Modal focus trap and return; title and description are the dialog's name and description; the error is `role="alert"`. |
+| Product may / may not | May add content between the description and the buttons through `children`. May not close it from `onConfirm` itself: it closes when `onConfirm` resolves. |
+
+### ModalForm / DrawerForm
+
+| Aspect | Contract |
+|---|---|
+| Purpose | A form inside a dialog or drawer where the fields scroll and the footer stays put. |
+| API | `<ModalForm footer={<ModalFooter>…</ModalFooter>} disabled? …formProps>fields</ModalForm>` placed after the header. The footer is a prop so it sits outside the scroll area yet inside the `<form>`. |
+| Accessibility | `disabled` wraps fields and footer in one `<fieldset disabled>`, so everything locks together while saving. |
+
 ### Modal (Dialog)
 
 | Aspect | Contract |
 |---|---|
 | Purpose | Interrupting task or decision that needs focus. |
-| API | `open`/`onOpenChange`, `size: 'sm' \| 'md' \| 'lg' \| 'fullscreen'`, `role: 'dialog' \| 'alertdialog'`, `dismissible` (default true; false for alertdialog), `initialFocus?`, `Modal.Header`/`Title` (required)/`Description`/`Body`/`Footer`, `onDismissAttempt?` (for unsaved-changes guard) |
+| API | `open`/`onOpenChange`, `size: 'sm' \| 'md' \| 'lg' \| 'fullscreen'`, `role: 'dialog' \| 'alertdialog'`, `dismissible` (default true; false for alertdialog), `initialFocus?`, `Modal.Header`/`Title` (required)/`Description`/`Body`/`Footer`, `onDismissAttempt?` (for unsaved-changes guard), `dirty`/`onDiscard` (Esc, outside click and the corner close button ask before discarding), `ModalCancel` (a footer button that asks the same way while `dirty`; `ModalClose` closes at once) |
 | States | closed, opening, open, closing |
 | Accessibility | Radix Dialog: focus trap, focus returns to the trigger, Esc closes (unless alertdialog), `aria-labelledby` the Title, `aria-describedby` the Description. Background is `inert`, scroll locked. Below `sm`, `md`/`lg` render full-screen or as a bottom-sheet Drawer. |
 | Semantic tokens | `surface.overlay`, `overlay.scrim`, `elevation.modal`, `layer.modal`, `motion.duration.slow`, `motion.easing.enter/exit` |

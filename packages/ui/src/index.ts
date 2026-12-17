@@ -15,7 +15,7 @@ export { Switch, type SwitchProps } from './components/switch.js';
 export { Slider, type SliderProps } from './components/slider.js';
 export { Kbd } from './components/kbd.js';
 export { ThemeToggle, useResolvedTheme, type ThemeToggleProps, type ResolvedTheme } from './components/theme-toggle.js';
-export { DataTableToolbar, type DataTableToolbarProps, type DataTableToolbarSearch, type DataTableToolbarFilter } from './components/data-table-toolbar.js';
+export { DataTableToolbar, type DataTableToolbarProps, type DataTableToolbarSearch, type DataTableToolbarFilter, type DataTableToolbarActiveFilter } from './components/data-table-toolbar.js';
 export { Disclosure, type DisclosureProps } from './components/disclosure.js';
 export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem } from './components/breadcrumb.js';
 export { Tabs, TabsList, TabsTrigger, TabsContent, type TabsProps } from './components/tabs.js';
@@ -24,6 +24,7 @@ export { Select, SelectItem, SelectGroup, SelectSeparator, type SelectProps, typ
 export { RadioGroup, Radio, type RadioGroupProps, type RadioProps } from './components/radio-group.js';
 export { Tag, type TagProps } from './components/tag.js';
 export {
+  DialogCancel, ModalCancel, DrawerCancel, DialogForm, ModalForm, DrawerForm,
   Modal, ModalTrigger, ModalClose, ModalContent, ModalHeader, ModalTitle, ModalDescription, ModalBody, ModalFooter,
   Drawer, DrawerTrigger, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerBody, DrawerFooter,
   type ModalContentProps, type DrawerContentProps,
@@ -57,6 +58,9 @@ export { Pagination, type PaginationProps } from './components/pagination.js';
 export { CommandPalette, CommandPaletteTrigger, filterCommands, type CommandPaletteProps, type CommandPaletteItem } from './components/command-palette.js';
 export { DatePicker, DateRangePicker, Calendar, type DatePickerProps, type DateRangePickerProps, type DateRange, type CalendarProps } from './components/date-picker.js';
 export { Stepper, type StepperProps, type StepperStep } from './components/stepper.js';
+export { StatCard, StatGrid, type StatCardProps, type StatGridProps } from './components/stat-card.js';
+export { PageHeader, type PageHeaderProps } from './components/page-header.js';
+export { ConfirmDialog, type ConfirmDialogProps } from './components/confirm-dialog.js';
 export { SectionCard, SectionCardLink, type SectionCardProps, type SectionCardLinkProps } from './components/section-card.js';
 export { ActionMenu, type ActionMenuProps, type ActionMenuItem } from './components/action-menu.js';
 export { FileDropzone, formatFileSize, type FileDropzoneProps } from './components/file-dropzone.js';

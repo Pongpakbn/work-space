@@ -2,13 +2,13 @@
 // Modal + Drawer — contracts: docs/architecture/05 §Modal, §Drawer. Both on Radix Dialog:
 // focus trap, focus returns to the trigger, Esc closes, background inert, scroll locked.
 // Shared dialog.* component tokens keep them visually identical (radius, padding, scrim, elevation).
-import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { createContext, use, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Dialog as D } from 'radix-ui';
 import { XIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
 import { IconButton } from './icon-button.js';
-import { Button } from './button.js';
+import { Button, type ButtonProps } from './button.js';
 
 const surface =
   'flex flex-col gap-(--wds-dialog-gap) bg-(--wds-dialog-surface) p-(--wds-dialog-padding) text-text-primary shadow-(--wds-dialog-elevation) outline-none';
@@ -30,6 +30,9 @@ interface DiscardGuardProps {
   onDiscard?: () => void;
 }
 
+/** What a dialog's own buttons call to close it the same way the corner close button does: asks first while `dirty`. */
+const CloseRequestContext = createContext<(() => void) | null>(null);
+
 function useDiscardGuard({ dirty, onDiscard }: DiscardGuardProps) {
   const { t } = useWdsI18n();
   const [asking, setAsking] = useState(false);
@@ -38,6 +41,10 @@ function useDiscardGuard({ dirty, onDiscard }: DiscardGuardProps) {
     if (!dirty) return;
     e.preventDefault();
     setAsking(true);
+  };
+  const requestClose = () => {
+    if (dirty) setAsking(true);
+    else closeRef.current?.click();
   };
   const node: ReactNode = (
     <>
@@ -66,7 +73,7 @@ function useDiscardGuard({ dirty, onDiscard }: DiscardGuardProps) {
       )}
     </>
   );
-  return { intercept, node };
+  return { intercept, node, requestClose };
 }
 
 // ── Modal ────────────────────────────────────────────────────────────────────
@@ -110,7 +117,7 @@ export function ModalContent({ size = 'md', dismissible = true, hideCloseButton,
           className={cn('wds-anim-pop relative z-modal w-full rounded-(--wds-dialog-radius)', size !== 'fullscreen' && 'max-h-(--wds-dialog-max-height)', surface, modalSize[size], className)}
           {...props}
         >
-          {children}
+          <CloseRequestContext value={guard.requestClose}>{children}</CloseRequestContext>
           {!hideCloseButton && dismissible && <CloseButton onBeforeClose={guard.intercept} />}
           {guard.node}
         </D.Content>
@@ -155,7 +162,7 @@ export function DrawerContent({ side = 'right', size = 'sm', hideCloseButton, di
       <D.Overlay className="wds-anim-fade fixed inset-0 z-overlay bg-(--wds-dialog-scrim)" />
       <D.Content data-slot="drawer" data-side={side} onEscapeKeyDown={(e) => { guard.intercept(e); onEscapeKeyDown?.(e); }} onInteractOutside={(e) => { guard.intercept(e); onInteractOutside?.(e); }} className={cn('fixed z-modal overflow-y-auto', surface, (side === 'left' || side === 'right') && drawerWidth[size], drawerSide[side], className)} {...props}>
         {side === 'bottom' && <div aria-hidden="true" className="mx-auto -mt-inset-xs h-(--wds-space-inline-xs) w-control-lg shrink-0 rounded-pill bg-border-default" />}
-        {children}
+        <CloseRequestContext value={guard.requestClose}>{children}</CloseRequestContext>
         {!hideCloseButton && <CloseButton onBeforeClose={guard.intercept} />}
         {guard.node}
       </D.Content>
@@ -181,11 +188,54 @@ export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
   return <div data-slot="dialog-footer" className={cn('mt-auto flex flex-wrap items-center justify-end gap-inline-sm', className)} {...props} />;
 }
 
+/**
+ * A Cancel (or Close) button for the dialog's own footer. It closes the dialog the way the corner close button does,
+ * so while the content is `dirty` it asks before discarding. Plain `ModalClose` / `DrawerClose` close at once.
+ */
+export function DialogCancel({ variant = 'ghost', type = 'button', onClick, ...props }: ButtonProps) {
+  const requestClose = use(CloseRequestContext);
+  return (
+    <Button
+      data-slot="dialog-cancel"
+      type={type}
+      variant={variant}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) requestClose?.();
+      }}
+      {...props}
+    />
+  );
+}
+
+/**
+ * A form inside a dialog or drawer: the fields scroll, the footer stays put below them. Put it directly inside
+ * ModalContent / DrawerContent after the header. The footer is a prop (not a child) because it sits outside the
+ * scroll area yet inside the <form>, so its submit button still submits. `disabled` locks every field and button
+ * at once (a fieldset wraps both), which is how a form locks itself while saving.
+ */
+export function DialogForm({ footer, disabled, children, className, ...props }: Omit<ComponentProps<'form'>, 'children'> & { footer: ReactNode; disabled?: boolean; children: ReactNode }) {
+  return (
+    <form data-slot="dialog-form" className={cn('flex min-h-0 flex-1 flex-col gap-(--wds-dialog-gap)', className)} {...props}>
+      {/* display: contents: a fieldset does not pass its own height to a flex child inside it, so the
+          scroll area would grow to its full content and push the footer out of the dialog. */}
+      <fieldset disabled={disabled} className="contents">
+        <DialogBody className="flex flex-col gap-(--wds-dialog-gap) overscroll-contain">{children}</DialogBody>
+        {footer}
+      </fieldset>
+    </form>
+  );
+}
+
 export const ModalHeader = DialogHeader;
 export const ModalTitle = DialogTitle;
 export const ModalDescription = DialogDescription;
 export const ModalBody = DialogBody;
 export const ModalFooter = DialogFooter;
+export const ModalForm = DialogForm;
+export const DrawerForm = DialogForm;
+export const ModalCancel = DialogCancel;
+export const DrawerCancel = DialogCancel;
 export const DrawerHeader = DialogHeader;
 export const DrawerTitle = DialogTitle;
 export const DrawerDescription = DialogDescription;

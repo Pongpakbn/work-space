@@ -2,13 +2,15 @@
 // DataTableToolbar — contract: docs/architecture/05 §DataTableToolbar. The row above a table: a search field with a
 // clear button, filter dropdowns, and actions at the end, the same everywhere. It owns no state: the product holds the
 // values and filters its rows (or hands them to a server), so it works with DataTable and with Table primitives.
-import type { ReactNode } from 'react';
-import { SearchIcon, XIcon } from '@pongpakbn/icons';
+import { useId, useState, type ReactNode } from 'react';
+import { FilterIcon, SearchIcon, XIcon } from '@pongpakbn/icons';
 import { cn } from '../lib/cn.js';
 import { useWdsI18n } from '../i18n/provider.js';
 import { IconButton } from './icon-button.js';
+import { Button } from './button.js';
 import { Input } from './input.js';
 import { Select, type SelectOption } from './select.js';
+import { Tag } from './tag.js';
 
 export interface DataTableToolbarSearch {
   value: string;
@@ -29,36 +31,84 @@ export interface DataTableToolbarFilter {
   placeholder?: string;
 }
 
+/** A filter that is on right now, shown as a removable tag under the toolbar. */
+export interface DataTableToolbarActiveFilter {
+  id: string;
+  /** What the tag says, e.g. "Status: Paid". */
+  label: string;
+  onRemove: () => void;
+}
+
 export interface DataTableToolbarProps {
   search?: DataTableToolbarSearch;
   filters?: readonly DataTableToolbarFilter[];
   /** End side: add button, export, view options. */
   actions?: ReactNode;
+  /** Filters that are on. Each shows as a removable tag under the toolbar. */
+  activeFilters?: readonly DataTableToolbarActiveFilter[];
+  /** Clears every filter. A "Clear all filters" button shows beside the tags while any is active. */
+  onResetFilters?: () => void;
+  /** On narrow screens, fold the filter dropdowns behind a "Filters" button (with a count of the active ones) instead of filling the row. */
+  foldFilters?: boolean;
   /** Names the toolbar region (default "Table tools"). */
   label?: string;
   className?: string;
 }
 
-export function DataTableToolbar({ search, filters, actions, label, className }: DataTableToolbarProps) {
+export function DataTableToolbar({ search, filters, actions, activeFilters, onResetFilters, foldFilters, label, className }: DataTableToolbarProps) {
   const { t } = useWdsI18n();
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const hasFilters = !!filters?.length;
+  const folded = foldFilters && hasFilters;
+  const active = activeFilters ?? [];
   return (
-    <div data-slot="data-table-toolbar" role="search" aria-label={label ?? t.tableTools} className={cn('flex flex-wrap items-center gap-inline-sm', className)}>
-      {search && (
-        <div className="w-full min-w-0 flex-1 sm:max-w-(--wds-size-sidebar)">
-          <Input
-            aria-label={search.label}
-            placeholder={search.placeholder ?? search.label}
-            value={search.value}
-            onChange={(e) => search.onChange(e.target.value)}
-            prefix={<SearchIcon size="sm" />}
-            suffix={search.value ? <IconButton label={t.clearSearch} icon={<XIcon />} size="sm" variant="ghost" tooltip={false} onClick={() => search.onChange('')} /> : undefined}
-          />
-        </div>
+    <div data-slot="data-table-toolbar" role="search" aria-label={label ?? t.tableTools} className={cn('flex flex-col gap-inline-sm', className)}>
+      <div className="flex flex-wrap items-center gap-inline-sm">
+        {search && (
+          <div className="w-full min-w-0 flex-1 sm:max-w-(--wds-size-sidebar)">
+            <Input
+              aria-label={search.label}
+              placeholder={search.placeholder ?? search.label}
+              value={search.value}
+              onChange={(e) => search.onChange(e.target.value)}
+              prefix={<SearchIcon size="sm" />}
+              suffix={search.value ? <IconButton label={t.clearSearch} icon={<XIcon />} size="sm" variant="ghost" tooltip={false} onClick={() => search.onChange('')} /> : undefined}
+            />
+          </div>
+        )}
+        {folded && (
+          <Button
+            type="button"
+            variant="secondary"
+            data-slot="data-table-toolbar-filters-toggle"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen((v) => !v)}
+            className="sm:hidden"
+          >
+            <FilterIcon size="sm" aria-hidden="true" />
+            {t.filters}
+            {active.length > 0 && <span className="tabular-nums">({active.length})</span>}
+          </Button>
+        )}
+        {hasFilters && (
+          <div id={panelId} data-slot="data-table-toolbar-filters" className={cn('flex-wrap items-center gap-inline-sm', folded ? (open ? 'flex w-full sm:w-auto' : 'hidden sm:flex') : 'flex')}>
+            {filters.map((f) => (
+              <Select key={f.id} aria-label={f.label} value={f.value} onValueChange={f.onChange} options={f.options} placeholder={f.placeholder ?? f.label} />
+            ))}
+          </div>
+        )}
+        {actions && <div className="ms-auto flex items-center gap-inline-sm">{actions}</div>}
+      </div>
+      {active.length > 0 && (
+        <ul data-slot="data-table-toolbar-active" className="flex flex-wrap items-center gap-inline-xs">
+          {active.map((f) => (
+            <li key={f.id}><Tag size="sm" onRemove={f.onRemove}>{f.label}</Tag></li>
+          ))}
+          {onResetFilters && <li><Button type="button" variant="ghost" size="sm" onClick={onResetFilters}>{t.clearAllFilters}</Button></li>}
+        </ul>
       )}
-      {filters?.map((f) => (
-        <Select key={f.id} aria-label={f.label} value={f.value} onValueChange={f.onChange} options={f.options} placeholder={f.placeholder ?? f.label} />
-      ))}
-      {actions && <div className="ms-auto flex items-center gap-inline-sm">{actions}</div>}
     </div>
   );
 }

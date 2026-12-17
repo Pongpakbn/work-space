@@ -150,7 +150,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | Toggle an independent option, or select items in a list. |
-| API | `checked: boolean \| 'indeterminate'`, `defaultChecked`, `onCheckedChange`, `label` (or children), `description?`, `disabled`, `invalid`, `required`, `name`, `value` |
+| API | `checked: boolean \| 'indeterminate'`, `defaultChecked`, `onCheckedChange`, `label` (or children), `labelHidden?` (keep the name for assistive tech, do not draw it: a box inside a table row), `description?`, `disabled`, `invalid`, `required`, `name`, `value` |
 | Sizes | Box 16px (sm) / 20px (md). Whole label row is clickable, ≥44px row height on touch. |
 | States | unchecked, checked, indeterminate, hover, focus, disabled, invalid |
 | Accessibility | Radix Checkbox (`role="checkbox"`, `aria-checked="mixed"` for indeterminate). Groups use `<fieldset><legend>` via `CheckboxGroup`. |
@@ -306,7 +306,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | The same tools above every table: search, filters, actions. |
-| API | `<DataTableToolbar search={{ value, onChange, label, placeholder? }} filters={[{ id, label, value, onChange, options, placeholder? }]} actions? label? />`. Holds no state: the product owns the values and filters the rows (or asks the server). Works with `DataTable` and `Table` primitives. |
+| API | `<DataTableToolbar search={{ value, onChange, label, placeholder? }} filters={[{ id, label, value, onChange, options, placeholder? }]} actions? activeFilters? onResetFilters? foldFilters? label? />`. `activeFilters` (`{ id, label, onRemove }[]`) shows as removable tags under the toolbar with a "Clear all filters" button when `onResetFilters` is given; `foldFilters` folds the dropdowns behind a "Filters" button (with the active count) below `sm`. Holds no state: the product owns the values and filters the rows (or asks the server). Works with `DataTable` and `Table` primitives. |
 | Accessibility | `role="search"` named "Table tools"; the field and each dropdown have an accessible name; the clear button appears only when there is text. Sorting stays on the column headers (`DataTable`, or `TableHead` `sortDirection`). |
 
 ### Disclosure
@@ -360,7 +360,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Aspect | Contract |
 |---|---|
 | Purpose | Interrupting task or decision that needs focus. |
-| API | `open`/`onOpenChange`, `size: 'sm' \| 'md' \| 'lg' \| 'fullscreen'`, `role: 'dialog' \| 'alertdialog'`, `dismissible` (default true; false for alertdialog), `initialFocus?`, `Modal.Header`/`Title` (required)/`Description`/`Body`/`Footer`, `onDismissAttempt?` (for unsaved-changes guard) |
+| API | `open`/`onOpenChange`, `size: 'sm' \| 'md' \| 'lg' \| 'fullscreen'`, `role: 'dialog' \| 'alertdialog'`, `dismissible` (default true; false for alertdialog), `initialFocus?`, `Modal.Header`/`Title` (required)/`Description`/`Body`/`Footer`, `onDismissAttempt?` (for unsaved-changes guard), `dirty`/`onDiscard` (Esc, outside click and the corner close button ask before discarding), `ModalCancel` (a footer button that asks the same way while `dirty`; `ModalClose` closes at once) |
 | States | closed, opening, open, closing |
 | Accessibility | Radix Dialog: focus trap, focus returns to the trigger, Esc closes (unless alertdialog), `aria-labelledby` the Title, `aria-describedby` the Description. Background is `inert`, scroll locked. Below `sm`, `md`/`lg` render full-screen or as a bottom-sheet Drawer. |
 | Semantic tokens | `surface.overlay`, `overlay.scrim`, `elevation.modal`, `layer.modal`, `motion.duration.slow`, `motion.easing.enter/exit` |

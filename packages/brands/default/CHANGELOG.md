@@ -1,5 +1,11 @@
 # @pongpakbn/brand-default
 
+## 0.1.22
+
+### Patch Changes
+
+- @pongpakbn/tokens@0.23.0
+
 ## 0.1.21
 
 ### Patch Changes

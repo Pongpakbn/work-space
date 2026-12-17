@@ -1,5 +1,17 @@
 # @pongpakbn/ui
 
+## 0.23.0
+
+### Minor Changes
+
+- c9297ce: `Checkbox` takes `labelHidden` (name kept for assistive tech, label not drawn). `DataTableToolbar` takes `activeFilters` (removable tags), `onResetFilters` and `foldFilters` (dropdowns fold behind a Filters button on narrow screens). `ModalCancel` / `DrawerCancel` (`DialogCancel`) close a dialog the way the corner close button does, so a Cancel button also asks before discarding while the content is `dirty`.
+- c9297ce: New `StatCard` and `StatGrid` (summary-number card and its grid), `PageHeader` (page h1, description, action, back link, tabs), `ConfirmDialog` (async-aware yes/no dialog that locks while running and keeps the error visible), and `ModalForm` / `DrawerForm` (scrolling fields with a pinned footer inside one form).
+
+### Patch Changes
+
+- @pongpakbn/icons@0.23.0
+  - @pongpakbn/tokens@0.23.0
+
 ## 0.22.0
 
 ### Patch Changes

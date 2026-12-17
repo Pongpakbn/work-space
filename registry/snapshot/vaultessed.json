@@ -48,13 +48,17 @@
       "app": "https://vaultessed.vercel.app/"
     },
     "designSystem": {
-      "@pongpakbn/eslint-plugin": "0.2.0",
-      "@pongpakbn/fonts": "0.13.0",
-      "@pongpakbn/icons": "0.13.0",
-      "@pongpakbn/illustrations": "0.13.0",
-      "@pongpakbn/stylelint-config": "0.2.0",
-      "@pongpakbn/tokens": "0.13.0",
-      "@pongpakbn/ui": "0.13.0"
+      "@pongpakbn/auth": "0.19.10",
+      "@pongpakbn/cat-avatars": "0.23.2",
+      "@pongpakbn/eslint-plugin": "0.3.0",
+      "@pongpakbn/fonts": "0.23.2",
+      "@pongpakbn/icons": "0.23.2",
+      "@pongpakbn/illustrations": "0.23.2",
+      "@pongpakbn/stylelint-config": "0.2.1",
+      "@pongpakbn/themes": "0.23.2",
+      "@pongpakbn/tokens": "0.23.2",
+      "@pongpakbn/ui": "0.23.2",
+      "@pongpakbn/workspace-kit": "0.1.1"
     },
     "project": {
       "lang": "th",
@@ -83,6 +87,10 @@
         {
           "name": "@supabase/supabase-js",
           "version": "^2.119.2"
+        },
+        {
+          "name": "drizzle-orm",
+          "version": "^0.45.4"
         }
       ],
       "commands": [
@@ -146,11 +154,41 @@
         },
         {
           "name": "SUPABASE_SERVICE_ROLE_KEY",
-          "note": "ฝั่งเซิร์ฟเวอร์เท่านั้น ใช้ค้นหา username และลบบัญชี ห้ามให้ขึ้นเบราว์เซอร์"
+          "note": "ฝั่งเซิร์ฟเวอร์เท่านั้น ใช้ลบบัญชี ห้ามให้ขึ้นเบราว์เซอร์"
+        },
+        {
+          "name": "DATABASE_URL"
+        },
+        {
+          "name": "DATABASE_POOL_MAX"
+        },
+        {
+          "name": "API_DOCS"
         },
         {
           "name": "NEXT_PUBLIC_APP_URL",
           "note": "URL ของแอปที่ใช้ redirect หลัง auth (ไม่มี / ท้าย)"
+        },
+        {
+          "name": "WDS_AUTH_APP_URL"
+        },
+        {
+          "name": "WDS_AUTH_HUB_URL"
+        },
+        {
+          "name": "WDS_AUTH_ISSUER_URL"
+        },
+        {
+          "name": "WDS_AUTH_CLIENT_ID",
+          "note": "OAuth client ของ vaultessed ที่ Workspace (public) ตั้งคู่กับ WDS_AUTH_APP_URL, WDS_AUTH_HUB_URL, WDS_AUTH_ISSUER_URL"
+        },
+        {
+          "name": "WDS_AUTH_CLIENT_SECRET",
+          "note": "secret ของ OAuth client ฝั่งเซิร์ฟเวอร์เท่านั้น ห้าม commit และห้ามขึ้นต้นด้วย NEXT_PUBLIC_"
+        },
+        {
+          "name": "WDS_AUTH_ALLOWED_USER_IDS",
+          "note": "ไม่บังคับ: user id ที่เข้าแอปได้ คั่นด้วย comma ถ้าไม่ตั้งทุกบัญชี Workspace เข้าได้"
         },
         {
           "name": "SENTRY_DSN",
@@ -191,6 +229,11 @@
           "title": "ไม่สร้างข้อมูลการเงินจำลองใน production",
           "level": "warning",
           "text": "ทดสอบด้วยข้อมูลชั่วคราวหรือโหมดเดโมในเครื่องเท่านั้น ห้ามเพิ่มรายการจำลองลงฐานข้อมูล production"
+        },
+        {
+          "title": "ล็อกอินผ่าน Workspace",
+          "level": "info",
+          "text": "แอปไม่มีหน้า login/register/reset เอง: src/proxy.ts ส่งคนที่ยังไม่ล็อกอินไป /auth/login แล้วไปหน้าล็อกอินของ Workspace ข้อมูลยังอ่านด้วย access token ของ Workspace ผ่าน supabase-js (RLS อ่าน auth.uid() จาก token เดิม) refresh token ไม่ถึง JavaScript เปลี่ยนรหัสผ่านที่หน้าบัญชีของ Workspace (/auth/account) หน้า /login /register /forgot-password /reset-password เดิม redirect ไป /auth/login ถ้าไม่ตั้ง WDS_AUTH_* บน production แอปตอบ 503"
         }
       ],
       "docs": [
@@ -215,16 +258,20 @@
           "path": "DESIGN.md"
         },
         {
-          "title": "audit-2026-10-06.md",
-          "path": "docs/audit-2026-10-06.md"
-        },
-        {
-          "title": "audit-2026-11-21.md",
-          "path": "docs/audit-2026-11-21.md"
-        },
-        {
           "title": "bulk-categories.md",
           "path": "docs/bulk-categories.md"
+        },
+        {
+          "title": "default-account.md",
+          "path": "docs/default-account.md"
+        },
+        {
+          "title": "design-system-requests.md",
+          "path": "docs/design-system-requests.md"
+        },
+        {
+          "title": "ds-request-dialog-scroll.md",
+          "path": "docs/ds-request-dialog-scroll.md"
         },
         {
           "title": "finance-workflows.md",
@@ -235,12 +282,32 @@
           "path": "docs/goals-account-balances.md"
         },
         {
+          "title": "multi-account-spec.md",
+          "path": "docs/multi-account-spec.md"
+        },
+        {
+          "title": "multi-account.md",
+          "path": "docs/multi-account.md"
+        },
+        {
+          "title": "remediation-plan.md",
+          "path": "docs/remediation-plan.md"
+        },
+        {
           "title": "scb-statement-migration.md",
           "path": "docs/scb-statement-migration.md"
         },
         {
           "title": "transaction-analysis.md",
           "path": "docs/transaction-analysis.md"
+        },
+        {
+          "title": "ui-navigation-plan.md",
+          "path": "docs/ui-navigation-plan.md"
+        },
+        {
+          "title": "wallet-detail-tabs-plan.md",
+          "path": "docs/wallet-detail-tabs-plan.md"
         },
         {
           "title": "2026-11-03-production-repair.md",
@@ -272,16 +339,16 @@
         }
       ]
     },
-    "builtAt": "2026-12-02T14:05:07.923Z",
-    "commit": "3746f37c2398"
+    "builtAt": "2026-12-17T14:25:44.636Z",
+    "commit": "962fc8d2e41f"
   },
-  "lastSuccessAt": "2026-12-02T15:21:45.410Z",
-  "lastAttemptAt": "2026-12-16T08:51:37.180Z",
-  "lastError": "brand \"mono\" is not in packages/brands",
+  "lastSuccessAt": "2026-12-17T22:36:42.653Z",
+  "lastAttemptAt": "2026-12-17T22:36:42.653Z",
+  "lastError": null,
   "lastCheck": {
-    "at": "2026-12-16T08:51:37.180Z",
+    "at": "2026-12-17T22:36:42.653Z",
     "reachable": true,
     "status": 200,
-    "ms": 1050
+    "ms": 1001
   }
 }

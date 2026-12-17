@@ -1,5 +1,13 @@
 # @pongpakbn/ui
 
+## 0.23.1
+
+### Patch Changes
+
+- 81efa60: `DataTableToolbar`: the filter dropdowns sit in the same row as the search field and actions from `sm` up (they were grouped in a block that wrapped onto its own lines).
+- @pongpakbn/icons@0.23.1
+  - @pongpakbn/tokens@0.23.1
+
 ## 0.23.0
 
 ### Minor Changes

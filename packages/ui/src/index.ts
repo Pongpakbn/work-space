@@ -15,7 +15,7 @@ export { Switch, type SwitchProps } from './components/switch.js';
 export { Slider, type SliderProps } from './components/slider.js';
 export { Kbd } from './components/kbd.js';
 export { ThemeToggle, useResolvedTheme, type ThemeToggleProps, type ResolvedTheme } from './components/theme-toggle.js';
-export { DataTableToolbar, type DataTableToolbarProps, type DataTableToolbarSearch, type DataTableToolbarFilter } from './components/data-table-toolbar.js';
+export { DataTableToolbar, type DataTableToolbarProps, type DataTableToolbarSearch, type DataTableToolbarFilter, type DataTableToolbarActiveFilter } from './components/data-table-toolbar.js';
 export { Disclosure, type DisclosureProps } from './components/disclosure.js';
 export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem } from './components/breadcrumb.js';
 export { Tabs, TabsList, TabsTrigger, TabsContent, type TabsProps } from './components/tabs.js';
@@ -24,6 +24,7 @@ export { Select, SelectItem, SelectGroup, SelectSeparator, type SelectProps, typ
 export { RadioGroup, Radio, type RadioGroupProps, type RadioProps } from './components/radio-group.js';
 export { Tag, type TagProps } from './components/tag.js';
 export {
+  DialogCancel, ModalCancel, DrawerCancel,
   Modal, ModalTrigger, ModalClose, ModalContent, ModalHeader, ModalTitle, ModalDescription, ModalBody, ModalFooter,
   Drawer, DrawerTrigger, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerBody, DrawerFooter,
   type ModalContentProps, type DrawerContentProps,

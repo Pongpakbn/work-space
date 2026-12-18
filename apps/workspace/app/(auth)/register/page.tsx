@@ -1,7 +1,7 @@
-import { RegisterForm } from '@pongpakbn/auth';
 import { findClientByClientId } from '@pongpakbn/auth/hub';
 import { authClients, authConfigured } from '@/lib/auth';
 import { registerAction } from '../actions';
+import { RegisterWithRedirect } from '../auth-redirect-forms';
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
@@ -14,7 +14,8 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
     : null;
 
   return (
-    <RegisterForm
+    <RegisterWithRedirect
+      successHref={authorizationId ? `/oauth/consent/?authorization_id=${encodeURIComponent(authorizationId)}` : undefined}
       project={project}
       action={registerAction.bind(null, { authorizationId, next })}
       unavailable={!authConfigured}

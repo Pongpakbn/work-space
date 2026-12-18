@@ -1,8 +1,8 @@
-import { LoginForm } from '@pongpakbn/auth';
 import { findClientByClientId } from '@pongpakbn/auth/hub';
 import { authClients, authConfigured } from '@/lib/auth';
 import { WORKSPACE_PERCH_SRC } from '@/lib/project-logos';
 import { signInAction } from '../actions';
+import { LoginWithRedirect } from '../auth-redirect-forms';
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
@@ -15,7 +15,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     : null;
 
   return (
-    <LoginForm
+    <LoginWithRedirect
+      successHref={authorizationId ? `/oauth/consent/?authorization_id=${encodeURIComponent(authorizationId)}` : undefined}
       project={project}
       action={signInAction.bind(null, { authorizationId, next })}
       unavailable={!authConfigured}

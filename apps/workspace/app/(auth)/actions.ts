@@ -47,6 +47,10 @@ export async function signInAction(
       config: hubAuth,
     });
     await applyCookies(createHubSessionCookies(hubAuth, tokens));
+    // An authorization visit must be a real page load: the consent page uses up its one-time id and then sends the
+    // browser on to the project. A server-action redirect would fetch that page in the background first (using the id)
+    // and then load it again, which shows "This link no longer works". The form navigates instead (see AuthRedirect).
+    if (context.authorizationId) return { ok: true, status: 'done' };
     redirect(destination(context.authorizationId, context.next));
   } catch (error) {
     if (error instanceof HubAuthError) {
@@ -85,6 +89,7 @@ export async function registerAction(
     });
     if (result.tokens) {
       await applyCookies(createHubSessionCookies(hubAuth, result.tokens));
+      if (context.authorizationId) return { ok: true, status: 'done' };
       redirect(destination(context.authorizationId, context.next));
     }
     return { ok: true, status: 'check-email' };

@@ -60,6 +60,7 @@ vi.mock('@/lib/hub', async () => {
     ...actual,
     currentHubSessionWithRefresh: mockCurrentHubSessionWithRefresh,
     refreshCurrentHubSession: mockRefreshCurrentHubSession,
+    applySetCookies: vi.fn(),
   };
 });
 
@@ -223,6 +224,12 @@ describe('hub server actions validation & refresh', () => {
       confirmPassword: 'a-long-password',
     });
     expect(res).toEqual({ ok: true, status: 'check-email' });
+  });
+
+  it('finishes without a redirect when an authorization is waiting, so the form loads the consent page once', async () => {
+    mockRegisterAccount.mockResolvedValueOnce({ tokens: { accessToken: 'at', refreshToken: 'rt', expiresIn: 600, user: { id: 'u1', email: 'max@example.test' } } });
+    const input = { username: 'max.b', displayName: 'Max', email: 'max@example.test', password: 'a-long-password', confirmPassword: 'a-long-password' };
+    expect(await registerAction({ authorizationId: 'auth-1' }, input)).toEqual({ ok: true, status: 'done' });
   });
 
   it('rejects reusing the current password in changePasswordAction', async () => {

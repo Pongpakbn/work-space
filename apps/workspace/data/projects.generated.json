@@ -167,13 +167,13 @@
       "healthUrl": null,
       "builtAt": "2026-12-08T13:09:20.006Z",
       "commit": "f573f3866e0d",
-      "lastSuccessAt": "2026-12-17T22:36:42.653Z",
+      "lastSuccessAt": "2026-12-18T22:31:45.900Z",
       "lastError": null,
       "health": {
-        "at": "2026-12-17T22:36:42.653Z",
+        "at": "2026-12-18T22:31:45.900Z",
         "reachable": true,
         "status": 200,
-        "ms": 285
+        "ms": 388
       }
     },
     {
@@ -499,10 +499,10 @@
       "lastSuccessAt": "2026-12-11T09:29:40.497Z",
       "lastError": "brand \"mono\" is not in packages/brands",
       "health": {
-        "at": "2026-12-17T22:36:42.653Z",
+        "at": "2026-12-18T22:31:45.900Z",
         "reachable": true,
         "status": 200,
-        "ms": 191
+        "ms": 166
       }
     },
     {
@@ -797,6 +797,11 @@
             "url": "https://github.com/Pongpakbn/vaultessed/blob/HEAD/docs/multi-account.md"
           },
           {
+            "title": "qa-scenario-findings.md",
+            "path": "docs/qa-scenario-findings.md",
+            "url": "https://github.com/Pongpakbn/vaultessed/blob/HEAD/docs/qa-scenario-findings.md"
+          },
+          {
             "title": "remediation-plan.md",
             "path": "docs/remediation-plan.md",
             "url": "https://github.com/Pongpakbn/vaultessed/blob/HEAD/docs/remediation-plan.md"
@@ -921,15 +926,15 @@
       "auth": null,
       "compliance": null,
       "healthUrl": null,
-      "builtAt": "2026-12-17T14:25:44.636Z",
-      "commit": "962fc8d2e41f",
-      "lastSuccessAt": "2026-12-17T22:36:42.653Z",
+      "builtAt": "2026-12-18T19:21:39.243Z",
+      "commit": "66acf03047c9",
+      "lastSuccessAt": "2026-12-18T22:31:45.900Z",
       "lastError": null,
       "health": {
-        "at": "2026-12-17T22:36:42.653Z",
+        "at": "2026-12-18T22:31:45.900Z",
         "reachable": true,
         "status": 200,
-        "ms": 1001
+        "ms": 972
       }
     }
   ]

@@ -290,6 +290,10 @@
           "path": "docs/multi-account.md"
         },
         {
+          "title": "qa-scenario-findings.md",
+          "path": "docs/qa-scenario-findings.md"
+        },
+        {
           "title": "remediation-plan.md",
           "path": "docs/remediation-plan.md"
         },
@@ -339,16 +343,16 @@
         }
       ]
     },
-    "builtAt": "2026-12-17T14:25:44.636Z",
-    "commit": "962fc8d2e41f"
+    "builtAt": "2026-12-18T19:21:39.243Z",
+    "commit": "66acf03047c9"
   },
-  "lastSuccessAt": "2026-12-17T22:36:42.653Z",
-  "lastAttemptAt": "2026-12-17T22:36:42.653Z",
+  "lastSuccessAt": "2026-12-18T22:31:45.900Z",
+  "lastAttemptAt": "2026-12-18T22:31:45.900Z",
   "lastError": null,
   "lastCheck": {
-    "at": "2026-12-17T22:36:42.653Z",
+    "at": "2026-12-18T22:31:45.900Z",
     "reachable": true,
     "status": 200,
-    "ms": 1001
+    "ms": 972
   }
 }

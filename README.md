@@ -37,7 +37,7 @@ packages/tokens/src/components/*.tokens.json     L3 button, dialog, card, badge,
 packages/tokens/build/cascade.mjs                 shared source order + layer rules (lint and build)
 packages/tokens/build/build.mjs                   Style Dictionary 5 build → dist/{css,tailwind,ts,json,native}
 packages/tokens/build/check-dist.mjs              verifies dist incl. real tsc + Tailwind v4 compile
-packages/brands/{default,mono}/tokens  brand slot files + theme mappings (mono = Refined Mono, default = Teal)
+packages/brands/default/tokens          brand slot files + theme mappings (default = ReUI Zinc, the only brand)
 packages/icons                                    @pongpakbn/icons: 89 original line icons, linted SVG source → React components (6 tests)
 packages/illustrations                            @pongpakbn/illustrations: 11 hand-drawn illustrations (Notionaly style), traced to currentColor SVG → React components, for EmptyState/ErrorState's illustration slot (4 tests)
 packages/cat-avatars                              @pongpakbn/cat-avatars: eight color cat profile avatars, shared React 19 component, optimized transparent WebP assets and asset-copy CLI
@@ -152,7 +152,7 @@ Then redeploy (a variable applies only to deployments created after it). Without
 ```css
 @import "tailwindcss";
 @import "@pongpakbn/tokens/css/base.css";
-@import "@pongpakbn/tokens/css/<brand>.css";          /* mono | default */
+@import "@pongpakbn/tokens/css/<brand>.css";          /* default */
 @import "@pongpakbn/tokens/css/locale-th.css";
 @import "@pongpakbn/tokens/tailwind/theme.css";        /* strict: only token utilities. Use theme-compat.css to migrate an app that still uses p-4 / bg-blue-600 */
 @import "@pongpakbn/ui/styles.css";
@@ -160,7 +160,7 @@ Then redeploy (a variable applies only to deployments created after it). Without
 ```
 
 ```html
-<html data-brand="mono" data-theme="light">  <!-- data-theme="dark" for dark; add data-density / data-contrast overlays as needed -->
+<html data-brand="default" data-theme="light">  <!-- data-theme="dark" for dark; add data-density / data-contrast overlays as needed -->
 ```
 
 **7. Merge class names with the design system's `cn`.** Import `cn` from `@pongpakbn/ui` instead of writing `twMerge(clsx(...))` with stock `tailwind-merge` (the shadcn default). Stock `tailwind-merge` can't tell `text-caption` (a size) from `text-text-secondary` (a colour) and silently drops the first, so text falls back to 16px with no error. If you need `clsx` inputs: `export const cn = (...i: ClassValue[]) => wdsCn(clsx(i))` with `import { cn as wdsCn } from '@pongpakbn/ui'`. Details: [packages/ui/README.md](packages/ui/README.md#why-cn-is-token-aware).

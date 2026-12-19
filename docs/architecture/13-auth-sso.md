@@ -8,7 +8,7 @@ server, no sign-in") for `apps/workspace`, and fills in the growth path in 11.11
 
 The Workspace becomes the one place where people sign in. **Supabase Auth in the existing vaultessed Supabase project**
 becomes the workspace **identity provider**, with its **OAuth 2.1 / OpenID Connect server** turned on. The sign-in, register,
-password reset and consent pages live in `apps/workspace` (https://wds-workspace.vercel.app), in the **mono** brand. Every
+password reset and consent pages live in `apps/workspace` (https://wds-workspace.vercel.app), in the **default** brand. Every
 project is a registered **OAuth client**. When a signed-out person opens a project, the project redirects them to the
 Workspace. If they already have a Workspace session they come straight back without seeing a form; if not, they sign in once.
 The project receives a short-lived access token (a normal Supabase JWT) and keeps it in its own `httpOnly` cookies on its own
@@ -25,7 +25,7 @@ Goals
 - No open redirect: every redirect target is an exact, reviewed value.
 - Existing vaultessed users keep their accounts, usernames, passwords and data. No user data is moved or copied.
 - Per-project access: some projects are open to any workspace account, some only to listed members.
-- Same visual language everywhere: the mono brand on all Workspace auth pages, Thai first with English.
+- Same visual language everywhere: the default brand on all Workspace auth pages, Thai first with English.
 
 Non-goals (for now)
 - Social sign-in (Google, Apple), passkeys and MFA. Supabase supports them; they can be added later on the Workspace pages only,
@@ -66,7 +66,7 @@ before any other work starts (marked "verify in D0" below).
                Path = consent page       ▼                               │ (server to server)
  ┌────────────────────────────────────────────────┐        ┌─────────────┴──────────────────────────┐
  │ apps/workspace  (wds-workspace.vercel.app)     │        │ each project  (<project>.vercel.app)   │
- │ mono brand on all auth pages                   │        │ @pongpakbn/auth                        │
+ │ default brand on all auth pages                   │        │ @pongpakbn/auth                        │
  │ /login /register /forgot-password              │        │  proxy.ts: protect routes, refresh     │
  │ /reset-password /auth/confirm                  │  302   │  /auth/callback: code -> cookies       │
  │ /oauth/consent  (auto-approves workspace apps) │◄──────►│  /auth/logout: clear, go to hub        │
@@ -289,7 +289,7 @@ registered for the stable branch alias of `feat/workspace-auth` only; any other 
 - New routes: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/confirm` (email links), `/oauth/consent`,
   `/logout`, `/account` (display name, password change, delete account: deleting the identity deletes it for every project,
   so it moves here from vaultessed), plus a CSP like the projects'.
-- All auth pages render with `data-brand="mono"` regardless of the hub's brand switcher. Light and dark, Thai and English.
+- All auth pages render with `data-brand="default"` regardless of the hub's brand switcher. Light and dark, Thai and English.
 - Hub registry pages stay public in v1 (they show only what manifests already publish); open decision 13.15.
 
 **vaultessed** (migration keeping existing users)
@@ -361,8 +361,8 @@ The plan changes no external account, env var or data. These steps are the owner
 
 ## 13.16 Tasks
 
-Designer (mono brand, Thai and English, light and dark, WCAG 2.1 AA, icons only, no emoji)
-- G1. Auth page layout in mono: `AuthCard` frame with workspace mark, title, form, footer links; mobile first.
+Designer (default brand, Thai and English, light and dark, WCAG 2.1 AA, icons only, no emoji)
+- G1. Auth page layout in the default brand: `AuthCard` frame with workspace mark, title, form, footer links; mobile first.
 - G2. Screens: login, register, check your email, forgot password, reset password, password changed, consent (third-party
   only), access denied ("You do not have access to RiPhSa", switch account, back to Workspace), signing-in interstitial
   ("Signing you in to <project>"), signed out, sign-in error (callback failed, misconfigured), account page.
@@ -370,7 +370,7 @@ Designer (mono brand, Thai and English, light and dark, WCAG 2.1 AA, icons only,
   devices"); works inside each project's own brand.
 - G4. Copy deck th/en, reusing vaultessed's Thai messages where they exist.
 - G5. Icons: `lock`, `log-out`, `user`, `mail`, `eye`, `eye-off` exist; propose `log-in` and `shield-check` for `@pongpakbn/icons`.
-- G6. Review the Storybook stories of `@pongpakbn/auth/ui` in mono light and dark.
+- G6. Review the Storybook stories of `@pongpakbn/auth/ui` in the default brand, light and dark.
 
 Developer (branch `feat/workspace-auth` in every repo; no push to `main`, no deploy, no cloud Supabase changes)
 - D0. **Spike, gate for everything else**: local Supabase CLI (`[auth.oauth_server] enabled = true`, asymmetric key) in a
@@ -381,10 +381,10 @@ Developer (branch `feat/workspace-auth` in every repo; no push to `main`, no dep
 - D2. Core: `sanitizeNextPath`, `isAllowedRedirect` (13.10 test list), PKCE and state, `verifyAccessToken` with JWKS cache and clock skew.
 - D3. Next adapter: `createWorkspaceAuth`, composable proxy, callback, logout, token handlers, cookie helpers, refresh,
   fail-closed config check; tests with mocked IdP.
-- D4. UI components from G1 to G3, with stories (play + axe) in the four brands and mono.
+- D4. UI components from G1 to G3, with stories (play + axe) in the default brand.
 - D5. Registry: schema `auth` block, `registry:sync` writes `auth-clients.generated.json`, `registry:check` rule, tests.
 - D6. `apps/workspace`: leave static export, Storybook into `public/`, `vercel.json`, CSP, auth routes, consent logic, username
-  sign-in action (port from vaultessed with tests), global logout, account page, mono scope.
+  sign-in action (port from vaultessed with tests), global logout, account page, default scope.
 - D7. vaultessed (its own `feat/workspace-auth`): migrations from 13.12, proxy composition, redirects for old pages, data
   clients, provider swap, move delete-account; existing tests green.
 - D8. riphsa: replace the password lock, `requireUser({ live: true })` on sensitive actions, e2e updated.

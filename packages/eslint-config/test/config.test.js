@@ -32,6 +32,15 @@ describe('@pongpakbn/eslint-config', () => {
     assert.ok(rules.includes('wds/no-arbitrary-values'));
   });
 
+  it('parses TypeScript syntax in .ts files', async () => {
+    const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: base });
+    const [result] = await eslint.lintText(
+      'export const value: number = 1;\nexport type Row = { id: string };\n',
+      { filePath: 'src/domain/row.ts' },
+    );
+    assert.equal(result.messages.filter((m) => m.fatal).length, 0);
+  });
+
   it('enforces kebab-case filenames and accepts Next.js dynamic routes', async () => {
     const bad = await lintText('export const value = 1;', 'src/features/UserProfile.js', base);
     assert.ok(bad.includes('workspace/filename-kebab-case'));

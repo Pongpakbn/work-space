@@ -91,7 +91,7 @@ npm run example:dev
 
 Then open http://localhost:4310.
 
-Current result: 2 brands (mono, default) × 2 modes = 4 themes, 266 primitive / 185 semantic / 40 component tokens per theme, **784 contrast checks plus 120 contrast-more checks, 0 failing**. Negative tests confirm it catches contrast failures (removing the default brand's light override fails the contrast check) and layer violations (a component token referencing a primitive).
+Current result: 1 brand (default) × 2 modes = 2 themes, 266 primitive / 185 semantic / 40 component tokens per theme, **784 contrast checks plus 120 contrast-more checks, 0 failing**. Negative tests confirm it catches contrast failures (removing the default brand's light override fails the contrast check) and layer violations (a component token referencing a primitive).
 
 ## Using the packages in a product
 

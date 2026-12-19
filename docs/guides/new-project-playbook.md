@@ -45,10 +45,24 @@ npx --package=@pongpakbn/workspace-kit wds-init \
 This generates the standard Workspace project structure:
 - **Config & Tooling:** `.npmrc`, `.mise.toml`, `tsconfig.json` (`@pongpakbn/tsconfig`), `eslint.config.mjs` (`@pongpakbn/eslint-config`), `stylelint.config.mjs` (`@pongpakbn/stylelint-config`), `lefthook.yml`, `wds-workspace.config.json`
 - **AI & Engineering Rules:** `AGENTS.md` and `CLAUDE.md` (keep synced anytime via `npx wds-sync-rules`)
-- **Design System (`mono`):** `src/app/globals.css` (`@pongpakbn/tokens/preset/mono.css` + `@pongpakbn/ui` + `@pongpakbn/auth` + `@pongpakbn/fonts`) and `src/app/layout.tsx` (`ThemeScript`, `ThemeProvider`, `WdsProvider`, `WorkspaceAuthProvider`)
+- **Design System (`default`):** `src/app/globals.css` (`@pongpakbn/tokens/preset/default.css` + `@pongpakbn/ui` + `@pongpakbn/auth` + `@pongpakbn/fonts`) and `src/app/layout.tsx` (`ThemeScript`, `ThemeProvider`, `WdsProvider`, `WorkspaceAuthProvider`)
 - **Central Auth (SSO):** `src/shared/auth.ts` (`defineProjectAuth`), `proxy.ts` (`authProxy` with `/auth`, `/wds-workspace.json`, `/api/health` open by default), `src/app/auth/[...auth]/route.ts` (`createAuthRouteHandler`)
 - **Standard F/E + B/E Layers:** `src/app/api/health/route.ts`, `src/app/api/v1/`, `src/features/<domain>/{schema.ts,actions.ts,components/,server/{service.ts,repository.ts}}`, `src/shared/env.ts`
 - **CI:** `.github/workflows/wds-check.yml` calling `Pongpakbn/work-space/.github/workflows/reusable-project-ci.yml@main`
+
+### Starting without sign-in (`--auth none`)
+
+For early local development you can scaffold without Workspace SSO and connect it later:
+
+```bash
+npx --package=@pongpakbn/workspace-kit wds-init --id <project-slug> --name "<Project Name>" --auth none
+```
+
+- Left out: `@pongpakbn/auth`, `proxy.ts`, `src/app/auth/[...auth]/route.ts`, `registry-entry.json` and the `WDS_AUTH_*` variables.
+- `src/shared/auth.ts` becomes a stub: `getCurrentUserId()` and `getCurrentSession()` return one fixed user from `DEV_USER_ID`. Keep every "who is the user" call going through this file so SSO can replace it in one place.
+- The generated `wds:check` script, `lefthook.yml` and CI run `wds-check --allow-no-auth`, which only warns about the missing auth package.
+- **Not deployable:** the stub throws when `NODE_ENV=production`, and plain `wds-check` (without the flag) fails. Do not expose the app on the internet; anyone could use it.
+- Turning SSO on later: install `@pongpakbn/auth`, restore `proxy.ts`, the auth route and the `WDS_AUTH_*` variables (copy them from a project scaffolded with the default `--auth sso`), register the project (Step 1), replace `src/shared/auth.ts`, and drop `--allow-no-auth` from the three places above.
 
 Install dependencies (`npm install`) and verify the scaffold immediately:
 

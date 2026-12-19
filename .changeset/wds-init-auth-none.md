@@ -1,0 +1,7 @@
+---
+"@pongpakbn/workspace-kit": minor
+---
+
+`wds-init --auth none` scaffolds a project without Workspace SSO for local development: no `@pongpakbn/auth`, `proxy.ts`, auth route, registry entry or `WDS_AUTH_*` variables, and `src/shared/auth.ts` becomes a fixed-user stub driven by `DEV_USER_ID` (it throws in production). The default stays `--auth sso`. `wds-check --allow-no-auth` lets such a project pass with a warning; plain `wds-check` still fails when `@pongpakbn/auth` is missing, so an app with no sign-in cannot be deployed by mistake.
+
+`wds-init` also pins the current package versions (`tokens`, `ui`, `icons`, `themes`, `fonts` 0.23.2, `auth` ^0.19.10, `eslint-plugin` ^0.3.0) instead of the 0.16.0 and 0.18.x it scaffolded before.

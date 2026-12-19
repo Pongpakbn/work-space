@@ -3,8 +3,8 @@
 Status: **Adopted** (2026-12-10). Applies to every new project joining the Workspace and serves as the migration target for existing projects (`vaultessed`, `riphsa`, `clovork`).
 
 Every project in the Workspace shares two mandatory platform foundations:
-1. **Login through Workspace** (`@pongpakbn/auth` + hub SSO at `https://wds-workspace.vercel.app`, see [13 Workspace sign-in](13-auth-sso.md)).
-2. **Design through Workspace** (`@pongpakbn/tokens` house brand `mono`, `@pongpakbn/ui`, `@pongpakbn/icons`, `@pongpakbn/eslint-plugin`, `@pongpakbn/stylelint-config`, see [08 Governance](08-governance.md)).
+1. **Login through Workspace** (`@pongpakbn/auth` + hub SSO at `https://wds-workspace.vercel.app`, see [13 Workspace sign-in](13-auth-sso.md)). During early local development a project may be scaffolded with `wds-init --auth none` (no sign-in, one fixed dev user behind `src/shared/auth.ts`). Such a project is not deployable: `wds-check` fails without `--allow-no-auth`, and the auth stub throws in production. Enable SSO before the first deploy.
+2. **Design through Workspace** (`@pongpakbn/tokens` house brand `default`, `@pongpakbn/ui`, `@pongpakbn/icons`, `@pongpakbn/eslint-plugin`, `@pongpakbn/stylelint-config`, see [08 Governance](08-governance.md)).
 
 This document defines the engineering standard for everything else inside a Workspace application: system boundaries, auth/RBAC, domain invariants, security, migrations, F/E and B/E layering, API versioning, naming conventions, and developer experience.
 
@@ -141,7 +141,7 @@ Consistent with [08 Governance §8.5–8.6](08-governance.md):
 |---|---|---|
 | Core Web Vitals (p75 mobile) | LCP <= 2.5 s, INP <= 200 ms, CLS <= 0.1 | Vercel Analytics / Lighthouse CI |
 | Route initial client JS (gzip) | <= 150 KB per route (excluding lazy charts/editors) | `next build` route table / bundle analyzer |
-| Token CSS (base + mono + locale-th) | <= 6 KB gzip | `packages/tokens` build output |
+| Token CSS (base + default + locale-th) | <= 6 KB gzip | `packages/tokens` build output |
 | Dead code & unused exports | 0 unignored findings | `knip` (`knip.json`) |
 | Tree-shaking | Package factories annotated `/* @__PURE__ */`, `"sideEffects": false` (or `["*.css"]`) | Package build & `check-dist` |
 
@@ -247,7 +247,7 @@ See [ADR-0002](../adr/0002-api-versioning-and-naming.md) for the full decision r
 |---|---|---|
 | Runtime & package manager | Node 24 LTS, npm 11 workspaces | `.mise.toml`, `package.json#engines` |
 | Framework & language | Next.js 16 (App Router), React 19, TypeScript 5.9 (`strict: true`) | `tsconfig.json` |
-| Styling & UI | Tailwind CSS v4 + `@pongpakbn/tokens/preset/mono.css` + `@pongpakbn/ui` | `globals.css` |
+| Styling & UI | Tailwind CSS v4 + `@pongpakbn/tokens/preset/default.css` + `@pongpakbn/ui` | `globals.css` |
 | Auth | `@pongpakbn/auth` (`createAuthRouteHandler`, `authProxy`, `AccountMenu`) | `src/lib/auth.ts`, `src/proxy.ts` |
 | Registry & scaffolding | `@pongpakbn/workspace-kit` (`wds-init`, `wds-manifest`, `wds-check`) | `wds-workspace.config.json` |
 | Linting & dead code | ESLint 9 + `@pongpakbn/eslint-plugin`, Stylelint + `@pongpakbn/stylelint-config`, Knip | `eslint.config.*`, `stylelint.config.*`, `knip.json` |

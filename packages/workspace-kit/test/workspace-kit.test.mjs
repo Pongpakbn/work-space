@@ -130,7 +130,7 @@ describe('@pongpakbn/workspace-kit CLI integration', () => {
     assert.equal(manifest.id, 'ops-console');
     assert.equal(manifest.brand, 'default');
     assert.equal(manifest.auth.provider, 'workspace-sso');
-    assert.equal(manifest.auth.packageVersion, '0.18.1');
+    assert.equal(manifest.auth.packageVersion, '0.19.10');
     assert.deepEqual(manifest.compliance, {
       eslintPlugin: true,
       stylelintConfig: true,
@@ -268,5 +268,69 @@ describe('@pongpakbn/workspace-kit CLI integration', () => {
     assert.equal(manifest.compliance.strictTheme, false);
     assert.equal(manifest.compliance.wdsAllowCount, 1);
     assert.equal(manifest.compliance.emojiViolations, 0);
+  });
+
+  it('wds-init --auth none scaffolds without SSO, keeps one auth seam, and wds-check needs --allow-no-auth', () => {
+    const dir = makeTempDir();
+    const res = runCli('wds-init', ['--dir', dir, '--id', 'career-app', '--auth', 'none']);
+    assert.equal(res.status, 0, res.stderr);
+    assert.match(res.stdout, /--auth none/);
+
+    for (const rel of ['proxy.ts', 'registry-entry.json', 'src/app/auth/[...auth]/route.ts']) {
+      assert.ok(!fs.existsSync(path.join(dir, rel)), `Expected ${rel} to be absent`);
+    }
+    for (const rel of ['src/shared/auth.ts', 'src/shared/env.ts', 'src/app/layout.tsx', '.env.example']) {
+      assert.ok(fs.existsSync(path.join(dir, rel)), `Expected ${rel} to exist`);
+    }
+
+    const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+    assert.ok(!('@pongpakbn/auth' in pkg.dependencies));
+    assert.equal(pkg.scripts['wds:check'], 'wds-check --allow-no-auth');
+
+    const authStub = fs.readFileSync(path.join(dir, 'src/shared/auth.ts'), 'utf8');
+    assert.match(authStub, /getCurrentSession/);
+    assert.match(authStub, /DEV_USER_ID/);
+    assert.doesNotMatch(authStub, /from '@pongpakbn\/auth/);
+
+    const envFile = fs.readFileSync(path.join(dir, '.env.example'), 'utf8');
+    assert.match(envFile, /DEV_USER_ID=/);
+    assert.doesNotMatch(envFile, /WDS_AUTH_/);
+
+    const css = fs.readFileSync(path.join(dir, 'src/app/globals.css'), 'utf8');
+    assert.doesNotMatch(css, /@pongpakbn\/auth/);
+    assert.match(css, /@pongpakbn\/ui\/styles\.css/);
+
+    assert.equal(runCli('wds-manifest', ['--dir', dir]).status, 0);
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'public/wds-workspace.json'), 'utf8'));
+    assert.equal(manifest.auth.provider, 'none');
+
+    // Default check fails: this is the guard against deploying an app with no sign-in.
+    const strict = runCli('wds-check', ['--dir', dir, '--json']);
+    assert.equal(strict.status, 1);
+    const strictFailed = JSON.parse(strict.stdout).checks.filter((c) => !c.ok).map((c) => c.name);
+    assert.deepEqual(strictFailed, ['required-packages']);
+
+    const relaxed = runCli('wds-check', ['--dir', dir, '--json', '--allow-no-auth']);
+    assert.equal(relaxed.status, 0, relaxed.stdout + relaxed.stderr);
+    const relaxedReport = JSON.parse(relaxed.stdout);
+    assert.equal(relaxedReport.ok, true);
+    assert.match(relaxedReport.checks.find((c) => c.name === 'required-packages').message, /WARNING/);
+
+    // The generated hook and CI call the relaxed form.
+    assert.match(fs.readFileSync(path.join(dir, 'lefthook.yml'), 'utf8'), /wds-check --allow-no-auth/);
+    assert.match(fs.readFileSync(path.join(dir, '.github/workflows/wds-check.yml'), 'utf8'), /wds-check --allow-no-auth/);
+  });
+
+  it('wds-init rejects an unknown --auth mode and keeps sso as the default', () => {
+    const bad = runCli('wds-init', ['--dir', makeTempDir(), '--id', 'x-app', '--auth', 'basic']);
+    assert.equal(bad.status, 1);
+    assert.match(bad.stderr, /Invalid --auth/);
+
+    const dir = makeTempDir();
+    assert.equal(runCli('wds-init', ['--dir', dir, '--id', 'x-app']).status, 0);
+    assert.ok(fs.existsSync(path.join(dir, 'proxy.ts')));
+    const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+    assert.ok('@pongpakbn/auth' in pkg.dependencies);
+    assert.equal(pkg.scripts['wds:check'], 'wds-check');
   });
 });

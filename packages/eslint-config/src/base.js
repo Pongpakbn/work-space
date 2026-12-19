@@ -1,4 +1,5 @@
 import wds from '@pongpakbn/eslint-plugin';
+import tsParser from '@typescript-eslint/parser';
 import { workspaceRulesPlugin } from './plugin.js';
 
 /**
@@ -17,6 +18,14 @@ export const base = [
     ignores: ['**/node_modules/**', '**/.next/**', '**/dist/**', '**/coverage/**', '**/out/**'],
   },
   wds.configs.recommended,
+  {
+    // Without a TypeScript parser, ESLint cannot read type annotations in .ts/.tsx files.
+    name: '@pongpakbn/typescript-parser',
+    files: ['**/*.{ts,tsx,mts,cts}'],
+    languageOptions: {
+      parser: tsParser,
+    },
+  },
   {
     name: '@pongpakbn/base-standards',
     files: ['**/*.{js,jsx,ts,tsx,mjs,cjs}'],

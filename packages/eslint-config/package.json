@@ -18,7 +18,8 @@
     "test": "node --test test/config.test.js"
   },
   "dependencies": {
-    "@pongpakbn/eslint-plugin": "^0.3.0"
+    "@pongpakbn/eslint-plugin": "^0.3.0",
+    "@typescript-eslint/parser": "^8.76.0"
   },
   "peerDependencies": {
     "eslint": "^9.0.0"

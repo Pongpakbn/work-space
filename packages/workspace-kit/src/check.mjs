@@ -120,14 +120,20 @@ export function checkWorkspaceManifest(dir, manifestRelPath = 'public/wds-worksp
   return { ok: true, name: 'manifest', message: `${manifestRelPath} is valid` };
 }
 
-export function checkRequiredPackages(pkg) {
+export function checkRequiredPackages(pkg, { allowNoAuth = false } = {}) {
   const deps = pkg.dependencies ?? {};
   const devDeps = pkg.devDependencies ?? {};
   const all = { ...deps, ...devDeps };
   const missing = [];
 
+  const skipped = [];
   for (const name of REQUIRED_RUNTIME_PACKAGES) {
-    if (!(name in deps)) missing.push(`${name} (dependencies)`);
+    if (name in deps) continue;
+    if (allowNoAuth && name === '@pongpakbn/auth') {
+      skipped.push(name);
+      continue;
+    }
+    missing.push(`${name} (dependencies)`);
   }
   if (!('@pongpakbn/eslint-plugin' in all) && !('@pongpakbn/eslint-config' in all)) {
     missing.push('@pongpakbn/eslint-plugin or @pongpakbn/eslint-config (devDependencies)');
@@ -143,6 +149,13 @@ export function checkRequiredPackages(pkg) {
       message: `Missing required Workspace packages: ${missing.join(', ')}`,
     };
   }
+  if (skipped.length > 0) {
+    return {
+      ok: true,
+      name: 'required-packages',
+      message: 'Design packages installed. WARNING: @pongpakbn/auth is missing (--allow-no-auth): local development only, not deployable until Workspace SSO is enabled',
+    };
+  }
   return {
     ok: true,
     name: 'required-packages',
@@ -150,7 +163,7 @@ export function checkRequiredPackages(pkg) {
   };
 }
 
-export function runCheck({ dir = process.cwd(), manifest = 'public/wds-workspace.json' } = {}) {
+export function runCheck({ dir = process.cwd(), manifest = 'public/wds-workspace.json', allowNoAuth = false } = {}) {
   const rootDir = path.resolve(dir);
   const pkgPath = path.join(rootDir, 'package.json');
   if (!fs.existsSync(pkgPath)) {
@@ -166,7 +179,7 @@ export function runCheck({ dir = process.cwd(), manifest = 'public/wds-workspace
     checkNoVendorTgz(rootDir, pkg),
     checkNoEmoji(rootDir),
     checkWorkspaceManifest(rootDir, manifest),
-    checkRequiredPackages(pkg),
+    checkRequiredPackages(pkg, { allowNoAuth }),
   ];
 
   return {

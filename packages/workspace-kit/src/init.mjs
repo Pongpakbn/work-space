@@ -2,6 +2,8 @@ import path from 'node:path';
 import { isValidKebabId, isValidSiteUrl, writeFileSafe } from './shared.mjs';
 import { renderAgentsMd, renderClaudeMd } from './sync-rules.mjs';
 
+export const AUTH_MODES = Object.freeze(['sso', 'none']);
+
 function titleFromId(id) {
   return id
     .split('-')
@@ -20,7 +22,14 @@ export function initProject({
   name,
   origin,
   force = false,
+  auth = 'sso',
 } = {}) {
+  if (!AUTH_MODES.includes(auth)) {
+    throw new Error(`Invalid --auth "${auth}": must be one of ${AUTH_MODES.join(', ')}`);
+  }
+  const sso = auth === 'sso';
+  const checkCommand = sso ? 'wds-check' : 'wds-check --allow-no-auth';
+
   if (!isValidKebabId(id)) {
     throw new Error(`Invalid --id "${id}": must be kebab-case (^[a-z0-9][a-z0-9-]{0,63}$)`);
   }
@@ -53,17 +62,17 @@ export function initProject({
           'lint:css': 'stylelint "src/**/*.css"',
           typecheck: 'tsc --noEmit',
           'wds:manifest': 'wds-manifest',
-          'wds:check': 'wds-check',
+          'wds:check': checkCommand,
           'wds:sync-rules': 'wds-sync-rules',
         },
         dependencies: {
           '@pongpakbn/app-core': '^0.1.0',
-          '@pongpakbn/auth': '^0.18.1',
-          '@pongpakbn/fonts': '0.16.0',
-          '@pongpakbn/icons': '0.16.0',
-          '@pongpakbn/themes': '0.16.0',
-          '@pongpakbn/tokens': '0.16.0',
-          '@pongpakbn/ui': '0.16.0',
+          ...(sso ? { '@pongpakbn/auth': '^0.19.10' } : {}),
+          '@pongpakbn/fonts': '0.23.2',
+          '@pongpakbn/icons': '0.23.2',
+          '@pongpakbn/themes': '0.23.2',
+          '@pongpakbn/tokens': '0.23.2',
+          '@pongpakbn/ui': '0.23.2',
           next: '^16.0.0',
           react: '^19.0.0',
           'react-dom': '^19.0.0',
@@ -71,7 +80,7 @@ export function initProject({
         },
         devDependencies: {
           '@pongpakbn/eslint-config': '^0.1.0',
-          '@pongpakbn/eslint-plugin': '^0.2.0',
+          '@pongpakbn/eslint-plugin': '^0.3.0',
           '@pongpakbn/prettier-config': '^0.1.0',
           '@pongpakbn/stylelint-config': '^0.2.0',
           '@pongpakbn/tsconfig': '^0.1.0',
@@ -112,7 +121,7 @@ export function initProject({
   parallel: true
   commands:
     wds-check:
-      run: npx wds-check
+      run: npx ${checkCommand}
     eslint:
       glob: "*.{js,jsx,ts,tsx,mjs}"
       run: npx eslint {staged_files}
@@ -130,13 +139,20 @@ export function initProject({
     '.env.example': `# Public application name
 NEXT_PUBLIC_APP_NAME=${displayName}
 
-# Workspace SSO configuration (never commit real secrets)
+${
+      sso
+        ? `# Workspace SSO configuration (never commit real secrets)
 WDS_AUTH_APP_URL=${resolvedOrigin}
 WDS_AUTH_HUB_URL=https://workspace.example.com
 WDS_AUTH_ISSUER_URL=https://identity.example.com
 WDS_AUTH_CLIENT_ID=
 WDS_AUTH_CLIENT_SECRET=
-`,
+`
+        : `# Local development only (wds-init --auth none): there is no sign-in.
+# Every request acts as this single user. Remove this mode before deploying.
+DEV_USER_ID=00000000-0000-0000-0000-000000000001
+`
+    }`,
 
     'wds-workspace.config.json': `${JSON.stringify(
       {
@@ -161,8 +177,7 @@ WDS_AUTH_CLIENT_SECRET=
     'src/app/globals.css': `@import 'tailwindcss';
 @import '@pongpakbn/tokens/preset/default.css';
 @import '@pongpakbn/ui/styles.css';
-@import '@pongpakbn/auth/styles.css';
-`,
+${sso ? "@import '@pongpakbn/auth/styles.css';\n" : ''}`,
 
     'src/app/layout.tsx': `import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
@@ -449,7 +464,7 @@ jobs:
         env:
           NODE_AUTH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
       - run: npx wds-manifest --check
-      - run: npx wds-check
+      - run: npx ${checkCommand}
       - run: npm run lint
       - run: npm run lint:css
       - run: npm run typecheck
@@ -488,6 +503,49 @@ updates:
     )}\n`,
   };
 
+  if (!sso) {
+    // --auth none: no Workspace SSO. Keep one seam (src/shared/auth.ts) so SSO can be switched on later in a single place.
+    delete files['src/app/auth/[...auth]/route.ts'];
+    delete files['proxy.ts'];
+    delete files['registry-entry.json'];
+    files['src/shared/env.ts'] = `import { createEnv } from '@pongpakbn/app-core/env';
+
+export function getEnv() {
+  return createEnv({
+    NODE_ENV: {
+      enum: ['development', 'test', 'production'] as const,
+      default: 'development',
+    },
+    DEV_USER_ID: {
+      default: '00000000-0000-0000-0000-000000000001',
+    },
+  });
+}
+`;
+    files['src/shared/auth.ts'] = `import 'server-only';
+
+// Scaffolded with "wds-init --auth none": there is NO sign-in. Every request acts as one fixed user.
+// This is for local development only. To switch on Workspace SSO, replace this file with the SSO version
+// (see docs/guides/new-project-playbook.md), add @pongpakbn/auth, proxy.ts and the WDS_AUTH_* variables,
+// then run wds-check without --allow-no-auth.
+
+export interface DevSession {
+  user: { id: string };
+}
+
+export function getCurrentUserId(): string {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Auth is disabled (wds-init --auth none). Enable Workspace SSO before running in production.');
+  }
+  return process.env.DEV_USER_ID ?? '00000000-0000-0000-0000-000000000001';
+}
+
+export async function getCurrentSession(): Promise<DevSession> {
+  return { user: { id: getCurrentUserId() } };
+}
+`;
+  }
+
   const results = [];
   for (const [relPath, content] of Object.entries(files)) {
     const res = writeFileSafe(path.join(rootDir, relPath), content, { force });
@@ -496,6 +554,7 @@ updates:
 
   return {
     id,
+    auth,
     name: displayName,
     origin: resolvedOrigin,
     dir: rootDir,

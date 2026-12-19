@@ -185,21 +185,24 @@ Lint rules start as **warnings** for one minor release, then become errors.
 
 ## 8.14 Brand policy: one house brand
 
-Decided 2026-11-26. Every project uses the same brand, `mono` (black and white), unless it meets a condition below.
+Decided 2026-11-26, updated 2026-12-19. Every project uses the same brand, `default` (ReUI: Zinc neutrals with a neutral primary
+action, light and dark). The earlier `mono`, `brand-a` and `brand-b` brands were removed when the system was consolidated into a
+single ReUI design system (PR #85, 2026-12-12). `packages/brands/default` is now the only brand. See
+[ui-checklist-and-lessons](../design/ui-checklist-and-lessons.md) for the rules that keep it consistent.
 
 | Shared by every project | Per project |
 |---|---|
-| brand (`data-brand="mono"`): colours, type, shape, density | `accent` (1 to 6) in the manifest: the project's tile colour in the Workspace |
+| brand (`data-brand="default"`): colours, type, shape, density | `accent` (1 to 6) in the manifest: the project's tile colour in the Workspace |
 | components, patterns, icons from `@pongpakbn/icons` | its own app icon and name |
 
 Why: the projects are personal tools built and maintained by one person, not products sold or branded apart. One brand means one
 set of colours to keep contrast-safe in light and dark, and a change lands in every app at once. Suites that share one look
 (an office suite, a cloud console) tell their apps apart by an accent and an icon, not by a brand each.
 
-Add a separate brand (`packages/brands/<name>`) only when a project:
+The build still supports several brands (`packages/brands/<name>`, checked by token-lint). Add a separate brand only when a project:
 - ships to other people as a product with its own name and identity, or
 - is built for a client or organisation that has its own brand, or
 - serves an audience clearly different from the rest.
 
-Growing the house brand is a change to `mono` itself (for example one signature colour for primary actions and links), reviewed
-like any brand primitive change (8.2), so every project follows it with no code change in the apps.
+Growing the house brand is a change to `default` itself, reviewed like any brand primitive change (8.2), so every project follows
+it with no code change in the apps.

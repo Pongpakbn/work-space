@@ -1,5 +1,7 @@
 # Auth screens: design spec (Workspace sign-in, SSO)
 
+> **Status (2026-12-19):** this document was written for the removed `mono` brand. The system now has one brand, `default` (ReUI Zinc, see 08 section 8.14), so "mono" below means the neutral look of `default`. Hex values in brackets and the "mono rule" notes were measured on `mono` and must be re-checked against `default` before use.
+
 Status: **design spec, ready to build** (4 Dec 2026). Covers Designer tasks G1 to G5 in
 [13-auth-sso.md §13.16](../architecture/13-auth-sso.md#1316-tasks). Developer task D4 builds the components in
 `@pongpakbn/auth/ui` from this file; D6 wires them into `apps/workspace`. G6 (Storybook review) comes after D4.
@@ -23,7 +25,7 @@ Related files:
 2. **Mobile first**: below `sm` (640px) the card has no border and no shadow; it is the page. From `sm` up it is a
    bordered, elevated card, centered, max width `--wds-auth-card-width` (30rem, set in `@pongpakbn/auth/styles.css`;
    widened from 25rem on 5 Dec 2026 so the form is not cramped).
-3. **Mono everywhere on the hub**: auth routes render inside `data-brand="mono"`. Light and dark follow the user's
+3. **Mono everywhere on the hub**: auth routes render inside `data-brand="default"`. Light and dark follow the user's
    theme. No colour comes from anywhere but semantic tokens; red and amber appear only for danger and warning (mono's
    approved exception), success and info stay neutral and carry meaning with icon + text.
 4. **Project context**: when a sign-in starts from a project, the card shows a `ProjectContext` row ("to continue to
@@ -131,7 +133,7 @@ No new primitive is needed in `@pongpakbn/ui`. The pieces below are composites i
 ### 2.1 Anatomy
 
 ```text
-AuthLayout  <div data-brand="mono" data-theme=…>  min-height: 100svh; background: canvas
+AuthLayout  <div data-brand="default" data-theme=…>  min-height: 100svh; background: canvas
 ├─ <header>  (banner)
 │   ├─ WorkspaceMark  logo tile 36px + "Workspace" wordmark; links to hub "/"
 │   └─ end: LanguageSwitch (ไทย | English)  ·  DarkModeToggle (IconButton moon/sun, aria-pressed)
@@ -587,7 +589,7 @@ Trigger (header end)                         Menu (DropdownMenuContent align="en
 ### 5.2 Works inside each project's brand
 
 - Uses only semantic tokens (`surface.overlay`, `text.*`, `interactive.hover`, `focus.ring`, `action.primary.subtle`
-  for initials). It is **not** wrapped in `data-brand="mono"`; it inherits the project's brand and theme.
+  for initials). It is **not** wrapped in `data-brand="default"`; it inherits the project's brand and theme.
 - Must pass axe in both brands (`default`, `mono`) in light and dark, and in
   `data-contrast="more"`. Stories for each (D4, G6).
 - Copy comes from the package's own th/en messages; the project passes `lang`.
@@ -616,7 +618,7 @@ For project settings pages: `Button variant="secondary" iconStart={<LogOutIcon/>
 | Status icon circle | `background.subtle` | `background.subtle` (resolves dark) |
 | Avatar initials | `action.primary.subtle` (light grey in mono) | `action.primary.subtle` (dark grey in mono) |
 
-Theme attribute is set on the same element as `data-brand="mono"` (`[data-brand="mono"][data-theme="dark"]` is how
+Theme attribute is set on the same element as `data-brand="default"` (`[data-brand="default"][data-theme="dark"]` is how
 the tokens are scoped). `color-scheme` comes from the tokens, so native password reveal and autofill colours follow.
 Do not use the browser autofill yellow override beyond what `Input` already does.
 

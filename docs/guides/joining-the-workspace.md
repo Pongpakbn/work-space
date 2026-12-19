@@ -76,22 +76,22 @@ dependencies.
 
 ## 2. CSS
 
-For new projects on the house brand (`mono`), use the single-import preset:
+For new projects, use the single-import preset (the `default` brand is the only brand):
 
 ```css
 @import "tailwindcss";
-@import "@pongpakbn/tokens/preset/mono.css";     /* base + mono + locale-th + strict Tailwind theme */
+@import "@pongpakbn/tokens/preset/default.css";  /* base + default + locale-th + strict Tailwind theme */
 @import "@pongpakbn/ui/styles.css";
 @import "@pongpakbn/auth/styles.css";
 @import "@pongpakbn/fonts/styles.css";
 ```
 
-If you need a different brand (`mono` is Refined Mono, the house brand; `default` is Teal) or the migration compatibility theme (`theme-compat.css`), import the pieces explicitly in this order:
+If you need another brand (only `default` exists today) or the migration compatibility theme (`theme-compat.css`), import the pieces explicitly in this order:
 
 ```css
 @import "tailwindcss";
 @import "@pongpakbn/tokens/css/base.css";
-@import "@pongpakbn/tokens/css/mono.css";          /* your one brand */
+@import "@pongpakbn/tokens/css/default.css";       /* your one brand */
 @import "@pongpakbn/tokens/css/locale-th.css";     /* Thai line heights; skip for English-only */
 @import "@pongpakbn/tokens/tailwind/theme.css";    /* new project: token utilities only */
 @import "@pongpakbn/ui/styles.css";
@@ -99,7 +99,7 @@ If you need a different brand (`mono` is Refined Mono, the house brand; `default
 @import "@pongpakbn/fonts/styles.css";
 ```
 
-- New project: use `preset/mono.css` (or `theme.css`). It removes Tailwind's default palette, so `bg-blue-500` fails to compile and only
+- New project: use `preset/default.css` (or `theme.css`). It removes Tailwind's default palette, so `bg-blue-500` fails to compile and only
   token utilities (`bg-background-canvas`, `text-text-secondary`, `p-inset-md`) work.
 - Moving an existing project over: use `theme-compat.css` instead. It keeps Tailwind's standard spacing (`p-4`, `gap-2`)
   so pages keep working while colours, type, radius and shadows move to tokens.
@@ -109,7 +109,7 @@ If you need a different brand (`mono` is Refined Mono, the house brand; `default
 ```tsx
 import { WdsProvider } from "@pongpakbn/ui";
 
-<html lang="th" data-brand="mono" data-theme="light" suppressHydrationWarning>
+<html lang="th" data-brand="default" data-theme="light" suppressHydrationWarning>
   <body>
     <WdsProvider lang="th" currency="THB">{children}</WdsProvider>
   </body>

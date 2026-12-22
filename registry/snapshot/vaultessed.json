@@ -258,6 +258,10 @@
           "path": "DESIGN.md"
         },
         {
+          "title": "app-guide.md",
+          "path": "docs/app-guide.md"
+        },
+        {
           "title": "bulk-categories.md",
           "path": "docs/bulk-categories.md"
         },
@@ -347,16 +351,16 @@
         }
       ]
     },
-    "builtAt": "2026-12-21T14:49:46.239Z",
-    "commit": "35a1c58c1649"
+    "builtAt": "2026-12-22T15:44:24.619Z",
+    "commit": "7a58cada219c"
   },
-  "lastSuccessAt": "2026-12-22T01:04:01.184Z",
-  "lastAttemptAt": "2026-12-22T01:04:01.184Z",
+  "lastSuccessAt": "2026-12-22T23:37:28.933Z",
+  "lastAttemptAt": "2026-12-22T23:37:28.933Z",
   "lastError": null,
   "lastCheck": {
-    "at": "2026-12-22T01:04:01.184Z",
+    "at": "2026-12-22T23:37:28.933Z",
     "reachable": true,
     "status": 200,
-    "ms": 1006
+    "ms": 940
   }
 }

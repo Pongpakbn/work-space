@@ -167,13 +167,13 @@
       "healthUrl": null,
       "builtAt": "2026-12-20T16:51:29.500Z",
       "commit": "ca59cc7aa610",
-      "lastSuccessAt": "2026-12-20T21:59:02.213Z",
+      "lastSuccessAt": "2026-12-22T01:04:01.184Z",
       "lastError": null,
       "health": {
-        "at": "2026-12-20T21:59:02.213Z",
+        "at": "2026-12-22T01:04:01.184Z",
         "reachable": true,
         "status": 200,
-        "ms": 466
+        "ms": 346
       }
     },
     {
@@ -499,10 +499,10 @@
       "lastSuccessAt": "2026-12-11T09:29:40.497Z",
       "lastError": "brand \"mono\" is not in packages/brands",
       "health": {
-        "at": "2026-12-20T21:59:02.213Z",
+        "at": "2026-12-22T01:04:01.184Z",
         "reachable": true,
         "status": 200,
-        "ms": 107
+        "ms": 277
       }
     },
     {
@@ -787,6 +787,11 @@
             "url": "https://github.com/Pongpakbn/vaultessed/blob/HEAD/docs/goals-account-balances.md"
           },
           {
+            "title": "micro-interactions-spec.md",
+            "path": "docs/micro-interactions-spec.md",
+            "url": "https://github.com/Pongpakbn/vaultessed/blob/HEAD/docs/micro-interactions-spec.md"
+          },
+          {
             "title": "multi-account-spec.md",
             "path": "docs/multi-account-spec.md",
             "url": "https://github.com/Pongpakbn/vaultessed/blob/HEAD/docs/multi-account-spec.md"
@@ -926,15 +931,15 @@
       "auth": null,
       "compliance": null,
       "healthUrl": null,
-      "builtAt": "2026-12-19T12:04:12.348Z",
-      "commit": "52df33893f76",
-      "lastSuccessAt": "2026-12-20T21:59:02.213Z",
+      "builtAt": "2026-12-21T14:49:46.239Z",
+      "commit": "35a1c58c1649",
+      "lastSuccessAt": "2026-12-22T01:04:01.184Z",
       "lastError": null,
       "health": {
-        "at": "2026-12-20T21:59:02.213Z",
+        "at": "2026-12-22T01:04:01.184Z",
         "reachable": true,
         "status": 200,
-        "ms": 950
+        "ms": 1006
       }
     }
   ]

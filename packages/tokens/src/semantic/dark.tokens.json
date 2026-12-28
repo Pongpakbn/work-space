@@ -163,8 +163,8 @@
       "border":                 { "$value": "{color.brand.neutral.800}" },
       "item-foreground":        { "$value": "{color.brand.neutral.400}" },
       "item-foreground-active": { "$value": "{color.brand.neutral.50}" },
-      "item-background-hover":  { "$value": "{color.brand.neutral.800}" },
-      "item-background-active": { "$value": "{color.brand.neutral.800}" },
+      "item-background-hover":  { "$value": "{color.alpha.white.8}", "$description": "State layer, so it shows on nav.background and on background.subtle (the inset frame)." },
+      "item-background-active": { "$value": "{color.brand.neutral.700}", "$description": "One step above background.subtle (the inset frame), or the current item disappears." },
       "indicator":              { "$value": "{color.brand.neutral.50}" }
     },
     "chart": {

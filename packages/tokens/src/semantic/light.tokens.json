@@ -163,7 +163,7 @@
       "border":                 { "$value": "{color.brand.neutral.200}" },
       "item-foreground":        { "$value": "{color.brand.neutral.600}" },
       "item-foreground-active": { "$value": "{color.brand.neutral.950}" },
-      "item-background-hover":  { "$value": "{color.brand.neutral.100}" },
+      "item-background-hover":  { "$value": "{color.alpha.black.4}", "$description": "State layer, so it shows on nav.background and on background.subtle (the inset frame)." },
       "item-background-active": { "$value": "{color.brand.neutral.200}" },
       "indicator":              { "$value": "{color.brand.neutral.950}" }
     },

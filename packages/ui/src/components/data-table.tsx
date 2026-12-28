@@ -24,6 +24,8 @@ declare module '@tanstack/react-table' {
     numeric?: boolean;
     /** Hide this column in the mobile list view. */
     hideOnMobile?: boolean;
+    /** Row actions (e.g. an ActionMenu): beside the row title in the mobile list view, without a visible label. */
+    rowActions?: boolean;
   }
 }
 
@@ -130,7 +132,7 @@ export function DataTable<T>({
       {row.getVisibleCells().map((cell, i) => {
         const Cell = i === 0 ? 'th' : 'td';
         return (
-          <Cell key={cell.id} {...(i === 0 ? { scope: 'row' as const } : {})} className={cn('px-(--wds-table-cell-padding-inline) py-(--wds-table-cell-padding-block) text-body-md text-text-primary', i === 0 && 'text-start text-label-md', cell.column.columnDef.meta?.numeric && 'text-end tabular-nums')}>
+          <Cell key={cell.id} {...(i === 0 ? { scope: 'row' as const } : {})} className={cn('px-(--wds-table-cell-padding-inline) py-(--wds-table-cell-padding-block) text-body-md text-text-primary', i === 0 && 'text-start text-label-lg', cell.column.columnDef.meta?.numeric && 'text-end tabular-nums')}>
             {flexRender(cell.column.columnDef.cell, cell.getContext())}
           </Cell>
         );
@@ -142,23 +144,31 @@ export function DataTable<T>({
     <div className="p-inset-lg">{empty ?? <EmptyState title={t.noRows} />}</div>
   ) : mobile ? (
     <ul role="list" className="m-0 flex list-none flex-col p-0" aria-label={caption}>
-      {rows.map((row) => (
-        <li key={row.id} className="flex flex-col gap-stack-xs border-b border-border-subtle p-inset-md">
-          {selectable && selectCell(row)}
-          {row.getVisibleCells().filter((c) => !c.column.columnDef.meta?.hideOnMobile).map((cell, i) => (
-            <div key={cell.id} className="flex items-baseline justify-between gap-inline-md">
-              {i === 0 ? (
-                <span className="text-label-lg text-text-primary">{flexRender(cell.column.columnDef.cell, cell.getContext())}</span>
-              ) : (
-                <>
-                  <span className="text-label-sm text-text-secondary">{typeof cell.column.columnDef.header === 'string' ? cell.column.columnDef.header : cell.column.id}</span>
-                  <span className="text-body-md text-text-primary tabular-nums">{flexRender(cell.column.columnDef.cell, cell.getContext())}</span>
-                </>
-              )}
+      {rows.map((row) => {
+        const shown = row.getVisibleCells().filter((c) => !c.column.columnDef.meta?.hideOnMobile);
+        const actions = shown.filter((c) => c.column.columnDef.meta?.rowActions);
+        const [title, ...details] = shown.filter((c) => !c.column.columnDef.meta?.rowActions);
+        return (
+          <li key={row.id} className="flex flex-col gap-stack-xs border-b border-border-subtle px-inset-md py-inset-sm">
+            <div className="flex items-center gap-inline-sm">
+              {selectable && selectCell(row)}
+              {title && <span className="min-w-0 flex-1 text-label-lg text-text-primary">{flexRender(title.column.columnDef.cell, title.getContext())}</span>}
+              {actions.map((cell) => <span key={cell.id} className="shrink-0">{flexRender(cell.column.columnDef.cell, cell.getContext())}</span>)}
             </div>
-          ))}
-        </li>
-      ))}
+            {details.length > 0 && (
+              <div className="grid grid-cols-2 gap-x-inline-md gap-y-stack-xs">
+                {details.map((cell) => (
+                  // Wraps, so a value too long for half the width goes under its label.
+                  <div key={cell.id} className="flex min-w-0 flex-wrap items-baseline gap-x-inline-sm">
+                    <span className="text-label-sm text-text-secondary">{typeof cell.column.columnDef.header === 'string' ? cell.column.columnDef.header : cell.column.id}</span>
+                    <span className="min-w-0 text-body-sm text-text-primary tabular-nums">{flexRender(cell.column.columnDef.cell, cell.getContext())}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   ) : (
     <div ref={scrollRef} className="overflow-auto" style={virtualize ? { maxHeight: height } : undefined} {...(virtualize ? { tabIndex: 0, role: 'region', 'aria-label': caption } : {})}>

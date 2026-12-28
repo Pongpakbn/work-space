@@ -162,6 +162,23 @@ describe('DataTable', () => {
     expect(screen.getByRole('button', { name: 'หน้าถัดไป' })).toBeDisabled();
   });
 
+  it('phones: a list with the title and row actions on one line, and labelled details', async () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: true, media: query, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia;
+    try {
+      const withActions: ColumnDef<Row, any>[] = [...cols, { id: 'actions', header: 'จัดการ', enableSorting: false, meta: { rowActions: true }, cell: ({ row }) => <button type="button">{`แก้ไข ${row.original.name}`}</button> }];
+      const { container } = render(<DataTable caption="รายการ" data={rows} columns={withActions} getRowId={(r) => r.id} />);
+      const first = screen.getAllByRole('listitem')[0]!;
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+      expect(screen.getByText('Charlie').parentElement).toContainElement(screen.getByRole('button', { name: 'แก้ไข Charlie' }));
+      expect(first).toHaveTextContent('จำนวน30');
+      expect(first).not.toHaveTextContent('จัดการ');
+      await expectNoAxeViolations(container);
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it('shows an empty state with no rows', () => {
     render(<DataTable caption="c" data={[]} columns={cols} getRowId={(r) => r.id} />);
     expect(screen.getByText('ไม่มีข้อมูล')).toBeInTheDocument();

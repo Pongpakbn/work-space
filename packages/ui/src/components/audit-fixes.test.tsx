@@ -21,7 +21,6 @@ import { Checkbox } from './checkbox.js';
 import { Radio, RadioGroup } from './radio-group.js';
 import { Switch } from './switch.js';
 import { List, ListItem } from './list.js';
-import { Navigation } from './navigation.js';
 import { Sidebar, SidebarFrame, SidebarGroup, SidebarInset, SidebarInsetHeader, SidebarItem } from './sidebar.js';
 import { ActionMenu } from './action-menu.js';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './dropdown-menu.js';
@@ -357,7 +356,7 @@ describe('Slider, Checkbox, RadioGroup & Switch fixes', () => {
   });
 });
 
-describe('Navigation, ListItem & SidebarFrame fixes', () => {
+describe('ListItem & SidebarFrame fixes', () => {
   it('ListItem fires onClick with href and disables keyboard activation/styles on disabled links', async () => {
     const onNav = vi.fn();
     const onDisabled = vi.fn();
@@ -372,14 +371,6 @@ describe('Navigation, ListItem & SidebarFrame fixes', () => {
     const blocked = screen.getByRole('link', { name: 'Blocked' });
     expect(blocked).toHaveAttribute('tabindex', '-1');
     expect(screen.getByText('Blocked')).toHaveClass('text-disabled-foreground');
-  });
-
-  it('Navigation mobile drawer closes when an item is clicked', async () => {
-    render(<WdsProvider lang="en"><Navigation brand="App" collapse="always" items={[{ label: 'Home', href: '#home', current: true }]} /></WdsProvider>);
-    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
-    const drawer = await screen.findByRole('dialog', { name: 'Main navigation' });
-    await userEvent.click(within(drawer).getByRole('link', { name: 'Home' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('SidebarFrame resets drawer state when resizing from mobile to desktop and back', async () => {

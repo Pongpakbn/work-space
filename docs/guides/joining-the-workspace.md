@@ -16,27 +16,22 @@ How a new project starts on the Workspace Design System and shows up on the Work
 | `@pongpakbn/fonts` | self-hosted Inter + Noto Sans Thai |
 | `@pongpakbn/themes` | optional: ThemeProvider, no-flash script, cookie reader |
 | `@pongpakbn/auth` | Workspace SSO: route handler (`createAuthRouteHandler`), `authProxy`, `AccountMenu` |
-| `@pongpakbn/workspace-kit` | CLI for child repos: `wds-init`, `wds-manifest`, `wds-check` |
+| `@pongpakbn/workspace-kit` | CLI for child repos: `wds-manifest`, `wds-check` |
 
 For architecture standards (layered structure, API versioning, naming conventions, security, and local dev), see
 [14 App architecture standards](../architecture/14-app-architecture-standards.md).
 
 Browse the components in `packages/ui/src/components` (or `packages/ui/README.md`) before building anything yourself.
 
-## 0. Fast path: scaffold & onboard with CLIs
+## 0. Onboard with CLIs
 
 1. **In this repo (`work-space`)**, provision the OAuth client, package access, and registration file:
    ```bash
    node tools/registry/onboard.mjs --id <id> --url https://<project>.vercel.app --repo https://github.com/Pongpakbn/<repo> --dry-run
    # remove --dry-run once env vars (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) are set
    ```
-2. **In the new project repo**, scaffold CSS, layout, lint configs, auth routes, manifest config, and CI workflow:
-   ```bash
-   npx @pongpakbn/workspace-kit init --id <id>
-   ```
+2. **In the new project repo**, follow the sections below.
 3. Before every PR, run `npx wds-check` (and wire `Pongpakbn/work-space/.github/workflows/reusable-project-ci.yml@main` in GitHub Actions).
-
-The sections below document every piece that `wds-init` configures.
 
 ## 1. Install from GitHub Packages
 

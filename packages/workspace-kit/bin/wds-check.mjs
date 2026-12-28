@@ -11,7 +11,7 @@ Options:
   --dir <path>        Project directory (default: current directory)
   --manifest <path>   Manifest path relative to --dir (default: public/wds-workspace.json)
   --json              Emit machine-readable JSON report
-  --allow-no-auth     Do not require @pongpakbn/auth (projects scaffolded with wds-init --auth none; local development only)
+  --allow-no-auth     Do not require @pongpakbn/auth (local development only)
   --help              Show this message`);
   process.exit(0);
 }

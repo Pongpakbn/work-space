@@ -18,6 +18,7 @@ export const REQUIRED_RUNTIME_PACKAGES = Object.freeze([
 ]);
 
 export const REQUIRED_DEV_PACKAGES = Object.freeze([
+  '@pongpakbn/eslint-plugin',
   '@pongpakbn/stylelint-config',
 ]);
 

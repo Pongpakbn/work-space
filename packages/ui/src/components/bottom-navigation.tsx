@@ -9,7 +9,7 @@ export interface BottomNavigationProps {
   items: NavItem[];
   /** Accessible name of the landmark. Required: products often have more than one nav. */
   label: string;
-  /** Hide at and above this breakpoint (use Sidebar/Navigation there). 'never' for fixed demos. */
+  /** Hide at and above this breakpoint (use Sidebar there). 'never' for fixed demos. */
   hideAbove?: 'md' | 'lg' | 'never';
   /** fixed (default) pins to the viewport bottom; static renders in flow (previews, docs). */
   position?: 'fixed' | 'static';

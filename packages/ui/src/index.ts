@@ -42,7 +42,6 @@ export { EmptyState, type EmptyStateProps } from './components/empty-state.js';
 export { LoadingState, type LoadingStateProps } from './components/loading-state.js';
 export { ErrorState, type ErrorStateProps, type ErrorKind } from './components/error-state.js';
 export { List, ListItem, type ListProps, type ListItemProps } from './components/list.js';
-export { Navigation, type NavigationProps } from './components/navigation.js';
 export { Sidebar, SidebarBrand, SidebarGroup, SidebarItem, SidebarFrame, SidebarInset, SidebarInsetHeader, SidebarTrigger, useSidebarFrame, type SidebarProps, type SidebarBrandProps, type SidebarGroupProps, type SidebarItemProps, type SidebarBreakpoint, type SidebarFrameProps, type SidebarInsetProps, type SidebarInsetHeaderProps, type SidebarTriggerProps, type SidebarVariant, type SidebarInsetScroll } from './components/sidebar.js';
 export { BottomNavigation, type BottomNavigationProps } from './components/bottom-navigation.js';
 export type { NavItem, LinkComponent } from './components/nav-shared.js';
@@ -57,7 +56,6 @@ export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, type Tab
 export { Pagination, type PaginationProps } from './components/pagination.js';
 export { CommandPalette, CommandPaletteTrigger, filterCommands, type CommandPaletteProps, type CommandPaletteItem } from './components/command-palette.js';
 export { DatePicker, DateRangePicker, Calendar, type DatePickerProps, type DateRangePickerProps, type DateRange, type CalendarProps } from './components/date-picker.js';
-export { Stepper, type StepperProps, type StepperStep } from './components/stepper.js';
 export { StatCard, StatGrid, type StatCardProps, type StatGridProps } from './components/stat-card.js';
 export { PageHeader, type PageHeaderProps } from './components/page-header.js';
 export { ConfirmDialog, type ConfirmDialogProps } from './components/confirm-dialog.js';

@@ -11,8 +11,6 @@
 //   dist/tailwind/theme.css     Tailwind v4 @theme inline (defaults reset) + @utility roles
 //   dist/ts/index.js|.d.ts      token name unions, `vars` map of var() strings, cssVar()
 //   dist/json/<brand>.<mode>.json   flat resolved values (docs, Figma sync, reviewers)
-//   dist/native/<brand>.<mode>.json nested resolved values, px numbers (React Native, tooling)
-//   dist/native/compose/*.kt, dist/native/ios/*.swift   Style Dictionary built-in native formats
 //
 // Rules applied (see docs/architecture/03 + 04):
 //   - Primitives are never emitted (ADR-003). Public = semantic + component layers.
@@ -341,57 +339,11 @@ write('ts/index.d.ts',
   `export declare function cssVar<T extends PublicToken>(token: T): \`var(--${PREFIX}-\${string})\`;\n`);
 
 // ---------------------------------------------------------------------------
-// 6. JSON (flat, resolved) and native outputs
+// 6. JSON (flat, resolved)
 // ---------------------------------------------------------------------------
-// Native sizes: Style Dictionary's built-in size/swift/remToCGFloat and size/compose/remToDp treat
-// every dimension as rem ("1px" border → 16pt). Ours converts rem × 16 and px × 1.
-const toPoints = (v) => (/rem$/.test(v) ? parseFloat(v) * 16 : parseFloat(v));
-StyleDictionary.registerTransform({
-  name: 'wds/size/swift', type: 'value', filter: (t) => t.$type === 'dimension',
-  transform: (t) => `CGFloat(${toPoints(t.$value).toFixed(2)})`,
-});
-StyleDictionary.registerTransform({
-  name: 'wds/size/compose', type: 'value', filter: (t) => t.$type === 'dimension',
-  transform: (t) => `${toPoints(t.$value).toFixed(2)}.dp`,
-});
-
-const remToPx = (v) => (typeof v === 'string' && /^-?[\d.]+rem$/.test(v) ? parseFloat(v) * 16 : typeof v === 'string' && /^-?[\d.]+px$/.test(v) ? parseFloat(v) : v);
-const pascal = (s) => s.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase());
-
 for (const [key, cell] of Object.entries(cells)) {
   const pub = [...cell.tokens.values()].filter(isPublic).sort((a, b) => a.path.localeCompare(b.path));
   write(`json/${cell.brand}.${cell.mode}.json`, JSON.stringify(Object.fromEntries(pub.map((t) => [t.path, t.value])), null, 2) + '\n');
-
-  const nested = {};
-  for (const t of pub) {
-    const segs = t.path.split('.');
-    let node = nested;
-    for (const s of segs.slice(0, -1)) node = node[s] ??= {};
-    node[segs.at(-1)] = t.type === 'typography' ? Object.fromEntries(Object.entries(t.value).map(([k, v]) => [k, remToPx(v)])) : remToPx(t.value);
-  }
-  write(`native/${cell.brand}.${cell.mode}.json`, JSON.stringify(nested, null, 2) + '\n');
-
-  // Style Dictionary built-in native formats (colors + dimensions; composites are not portable 1:1).
-  const name = `${pascal(cell.brand)}${pascal(cell.mode)}Tokens`;
-  const publicPaths = new Set(pub.map((t) => t.path));
-  const nativeFilter = (t) => publicPaths.has(t.path.join('.')) && ['color', 'dimension'].includes(t.$type);
-  const sd = await cell.sd.extend({
-    platforms: {
-      compose: {
-        transforms: ['attribute/cti', 'name/camel', 'color/composeColor', 'wds/size/compose'],
-        buildPath: path.join(DIST, 'native/compose') + path.sep,
-        files: [{ destination: `${name}.kt`, format: 'compose/object', filter: nativeFilter, options: { className: name, packageName: 'design.wds.tokens' } }],
-      },
-      ios: {
-        transforms: ['attribute/cti', 'name/camel', 'color/UIColorSwift', 'wds/size/swift'],
-        buildPath: path.join(DIST, 'native/ios') + path.sep,
-        files: [{ destination: `${name}.swift`, format: 'ios-swift/class.swift', filter: nativeFilter, options: { className: name, import: ['UIKit'] } }],
-      },
-    },
-  });
-  await sd.buildPlatform('compose');
-  await sd.buildPlatform('ios');
-  written.push(`native/compose/${name}.kt`, `native/ios/${name}.swift`);
 }
 
 // ---------------------------------------------------------------------------
@@ -413,7 +365,7 @@ const kb = (rel) => (fs.statSync(path.join(DIST, rel)).size / 1024).toFixed(1);
 console.log(`@pongpakbn/tokens: built ${brands.length} brands × ${MODES.length} modes from ${publicTokens.length} public tokens`);
 console.log(`  brand-variable tokens: ${brandVariable.size}   locale-th overrides: ${localeDiff.size}`);
 for (const f of written.filter((f) => f.startsWith('css/') || f.startsWith('tailwind/') || f.startsWith('preset/') || f.startsWith('ts/'))) console.log(`  dist/${f.padEnd(28)} ${kb(f).padStart(6)} KB`);
-console.log(`  dist/json/*.json, dist/native/{*.json, compose/*.kt, ios/*.swift}: ${written.filter((f) => /^(json|native)\//.test(f)).length} files`);
+console.log(`  dist/json/*.json: ${written.filter((f) => f.startsWith('json/')).length} files`);
 
 function fail(list) {
   for (const e of [...new Set(list)]) console.error(`error ${e}`);

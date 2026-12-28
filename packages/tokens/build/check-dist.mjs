@@ -30,7 +30,7 @@ const read = (rel) => fs.readFileSync(path.join(DIST, rel), 'utf8');
 const expected = [
   'css/base.css', 'css/locale-th.css', 'css/all-brands.css', 'tailwind/theme.css', 'tailwind/theme-compat.css', 'preset/default.css', 'ts/index.js', 'ts/index.d.ts',
   ...brands.map((b) => `css/${b}.css`),
-  ...brands.flatMap((b) => MODES.flatMap((m) => [`json/${b}.${m}.json`, `native/${b}.${m}.json`])),
+  ...brands.flatMap((b) => MODES.flatMap((m) => [`json/${b}.${m}.json`])),
 ];
 for (const f of expected) check(fs.existsSync(path.join(DIST, f)), `missing dist/${f}`);
 if (failures.length) report();

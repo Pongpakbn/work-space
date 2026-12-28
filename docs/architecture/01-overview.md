@@ -23,7 +23,7 @@ One monorepo holds a **token pipeline**, a **runtime theming layer**, and a **co
 │  brand × mode × {density, contrast} matrix   │
 └───┬───────────┬───────────┬───────────┬──────┘
     ▼           ▼           ▼           ▼
- tokens.css  theme.css    tokens.d.ts  native/*.json, Swift, Compose
+ tokens.css  theme.css    tokens.d.ts  json/*.json
  (CSS vars)  (Tailwind    (types +
              @theme)       var() map)
     │           │           │
@@ -116,7 +116,7 @@ Each row becomes a full ADR in `docs/adr/` (template in [02-repository-structure
 | ADR-011 | **Contrast is a build gate.** Every declared fg/bg pair is checked in every theme. | A new brand can't ship an inaccessible palette. See the working validator in `tools/token-lint/`. | Manual audits: always late. |
 | ADR-012 | **Thai is a first-class script**: a locale token overlay (`:lang(th)`) for line-height and letter-spacing, Thai-capable font stacks in every brand, and `Intl` formatting in `@pongpakbn/i18n`. | Thai clips at Latin line-heights and breaks with letter-spacing. Fixing this late means touching every component. | Fix per product: inconsistent and forgotten. |
 | ADR-013 | **The DS owns no business logic and no product copy.** Components take labels via props, and DS-internal strings ship in `@pongpakbn/i18n` (th/en). | Clear ownership boundary. The DS doesn't depend on a product's i18n library. | DS imports i18next: version coupling. |
-| ADR-014 | **Native support at the token level only (for now).** Style Dictionary emits per-theme JSON, Swift and Compose; native components implement the same *contracts*. | React components don't port to native. Shared tokens and contracts give ~80% of the consistency for ~10% of the cost. | React Native Web everywhere: compromises web a11y and performance. |
+| ADR-014 | **No native outputs.** Removed: no product has a native app. Style Dictionary can add Swift or Compose platforms again when one does. | Every product is a web app. | Keeping unused outputs |
 
 ## 1.6 Risks, trade-offs and mitigations
 

@@ -63,7 +63,6 @@ import { WdsProvider, Field, Input, Button } from '@pongpakbn/ui';
 | `LoadingState` | — | silent for fast loads (300ms), one announcement, "still loading" after 10s |
 | `ErrorState` | — | 5 kinds with localized copy, retry, selectable error code, `live`, `autoFocus` |
 | `List` + `ListItem` | — | one interactive element per row (link, button or trailing control); server-safe |
-| `Navigation` | Drawer | skip link first, collapses into a menu drawer below `collapse` |
 | `Sidebar` (+ Brand/Group/Item/Frame/Inset/InsetHeader/Trigger) | Tooltip, Drawer | collapsible icon rail, inset app frame, responsive phone drawer; labels stay in the accessible name |
 | `BottomNavigation` | — | 3–5 destinations, labels always visible, safe-area aware; server-safe |
 | `Spinner` | — | decorative; spins only under motion-safe |
@@ -73,7 +72,6 @@ import { WdsProvider, Field, Input, Button } from '@pongpakbn/ui';
 | `Table` + `TableHeader/Body/Row/Head/Cell` | `table.*` tokens | token-styled semantic table parts with a required caption, keyboard-scrollable wrapper; use `DataTable` for sorting, selection and paging |
 | `Pagination` | Button, Select | previous/next with "page x of y", optional summary text and rows-per-page select; for lists the product pages itself |
 | `DatePicker`, `DateRangePicker`, `Calendar` | Popover, Drawer | ISO values with Thai Buddhist Era (พ.ศ.) display/input, Thai digits accepted, ARIA grid keyboard nav, mobile bottom sheet |
-| `Stepper` | — | multi-step wizard progress with `aria-current="step"` and localized screen-reader status |
 | `SectionCard` + `SectionCardLink` | Card tokens | titled `<section aria-labelledby>` with one header action; the link takes your router (`as`) and defaults to localized "View all" |
 | `ActionMenu` | DropdownMenu + IconButton | row "…" menu from an item list; destructive items last after a separator; clicks do not bubble to a clickable row |
 | `FileDropzone` | native file input | drop or click to pick one file; the real input stays (visually hidden) for labels, keyboard and `accept`; Field-wired |

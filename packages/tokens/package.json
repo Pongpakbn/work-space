@@ -1,7 +1,7 @@
 {
   "name": "@pongpakbn/tokens",
   "version": "0.23.2",
-  "description": "Design tokens (DTCG source) and generated CSS variables, Tailwind v4 theme, TypeScript types and native outputs.",
+  "description": "Design tokens (DTCG source) and generated CSS variables, Tailwind v4 theme, TypeScript types and resolved JSON.",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -20,8 +20,7 @@
     "./tailwind/theme.css": "./dist/tailwind/theme.css",
     "./tailwind/theme-compat.css": "./dist/tailwind/theme-compat.css",
     "./preset/*": "./dist/preset/*",
-    "./json/*": "./dist/json/*",
-    "./native/*": "./dist/native/*"
+    "./json/*": "./dist/json/*"
   },
   "scripts": {
     "build": "node build/build.mjs",

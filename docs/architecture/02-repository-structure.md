@@ -64,8 +64,7 @@ workspace-design-system/
 │  │  │  ├─ tailwind/theme.css       # Tailwind v4 @theme inline (defaults reset) + @utility roles
 │  │  │  ├─ ts/index.js, index.d.ts  # token unions, vars map, cssVar()
 │  │  │  ├─ json/<brand>.<mode>.json # flat resolved values (docs, Figma sync)
-│  │  │  └─ native/                  # <brand>.<mode>.json (px), compose/*.kt, ios/*.swift
-│  │  └─ package.json                # exports: ".", "./css/*", "./tailwind", "./json/*", "./native/*"
+│  │  └─ package.json                # exports: ".", "./css/*", "./tailwind", "./json/*"
 │  │
 │  ├─ brands/                        # one workspace package per brand; PRODUCT-OWNED, DS-reviewed
 │  │  ├─ default/                    # @pongpakbn/brand-default (DS-owned reference brand; defines the slot set)
@@ -139,7 +138,6 @@ workspace-design-system/
 │  ├─ eslint-plugin/                 # @pongpakbn/eslint-plugin — custom rules (see 08-governance §8.9)
 │  ├─ stylelint-config/              # @pongpakbn/stylelint-config — bans raw colors/px in product CSS
 │  ├─ tailwind-config/               # @pongpakbn/tailwind-config — app.css entry that imports theme + resets
-│  ├─ tsconfig/                      # @pongpakbn/tsconfig — base, react-library, nextjs
 │  └─ test-utils/                    # @pongpakbn/test-utils — renderWithTheme(brand, mode, locale), axe matchers
 │
 ├─ apps/

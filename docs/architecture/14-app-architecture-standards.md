@@ -3,7 +3,7 @@
 Status: **Adopted** (2026-12-10). Applies to every new project joining the Workspace and serves as the migration target for existing projects (`vaultessed`, `riphsa`, `clovork`).
 
 Every project in the Workspace shares two mandatory platform foundations:
-1. **Login through Workspace** (`@pongpakbn/auth` + hub SSO at `https://wds-workspace.vercel.app`, see [13 Workspace sign-in](13-auth-sso.md)). During early local development a project may be scaffolded with `wds-init --auth none` (no sign-in, one fixed dev user behind `src/shared/auth.ts`). Such a project is not deployable: `wds-check` fails without `--allow-no-auth`, and the auth stub throws in production. Enable SSO before the first deploy.
+1. **Login through Workspace** (`@pongpakbn/auth` + hub SSO at `https://wds-workspace.vercel.app`, see [13 Workspace sign-in](13-auth-sso.md)). During early local development a project may run without sign-in. Such a project is not deployable, and `wds-check` fails for it without `--allow-no-auth`. Enable SSO before the first deploy.
 2. **Design through Workspace** (`@pongpakbn/tokens` house brand `default`, `@pongpakbn/ui`, `@pongpakbn/icons`, `@pongpakbn/eslint-plugin`, `@pongpakbn/stylelint-config`, see [08 Governance](08-governance.md)).
 
 This document defines the engineering standard for everything else inside a Workspace application: system boundaries, auth/RBAC, domain invariants, security, migrations, F/E and B/E layering, API versioning, naming conventions, and developer experience.
@@ -249,7 +249,7 @@ See [ADR-0002](../adr/0002-api-versioning-and-naming.md) for the full decision r
 | Framework & language | Next.js 16 (App Router), React 19, TypeScript 5.9 (`strict: true`) | `tsconfig.json` |
 | Styling & UI | Tailwind CSS v4 + `@pongpakbn/tokens/preset/default.css` + `@pongpakbn/ui` | `globals.css` |
 | Auth | `@pongpakbn/auth` (`createAuthRouteHandler`, `authProxy`, `AccountMenu`) | `src/lib/auth.ts`, `src/proxy.ts` |
-| Registry & scaffolding | `@pongpakbn/workspace-kit` (`wds-init`, `wds-manifest`, `wds-check`) | `wds-workspace.config.json` |
+| Registry | `@pongpakbn/workspace-kit` (`wds-manifest`, `wds-check`) | `wds-workspace.config.json` |
 | Linting & dead code | ESLint 9 + `@pongpakbn/eslint-plugin`, Stylelint + `@pongpakbn/stylelint-config`, Knip | `eslint.config.*`, `stylelint.config.*`, `knip.json` |
 | Testing | Vitest + Testing Library + axe (unit/a11y), Playwright (E2E/visual) | `vitest.config.ts` |
 | Build, hooks & CI | Turborepo, Changesets, Lefthook, GitHub Actions (`reusable-project-ci.yml`), Gitleaks | `turbo.json`, `lefthook.yml`, `.github/workflows/` |

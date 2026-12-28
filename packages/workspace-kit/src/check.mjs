@@ -135,9 +135,6 @@ export function checkRequiredPackages(pkg, { allowNoAuth = false } = {}) {
     }
     missing.push(`${name} (dependencies)`);
   }
-  if (!('@pongpakbn/eslint-plugin' in all) && !('@pongpakbn/eslint-config' in all)) {
-    missing.push('@pongpakbn/eslint-plugin or @pongpakbn/eslint-config (devDependencies)');
-  }
   for (const name of REQUIRED_DEV_PACKAGES) {
     if (!(name in all)) missing.push(`${name} (devDependencies)`);
   }

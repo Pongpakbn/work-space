@@ -34,8 +34,6 @@ info  Tailwind: still compiles without a theme (must be caught by @pongpakbn/esl
    (shared source order          ├─ dist/tailwind/  theme.css
     + layer rules)               ├─ dist/ts/        index.js, index.d.ts
                                  ├─ dist/json/      <brand>.<mode>.json (flat, resolved)
-                                 └─ dist/native/    <brand>.<mode>.json (px numbers),
-                                                    compose/*.kt, ios/*.swift (SD built-in formats)
         later: themes:build ─► icons:build ─► ui:build ─► typecheck ─ lint ─ unit ─ storybook ─ a11y ─ visual ─ publish
 ```
 
@@ -48,7 +46,7 @@ info  Tailwind: still compiles without a theme (must be caught by @pongpakbn/esl
 
 ## 9.2 How the build uses Style Dictionary
 
-Style Dictionary does what it's good at: parsing DTCG, merging sources in cascade order, resolving references, value transforms, and native formats. The WDS formats do the parts it has no built-in concept of: assembling six cells into per-brand files, deciding which tokens are brand-variable, and emitting `var()` aliases.
+Style Dictionary does what it's good at: parsing DTCG, merging sources in cascade order, resolving references, value transforms. The WDS formats do the parts it has no built-in concept of: assembling six cells into per-brand files, deciding which tokens are brand-variable, and emitting `var()` aliases.
 
 ```js
 // packages/tokens/build/build.mjs (excerpt)
@@ -67,7 +65,6 @@ const { allTokens } = await sd.getPlatformTokens('css');      // resolved + tran
 
 Collision warnings are silenced on purpose. Overriding the same path in a later file *is* the theming mechanism, and token-lint already polices what may override what.
 
-**Native gotcha found during implementation:** Style Dictionary's built-in `size/swift/remToCGFloat` and `size/compose/remToDp` treat every dimension as rem, so a `1px` border became `16pt`. The build registers `wds/size/swift` and `wds/size/compose` (rem × 16, px × 1) and uses explicit transform lists instead of the `ios-swift` and `compose` transform groups.
 
 ## 9.3 How tokens become…
 
@@ -130,7 +127,7 @@ export declare function cssVar<T extends PublicToken>(token: T): `var(--wds-${st
 cssVar('color.blue.600');   // ✗ type error: primitives are not public (verified with tsc in check-dist)
 ```
 
-**JSON and native.** `dist/json/<brand>.<mode>.json` holds flat resolved values for docs, the Figma sync and reviewers. `dist/native/<brand>.<mode>.json` is nested with dimensions as px numbers (React Native). `dist/native/compose/<Brand><Mode>Tokens.kt` and `dist/native/ios/<Brand><Mode>Tokens.swift` cover colors and dimensions via Style Dictionary's `compose/object` and `ios-swift/class.swift` formats. Typography composites aren't emitted natively yet, because they need a platform type-style mapping (Phase 4).
+**JSON.** `dist/json/<brand>.<mode>.json` holds flat resolved values for docs, the Figma sync and reviewers.
 
 ## 9.4 Validating tokens
 

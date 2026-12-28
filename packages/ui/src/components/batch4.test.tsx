@@ -4,7 +4,6 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { List, ListItem } from './list.js';
-import { Navigation } from './navigation.js';
 import { Sidebar, SidebarBrand, SidebarFrame, SidebarGroup, SidebarInset, SidebarInsetHeader, SidebarItem } from './sidebar.js';
 import { BottomNavigation } from './bottom-navigation.js';
 import { Switch } from './switch.js';
@@ -42,31 +41,6 @@ describe('List / ListItem', () => {
 
   it('has no axe violations', async () => {
     const { container } = render(<List><ListItem title="A" description="รายละเอียด" href="/a" meta="3" /><ListItem title="B" trailing={<Switch label="B" />} /></List>);
-    await expectNoAxeViolations(container);
-  });
-});
-
-describe('Navigation', () => {
-  it('skip link first, labelled landmark, current page marked', async () => {
-    render(<Navigation brand="Atlas" items={items} collapse="never" />);
-    await userEvent.tab();
-    expect(screen.getByRole('link', { name: 'ข้ามไปยังเนื้อหาหลัก' })).toHaveFocus();
-    const nav = screen.getAllByRole('navigation', { name: 'เมนูหลัก' })[0];
-    expect(within(nav).getByRole('link', { name: 'ภาพรวม' })).toHaveAttribute('aria-current', 'page');
-  });
-
-  it('collapsed: the menu button opens a drawer with the same links (localized)', async () => {
-    render(<WdsProvider lang="en"><Navigation brand="Atlas" items={items} collapse="always" /></WdsProvider>);
-    const button = screen.getByRole('button', { name: 'Open menu' });
-    await userEvent.click(button);
-    const drawer = await screen.findByRole('dialog', { name: 'Main navigation' });
-    expect(within(drawer).getByRole('link', { name: 'ภาพรวม' })).toHaveAttribute('aria-current', 'page');
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-  });
-
-  it('has no axe violations', async () => {
-    const { container } = render(<Navigation brand="Atlas" items={items} collapse="never" />);
     await expectNoAxeViolations(container);
   });
 });

@@ -1,6 +1,6 @@
 'use client';
 // Sidebar — contract: docs/architecture/05 §Sidebar. Persistent vertical navigation for app-style
-// products on tablet/desktop (pair with Navigation's menu or BottomNavigation on mobile).
+// products on tablet/desktop (pair with BottomNavigation on mobile).
 // Collapses to an icon rail: labels stay for screen readers and show as tooltips. The rail can be
 // toggled (collapsible / collapsed) or follow the viewport (collapseBelow, CSS only, no layout shift).
 import { createContext, use, useCallback, useEffect, useMemo, useState, useSyncExternalStore, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';

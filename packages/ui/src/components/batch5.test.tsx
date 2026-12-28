@@ -9,7 +9,6 @@ import { Combobox } from './combobox.js';
 import { Chart } from './chart.js';
 import { DataTable } from './data-table.js';
 import { DatePicker, DateRangePicker } from './date-picker.js';
-import { Stepper } from './stepper.js';
 import { formatInput, parseInput, addMonths, monthTitle } from './date-utils.js';
 import { WdsProvider } from '../i18n/provider.js';
 import { expectNoAxeViolations } from '../test/axe.js';
@@ -261,25 +260,5 @@ describe('DateRangePicker', () => {
     await userEvent.type(end, '01/11/2569');
     await userEvent.tab();
     expect(onChange).toHaveBeenLastCalledWith({ start: '2026-11-01', end: '2026-11-05' });
-  });
-});
-
-describe('Stepper', () => {
-  it('marks the current step and announces status in text', async () => {
-    const { container } = render(<Stepper label="ขั้นตอน" current={1} statusText={{ complete: 'เสร็จแล้ว', current: 'ขั้นตอนปัจจุบัน' }} steps={[{ id: 'a', label: 'ข้อมูล' }, { id: 'b', label: 'ที่อยู่' }, { id: 'c', label: 'ยืนยัน' }]} />);
-    const items = screen.getAllByRole('listitem');
-    expect(items[1]).toHaveAttribute('aria-current', 'step');
-    expect(items[0]).toHaveTextContent('เสร็จแล้ว');
-    expect(items[1]).toHaveTextContent('ขั้นตอนปัจจุบัน');
-    expect(items[2]).not.toHaveAttribute('aria-current');
-    expect(screen.getByRole('list', { name: 'ขั้นตอน' })).toBeInTheDocument();
-    await expectNoAxeViolations(container);
-  });
-
-  it('takes the status words from WdsProvider when statusText is not given', () => {
-    render(<WdsProvider lang="en"><Stepper label="Steps" current={1} steps={[{ id: 'a', label: 'Details' }, { id: 'b', label: 'Review' }]} /></WdsProvider>);
-    const items = screen.getAllByRole('listitem');
-    expect(items[0]).toHaveTextContent('(Completed)');
-    expect(items[1]).toHaveTextContent('(Current step)');
   });
 });

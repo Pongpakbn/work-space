@@ -1,4 +1,3 @@
-export { initProject } from './init.mjs';
 export { buildManifest, runManifest, validateManifest } from './manifest.mjs';
 export {
   runCheck,

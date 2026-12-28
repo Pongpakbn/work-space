@@ -178,7 +178,7 @@ export function buildManifest({ dir = process.cwd(), builtAt = new Date().toISOS
   const allDeps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
   const emojiScan = scanEmojiViolations(rootDir);
   const compliance = {
-    eslintPlugin: Boolean(allDeps['@pongpakbn/eslint-plugin'] || allDeps['@pongpakbn/eslint-config']),
+    eslintPlugin: Boolean(allDeps['@pongpakbn/eslint-plugin']),
     stylelintConfig: Boolean(allDeps['@pongpakbn/stylelint-config']),
     strictTheme: detectStrictTheme(rootDir),
     wdsAllowCount: countWdsAllows(rootDir),

@@ -40,84 +40,31 @@ afterEach(() => {
   }
 });
 
+// The smallest project that wds-manifest and wds-check accept.
+function writeProject(dir, id, { auth = true } = {}) {
+  const origin = `https://${id}.example.com`;
+  const files = {
+    'package.json': JSON.stringify({
+      name: id,
+      dependencies: { '@pongpakbn/tokens': '0.19.10', '@pongpakbn/ui': '0.19.10', ...(auth ? { '@pongpakbn/auth': '0.19.10' } : {}) },
+      devDependencies: { '@pongpakbn/eslint-plugin': '^0.3.0', '@pongpakbn/stylelint-config': '^0.2.0' },
+    }),
+    'wds-workspace.config.json': JSON.stringify({ id, name: id, links: { app: `${origin}/` } }),
+    '.env.example': auth ? 'WDS_AUTH_CLIENT_ID=\n' : 'DEV_USER_ID=\n',
+    'src/app/globals.css': "@import 'tailwindcss';\n@import '@pongpakbn/tokens/preset/default.css';\n",
+    'src/shared/env.ts': 'export {};\n',
+  };
+  for (const [rel, content] of Object.entries(files)) {
+    const file = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content, 'utf8');
+  }
+}
+
 describe('@pongpakbn/workspace-kit CLI integration', () => {
-  it('wds-init scaffolds full standardized project layout and respects --force', () => {
-    const dir = makeTempDir();
-    const res = runCli('wds-init', [
-      '--dir',
-      dir,
-      '--id',
-      'billing-portal',
-      '--name',
-      'Billing Portal',
-      '--origin',
-      'https://billing.example.com',
-    ]);
-    assert.equal(res.status, 0, res.stderr);
-    assert.match(res.stdout, /Billing Portal/);
-
-    const expectedFiles = [
-      '.npmrc',
-      '.mise.toml',
-      'package.json',
-      'tsconfig.json',
-      'eslint.config.mjs',
-      'stylelint.config.mjs',
-      'next.config.mjs',
-      'lefthook.yml',
-      'AGENTS.md',
-      'CLAUDE.md',
-      '.env.example',
-      'wds-workspace.config.json',
-      'src/app/globals.css',
-      'src/app/layout.tsx',
-      'src/app/auth/[...auth]/route.ts',
-      'src/app/api/health/route.ts',
-      'src/app/api/v1/README.md',
-      'src/features/example/schema.ts',
-      'src/features/example/actions.ts',
-      'src/features/example/server/service.ts',
-      'src/features/example/server/repository.ts',
-      'src/shared/env.ts',
-      'src/shared/auth.ts',
-      'proxy.ts',
-      '.github/workflows/wds-check.yml',
-      '.github/dependabot.yml',
-      'registry-entry.json',
-    ];
-    for (const rel of expectedFiles) {
-      assert.ok(fs.existsSync(path.join(dir, rel)), `Expected ${rel} to exist`);
-    }
-
-    const globalsCss = fs.readFileSync(path.join(dir, 'src/app/globals.css'), 'utf8');
-    assert.match(globalsCss, /@pongpakbn\/tokens\/preset\/default\.css/);
-
-    const authRoute = fs.readFileSync(path.join(dir, 'src/app/auth/[...auth]/route.ts'), 'utf8');
-    assert.match(authRoute, /createAuthRouteHandler/);
-
-    const registryEntry = JSON.parse(fs.readFileSync(path.join(dir, 'registry-entry.json'), 'utf8'));
-    assert.equal(registryEntry.id, 'billing-portal');
-    assert.equal(registryEntry.manifestUrl, 'https://billing.example.com/wds-workspace.json');
-    assert.deepEqual(registryEntry.auth.redirectUris, ['https://billing.example.com/auth/callback']);
-
-    // Without --force, existing custom edits are preserved
-    fs.writeFileSync(path.join(dir, 'AGENTS.md'), '# custom\n', 'utf8');
-    const second = runCli('wds-init', ['--dir', dir, '--id', 'billing-portal']);
-    assert.equal(second.status, 0);
-    assert.equal(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), '# custom\n');
-
-    // With --force, files are overwritten
-    const third = runCli('wds-init', ['--dir', dir, '--id', 'billing-portal', '--force']);
-    assert.equal(third.status, 0);
-    assert.match(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), /wds-rules-version/);
-  });
-
   it('wds-manifest generates valid public/wds-workspace.json, detects auth/compliance, verifies --check, and blocks secrets', () => {
     const dir = makeTempDir();
-    assert.equal(
-      runCli('wds-init', ['--dir', dir, '--id', 'ops-console', '--origin', 'https://ops.example.com']).status,
-      0,
-    );
+    writeProject(dir, 'ops-console');
 
     const gen = runCli('wds-manifest', ['--dir', dir]);
     assert.equal(gen.status, 0, gen.stderr);
@@ -161,9 +108,9 @@ describe('@pongpakbn/workspace-kit CLI integration', () => {
     assert.match(secretRes.stderr, /Potential secret detected/);
   });
 
-  it('wds-check passes on clean scaffold and catches lockstep drift, vendor/*.tgz, emoji, missing manifest, and missing packages', () => {
+  it('wds-check passes on a clean project and catches lockstep drift, vendor/*.tgz, emoji, missing manifest, and missing packages', () => {
     const dir = makeTempDir();
-    assert.equal(runCli('wds-init', ['--dir', dir, '--id', 'ledger-app']).status, 0);
+    writeProject(dir, 'ledger-app');
     assert.equal(runCli('wds-manifest', ['--dir', dir]).status, 0);
 
     const passRes = runCli('wds-check', ['--dir', dir, '--json']);
@@ -236,15 +183,9 @@ describe('@pongpakbn/workspace-kit CLI integration', () => {
     assert.match(drifted.stderr, /out_of_date/);
   });
 
-  it('wds-manifest detects custom auth, compat theme, wds-allow counts, and wds-init validates inputs', () => {
+  it('wds-manifest detects custom auth, compat theme, and wds-allow counts', () => {
     const dir = makeTempDir();
-    const badId = runCli('wds-init', ['--dir', dir, '--id', 'Not_Kebab']);
-    assert.equal(badId.status, 1);
-
-    const badOrigin = runCli('wds-init', ['--dir', dir, '--id', 'good-id', '--origin', 'http://example.com']);
-    assert.equal(badOrigin.status, 1);
-
-    assert.equal(runCli('wds-init', ['--dir', dir, '--id', 'legacy-app']).status, 0);
+    writeProject(dir, 'legacy-app');
     const pkgPath = path.join(dir, 'package.json');
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
     delete pkg.dependencies['@pongpakbn/auth'];
@@ -270,35 +211,9 @@ describe('@pongpakbn/workspace-kit CLI integration', () => {
     assert.equal(manifest.compliance.emojiViolations, 0);
   });
 
-  it('wds-init --auth none scaffolds without SSO, keeps one auth seam, and wds-check needs --allow-no-auth', () => {
+  it('a project without auth needs --allow-no-auth', () => {
     const dir = makeTempDir();
-    const res = runCli('wds-init', ['--dir', dir, '--id', 'career-app', '--auth', 'none']);
-    assert.equal(res.status, 0, res.stderr);
-    assert.match(res.stdout, /--auth none/);
-
-    for (const rel of ['proxy.ts', 'registry-entry.json', 'src/app/auth/[...auth]/route.ts']) {
-      assert.ok(!fs.existsSync(path.join(dir, rel)), `Expected ${rel} to be absent`);
-    }
-    for (const rel of ['src/shared/auth.ts', 'src/shared/env.ts', 'src/app/layout.tsx', '.env.example']) {
-      assert.ok(fs.existsSync(path.join(dir, rel)), `Expected ${rel} to exist`);
-    }
-
-    const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
-    assert.ok(!('@pongpakbn/auth' in pkg.dependencies));
-    assert.equal(pkg.scripts['wds:check'], 'wds-check --allow-no-auth');
-
-    const authStub = fs.readFileSync(path.join(dir, 'src/shared/auth.ts'), 'utf8');
-    assert.match(authStub, /getCurrentSession/);
-    assert.match(authStub, /DEV_USER_ID/);
-    assert.doesNotMatch(authStub, /from '@pongpakbn\/auth/);
-
-    const envFile = fs.readFileSync(path.join(dir, '.env.example'), 'utf8');
-    assert.match(envFile, /DEV_USER_ID=/);
-    assert.doesNotMatch(envFile, /WDS_AUTH_/);
-
-    const css = fs.readFileSync(path.join(dir, 'src/app/globals.css'), 'utf8');
-    assert.doesNotMatch(css, /@pongpakbn\/auth/);
-    assert.match(css, /@pongpakbn\/ui\/styles\.css/);
+    writeProject(dir, 'career-app', { auth: false });
 
     assert.equal(runCli('wds-manifest', ['--dir', dir]).status, 0);
     const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'public/wds-workspace.json'), 'utf8'));
@@ -315,22 +230,5 @@ describe('@pongpakbn/workspace-kit CLI integration', () => {
     const relaxedReport = JSON.parse(relaxed.stdout);
     assert.equal(relaxedReport.ok, true);
     assert.match(relaxedReport.checks.find((c) => c.name === 'required-packages').message, /WARNING/);
-
-    // The generated hook and CI call the relaxed form.
-    assert.match(fs.readFileSync(path.join(dir, 'lefthook.yml'), 'utf8'), /wds-check --allow-no-auth/);
-    assert.match(fs.readFileSync(path.join(dir, '.github/workflows/wds-check.yml'), 'utf8'), /wds-check --allow-no-auth/);
-  });
-
-  it('wds-init rejects an unknown --auth mode and keeps sso as the default', () => {
-    const bad = runCli('wds-init', ['--dir', makeTempDir(), '--id', 'x-app', '--auth', 'basic']);
-    assert.equal(bad.status, 1);
-    assert.match(bad.stderr, /Invalid --auth/);
-
-    const dir = makeTempDir();
-    assert.equal(runCli('wds-init', ['--dir', dir, '--id', 'x-app']).status, 0);
-    assert.ok(fs.existsSync(path.join(dir, 'proxy.ts')));
-    const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
-    assert.ok('@pongpakbn/auth' in pkg.dependencies);
-    assert.equal(pkg.scripts['wds:check'], 'wds-check');
   });
 });

@@ -36,7 +36,7 @@ This project follows the Central Workspace Engineering Standard. Keep this file 
 - \`src/app/\`: Next.js routing, layouts, Server Component shells, and Route Handlers.
 - \`src/features/<feature>/\`:
   - \`schema.ts\`: input/output validation schemas.
-  - \`actions.ts\`: \`'use server'\` Server Actions wrapped in \`createSafeAction\` from \`@pongpakbn/app-core\`.
+  - \`actions.ts\`: \`'use server'\` Server Actions that validate input and check the session before doing anything.
   - \`server/service.ts\`: server-only business logic (\`import 'server-only'\`).
   - \`server/repository.ts\`: server-only data access and single \`snake_case\` <-> \`camelCase\` mapping boundary.
 - \`src/shared/\`: shared environment validation (\`env.ts\`), auth setup (\`auth.ts\`), and cross-feature helpers.
@@ -44,9 +44,9 @@ This project follows the Central Workspace Engineering Standard. Keep this file 
 
 ## 5. API Versioning and Runtime Contracts
 
-- Version HTTP endpoints under \`/api/v1/...\` using \`createApiRoute\` from \`@pongpakbn/app-core\`.
+- Version HTTP endpoints under \`/api/v1/...\` and validate every input.
 - Evolve APIs using Expand-and-Contract; emit RFC 9745 \`Deprecation\` and RFC 8594 \`Sunset\` + \`Link\` headers when retiring versions.
-- Expose \`GET /api/health\` via \`createHealthHandler\` (kept public in \`proxy.ts\`).
+- Expose \`GET /api/health\` (kept public in \`proxy.ts\`).
 - Return standard \`{ ok, data | error, requestId }\` envelopes with \`snake_case\` \`AppErrorCode\` values.
 
 ## 6. Naming Conventions
@@ -79,7 +79,7 @@ Read and follow [AGENTS.md](./AGENTS.md) for full Workspace engineering standard
 - **Design tokens only**: Use \`@pongpakbn/tokens/preset/default.css\` and \`@pongpakbn/ui\` without arbitrary values, raw palette colors, or visual overrides.
 - **Strict layering**: Client/UI code never imports \`server-only\`, \`**/server/**\`, or \`**/shared/db*\`.
 - **Naming**: \`kebab-case\` files/URLs, \`camelCase\` variables/functions, \`PascalCase\` components/types, \`UPPER_SNAKE_CASE\` env/constants, \`snake_case\` DB columns and \`AppErrorCode\` (mapped in \`server/repository.ts\`).
-- **API versioning**: Serve HTTP routes under \`/api/v1/...\` with \`createApiRoute\` and keep \`GET /api/health\` public.
+- **API versioning**: Serve HTTP routes under \`/api/v1/...\` and keep \`GET /api/health\` public.
 `;
 }
 

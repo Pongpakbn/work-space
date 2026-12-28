@@ -19,7 +19,7 @@ Contracts come before code. Each contract below becomes `packages/ui/src/compone
 | Refs | Forward a ref to the main DOM element (React 19 `ref` prop). |
 | `className` | Accepted and merged with `cn()`. **Layout-only**: margin, width, flex/grid placement, `hidden`/visibility. `@pongpakbn/eslint-plugin/no-visual-override` flags color, typography, radius, shadow, padding or border classes on DS components in product code. |
 | `style` | Accepted for dynamic layout values (e.g. virtualized row offsets). Lint flags color, font and spacing properties. |
-| `asChild` | Supported on components that render a single interactive element (Button, IconButton, ListItem, Navigation items, Tag) via Radix `Slot`, so a router `<Link>` gets Button styling. |
+| `asChild` | Supported on components that render a single interactive element (Button, IconButton, ListItem, Tag) via Radix `Slot`, so a router `<Link>` gets Button styling. |
 | Polymorphism | Prefer `asChild` over `as`. No `as` prop on interactive components. |
 | Sizes | One shared vocabulary: `size: 'sm' \| 'md' \| 'lg'`, default `md`. `sm` is for pointer-dense desktop UIs. On `(pointer: coarse)` the hit area expands to `size.touch-target` (44px) via a pseudo-element. |
 | Variants | `variant` names describe **intent** (`primary`, `danger`), never appearance (`blue`, `filled-rounded`). |
@@ -279,19 +279,7 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Accessibility | Radix Tabs (tablist/tab/tabpanel), arrow-key roving. The focus ring shows on keyboard focus only (`:focus-visible`) and is drawn inside the trigger (negative offset), because the scrolling list would clip an outside ring. Overflow scrolls horizontally with fade edges on mobile and never wraps. For URL-addressable sections, use Navigation (links), not Tabs. |
 | Semantic tokens | `nav.item-foreground/item-foreground-active/indicator`, `interactive.hover`, `action.primary.subtle` (pill), `border.subtle` |
 | Component tokens | none (uses `nav.indicator.thickness`) |
-| Product may / may not | May set labels and icons. May not use Tabs for steps in a flow (use a Stepper pattern). |
-
-### Navigation (top / header)
-
-| Aspect | Contract |
-|---|---|
-| Purpose | Primary app header with brand, global navigation links and utility actions. |
-| API | `Navigation` with slots `brand`, `items: { label, href, icon?, active?, badge? }[]` or `Navigation.Item` children, `actions` (search, account), `mobileBreakpoint` (default `lg`; below it items collapse into a Drawer menu) |
-| States | item: default, hover, active (current page), focus |
-| Accessibility | `<nav aria-label>` (from i18n "Main"). Current link has `aria-current="page"`. A skip link ("Skip to content") is rendered first. Mobile menu button is an IconButton with `aria-expanded` and `aria-controls`. |
-| Semantic tokens | `nav.*`, `layer.sticky`, `elevation.raised` (on scroll) |
-| Component tokens | `nav.item.height`, `nav.item.radius`, `nav.indicator.thickness` |
-| Product may / may not | May supply items, brand logo (from brand package), actions. May not add a second top bar style. |
+| Product may / may not | May set labels and icons. May not use Tabs for steps in a flow. |
 
 ### ThemeToggle
 
@@ -582,17 +570,6 @@ Token columns name **semantic** tokens (without the `color.` prefix where obviou
 | Semantic tokens | `text.secondary`, as Button (secondary) and Select |
 | Component tokens | none |
 | Product may / may not | May compute the summary text and the page-size choices. May not replace it with bare numbered links that do not mark the current page. |
-
-### Stepper
-
-| Aspect | Contract |
-|---|---|
-| Purpose | Show where someone is in a multi-step flow (a wizard of 3–5 ordered steps). Display only: the page owns Back and Next. |
-| API | `steps` (`{ id, label, description? }[]`), `current` (zero-based), `label` (names the list), `statusText?` (overrides the screen-reader words, which come from `WdsProvider`: `stepComplete`, `stepCurrent`) |
-| Accessibility | An ordered list named by `label`; the current step has `aria-current="step"`; complete and current are announced in text after the label, never by colour alone. Steps are not links. |
-| Semantic tokens | `interactive.selected`, `interactive.selected-foreground`, `border.default`, `text.primary`, `text.secondary` |
-| Component tokens | none |
-| Product may / may not | May label steps and add descriptions. May not make steps clickable, or show more than one current step. |
 
 ### EmptyState
 

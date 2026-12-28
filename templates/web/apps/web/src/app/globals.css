@@ -1,0 +1,5 @@
+/* ลำดับมีผล */
+@import "tailwindcss";
+@import "@app/ui/tokens.css";
+@import "@app/ui/styles.css";
+@import "@app/ui/fonts.css";

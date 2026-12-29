@@ -48,17 +48,7 @@
       "app": "https://vaultessed.vercel.app/"
     },
     "designSystem": {
-      "@pongpakbn/auth": "0.19.10",
-      "@pongpakbn/cat-avatars": "0.23.2",
-      "@pongpakbn/eslint-plugin": "0.3.0",
-      "@pongpakbn/fonts": "0.23.2",
-      "@pongpakbn/icons": "0.23.2",
-      "@pongpakbn/illustrations": "0.23.2",
-      "@pongpakbn/stylelint-config": "0.2.1",
-      "@pongpakbn/themes": "0.23.2",
-      "@pongpakbn/tokens": "0.23.2",
-      "@pongpakbn/ui": "0.23.2",
-      "@pongpakbn/workspace-kit": "0.1.1"
+      "@pongpakbn/auth": "0.19.10"
     },
     "project": {
       "lang": "th",
@@ -125,7 +115,7 @@
       ],
       "gettingStarted": [
         "ใช้ Node 22 ขึ้นไป (CI ใช้ Node 22) แล้ว clone repository",
-        "ใส่ GitHub token สิทธิ์ read:packages ใน ~/.npmrc (design system @pongpakbn/* ติดตั้งจาก GitHub Packages แบบ private) แล้วรัน npm install",
+        "ใส่ GitHub token สิทธิ์ read:packages ใน ~/.npmrc (ระบบล็อกอิน @pongpakbn/auth ติดตั้งจาก GitHub Packages แบบ private) แล้วรัน npm install",
         "คัดลอก .env.example เป็น .env.local แล้วเติมค่าจริงของ Supabase (ขอจากเจ้าของโปรเจกต์ และห้าม commit ไฟล์นี้)",
         "รัน npm run dev แล้วเปิด http://localhost:4000 ถ้าไม่ตั้งค่า Supabase นอก production แอปจะเปิดดูเป็นเดโมได้โดยไม่ต้องล็อกอิน",
         "ก่อน push รัน npm run typecheck, npm run lint, npm test และ npm run build (CI รันชุดเดียวกัน)"
@@ -221,9 +211,9 @@
           "text": "CI ใช้ npm 10 บน Linux ถ้าสร้าง package-lock.json ด้วย npm 11 บน Windows รายการ @emnapi จะหายและ npm ci ล้ม"
         },
         {
-          "title": "อัปเกรด design system",
+          "title": "ดีไซน์อยู่ใน src/ds",
           "level": "info",
-          "text": "Dependabot เปิด PR รวม @pongpakbn/* ทุกวันจันทร์ ตรวจ Vercel preview ก่อน merge (ไม่มี automerge) ถ้าจะเปลี่ยนหน้าตาของ component ที่ใช้ร่วมกัน ให้แก้ใน repo ของ design system ไม่ใช่ที่นี่"
+          "text": "คอมโพเนนต์ ไอคอน และสีเป็นโค้ดของแอปนี้ แก้ใน src/ds ได้เลย ส่วน @pongpakbn/auth ยังอัปเดตผ่าน PR ของ Dependabot ตรวจ Vercel preview ก่อน merge (ไม่มี automerge)"
         },
         {
           "title": "ไม่สร้างข้อมูลการเงินจำลองใน production",
@@ -355,16 +345,16 @@
         }
       ]
     },
-    "builtAt": "2026-12-24T13:16:06.066Z",
-    "commit": "57fca3a5882e"
+    "builtAt": "2026-12-28T08:25:58.223Z",
+    "commit": "a4471db2e37c"
   },
-  "lastSuccessAt": "2026-12-24T23:17:41.671Z",
-  "lastAttemptAt": "2026-12-24T23:17:41.671Z",
+  "lastSuccessAt": "2026-12-29T02:06:52.917Z",
+  "lastAttemptAt": "2026-12-29T02:06:52.917Z",
   "lastError": null,
   "lastCheck": {
-    "at": "2026-12-24T23:17:41.671Z",
+    "at": "2026-12-29T02:06:52.917Z",
     "reachable": true,
     "status": 200,
-    "ms": 928
+    "ms": 984
   }
 }
